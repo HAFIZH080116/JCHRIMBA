@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
+import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import type { Metadata } from "next";
 
 interface Props {
@@ -86,6 +88,17 @@ export default async function LessonPage({ params }: Props) {
   });
 
   const renderedContent = renderContent(lesson.content);
+
+  // Check user's progress (non-blocking for guests)
+  const session = await auth();
+  let isLessonCompleted = false;
+  if (session?.user?.id) {
+    const progress = await db.lessonProgress.findUnique({
+      where: { userId_lessonId: { userId: session.user.id, lessonId: lesson.id } },
+      select: { completed: true },
+    });
+    isLessonCompleted = progress?.completed ?? false;
+  }
 
   return (
     <div className="lesson-layout">
@@ -239,6 +252,11 @@ export default async function LessonPage({ params }: Props) {
             </Link>
           </div>
         )}
+
+        {/* Mark lesson done */}
+        <div style={{ display: "flex", justifyContent: "flex-end", margin: "1.5rem 0" }}>
+          <MarkLessonDone lessonId={lesson.id} initialCompleted={isLessonCompleted} />
+        </div>
 
         {/* Prev / Next navigation */}
         <div className="lesson-nav-buttons">

@@ -1,0 +1,92 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+const progressSchema = z.object({
+  lessonId: z.string().cuid(),
+  completed: z.boolean().optional().default(false),
+});
+
+export async function POST(req: NextRequest) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
+  }
+  const userId = session.user.id;
+
+  const body = await req.json();
+  const parsed = progressSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ message: "Data tidak valid." }, { status: 400 });
+  }
+
+  const { lessonId, completed } = parsed.data;
+
+  // Verify lesson exists and get courseId for auto-enrollment
+  const lesson = await db.lesson.findUnique({
+    where: { id: lessonId },
+    include: { module: { select: { courseId: true } } },
+  });
+
+  if (!lesson) {
+    return NextResponse.json({ message: "Pelajaran tidak ditemukan." }, { status: 404 });
+  }
+
+  const courseId = lesson.module.courseId;
+
+  // Auto-enroll in course
+  await db.enrollment.upsert({
+    where: { userId_courseId: { userId, courseId } },
+    update: {},
+    create: { userId, courseId },
+  });
+
+  // Upsert lesson progress
+  const progress = await db.lessonProgress.upsert({
+    where: { userId_lessonId: { userId, lessonId } },
+    update: {
+      ...(completed ? { completed: true, completedAt: new Date() } : {}),
+    },
+    create: {
+      userId,
+      lessonId,
+      completed,
+      completedAt: completed ? new Date() : null,
+    },
+  });
+
+  return NextResponse.json({ message: "Progres disimpan.", progress });
+}
+
+export async function GET(req: NextRequest) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
+  }
+  const userId = session.user.id;
+
+  const { searchParams } = new URL(req.url);
+  const lessonId = searchParams.get("lessonId");
+  const courseId = searchParams.get("courseId");
+
+  if (lessonId) {
+    const progress = await db.lessonProgress.findUnique({
+      where: { userId_lessonId: { userId, lessonId } },
+    });
+    return NextResponse.json({ progress });
+  }
+
+  if (courseId) {
+    const progress = await db.lessonProgress.findMany({
+      where: {
+        userId,
+        lesson: { module: { courseId } },
+      },
+      select: { lessonId: true, completed: true, completedAt: true },
+    });
+    return NextResponse.json({ progress });
+  }
+
+  return NextResponse.json({ message: "Butuh lessonId atau courseId." }, { status: 400 });
+}

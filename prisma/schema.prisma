@@ -210,8 +210,10 @@ model ExerciseSubmission {
   codeJs     String?  @db.Text
   score      Int      @default(0)
   passed     Boolean  @default(false)
-  testResults Json
-  hintsUsed  Int      @default(0)
+  testResults  Json
+  testsTotal   Int      @default(0)
+  testsPassed  Int      @default(0)
+  hintsUsed    Int      @default(0)
   submittedAt DateTime @default(now())
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)

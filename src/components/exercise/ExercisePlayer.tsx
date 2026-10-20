@@ -32,6 +32,7 @@ function renderInstructions(raw: string): string {
 }
 
 export function ExercisePlayer({
+  exerciseId,
   title,
   instructions,
   starterCode,
@@ -44,6 +45,8 @@ export function ExercisePlayer({
   const [score, setScore] = useState<number | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
+  const [submitMsg, setSubmitMsg] = useState<string | null>(null);
+  const [lessonCompleted, setLessonCompleted] = useState(false);
 
   const handleCodeChange = useCallback(
     (html: string, css: string, js: string) => {
@@ -62,16 +65,42 @@ export function ExercisePlayer({
 
   const handleCheck = useCallback(() => {
     setIsChecking(true);
+    setSubmitMsg(null);
     // Run in next tick so loading state renders first
-    setTimeout(() => {
+    setTimeout(async () => {
       const testResults = runAllTests(tests, htmlCode, cssCode, jsCode);
       const s = calculateScore(testResults);
+      const passed = testResults.every((r) => r.passed);
       setResults(testResults);
       setScore(s);
       setHasChecked(true);
       setIsChecking(false);
+
+      // Submit to API (non-blocking — works only if user is logged in)
+      if (exerciseId) {
+        try {
+          const res = await fetch(`/api/exercise/${exerciseId}/submit`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              exerciseId,
+              passed,
+              score: s,
+              testsTotal: tests.length,
+              testsPassed: testResults.filter((r) => r.passed).length,
+            }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            setSubmitMsg(data.message);
+            if (data.lessonCompleted) setLessonCompleted(true);
+          }
+        } catch {
+          // Silently fail — client-side result still shown
+        }
+      }
     }, 0);
-  }, [tests, htmlCode, cssCode, jsCode]);
+  }, [tests, htmlCode, cssCode, jsCode, exerciseId]);
 
   const passedCount = results.filter((r) => r.passed).length;
   const allPassed = hasChecked && passedCount === tests.length;
@@ -162,6 +191,38 @@ export function ExercisePlayer({
                 }}
               >
                 🎉 Semua kriteria terpenuhi! Latihan selesai.
+              </div>
+            )}
+            {submitMsg && (
+              <div
+                style={{
+                  marginTop: "0.75rem",
+                  padding: "0.625rem 1rem",
+                  background: "hsl(265 90% 58% / 0.1)",
+                  border: "1px solid hsl(265 90% 58% / 0.25)",
+                  borderRadius: "var(--radius-md)",
+                  fontSize: "0.875rem",
+                  color: "var(--color-purple-300)",
+                }}
+                aria-live="polite"
+              >
+                ✓ {submitMsg}
+              </div>
+            )}
+            {lessonCompleted && (
+              <div
+                style={{
+                  marginTop: "0.75rem",
+                  padding: "0.75rem 1rem",
+                  background: "hsl(45 95% 55% / 0.1)",
+                  border: "1px solid hsl(45 95% 55% / 0.3)",
+                  borderRadius: "var(--radius-md)",
+                  fontSize: "0.875rem",
+                  color: "hsl(45 95% 65%)",
+                  fontWeight: 600,
+                }}
+              >
+                ⭐ Pelajaran ini sudah kamu selesaikan!
               </div>
             )}
           </div>
