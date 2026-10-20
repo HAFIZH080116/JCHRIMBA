@@ -2,8 +2,7 @@ import { defineConfig } from "prisma/config";
 import * as dotenv from "dotenv";
 import path from "path";
 
-// Load .env for Prisma CLI commands (migrate, generate, studio)
-// Next.js runtime uses .env.local automatically
+// Load .env for Prisma CLI commands (migrate, generate, studio, seed)
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -14,6 +13,9 @@ if (!databaseUrl) {
 }
 
 export default defineConfig({
+  migrations: {
+    seed: "tsx prisma/seed.ts",
+  },
   datasource: {
     url: databaseUrl,
   },
