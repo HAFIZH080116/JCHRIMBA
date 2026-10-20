@@ -19,15 +19,16 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
+  passwordHash  String?   @db.Text
   role          Role      @default(USER)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts    Account[]
-  sessions    Session[]
-  enrollments Enrollment[]
+  accounts       Account[]
+  sessions       Session[]
+  enrollments    Enrollment[]
   lessonProgress LessonProgress[]
-  submissions ExerciseSubmission[]
+  submissions    ExerciseSubmission[]
 }
 
 model Account {
