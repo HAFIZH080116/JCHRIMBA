@@ -1,6 +1,6 @@
-import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { decode } from "next-auth/jwt";
 
 // Routes yang butuh login
 const PROTECTED_PREFIXES = ["/dashboard", "/exercise"];
@@ -9,8 +9,26 @@ const GUEST_ONLY = ["/login", "/register"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
+
+  // Decode JWT token from cookie — works in Edge without Node.js modules
+  const secret = process.env.AUTH_SECRET;
+  let isLoggedIn = false;
+
+  if (secret) {
+    try {
+      // Auth.js v5 uses "authjs.session-token" cookie name
+      const token = req.cookies.get("authjs.session-token")?.value
+        ?? req.cookies.get("__Secure-authjs.session-token")?.value;
+
+      if (token) {
+        const decoded = await decode({ token, secret, salt: "authjs.session-token" });
+        isLoggedIn = !!decoded?.sub;
+      }
+    } catch {
+      // Token invalid/expired — treat as logged out
+      isLoggedIn = false;
+    }
+  }
 
   // Redirect logged-in users away from guest-only pages
   if (isLoggedIn && GUEST_ONLY.some((p) => pathname.startsWith(p))) {
@@ -28,7 +46,6 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  // Run on all routes except static assets and Next.js internals
   matcher: [
     "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
