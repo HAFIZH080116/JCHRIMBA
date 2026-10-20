@@ -1,0 +1,253 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// AUTH — managed by Auth.js Prisma Adapter
+// ============================================================
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts    Account[]
+  sessions    Session[]
+  enrollments Enrollment[]
+  lessonProgress LessonProgress[]
+  submissions ExerciseSubmission[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ============================================================
+// CONTENT
+// ============================================================
+
+model Course {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String      @db.Text
+  thumbnail   String?
+  level       Level       @default(BEGINNER)
+  published   Boolean     @default(false)
+  order       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  modules     Module[]
+  enrollments Enrollment[]
+
+  @@index([published, order])
+}
+
+model Module {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  courseId    String
+  title       String
+  description String?  @db.Text
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId, order])
+}
+
+model Lesson {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  moduleId    String
+  title       String
+  objective   String   @db.Text
+  content     String   @db.Text
+  codeExample String?  @db.Text
+  starterCode String?  @db.Text
+  youtubeId   String?
+  version     String   @default("1.0.0")
+  order       Int      @default(0)
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  module         Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  exercises      Exercise[]
+  lessonProgress LessonProgress[]
+
+  @@index([moduleId, order])
+  @@index([published])
+}
+
+model Exercise {
+  id           String       @id @default(cuid())
+  lessonId     String
+  slug         String       @unique
+  title        String
+  instructions String       @db.Text
+  starterCode  String?      @db.Text
+  type         ExerciseType @default(HTML)
+  maxCodeBytes Int          @default(51200)
+  order        Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  lesson      Lesson               @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  tests       ExerciseTest[]
+  submissions ExerciseSubmission[]
+
+  @@index([lessonId, order])
+}
+
+model ExerciseTest {
+  id          String    @id @default(cuid())
+  exerciseId  String
+  slug        String
+  description String
+  checkType   CheckType
+  checkConfig Json
+  order       Int       @default(0)
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@unique([exerciseId, slug])
+  @@index([exerciseId, order])
+}
+
+// ============================================================
+// USER PROGRESS
+// ============================================================
+
+model Enrollment {
+  id          String    @id @default(cuid())
+  userId      String
+  courseId    String
+  enrolledAt  DateTime  @default(now())
+  completedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+}
+
+model LessonProgress {
+  id           String    @id @default(cuid())
+  userId       String
+  lessonId     String
+  completed    Boolean   @default(false)
+  completedAt  DateTime?
+  lastViewedAt DateTime  @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+  @@index([lessonId])
+}
+
+model ExerciseSubmission {
+  id         String   @id @default(cuid())
+  userId     String
+  exerciseId String
+  codeHtml   String?  @db.Text
+  codeCss    String?  @db.Text
+  codeJs     String?  @db.Text
+  score      Int      @default(0)
+  passed     Boolean  @default(false)
+  testResults Json
+  hintsUsed  Int      @default(0)
+  submittedAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, exerciseId])
+  @@index([exerciseId, submittedAt])
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Level {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ExerciseType {
+  HTML
+  CSS
+  JS
+  MULTI
+}
+
+enum CheckType {
+  ELEMENT_EXISTS
+  ELEMENT_TEXT
+  ATTRIBUTE_VALUE
+  ELEMENT_COUNT
+  CSS_PROPERTY
+  AST_VARIABLE_DECLARED
+  AST_FUNCTION_DECLARED
+}

@@ -1,0 +1,413 @@
+/* Google Fonts — must be first @import */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+
+/* ============================================================
+   JCHRIMBA Design System
+   Theme: Dark mode, Electric Purple-Cyan
+   Typography: Space Grotesk
+   ============================================================ */
+
+@theme {
+  /* --- Color Palette --- */
+  /* Primary: Electric Purple */
+  --color-purple-50: hsl(265 100% 97%);
+  --color-purple-100: hsl(265 95% 92%);
+  --color-purple-200: hsl(265 90% 82%);
+  --color-purple-300: hsl(265 88% 72%);
+  --color-purple-400: hsl(265 88% 65%);
+  --color-purple-500: hsl(265 90% 58%);
+  --color-purple-600: hsl(265 85% 50%);
+  --color-purple-700: hsl(265 80% 42%);
+  --color-purple-800: hsl(265 75% 33%);
+  --color-purple-900: hsl(265 70% 22%);
+
+  /* Secondary: Electric Cyan */
+  --color-cyan-50: hsl(185 100% 97%);
+  --color-cyan-100: hsl(185 95% 88%);
+  --color-cyan-200: hsl(185 92% 75%);
+  --color-cyan-300: hsl(185 90% 62%);
+  --color-cyan-400: hsl(185 90% 52%);
+  --color-cyan-500: hsl(185 92% 44%);
+  --color-cyan-600: hsl(185 88% 36%);
+  --color-cyan-700: hsl(185 82% 28%);
+  --color-cyan-800: hsl(185 75% 20%);
+  --color-cyan-900: hsl(185 70% 14%);
+
+  /* Surface / Dark backgrounds */
+  --color-surface-950: hsl(240 15% 6%);
+  --color-surface-900: hsl(240 12% 9%);
+  --color-surface-800: hsl(240 10% 13%);
+  --color-surface-700: hsl(240 8% 18%);
+  --color-surface-600: hsl(240 6% 25%);
+  --color-surface-500: hsl(240 5% 35%);
+
+  /* Text */
+  --color-text-primary: hsl(240 15% 95%);
+  --color-text-secondary: hsl(240 10% 70%);
+  --color-text-muted: hsl(240 8% 50%);
+
+  /* Semantic */
+  --color-success: hsl(145 65% 48%);
+  --color-warning: hsl(38 95% 55%);
+  --color-error: hsl(0 80% 60%);
+  --color-info: hsl(210 90% 60%);
+
+  /* --- Typography --- */
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* --- Border Radius --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* --- Shadows (glow effects) --- */
+  --shadow-glow-purple: 0 0 20px hsl(265 90% 58% / 0.3);
+  --shadow-glow-cyan: 0 0 20px hsl(185 90% 52% / 0.3);
+  --shadow-card: 0 4px 24px hsl(240 15% 6% / 0.6);
+}
+
+/* ============================================================
+   Base Styles
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-950);
+  color: var(--color-text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   Typography
+   ============================================================ */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); }
+h3 { font-size: clamp(1.25rem, 2vw, 1.75rem); }
+h4 { font-size: 1.25rem; }
+h5 { font-size: 1.125rem; }
+h6 { font-size: 1rem; }
+
+p { color: var(--color-text-secondary); }
+
+code, pre {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+a {
+  color: var(--color-purple-400);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+a:hover { color: var(--color-cyan-400); }
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+
+/* Gradient text */
+.gradient-text {
+  background: linear-gradient(135deg, var(--color-purple-400), var(--color-cyan-400));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Gradient border card */
+.card {
+  background: var(--color-surface-800);
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  border-color: var(--color-purple-700);
+  box-shadow: var(--shadow-glow-purple);
+}
+
+/* Glass effect */
+.glass {
+  background: hsl(240 12% 9% / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid hsl(240 8% 20% / 0.5);
+}
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--color-purple-500);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-surface-900); }
+::-webkit-scrollbar-thumb { background: var(--color-surface-600); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-purple-700); }
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.badge-purple {
+  background: hsl(265 90% 58% / 0.15);
+  color: var(--color-purple-300);
+  border: 1px solid hsl(265 90% 58% / 0.3);
+}
+.badge-cyan {
+  background: hsl(185 90% 52% / 0.15);
+  color: var(--color-cyan-300);
+  border: 1px solid hsl(185 90% 52% / 0.3);
+}
+.badge-success {
+  background: hsl(145 65% 48% / 0.15);
+  color: var(--color-success);
+  border: 1px solid hsl(145 65% 48% / 0.3);
+}
+
+/* Progress bar */
+.progress-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--color-surface-700);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-purple-500), var(--color-cyan-500));
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(265 90% 58% / 0); }
+  50% { box-shadow: 0 0 20px 4px hsl(265 90% 58% / 0.3); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in { animation: fadeIn 0.4s ease forwards; }
+
+/* Skeleton loader */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-800) 25%,
+    var(--color-surface-700) 50%,
+    var(--color-surface-800) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
+}
+
+/* ============================================================
+   Button Component
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--color-purple-500); outline-offset: 2px; }
+
+/* Sizes */
+.btn-sm  { padding: 0.375rem 0.875rem; font-size: 0.8125rem; }
+.btn-md  { padding: 0.625rem 1.25rem;  font-size: 0.9375rem; }
+.btn-lg  { padding: 0.875rem 1.75rem;  font-size: 1.0625rem; }
+.btn-full { width: 100%; }
+
+/* Primary */
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-purple-500), var(--color-purple-600));
+  color: white;
+  box-shadow: 0 2px 12px hsl(265 90% 58% / 0.3);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-purple-400), var(--color-purple-500));
+  box-shadow: 0 4px 20px hsl(265 90% 58% / 0.5);
+  transform: translateY(-1px);
+}
+
+/* Secondary */
+.btn-secondary {
+  background: transparent;
+  color: var(--color-purple-400);
+  border-color: var(--color-purple-700);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: hsl(265 90% 58% / 0.1);
+  border-color: var(--color-purple-500);
+}
+
+/* Ghost */
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: transparent;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-surface-800);
+  color: var(--color-text-primary);
+}
+
+/* Danger */
+.btn-danger {
+  background: hsl(0 80% 60% / 0.15);
+  color: var(--color-error);
+  border-color: hsl(0 80% 60% / 0.3);
+}
+.btn-danger:hover:not(:disabled) {
+  background: hsl(0 80% 60% / 0.25);
+}
+
+/* Loading spinner */
+.btn-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   Additional Badge Variants
+   ============================================================ */
+.badge-warning {
+  background: hsl(38 95% 55% / 0.15);
+  color: var(--color-warning);
+  border: 1px solid hsl(38 95% 55% / 0.3);
+}
+.badge-error {
+  background: hsl(0 80% 60% / 0.15);
+  color: var(--color-error);
+  border: 1px solid hsl(0 80% 60% / 0.3);
+}
+.badge-muted {
+  background: var(--color-surface-700);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-surface-600);
+}
+
+/* ============================================================
+   Navbar
+   ============================================================ */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: hsl(240 12% 9% / 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid hsl(240 8% 18% / 0.6);
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: 64px;
+}
+.navbar-logo { text-decoration: none; }
+.navbar-logo-text {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  list-style: none;
+  margin-left: 1rem;
+  flex: 1;
+}
+.navbar-link {
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 0.2s ease, background 0.2s ease;
+  text-decoration: none;
+}
+.navbar-link:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-800);
+}
+.navbar-link.active { color: var(--color-purple-400); }
+.navbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .navbar-links { display: none; }
+  .navbar-auth .btn-ghost { display: none; }
+}
