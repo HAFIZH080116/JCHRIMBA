@@ -11,6 +11,8 @@ import {
   type TestResult,
 } from "@/lib/exercise-runner";
 
+import { renderMarkdown } from "@/lib/markdown";
+
 interface ExercisePlayerProps {
   exerciseId: string;
   title: string;
@@ -18,17 +20,6 @@ interface ExercisePlayerProps {
   starterCode: string;
   tests: ExerciseTest[];
   multiFile?: boolean;
-}
-
-/** Very simple Markdown-like inline renderer for instructions */
-function renderInstructions(raw: string): string {
-  return raw
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\n/g, "<br/>");
 }
 
 export function ExercisePlayer({
@@ -112,7 +103,7 @@ export function ExercisePlayer({
 
         <div
           className="exercise-task"
-          dangerouslySetInnerHTML={{ __html: renderInstructions(instructions) }}
+          dangerouslySetInnerHTML={{ __html: renderMarkdown(instructions) }}
         />
 
         {tests.length > 0 && (

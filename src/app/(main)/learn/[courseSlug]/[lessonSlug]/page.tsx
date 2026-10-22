@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
+import { renderMarkdown } from "@/lib/markdown";
 import type { Metadata } from "next";
 
 interface Props {
@@ -17,27 +18,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
   if (!lesson) return { title: "Pelajaran Tidak Ditemukan" };
   return { title: lesson.title, description: lesson.objective };
-}
-
-/** Simple markdown-like renderer (server-side, no dangerouslySetInnerHTML risk)
- *  Full markdown parsing will be added in a later stage.
- */
-function renderContent(raw: string): string {
-  return raw
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-    .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-    .replace(/```[\w]*\n([\s\S]*?)```/g, (_: string, code: string) =>
-      `<pre><code>${code.trimEnd()}</code></pre>`
-    )
-    .replace(/\n\n/g, "</p><p>")
-    .replace(/^(?!<[hpu])(.+)$/gm, (line: string) =>
-      line.trim() ? `<p>${line}</p>` : ""
-    );
 }
 
 export default async function LessonPage({ params }: Props) {
@@ -87,7 +67,7 @@ export default async function LessonPage({ params }: Props) {
     },
   });
 
-  const renderedContent = renderContent(lesson.content);
+  const renderedContent = renderMarkdown(lesson.content);
 
   // Check user progress for this lesson AND all lessons in the course
   const session = await auth();
