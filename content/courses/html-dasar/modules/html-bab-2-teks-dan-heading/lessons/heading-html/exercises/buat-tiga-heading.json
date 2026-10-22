@@ -1,0 +1,42 @@
+{
+  "slug": "buat-tiga-heading",
+  "title": "Hierarki Heading",
+  "instructions": "Buat hierarki heading yang benar:\n\n1. Satu `<h1>` sebagai judul utama\n2. Dua `<h2>` sebagai sub-judul\n3. Satu `<h3>` sebagai sub-sub-judul",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Heading</title></head>\n  <body>\n    <!-- Buat hierarki heading di sini -->\n  </body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [],
+  "solution": null,
+  "tests": [
+    {
+      "slug": "h1-count",
+      "description": "Tepat satu elemen `<h1>`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "count": 1,
+        "selector": "h1"
+      },
+      "order": 1
+    },
+    {
+      "slug": "h2-count",
+      "description": "Tepat dua elemen `<h2>`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "count": 2,
+        "selector": "h2"
+      },
+      "order": 2
+    },
+    {
+      "slug": "h3-exists",
+      "description": "Ada minimal satu `<h3>`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "h3"
+      },
+      "order": 3
+    }
+  ]
+}

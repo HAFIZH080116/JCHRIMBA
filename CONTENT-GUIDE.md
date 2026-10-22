@@ -1,8 +1,20 @@
-﻿# CONTENT-GUIDE.md — Panduan Pembuatan Konten JCHRIMBA
+# CONTENT-GUIDE.md — Panduan Pembuatan Konten JCHRIMBA
 
 > Dokumen ini untuk **Orang 2 (Assistant Developer)** yang membuat dan merawat materi pelajaran.
 > Ikuti format ini agar konten dapat dibaca oleh sistem secara otomatis.
 > Jika ada pertanyaan tentang format, hubungi Orang 1 sebelum membuat konten dalam jumlah besar.
+
+---
+
+> ## ✅ STATUS PANDUAN — AKTIF
+>
+> Pipeline konten berbasis file telah diimplementasikan (keputusan D-02).
+>
+> **Kondisi saat ini:**
+> - Folder `content/courses/` sudah tersedia di repository.
+> - `prisma/seed.ts` secara dinamis membaca dan meng-upsert file JSON dari folder `content/courses/`.
+> - Orang 2 dapat menambahkan atau memperbarui file materi di dalam folder `content/` lewat PR.
+> - Jalankan `npm run db:seed` untuk menyinkronkan perubahan konten ke database lokal.
 
 ---
 

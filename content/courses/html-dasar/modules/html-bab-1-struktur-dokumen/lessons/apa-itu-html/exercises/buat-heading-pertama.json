@@ -1,0 +1,33 @@
+{
+  "slug": "buat-heading-pertama",
+  "title": "Buat Heading Pertama",
+  "instructions": "Buat sebuah heading level 1 (`<h1>`) dengan teks **\"Halo, Dunia!\"** di dalam `<body>`.\n\nPastikan:\n- Ada tag `<h1>` di dalam `<body>`\n- Teks di dalam `<h1>` adalah `Halo, Dunia!` (persis, termasuk tanda baca)",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan</title>\n  </head>\n  <body>\n    <!-- Tulis kode kamu di sini -->\n    \n  </body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [],
+  "solution": null,
+  "tests": [
+    {
+      "slug": "h1-exists",
+      "description": "Ada elemen `<h1>` di dalam dokumen",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "h1"
+      },
+      "order": 1
+    },
+    {
+      "slug": "h1-text",
+      "description": "Teks di dalam `<h1>` adalah \"Halo, Dunia!\"",
+      "checkType": "ELEMENT_TEXT",
+      "checkConfig": {
+        "text": "Halo, Dunia!",
+        "exact": true,
+        "selector": "h1"
+      },
+      "order": 2
+    }
+  ]
+}

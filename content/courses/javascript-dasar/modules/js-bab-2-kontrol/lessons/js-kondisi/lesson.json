@@ -1,0 +1,12 @@
+{
+  "slug": "js-kondisi",
+  "title": "Kondisi (if/else)",
+  "objective": "Menggunakan if, else if, dan else untuk membuat percabangan logika.",
+  "content": "Kondisi memungkinkan program mengambil keputusan berdasarkan nilai yang ada.\n\n## Sintaks if/else\n\n```javascript\nconst nilai = 75;\n\nif (nilai >= 80) {\n  console.log(\"Lulus dengan baik\");\n} else if (nilai >= 60) {\n  console.log(\"Lulus\");\n} else {\n  console.log(\"Perlu remedial\");\n}\n```\n\n## Operator Perbandingan\n\n| Operator | Arti |\n|----------|------|\n| `===` | Sama (nilai DAN tipe) |\n| `!==` | Tidak sama |\n| `>` | Lebih besar |\n| `<` | Lebih kecil |\n| `>=` | Lebih besar atau sama |\n\n> Gunakan `===` (tiga sama dengan), bukan `==` (dua sama dengan).\n\n## Ternary Operator\n\nUntuk kondisi sederhana satu baris:\n\n```javascript\nconst status = umur >= 18 ? \"dewasa\" : \"belum dewasa\";\n```",
+  "codeExample": "const jam = new Date().getHours();\nlet salam;\n\nif (jam < 12) {\n  salam = \"Selamat Pagi\";\n} else if (jam < 15) {\n  salam = \"Selamat Siang\";\n} else if (jam < 19) {\n  salam = \"Selamat Sore\";\n} else {\n  salam = \"Selamat Malam\";\n}\n\nconsole.log(salam + \"!\");",
+  "starterCode": "// Buat variabel 'suhu' (angka dalam Celcius)\n// Jika suhu > 30: tampilkan \"Panas!\"\n// Jika suhu antara 20-30: tampilkan \"Nyaman\"\n// Jika suhu < 20: tampilkan \"Dingin!\"",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": []
+}

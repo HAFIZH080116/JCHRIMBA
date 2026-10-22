@@ -1,0 +1,12 @@
+{
+  "slug": "js-dom-dasar",
+  "title": "Manipulasi DOM Dasar",
+  "objective": "Menggunakan document.querySelector untuk memilih elemen dan mengubah teksnya.",
+  "content": "DOM (Document Object Model) adalah representasi HTML sebagai objek JavaScript. Dengan DOM kita bisa mengubah halaman secara dinamis.\n\n## Memilih Elemen\n\n```javascript\n// Pilih satu elemen (CSS selector)\nconst judul = document.querySelector(\"h1\");\nconst tombol = document.querySelector(\"#tombol-kirim\");\nconst pertama = document.querySelector(\".kartu\");\n```\n\n## Mengubah Konten\n\n```javascript\njudul.textContent = \"Judul Baru!\";  // Ubah teks (aman)\njudul.innerHTML = \"<em>Miring</em>\"; // Ubah HTML (hati-hati)\n```\n\n## Mengubah Gaya\n\n```javascript\njudul.style.color = \"purple\";\njudul.style.fontSize = \"2rem\";\n```\n\n## Event Listener\n\n```javascript\nconst tombol = document.querySelector(\"#tombol\");\n\ntombol.addEventListener(\"click\", function() {\n  alert(\"Tombol diklik!\");\n});\n```",
+  "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n<head><meta charset=\"UTF-8\" /><title>DOM</title></head>\n<body>\n  <h1 id=\"judul\">Halo!</h1>\n  <button id=\"tombol\">Ubah Judul</button>\n\n  <script>\n    const judul = document.querySelector(\"#judul\");\n    const tombol = document.querySelector(\"#tombol\");\n    let hitungan = 0;\n\n    tombol.addEventListener(\"click\", function() {\n      hitungan++;\n      judul.textContent = `Diklik ${hitungan} kali!`;\n      judul.style.color = hitungan % 2 === 0 ? \"black\" : \"purple\";\n    });\n  </script>\n</body>\n</html>",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head><meta charset=\"UTF-8\" /><title>DOM Latihan</title></head>\n<body>\n  <p id=\"pesan\">Teks awal</p>\n  <button id=\"ubah\">Ubah Teks</button>\n\n  <script>\n    // Pilih elemen #pesan dan #ubah\n    // Saat tombol diklik, ubah textContent #pesan menjadi \"Berhasil diubah!\"\n  </script>\n</body>\n</html>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": []
+}

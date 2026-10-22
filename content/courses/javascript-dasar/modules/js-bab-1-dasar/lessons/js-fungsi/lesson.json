@@ -1,0 +1,12 @@
+{
+  "slug": "js-fungsi",
+  "title": "Fungsi (Function)",
+  "objective": "Membuat dan memanggil fungsi, memahami parameter dan return value.",
+  "content": "Fungsi adalah blok kode yang bisa dipanggil berulang kali.\n\n## Deklarasi Fungsi\n\n```javascript\nfunction sapa(nama) {\n  return `Halo, ${nama}!`;\n}\n\nconst hasil = sapa(\"Budi\");\nconsole.log(hasil); // Halo, Budi!\n```\n\n## Arrow Function (Modern)\n\n```javascript\nconst sapa = (nama) => `Halo, ${nama}!`;\nconst tambah = (a, b) => a + b;\n```\n\n## Parameter dan Default Value\n\n```javascript\nfunction perkenalan(nama, kota = \"Jakarta\") {\n  return `Saya ${nama} dari ${kota}`;\n}\n\nconsole.log(perkenalan(\"Ani\"));           // Saya Ani dari Jakarta\nconsole.log(perkenalan(\"Budi\", \"Medan\")); // Saya Budi dari Medan\n```",
+  "codeExample": "function hitungLuas(panjang, lebar) {\n  return panjang * lebar;\n}\n\nconst luasPersegi = hitungLuas(5, 3);\nconsole.log(`Luas: ${luasPersegi} cm²`); // Luas: 15 cm²\n\n// Arrow function\nconst kuadrat = (n) => n * n;\nconsole.log(kuadrat(7)); // 49",
+  "starterCode": "// Buat fungsi bernama 'salam' yang menerima parameter 'nama'\n// dan mengembalikan string \"Halo, [nama]! Semangat belajar.\"\n\n// Lalu panggil fungsi tersebut dan tampilkan hasilnya dengan console.log()",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": []
+}

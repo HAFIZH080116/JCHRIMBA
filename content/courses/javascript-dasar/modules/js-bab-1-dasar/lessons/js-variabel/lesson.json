@@ -1,0 +1,12 @@
+{
+  "slug": "js-variabel",
+  "title": "Variabel dan Tipe Data",
+  "objective": "Mendeklarasikan variabel dengan const/let dan memahami tipe data string, number, dan boolean.",
+  "content": "Variabel adalah wadah untuk menyimpan data.\n\n## const vs let\n\n```javascript\nconst nama = \"Budi\";      // Tidak bisa diubah\nlet umur = 20;            // Bisa diubah\numur = 21;                // ✓ Valid\n```\n\n> **Aturan:** Gunakan `const` sebagai default. Gunakan `let` hanya jika nilai perlu diubah. Hindari `var`.\n\n## Tipe Data Dasar\n\n```javascript\nconst teks = \"Halo\";          // String\nconst angka = 42;             // Number\nconst hargaDesimal = 9.99;    // Number (desimal)\nconst aktif = true;           // Boolean\nconst belumAda = null;        // Null (sengaja kosong)\nlet belumDiisi;               // Undefined (belum diisi)\n```\n\n## Template Literal\n\nCara mudah menggabungkan variabel dengan teks:\n\n```javascript\nconst nama = \"Ani\";\nconst sapa = `Halo, ${nama}! Selamat datang.`;\nconsole.log(sapa); // Halo, Ani! Selamat datang.\n```",
+  "codeExample": "// Coba jalankan kode ini dan lihat di console browser\nconst nama = \"JCHRIMBA\";\nconst versi = 1;\nconst aktif = true;\n\nconsole.log(`Platform: ${nama}`);\nconsole.log(`Versi: ${versi}`);\nconsole.log(`Aktif: ${aktif}`);\nconsole.log(typeof nama);   // \"string\"\nconsole.log(typeof versi);  // \"number\"",
+  "starterCode": "// Deklarasikan variabel berikut:\n// - nama: string (nama kamu)\n// - tahun: number (tahun lahir)\n// - sudahBelajarJS: boolean\n\n// Lalu tampilkan semuanya dengan console.log()",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": []
+}

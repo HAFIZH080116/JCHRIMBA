@@ -1,0 +1,12 @@
+{
+  "slug": "css-flexbox-dasar",
+  "title": "Flexbox — Layout Fleksibel",
+  "objective": "Menggunakan Flexbox untuk membuat layout baris dan kolom secara fleksibel.",
+  "content": "**Flexbox** adalah sistem layout CSS yang membuat penempatan elemen menjadi jauh lebih mudah.\n\n## Mengaktifkan Flexbox\n\n```css\n.container {\n  display: flex;\n}\n```\n\nElemen di dalam `.container` disebut **flex items**.\n\n## Properti Utama pada Container\n\n```css\n.container {\n  display: flex;\n  flex-direction: row;      /* row (default) | column */\n  justify-content: center;  /* posisi di sumbu utama */\n  align-items: center;      /* posisi di sumbu silang */\n  gap: 16px;                /* jarak antar item */\n}\n```\n\n## justify-content\n\n| Nilai | Efek |\n|-------|------|\n| `flex-start` | Kiri (default) |\n| `center` | Tengah |\n| `flex-end` | Kanan |\n| `space-between` | Jarak merata, tanpa sisi |\n| `space-around` | Jarak merata, dengan sisi |",
+  "codeExample": "<style>\n  .nav {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    padding: 12px 24px;\n    background: #1a1a2e;\n    color: white;\n  }\n  .nav-links { display: flex; gap: 24px; list-style: none; }\n  .nav-links a { color: white; text-decoration: none; }\n</style>\n<nav class=\"nav\">\n  <strong>LOGO</strong>\n  <ul class=\"nav-links\">\n    <li><a href=\"#\">Beranda</a></li>\n    <li><a href=\"#\">Kursus</a></li>\n  </ul>\n</nav>",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" /><title>Flexbox</title>\n  <style>\n    * { box-sizing: border-box; }\n    /* Buat .container flex dengan 3 kotak sejajar di tengah */\n    .container { }\n    .kotak { width: 100px; height: 100px; background: #6c3fc8; }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <div class=\"kotak\"></div>\n    <div class=\"kotak\"></div>\n    <div class=\"kotak\"></div>\n  </div>\n</body>\n</html>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": []
+}

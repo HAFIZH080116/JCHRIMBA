@@ -1,0 +1,40 @@
+{
+  "slug": "lengkapi-struktur-html",
+  "title": "Lengkapi Struktur HTML",
+  "instructions": "Lengkapi struktur HTML berikut:\n\n1. Tambahkan `<title>` dengan teks **\"Halaman Pertamaku\"**\n2. Tambahkan `<h1>` di dalam body dengan teks apapun\n3. Tambahkan `<p>` di dalam body dengan teks apapun",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <!-- Tambahkan title di sini -->\n  </head>\n  <body>\n    <!-- Tambahkan h1 dan p di sini -->\n  </body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [],
+  "solution": null,
+  "tests": [
+    {
+      "slug": "title-exists",
+      "description": "Ada elemen `<title>` di dalam `<head>`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "title"
+      },
+      "order": 1
+    },
+    {
+      "slug": "h1-exists",
+      "description": "Ada elemen `<h1>` di dalam `<body>`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "body h1"
+      },
+      "order": 2
+    },
+    {
+      "slug": "p-exists",
+      "description": "Ada elemen `<p>` di dalam `<body>`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "body p"
+      },
+      "order": 3
+    }
+  ]
+}

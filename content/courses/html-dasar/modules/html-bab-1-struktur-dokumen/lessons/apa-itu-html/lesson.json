@@ -1,0 +1,12 @@
+{
+  "slug": "apa-itu-html",
+  "title": "Apa Itu HTML?",
+  "objective": "Memahami apa itu HTML, peran file .html, dan struktur dokumen HTML paling dasar.",
+  "content": "HTML adalah singkatan dari **HyperText Markup Language**. HTML adalah bahasa yang digunakan untuk membuat struktur halaman web — seperti kerangka bangunan.\n\nSetiap halaman web yang kamu buka di browser pasti memiliki HTML di baliknya.\n\n## Apa Itu Tag?\n\nHTML bekerja dengan menggunakan **tag**. Tag adalah tanda yang ditulis di dalam tanda `<` dan `>`. Contoh:\n\n```html\n<h1>Ini adalah judul</h1>\n```\n\nTag biasanya memiliki **pembuka** (`<h1>`) dan **penutup** (`</h1>`). Konten ditulis di antara keduanya.\n\n## Struktur Dasar Dokumen HTML\n\n```html\n<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Judul Halaman</title>\n  </head>\n  <body>\n    <!-- Konten halaman ada di sini -->\n  </body>\n</html>\n```\n\n- `<!DOCTYPE html>`: memberi tahu browser bahwa ini HTML5\n- `<head>`: berisi metadata (tidak tampil di halaman)\n- `<body>`: berisi konten yang tampil di halaman",
+  "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Halaman Pertama</title>\n  </head>\n  <body>\n    <h1>Halo, Dunia!</h1>\n    <p>Ini adalah halaman HTML pertamaku.</p>\n  </body>\n</html>",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan</title>\n  </head>\n  <body>\n    <!-- Tulis kode HTML kamu di sini -->\n  </body>\n</html>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": []
+}

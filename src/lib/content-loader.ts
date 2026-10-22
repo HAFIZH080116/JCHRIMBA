@@ -1,0 +1,206 @@
+import * as fs from "fs";
+import * as path from "path";
+
+export interface ExerciseTestContent {
+  slug: string;
+  description: string;
+  checkType:
+    | "ELEMENT_EXISTS"
+    | "ELEMENT_TEXT"
+    | "ATTRIBUTE_VALUE"
+    | "ELEMENT_COUNT"
+    | "CSS_PROPERTY"
+    | "AST_VARIABLE_DECLARED"
+    | "AST_FUNCTION_DECLARED";
+  checkConfig: Record<string, unknown>;
+  order: number;
+}
+
+export interface ExerciseContent {
+  slug: string;
+  title: string;
+  instructions: string;
+  starterCode?: string | null;
+  type?: "HTML" | "CSS" | "JS" | "MULTI";
+  maxCodeBytes?: number;
+  order: number;
+  hints?: string[];
+  solution?: string | null;
+  tests: ExerciseTestContent[];
+}
+
+export interface LessonContent {
+  slug: string;
+  title: string;
+  objective: string;
+  content: string;
+  codeExample?: string | null;
+  starterCode?: string | null;
+  youtubeId?: string | null;
+  version?: string;
+  order: number;
+  references?: Array<{ title: string; url: string }>;
+  exercises: ExerciseContent[];
+}
+
+export interface ModuleContent {
+  slug: string;
+  title: string;
+  description?: string | null;
+  order: number;
+  lessons: LessonContent[];
+}
+
+export interface CourseContent {
+  slug: string;
+  title: string;
+  description: string;
+  thumbnail?: string | null;
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  order: number;
+  modules: ModuleContent[];
+}
+
+/**
+ * Load all courses, modules, lessons, and exercises from the filesystem content directory.
+ * @param contentBaseDir Optional custom path to content directory (defaults to <cwd>/content/courses)
+ */
+export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
+  const coursesDir =
+    contentBaseDir || path.resolve(process.cwd(), "content", "courses");
+
+  if (!fs.existsSync(coursesDir)) {
+    return [];
+  }
+
+  const courseFolders = fs
+    .readdirSync(coursesDir, { withFileTypes: true })
+    .filter((dirent) => dirent.isDirectory())
+    .map((dirent) => dirent.name);
+
+  const courses: CourseContent[] = [];
+
+  for (const courseSlug of courseFolders) {
+    const courseDirPath = path.join(coursesDir, courseSlug);
+    const courseJsonPath = path.join(courseDirPath, "course.json");
+
+    if (!fs.existsSync(courseJsonPath)) {
+      continue;
+    }
+
+    const courseRaw = JSON.parse(fs.readFileSync(courseJsonPath, "utf-8"));
+    const modules: ModuleContent[] = [];
+
+    const modulesDirPath = path.join(courseDirPath, "modules");
+    if (fs.existsSync(modulesDirPath)) {
+      const moduleFolders = fs
+        .readdirSync(modulesDirPath, { withFileTypes: true })
+        .filter((dirent) => dirent.isDirectory())
+        .map((dirent) => dirent.name);
+
+      for (const modSlug of moduleFolders) {
+        const modDirPath = path.join(modulesDirPath, modSlug);
+        const modJsonPath = path.join(modDirPath, "module.json");
+
+        if (!fs.existsSync(modJsonPath)) {
+          continue;
+        }
+
+        const modRaw = JSON.parse(fs.readFileSync(modJsonPath, "utf-8"));
+        const lessons: LessonContent[] = [];
+
+        const lessonsDirPath = path.join(modDirPath, "lessons");
+        if (fs.existsSync(lessonsDirPath)) {
+          const lessonFolders = fs
+            .readdirSync(lessonsDirPath, { withFileTypes: true })
+            .filter((dirent) => dirent.isDirectory())
+            .map((dirent) => dirent.name);
+
+          for (const lSlug of lessonFolders) {
+            const lDirPath = path.join(lessonsDirPath, lSlug);
+            const lJsonPath = path.join(lDirPath, "lesson.json");
+
+            if (!fs.existsSync(lJsonPath)) {
+              continue;
+            }
+
+            const lRaw = JSON.parse(fs.readFileSync(lJsonPath, "utf-8"));
+            const exercises: ExerciseContent[] = [];
+
+            const exercisesDirPath = path.join(lDirPath, "exercises");
+            if (fs.existsSync(exercisesDirPath)) {
+              const exerciseFiles = fs
+                .readdirSync(exercisesDirPath, { withFileTypes: true })
+                .filter(
+                  (dirent) => dirent.isFile() && dirent.name.endsWith(".json")
+                )
+                .map((dirent) => dirent.name);
+
+              for (const exFile of exerciseFiles) {
+                const exJsonPath = path.join(exercisesDirPath, exFile);
+                const exRaw = JSON.parse(fs.readFileSync(exJsonPath, "utf-8"));
+
+                exercises.push({
+                  slug: exRaw.slug,
+                  title: exRaw.title,
+                  instructions: exRaw.instructions,
+                  starterCode: exRaw.starterCode ?? null,
+                  type: exRaw.type ?? "HTML",
+                  maxCodeBytes: exRaw.maxCodeBytes ?? 10240,
+                  order: exRaw.order ?? 1,
+                  hints: exRaw.hints ?? [],
+                  solution: exRaw.solution ?? null,
+                  tests: (exRaw.tests ?? []).map((t: ExerciseTestContent) => ({
+                    slug: t.slug,
+                    description: t.description,
+                    checkType: t.checkType,
+                    checkConfig: t.checkConfig,
+                    order: t.order ?? 1,
+                  })),
+                });
+              }
+              exercises.sort((a, b) => a.order - b.order);
+            }
+
+            lessons.push({
+              slug: lRaw.slug,
+              title: lRaw.title,
+              objective: lRaw.objective,
+              content: lRaw.content,
+              codeExample: lRaw.codeExample ?? null,
+              starterCode: lRaw.starterCode ?? null,
+              youtubeId: lRaw.youtubeId ?? null,
+              version: lRaw.version ?? "1.0.0",
+              order: lRaw.order ?? 1,
+              references: lRaw.references ?? [],
+              exercises,
+            });
+          }
+          lessons.sort((a, b) => a.order - b.order);
+        }
+
+        modules.push({
+          slug: modRaw.slug,
+          title: modRaw.title,
+          description: modRaw.description ?? null,
+          order: modRaw.order ?? 1,
+          lessons,
+        });
+      }
+      modules.sort((a, b) => a.order - b.order);
+    }
+
+    courses.push({
+      slug: courseRaw.slug,
+      title: courseRaw.title,
+      description: courseRaw.description,
+      thumbnail: courseRaw.thumbnail ?? null,
+      level: courseRaw.level ?? "BEGINNER",
+      order: courseRaw.order ?? 1,
+      modules,
+    });
+  }
+
+  courses.sort((a, b) => a.order - b.order);
+  return courses;
+}

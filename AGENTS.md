@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Aturan Proyek JCHRIMBA
+# AGENTS.md — Aturan Proyek JCHRIMBA
 
 > **Untuk semua AI agent, otomatisasi, dan kontributor manusia.**  
 > Baca dokumen ini sebelum menyentuh kode apa pun.
@@ -40,16 +40,23 @@
 
 ## 3. TAHAPAN PROYEK
 
-1. Perencanaan dan dokumentasi [AKTIF]
-2. Inisialisasi aplikasi dan desain dasar
-3. Landing page, katalog kursus, halaman pelajaran
-4. Editor dan preview terisolasi
-5. Database dan seed konten
-6. Autentikasi dan otorisasi
-7. Latihan dan penilaian
-8. Progres dan dashboard
-9. Security review dan testing menyeluruh
-10. Deployment dan dokumentasi operasional
+Status per 2026-10-21:
+
+| # | Tahap | Status |
+|---|---|---|
+| 1 | Perencanaan dan dokumentasi | **SELESAI** |
+| 2 | Inisialisasi aplikasi dan desain dasar | **SELESAI** |
+| 3 | Landing page, katalog kursus, halaman pelajaran | **SELESAI** |
+| 4 | Editor dan preview terisolasi | **SEBAGIAN** — panel console, heartbeat, CSP preview belum ada |
+| 5 | Database dan seed konten | **SELESAI** — seed berbasis file `content/` & Prisma upsert dinamis |
+| 6 | Autentikasi dan otorisasi | **SEBAGIAN** — rate limiting belum ada |
+| 7 | Latihan dan penilaian | **BELUM SESUAI** — penilaian masih di client (SEC-07, SEC-08) |
+| 8 | Progres dan dashboard | **SEBAGIAN** — riwayat submission belum ada |
+| 9 | Security review dan testing menyeluruh | **AKTIF / BELUM** — 0 test file, `npm run lint` & `npm run test` rusak |
+| 10 | Deployment dan dokumentasi operasional | BELUM |
+
+> **Jangan lompat ke tahap berikutnya** sebelum fondasi sebelumnya lulus diuji.
+> Lihat `PROJECT_PLAN.md` bagian "Status Implementasi" untuk rincian.
 
 ---
 
@@ -88,11 +95,12 @@ Satu fitur dianggap selesai bila:
 
 ## 7. REFERENSI DOKUMEN
 
-- PROJECT_PLAN.md: Tujuan, ruang lingkup MVP, tahapan, risiko
+- PROJECT_PLAN.md: Tujuan, ruang lingkup MVP, tahapan, risiko, status implementasi
+- DECISIONS.md: Keputusan teknis terkonfirmasi + keputusan yang menunggu approval Orang 1
 - DATABASE-DESIGN.md: Model data, relasi, indeks
 - API-CONTRACT.md: Endpoint, request/response, otorisasi
 - SECURITY.md: Threat model, checklist OWASP, risiko tersisa
-- TESTING.md: Strategi dan daftar pengujian
+- TESTING.md: Strategi dan status pengujian
 - CONTENT-GUIDE.md: Format konten pelajaran untuk Orang 2
 - README.md: Cara setup, develop, dan kontribusi
 - .env.example: Nama variabel environment (tanpa nilai)
