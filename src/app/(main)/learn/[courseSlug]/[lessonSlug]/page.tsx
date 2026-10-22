@@ -74,7 +74,7 @@ export default async function LessonPage({ params }: Props) {
   const nextLesson =
     currentIdx < lessons.length - 1 ? lessons[currentIdx + 1] : null;
 
-  // Fetch all modules for sidebar
+  // Fetch all modules for sidebar (include lesson id for progress check)
   const allModules = await db.module.findMany({
     where: { courseId: mod.courseId },
     orderBy: { order: "asc" },
@@ -82,22 +82,28 @@ export default async function LessonPage({ params }: Props) {
       lessons: {
         where: { published: true },
         orderBy: { order: "asc" },
-        select: { slug: true, title: true },
+        select: { id: true, slug: true, title: true },
       },
     },
   });
 
   const renderedContent = renderContent(lesson.content);
 
-  // Check user's progress (non-blocking for guests)
+  // Check user progress for this lesson AND all lessons in the course
   const session = await auth();
   let isLessonCompleted = false;
+  const completedLessonIds = new Set<string>();
   if (session?.user?.id) {
-    const progress = await db.lessonProgress.findUnique({
-      where: { userId_lessonId: { userId: session.user.id, lessonId: lesson.id } },
-      select: { completed: true },
+    const allProgress = await db.lessonProgress.findMany({
+      where: {
+        userId: session.user.id,
+        completed: true,
+        lesson: { module: { courseId: mod.courseId } },
+      },
+      select: { lessonId: true },
     });
-    isLessonCompleted = progress?.completed ?? false;
+    allProgress.forEach((p) => completedLessonIds.add(p.lessonId));
+    isLessonCompleted = completedLessonIds.has(lesson.id);
   }
 
   return (
@@ -120,27 +126,42 @@ export default async function LessonPage({ params }: Props) {
             >
               {m.title}
             </div>
-            {m.lessons.map((l) => (
-              <Link
-                key={l.slug}
-                href={`/learn/${courseSlug}/${l.slug}`}
-                className={`lesson-nav-item${l.slug === lessonSlug ? " active" : ""}`}
-              >
-                <span
-                  style={{
-                    width: "6px",
-                    height: "6px",
-                    borderRadius: "50%",
-                    background:
-                      l.slug === lessonSlug
+            {m.lessons.map((l) => {
+              const isDone = completedLessonIds.has(l.id);
+              const isActive = l.slug === lessonSlug;
+              return (
+                <Link
+                  key={l.slug}
+                  href={`/learn/${courseSlug}/${l.slug}`}
+                  className={`lesson-nav-item${isActive ? " active" : ""}${isDone ? " done" : ""}`}
+                >
+                  <span
+                    style={{
+                      width: "16px",
+                      height: "16px",
+                      borderRadius: "50%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "0.625rem",
+                      flexShrink: 0,
+                      background: isDone
+                        ? "var(--color-success)"
+                        : isActive
                         ? "var(--color-purple-500)"
                         : "var(--color-surface-600)",
-                    flexShrink: 0,
-                  }}
-                />
-                {l.title}
-              </Link>
-            ))}
+                      color: "white",
+                      fontWeight: 700,
+                      transition: "background 0.2s",
+                    }}
+                    aria-label={isDone ? "Selesai" : isActive ? "Sedang dibaca" : ""}
+                  >
+                    {isDone ? "✓" : ""}
+                  </span>
+                  <span style={{ flex: 1 }}>{l.title}</span>
+                </Link>
+              );
+            })}
           </div>
         ))}
       </aside>
