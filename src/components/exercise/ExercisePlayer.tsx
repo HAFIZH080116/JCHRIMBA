@@ -70,7 +70,6 @@ export function ExercisePlayer({
     setTimeout(async () => {
       const testResults = runAllTests(tests, htmlCode, cssCode, jsCode);
       const s = calculateScore(testResults);
-      const passed = testResults.every((r) => r.passed);
       setResults(testResults);
       setScore(s);
       setHasChecked(true);
@@ -84,16 +83,16 @@ export function ExercisePlayer({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               exerciseId,
-              passed,
-              score: s,
-              testsTotal: tests.length,
-              testsPassed: testResults.filter((r) => r.passed).length,
+              codeHtml: htmlCode,
+              codeCss: cssCode,
+              codeJs: jsCode,
             }),
           });
           if (res.ok) {
             const data = await res.json();
             setSubmitMsg(data.message);
             if (data.lessonCompleted) setLessonCompleted(true);
+            if (typeof data.score === "number") setScore(data.score);
           }
         } catch {
           // Silently fail — client-side result still shown

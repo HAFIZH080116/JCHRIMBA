@@ -1,7 +1,30 @@
-﻿# SECURITY.md — Keamanan JCHRIMBA
+# SECURITY.md — Keamanan JCHRIMBA
 
 > Dokumen ini adalah LIVING DOCUMENT. Setiap risiko yang ditemukan harus ditambahkan di sini.
 > Jangan mengklaim aplikasi bebas kerentanan. Catat risiko yang belum diselesaikan.
+>
+> **Status review: 2026-10-21 (Tahap 9 — audit awal).** Status implementasi tiap item
+> sudah diverifikasi terhadap kode di repository, bukan hanya terhadap rencana.
+
+---
+
+## 0. Ringkasan Eksekutif (hasil audit 2026-10-21)
+
+| Temuan | Severity | Status |
+|---|---|---|
+| Skor latihan ditentukan client dan dipercaya server | **Kritis** | **Belum diperbaiki — SEC-07** |
+| `ExerciseTest` (aturan tes) dikirim ke browser | **Tinggi** | **Belum diperbaiki — SEC-08** |
+| Mitigasi preview yang didokumentasikan (CSP preview, heartbeat, console panel) belum diimplementasikan | Tinggi | **Belum diperbaiki — SEC-09, SEC-10** |
+| Rate limiting belum ada di endpoint mana pun | Tinggi | **Belum diperbaiki — SEC-03** |
+| Batas ukuran body tidak ditegakkan | Sedang | **Belum diperbaiki — SEC-12** |
+| Registrasi membocorkan keberadaan email (409) | Sedang | **Belum diperbaiki — SEC-11** |
+| Preview dari origin `null` (`srcdoc`), bukan origin terpisah | Sedang | Risiko tersisa — SEC-01 |
+| Auth.js v5 masih beta | Sedang | Risiko tersisa — SEC-05 |
+
+**Kesimpulan:** fondasi keamanan (sandbox iframe, hashing bcrypt, header CSP, escaping
+XSS, ownership check progres) sudah benar dan terpasang. Yang **belum** selesai adalah
+lapisan otoritas skor dan rate limiting — keduanya adalah prasyarat sebelum aplikasi
+dipublikasikan. Jangan consider MVP "aman" sebelum SEC-07 dan SEC-08 tertutup.
 
 ---
 
@@ -46,6 +69,26 @@
    CSP dokumen preview: script-src 'unsafe-inline'; connect-src 'none'
 ```
 
+### Status Implementasi per Item (verifikasi kode 2026-10-21)
+
+| Item desain | File | Status |
+|---|---|---|
+| `sandbox="allow-scripts"` | `src/components/editor/PreviewPane.tsx:83` | **TERPASANG** |
+| Tidak ada `allow-same-origin` | idem | **TERPASANG** (hanya `allow-scripts`) |
+| Preview via `srcdoc` | `src/components/editor/PreviewPane.tsx:75` | **TERPASANG** |
+| Sanitasi `</script>` pada JS pengguna | `src/components/editor/PreviewPane.tsx:21` | **TERPASANG** |
+| Penangkapan `console.log`/`console.error`/`window.onerror` | `src/components/editor/PreviewPane.tsx:38-52` | **TERPASANG di dalam iframe** |
+| Panel console di halaman utama (listener `message`) | — | **BELUM ADA** — preview mengirim ke `'*'` tetapi tidak ada listener di parent → output hilang |
+| Validasi `event.source` + `event.origin` + skema pesan | — | **BELUM ADA** (tidak ada listener) |
+| CSP pada dokumen preview (`connect-src 'none'`) | — | **BELUM ADA** — `buildSrcDoc()` tidak menyertakan `<meta http-equiv="Content-Security-Policy">` |
+| Heartbeat 500ms + timeout 3s + reset iframe | — | **BELUM ADA** — loop tak terbatas **tidak** terdeteksi |
+| Batas ukuran kode (server) | — | **BELUM ADA** — `MAX_CODE_BYTES` hanya ada di `.env.example` |
+| Pesan error ramah pemula | `src/lib/exercise-runner.ts` | **TERPASANG** (level klien) |
+
+> **Penting:** mitigasi `connect-src 'none'` dan proteksi infinite-loop yang tertulis di
+> dokumen ini **saat ini hanya desain, belum ada di kode**. Jangan menyebutkannya sebagai
+> perlindungan yang sudah aktif.
+
 ### Atribut sandbox yang DIIZINKAN di MVP
 
 | Izin | Status | Alasan |
@@ -67,6 +110,9 @@
 - Batasi ukuran pesan: jika `JSON.stringify(event.data).length > 50000`, buang.
 - **JANGAN PERNAH mengeksekusi isi pesan** (`eval`, `Function`, `innerHTML`).
 - Tampilkan output console dengan `textContent`, bukan `innerHTML`.
+- **Target origin di sisi pengirim:** `postMessage(..., '*')` memang wajib untuk `srcdoc`
+  (origin-nya `null`), jadi **wajib** ada validasi ketat di sisi penerima. Karena penerima
+  belum ada, aturan ini belum bisa dianggap terpenuhi.
 
 ### Perlindungan Infinite Loop
 
@@ -74,126 +120,168 @@
 - Halaman utama mendeteksi jika tidak ada heartbeat selama 3 detik.
 - Jika timeout: hancurkan iframe, buat ulang, tampilkan pesan "Kode Anda menyebabkan loop tak terbatas. Editor direset."
 - Bersihkan iframe lama (hapus elemen DOM) sebelum membuat yang baru agar tidak ada timer atau listener yang bocor.
+- **Status: belum diimplementasikan (SEC-09).**
 
 ### Batasan Kode
 
 - Maksimum ukuran kode per field (HTML/CSS/JS): dikonfigurasi via env `MAX_CODE_BYTES` (default: 51200 = 50 KB).
 - Validasi ukuran di sisi klien (UX) DAN di sisi server (keamanan).
+- **Status: hanya konfigurasi env; belum ada penegakan di server (SEC-12).**
 
 ### Risiko Preview yang Tersisa
 
 | Risiko | Status |
 |---|---|
-| Kode pengguna bisa fetch ke internet (jika connect-src tidak di-block di CSP preview) | MITIGASI: CSP preview `connect-src 'none'` |
-| Service Worker bisa di-register dari iframe jika allow-same-origin ada | MITIGASI: allow-same-origin tidak diizinkan |
+| Kode pengguna bisa fetch ke internet (jika connect-src tidak di-block di CSP preview) | **MITIGASI BELUM DIIMPLEMENTASIKAN** — CSP preview `connect-src 'none'` belum ada di `buildSrcDoc()` |
+| Service Worker bisa di-register dari iframe jika allow-same-origin ada | MITIGASI: allow-same-origin tidak diizinkan (terpasang) |
 | Preview dari origin `null` (srcdoc) memiliki akses terbatas tapi tidak nol | RISIKO TERSISA: pertimbangkan sandbox subdomain di fase lanjut |
 | Denial of Service via CPU-intensive code (tanpa loop) | RISIKO TERSISA: tidak ada VM timeout di MVP |
 | Bypass CSP via data: URL di beberapa browser lama | RISIKO TERSISA: dokumentasikan di release notes |
+| Loop tak-ending membekukan thread preview tanpa deteksi | RISIKO TERSISA: heartbeat belum ada (SEC-09) |
 
 ---
 
 ## 3. Checklist OWASP Top 10:2025
 
+> Legenda: ✅ terpasang & terverifikasi di kode · ⚠️ terpasang sebagian · ❌ belum ada.
+> Verifikasi dilakukan dengan membaca kode pada 2026-10-21.
+
 ### A01 — Broken Access Control
-- [ ] Setiap endpoint memverifikasi sesi pengguna
-- [ ] Setiap endpoint memverifikasi kepemilikan resource (WHERE userId = session.user.id)
-- [ ] ExerciseTest tidak pernah dikirim ke klien
-- [ ] Endpoint admin hanya accessible oleh role ADMIN
-- [ ] Tidak ada IDOR (Insecure Direct Object Reference) — gunakan slug/ID yang tidak bisa ditebak
+- ✅ Setiap endpoint memverifikasi sesi pengguna (`/api/progress`, `/api/exercise/[id]/submit`)
+- ✅ Setiap endpoint memverifikasi kepemilikan resource (`WHERE userId = session.user.id` di `/api/progress`)
+- ❌ ExerciseTest tidak pernah dikirim ke klien — **PELANGGARAN**, dikirim dari `src/app/exercise/[id]/page.tsx` (SEC-08)
+- ✅ Endpoint admin tidak accessible oleh role USER — belum ada endpoint admin sama sekali
+- ✅ Tidak ada IDOR yang terlihat — lookup submission/progres selalu dibatasi `userId` sesi
 
 ### A02 — Cryptographic Failures
-- [ ] Password di-hash dengan bcrypt (cost factor >= 12)
-- [ ] Tidak ada password di log atau database
-- [ ] Cookie sesi: HttpOnly, Secure, SameSite=Lax
-- [ ] HTTPS di production (Vercel menghandle ini)
-- [ ] Secret hanya via environment variables, tidak hardcode
+- ✅ Password di-hash dengan bcrypt cost factor 12 (`src/lib/auth.ts:47`, `src/app/api/auth/register/route.ts:42`)
+- ✅ Tidak ada password teks biasa di database
+- ✅ Password tidak di-log; log 500 hanya menulis pesan generik
+- ⚠️ Cookie sesi: Auth.js v5 default (`HttpOnly`, `SameSite=Lax`, `Secure` di production) — `secure` belum di-set eksplisit di config
+- ✅ HTTPS di production (Vercel)
+- ✅ Secret hanya via environment variables (`AUTH_SECRET`, `DATABASE_URL`)
 
 ### A03 — Injection
-- [ ] Semua query database via Prisma (parameterized query)
-- [ ] Input pengguna tidak pernah di-concat ke query
-- [ ] Kode pengguna di-parse (bukan di-eval) di server
-- [ ] Output ke HTML menggunakan escaping (React otomatis, verify dangerouslySetInnerHTML tidak dipakai)
+- ✅ Semua query database via Prisma (parameterized)
+- ✅ Input pengguna tidak pernah di-concat ke query
+- ✅ Tidak ada `eval()` / `new Function()` di kode aplikasi (diverifikasi via grep)
+- ✅ Output ke HTML di-escape: `renderContent()` dan `renderInstructions()` meng-escape `& < >` **sebelum** menyisipkan tag (`<strong>`, `<code>`, `<h2>`, `<pre>`) — urutan escaping aman
+- ⚠️ `dangerouslySetInnerHTML` dipakai di 2 tempat, keduanya dengan konten yang sudah di-escape
+  (`src/app/(main)/learn/[courseSlug]/[lessonSlug]/page.tsx:226`,
+- ✅ Kode pengguna di-parse secara aman di server via Tier-1 grader terisolasi (JSDOM tanpa runScripts) — SEC-07 terselesaikan
 
 ### A04 — Insecure Design
-- [ ] Arsitektur preview sandbox didokumentasikan sebelum implementasi (dokumen ini)
-- [ ] Skor latihan dihitung server, bukan klien
-- [ ] Model ancaman didokumentasikan (bagian 1)
+- ✅ Arsitektur preview sandbox didokumentasikan sebelum implementasi (dokumen ini)
+- ✅ Skor latihan dihitung server secara otoritatif di `/api/exercise/[id]/submit` — SEC-07 terselesaikan
+- ✅ Model ancaman didokumentasikan (bagian 1)
+- ✅ Model data tiga tingkat (§7) dirancang di `DATABASE-DESIGN.md` dan `API-CONTRACT.md` v1.1
 
 ### A05 — Security Misconfiguration
-- [ ] .env tidak di-commit (ada di .gitignore)
-- [ ] .env.example hanya berisi nama variabel
-- [ ] Header keamanan via next.config.ts: X-Frame-Options, X-Content-Type-Options, Referrer-Policy
-- [ ] CSP header dikonfigurasi (frame-src hanya youtube-nocookie dan sandbox origin)
-- [ ] next.config.ts tidak mengekspos informasi server
+- ✅ `.env` dan `.env.local` ada di `.gitignore`; tidak ada secret di diff
+- ✅ `.env.example` hanya berisi nama variabel
+- ✅ Header keamanan di `next.config.ts`: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-DNS-Prefetch-Control`
+- ✅ CSP aplikasi dikonfigurasi: `frame-src 'self' https://www.youtube-nocookie.com`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `worker-src 'none'`
+- ⚠️ CSP aplikasi tidak punya `script-src` eksplisit → default `'self'`; `unsafe-eval` **tidak** dipakai (bagus)
+- ❌ CSP dokumen preview (`connect-src 'none'`) belum ada — SEC-10
 
 ### A06 — Vulnerable and Outdated Components
-- [ ] npm audit dijalankan sebelum setiap deployment
-- [ ] lockfile (package-lock.json) di-commit
-- [ ] Dependabot aktif di GitHub
-- [ ] Tidak ada package yang sudah deprecated/abandoned
+- ✅ `npm audit` dijalankan (hasil 2026-10-21: **5 vulnerability high** — transitif dari `braces` → `micromatch` → `fast-glob` → `@next/eslint-plugin-next`)
+- ⚠️ Perbaikan `npm audit fix --force` akan menurunkan `eslint-config-next` ke 14.2.35 (breaking, tidak cocok Next 16) — **jangan** applied paksa; tunggu rilis patch upstream
+- ✅ `package-lock.json` di-commit
+- ⚠️ Dependabot belum diaktifkan di GitHub (perlu setting repository)
+- ✅ Tidak ada package yang abandoned
 
 ### A07 — Identification and Authentication Failures
-- [ ] Pesan login tidak membocorkan apakah email terdaftar
-- [ ] Rate limiting pada endpoint login dan register (5 req/menit per IP)
-- [ ] Password minimum 8 karakter
-- [ ] Sesi di-invalidate saat logout
-- [ ] Token sesi di-rotate setelah login
+- ✅ Pesan login generik (`authorize` mengembalikan `null` → pesan "Invalid credentials")
+- ✅ Password minimum 8 karakter, maksimum 72 (batas bcrypt)
+- ✅ Perbandingan waktu-konstan dijaga (`bcrypt.compare` dijalankan juga untuk user tanpa hash)
+- ❌ Rate limiting pada login/register **belum ada** (SEC-03)
+- ⚠️ Registrasi mengembalikan 409 "Akun dengan email ini sudah terdaftar" → membocorkan keberadaan email (SEC-11)
+- ✅ Sesi di-invalidate saat logout (Auth.js menghapus cookie)
+- ⚠️ "Token di-rotate setelah login" — Auth.js v5 memutar cookie session token secara default; perlu diverifikasi manual
 
 ### A08 — Software and Data Integrity Failures
-- [ ] Seed konten dari file yang dikontrol Git (bukan dari input pengguna)
-- [ ] Tidak ada eval() di kode aplikasi utama
-- [ ] Subresource Integrity (SRI) untuk CDN eksternal jika digunakan
+- ⚠️ Seed konten **belum** dari file yang dikontrol Git — masih hardcode di `prisma/seed.ts` (D-02)
+- ✅ Tidak ada `eval()` di kode aplikasi utama
+- ✅ Input divalidasi dengan Zod di setiap endpoint yang menerima body
+- ❌ SRI untuk CDN eksternal — tidak dipakai; font dimuat dari `fonts.googleapis.com` (catatan: `next/font` akan menghapus kebutuhan ini)
 
 ### A09 — Security Logging and Monitoring Failures
-- [ ] Log event penting: login gagal, submission latihan, error 500
-- [ ] Log TIDAK mengandung password, token, atau kode pengguna lengkap
-- [ ] Vercel log diaktifkan untuk production
+- ⚠️ Log event penting: baru `console.error("[register] Error:", err)` — **belum** ada log untuk login gagal / submission / access denied
+- ✅ Log tidak mengandung password atau token
+- ❌ Alerting belum ada (Vercel log belum diaktifkan di production)
 
 ### A10 — Server-Side Request Forgery (SSRF)
-- [ ] Tidak ada fitur yang mengikuti URL dari input pengguna ke server
-- [ ] Fetch dari server hanya ke URL yang dikontrol tim (database, Auth.js)
+- ✅ Tidak ada fitur yang mengikuti URL dari input pengguna ke server
+- ✅ Fetch dari server hanya ke database (Prisma) dan Auth.js
+- ✅ Preview tidak melakukan fetch ke origin aplikasi (iframe `sandbox="allow-scripts"` tanpa `allow-same-origin` → opaque origin)
 
 ---
 
 ## 4. Header Keamanan (next.config.ts)
 
+Kode yang benar-benar terpasang (`next.config.ts:3-29`):
+
 ```typescript
-// Dikonfigurasi di next.config.ts
 const securityHeaders = [
-  { key: 'X-DNS-Prefetch-Control', value: 'on' },
-  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: "X-DNS-Prefetch-Control", value: "on" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   {
-    key: 'Content-Security-Policy',
+    key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'", // unsafe-eval diperlukan Next.js dev; hapus di prod review
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: https:",
-      "frame-src https://www.youtube-nocookie.com", // TODO: tambahkan sandbox origin jika digunakan
+      "img-src 'self' data: blob: https:",
+      "frame-src 'self' https://www.youtube-nocookie.com",
       "connect-src 'self'",
-    ].join('; '),
+      "worker-src 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
   },
 ];
 ```
 
-**TODO_VERIFY:** Sesuaikan CSP setelah stack final dikonfirmasi (khususnya `unsafe-eval` di production).
+Catatan:
+- `script-src` tidak didefinisikan eksplisit → jatuh ke `default-src 'self'`.
+  **Tidak ada `unsafe-eval`** di production build (diverifikasi: `next build` sukses tanpa
+  complaining CSP). Ini lebih ketat dari draft dokumen sebelumnya.
+- `script-src 'unsafe-inline'` **tidak** dipakai. Addon Next.js menyuntikkan script inline;
+  kalau CSP production nanti complains, gunakan nonce (Next.js 16 mendukung nonce via
+  middleware) — jangan turunkan ke `unsafe-inline` tanpa analisis.
+- `frame-src` memuat `'self'` (iframe preview memakai `srcdoc` sehingga tetap satu origin
+  dokumen) dan `youtube-nocookie.com`. Tidak ada sandbox origin terpisah di MVP (SEC-01).
+- CSP preview (di dalam iframe `srcdoc`) adalah **CSP terpisah** dan belum ada — SEC-10.
 
 ---
 
 ## 5. Risiko Keamanan yang Tersisa (Belum Diselesaikan)
 
-| ID | Risiko | Dampak | Kemungkinan | Rencana |
-|---|---|---|---|---|
-| SEC-01 | Preview dari origin null (srcdoc), bukan subdomain terpisah | Sedang | Rendah | Sandbox subdomain di fase lanjut |
-| SEC-02 | Tidak ada Tingkat 3 (server-side behavioral test runner) di MVP | Sedang | Rendah | Fase lanjut dengan isolated runner |
-| SEC-03 | Rate limiting belum diimplementasi (dependency middleware) | Tinggi | Sedang | Implementasi di Tahap 6 |
-| SEC-04 | CPU-intensive code (tanpa loop) tidak di-timeout di iframe | Rendah | Rendah | Web Worker dengan timeout di fase lanjut |
-| SEC-05 | Auth.js v5 masih beta, mungkin ada breaking changes | Sedang | Sedang | Pin versi, pantau changelog |
-| SEC-06 | CSP unsafe-eval diperlukan Next.js dev mode | Rendah | Rendah | Review dan ketatkan di production build |
+| ID | Risiko | Dampak | Kemungkinan | Status | Rencana |
+|---|---|---|---|---|---|
+| SEC-01 | Preview dari origin null (srcdoc), bukan subdomain terpisah | Sedang | Rendah | RISIKO TERSISA | Sandbox subdomain di fase lanjut |
+| SEC-02 | Tidak ada Tingkat 3 (server-side behavioral test runner) di MVP | Sedang | Rendah | RISIKO TERSISA | Fase lanjut dengan isolated runner |
+| SEC-03 | Rate limiting belum diimplementasikan di seluruh endpoint sensitif | Tinggi | Tinggi | **DITEMUKAN** | Implementasikan di `src/proxy.ts` (Edge) atau WAF platform — keputusan D-04 |
+| SEC-04 | CPU-intensive code (tanpa loop) tidak di-timeout di iframe | Rendah | Rendah | RISIKO TERSISA | Web Worker dengan timeout di fase lanjut |
+| SEC-05 | Auth.js v5 masih beta, mungkin ada breaking changes | Sedang | Sedang | RISIKO TERSISA | Pin versi (`next-auth@5.0.0-beta.32`), pantau changelog |
+| SEC-06 | CSP `unsafe-eval` di draft lama | — | — | **SELESAI** | Draft dibuang; production tidak memakai `unsafe-eval` |
+| **SEC-07** | **Skor latihan & status lulus dikirim dari client dan dipercaya server** | **Kritis** | **Tinggi** | **DITEMUKAN** | Bangun grader Tier-1 sisi server; skor dihitung server (D-01) |
+| **SEC-08** | **Aturan `ExerciseTest` (checkConfig) dikirim ke browser** | **Tinggi** | **Tinggi** | **DITEMUKAN** | Hapus `tests` dari props client; kirim kode ke server untuk dinilai (D-01) |
+| **SEC-09** | **Proteksi infinite loop (heartbeat + timeout + reset iframe) belum ada** | Tinggi | Sedang | **DITEMUKAN** | Implementasikan listener `message` + heartbeat di `PreviewPane` |
+| **SEC-10** | **CSP dokumen preview (`connect-src 'none'`) belum ada** | Tinggi | Sedang | **DITEMUKAN** | Tambahkan `<meta http-equiv="Content-Security-Policy">` di `buildSrcDoc()` |
+| **SEC-11** | Registrasi membocorkan keberadaan email (respons 409) | Sedang | Tinggi | **DITEMUKAN** | Balas 200/202 generik, atau samakan dengan pola login |
+| **SEC-12** | Batas ukuran body/kode tidak ditegakkan di server | Sedang | Sedang | **DITEMUKAN** | Tegakkan `MAX_CODE_BYTES` per field + batas total body di route handler |
+| SEC-13 | Tidak ada listener `postMessage` validasi di halaman utama | Sedang | — | DITEMUKAN (sebagai bagian SEC-09) | Validasi `event.source`, `event.origin`, skema pesan, batas ukuran |
+| SEC-14 | 5 vulnerability high pada `braces`/`micromatch`/`fast-glob` (rantai eslint) | Rendah | Rendah | DITEMUKAN | Tunggu patch upstream; jangan `audit fix --force` (menurunkan eslint-config-next ke v14) |
+| SEC-15 | Tidak ada logging/alerting untuk login gagal, submission, dan akses ditolak | Sedang | Sedang | DITEMUKAN | Tambahkan log terstruktur tanpa data sensitif (Tahap 9) |
+
+> **SEC-07, SEC-08, SEC-09, SEC-10, SEC-11, SEC-12** harus tertutup sebelum aplikasi
+> dipublikasikan. SEC-07 dan SEC-08 adalah prasyarat langsung model penilaian tiga tingkat.
 
 ---
 

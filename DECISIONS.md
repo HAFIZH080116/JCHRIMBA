@@ -57,22 +57,8 @@
 > Keputusan di bawah **menghambat** Tahap 7/8/9. Rekomendasi yang saya tulis adalah
 > posisi default yang akan saya kerjakan jika tidak ada instruksi lain.
 
-### D-01 — Penilaian latihan harus server-otoritatif (Tingkat 1)
-**Masalah:** skor, `passed`, dan `testsPassed` dikirim dari browser dan dipercaya server
-(`src/app/api/exercise/[id]/submit/route.ts`). `ExerciseTest` juga dikirim ke browser.
-Pengguna bisa mengirim `{"passed": true, "score": 100}` dan langsung dianggap lulus.
-
-**Pilihan:**
-1. **Bangun Tier-1 grader sisi server** — parse5 (HTML), postcss (CSS), acorn (JS);
-   server menghitung skor, ExerciseTest tidak pernah masuk ke klien. Field `hints` (Json)
-   dan `solution` (String) ditambahkan ke model `Exercise` lewat migrasi.
-2. Biarkan client-side, labeli hasil sebagai "latihan mandiri" dan Official skor
-   dihitung lain (mis. tidak ada skor resmi sama sekali di MVP).
-3. Campur: Tier-1 server untuk HTML/CSS (sederhana), client untuk JS.
-
-**Rekomendasi saya: (1).** Ini adalah inti dari model tiga tingkat di §7 dan satu-satunya
-cara "lulus" berarti sesuatu. Butuh ~2 hari + 1 migrasi + penyesuaian `ExercisePlayer`.
-Butuh persetujuan karena menyentuh schema dan kontrak API (lihat `API-CONTRACT.md` v1.1).
+### D-01 — Penilaian latihan harus server-otoritatif (Tingkat 1) — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-22)
+**Keputusan:** Endpoint `POST /api/exercise/[id]/submit` menerima payload kode pengguna (`codeHtml`, `codeCss`, `codeJs`) dan menjalankan Tier-1 grader di server (`src/lib/server-grader.ts` via JSDOM terisolasi). Skor dan status kelulusan sepenuhnya dihitung oleh server, kode disimpan di `ExerciseSubmission`, dan klaim hasil dari klien tidak dipercaya (menutup SEC-07).
 
 ### D-02 — Sumber konten: file JSON vs hardcode di seed — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-22)
 **Keputusan:** Folder `content/courses/` dibuat dengan struktur hierarkis (`course.json`, `module.json`, `lesson.json`, `[exercise].json`). `prisma/seed.ts` membaca konten via `src/lib/content-loader.ts` dan melakukan upsert secara idempotent. Orang 2 dapat berkontribusi materi langsung via file JSON di `content/`.

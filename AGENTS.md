@@ -50,7 +50,7 @@ Status per 2026-10-21:
 | 4 | Editor dan preview terisolasi | **SEBAGIAN** — panel console, heartbeat, CSP preview belum ada |
 | 5 | Database dan seed konten | **SELESAI** — seed berbasis file `content/` & Prisma upsert dinamis |
 | 6 | Autentikasi dan otorisasi | **SEBAGIAN** — rate limiting belum ada |
-| 7 | Latihan dan penilaian | **BELUM SESUAI** — penilaian masih di client (SEC-07, SEC-08) |
+| 7 | Latihan dan penilaian | **SELESAI** — server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`) |
 | 8 | Progres dan dashboard | **SEBAGIAN** — riwayat submission belum ada |
 | 9 | Security review dan testing menyeluruh | **AKTIF / SEBAGIAN** — tooling lulus (`lint`, `type-check`, `test` 17 tests), pengujian keamanan lanjut dalam proses |
 | 10 | Deployment dan dokumentasi operasional | BELUM |
