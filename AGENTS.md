@@ -52,7 +52,7 @@ Status per 2026-10-21:
 | 6 | Autentikasi dan otorisasi | **SEBAGIAN** — rate limiting belum ada |
 | 7 | Latihan dan penilaian | **BELUM SESUAI** — penilaian masih di client (SEC-07, SEC-08) |
 | 8 | Progres dan dashboard | **SEBAGIAN** — riwayat submission belum ada |
-| 9 | Security review dan testing menyeluruh | **AKTIF / BELUM** — 0 test file, `npm run lint` & `npm run test` rusak |
+| 9 | Security review dan testing menyeluruh | **AKTIF / SEBAGIAN** — tooling lulus (`lint`, `type-check`, `test` 17 tests), pengujian keamanan lanjut dalam proses |
 | 10 | Deployment dan dokumentasi operasional | BELUM |
 
 > **Jangan lompat ke tahap berikutnya** sebelum fondasi sebelumnya lulus diuji.
