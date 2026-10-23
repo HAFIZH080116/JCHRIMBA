@@ -47,12 +47,12 @@ Status per 2026-10-21:
 | 1 | Perencanaan dan dokumentasi | **SELESAI** |
 | 2 | Inisialisasi aplikasi dan desain dasar | **SELESAI** |
 | 3 | Landing page, katalog kursus, halaman pelajaran | **SELESAI** |
-| 4 | Editor dan preview terisolasi | **SEBAGIAN** — panel console, heartbeat, CSP preview belum ada |
+| 4 | Editor dan preview terisolasi | **SELESAI** — sandbox iframe, CSP preview `connect-src 'none'`, panel virtual console, dan heartbeat loop guard |
 | 5 | Database dan seed konten | **SELESAI** — seed berbasis file `content/` & Prisma upsert dinamis |
 | 6 | Autentikasi dan otorisasi | **SEBAGIAN** — rate limiting belum ada |
 | 7 | Latihan dan penilaian | **SELESAI** — server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`) |
 | 8 | Progres dan dashboard | **SEBAGIAN** — riwayat submission belum ada |
-| 9 | Security review dan testing menyeluruh | **AKTIF / SEBAGIAN** — tooling lulus (`lint`, `type-check`, `test` 17 tests), pengujian keamanan lanjut dalam proses |
+| 9 | Security review dan testing menyeluruh | **AKTIF / SEBAGIAN** — tooling lulus (`lint`, `type-check`, `test` 28 tests), pengujian keamanan lanjut dalam proses |
 | 10 | Deployment dan dokumentasi operasional | BELUM |
 
 > **Jangan lompat ke tahap berikutnya** sebelum fondasi sebelumnya lulus diuji.

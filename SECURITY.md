@@ -109,35 +109,32 @@ dipublikasikan. Jangan consider MVP "aman" sebelum SEC-07 dan SEC-08 tertutup.
 - Validasi bentuk pesan dengan type guard / Zod schema.
 - Batasi ukuran pesan: jika `JSON.stringify(event.data).length > 50000`, buang.
 - **JANGAN PERNAH mengeksekusi isi pesan** (`eval`, `Function`, `innerHTML`).
-- Tampilkan output console dengan `textContent`, bukan `innerHTML`.
-- **Target origin di sisi pengirim:** `postMessage(..., '*')` memang wajib untuk `srcdoc`
-  (origin-nya `null`), jadi **wajib** ada validasi ketat di sisi penerima. Karena penerima
-  belum ada, aturan ini belum bisa dianggap terpenuhi.
+- Tampilkan output console dengan textContent / React safe interpolation, bukan `innerHTML` (SEC-04).
+- **Target origin di sisi pengirim:** `postMessage(..., '*')` untuk `srcdoc` (origin `null`), dengan validasi ketat di sisi penerima (`event.source === iframeRef.current?.contentWindow`, batasan payload 50 KB). **Status: Terpasang & terverifikasi (SEC-04).**
 
 ### Perlindungan Infinite Loop
 
-- Heartbeat: iframe mengirim `postMessage({ type: 'heartbeat' })` setiap 500ms.
-- Halaman utama mendeteksi jika tidak ada heartbeat selama 3 detik.
-- Jika timeout: hancurkan iframe, buat ulang, tampilkan pesan "Kode Anda menyebabkan loop tak terbatas. Editor direset."
-- Bersihkan iframe lama (hapus elemen DOM) sebelum membuat yang baru agar tidak ada timer atau listener yang bocor.
-- **Status: belum diimplementasikan (SEC-09).**
+- Heartbeat: iframe mengirim `postMessage({ type: 'jchrimba:heartbeat' })` setiap 500ms.
+- Halaman utama mendeteksi jika tidak ada heartbeat selama >3.5 detik saat kode JS aktif.
+- Jika timeout: memicu status `isFrozen`, membekukan eksekusi, menampilkan banner peringatan ramah, dan tombol muat ulang iframe dengan pembersihan DOM.
+- **Status: Terpasang & aktif di PreviewPane.tsx (SEC-09).**
 
 ### Batasan Kode
 
-- Maksimum ukuran kode per field (HTML/CSS/JS): dikonfigurasi via env `MAX_CODE_BYTES` (default: 51200 = 50 KB).
-- Validasi ukuran di sisi klien (UX) DAN di sisi server (keamanan).
-- **Status: hanya konfigurasi env; belum ada penegakan di server (SEC-12).**
+- Maksimum ukuran kode per field (HTML/CSS/JS): 51200 byte (50 KB).
+- Validasi ukuran ditegakkan di sisi server di `/api/exercise/[id]/submit` (mengembalikan 413 jika melebihi batas).
+- **Status: Terpasang di server & client (SEC-12).**
 
 ### Risiko Preview yang Tersisa
 
 | Risiko | Status |
 |---|---|
-| Kode pengguna bisa fetch ke internet (jika connect-src tidak di-block di CSP preview) | **MITIGASI BELUM DIIMPLEMENTASIKAN** — CSP preview `connect-src 'none'` belum ada di `buildSrcDoc()` |
-| Service Worker bisa di-register dari iframe jika allow-same-origin ada | MITIGASI: allow-same-origin tidak diizinkan (terpasang) |
+| Kode pengguna bisa fetch ke internet | MITIGASI TERPASANG: CSP preview `connect-src 'none'` dipasang di `buildSrcDoc()` (SEC-10) |
+| Service Worker bisa di-register dari iframe jika allow-same-origin ada | MITIGASI TERPASANG: allow-same-origin tidak diizinkan |
 | Preview dari origin `null` (srcdoc) memiliki akses terbatas tapi tidak nol | RISIKO TERSISA: pertimbangkan sandbox subdomain di fase lanjut |
 | Denial of Service via CPU-intensive code (tanpa loop) | RISIKO TERSISA: tidak ada VM timeout di MVP |
 | Bypass CSP via data: URL di beberapa browser lama | RISIKO TERSISA: dokumentasikan di release notes |
-| Loop tak-ending membekukan thread preview tanpa deteksi | RISIKO TERSISA: heartbeat belum ada (SEC-09) |
+| Loop tak-ending membekukan thread preview tanpa deteksi | MITIGASI TERPASANG: heartbeat watchdog aktif di PreviewPane (SEC-09) |
 
 ---
 

@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { PreviewPane } from "./PreviewPane";
+import { ConsolePanel, type ConsoleMessage } from "./ConsolePanel";
 
 // Dynamic import — CodeMirror is client-only and heavy
 const CodeEditor = dynamic(
@@ -49,6 +50,7 @@ export function SandboxEditor({
   const [previewHtml, setPreviewHtml] = useState(initialHtml);
   const [previewCss, setPreviewCss] = useState(initialCss);
   const [previewJs, setPreviewJs] = useState(initialJs);
+  const [consoleMessages, setConsoleMessages] = useState<ConsoleMessage[]>([]);
 
   const tabs = multiFile
     ? (["html", "css", "js"] as EditorTab[])
@@ -74,6 +76,14 @@ export function SandboxEditor({
     [activeTab]
   );
 
+  const handleConsoleMessage = useCallback((msg: ConsoleMessage) => {
+    setConsoleMessages((prev) => [...prev.slice(-99), msg]);
+  }, []);
+
+  const handleClearConsole = useCallback(() => {
+    setConsoleMessages([]);
+  }, []);
+
   const currentCode =
     activeTab === "html" ? html : activeTab === "css" ? cssCode : jsCode;
 
@@ -84,11 +94,12 @@ export function SandboxEditor({
     <div className="sandbox-editor">
       {/* ── Toolbar ─────────────────────────────────────────────── */}
       <div className="sandbox-toolbar">
-        <div className="sandbox-tabs">
+        <div className="sandbox-tabs" role="tablist" aria-label="Tab editor kode">
           {tabs.map((tab) => (
             <button
               key={tab}
               id={`editor-tab-${tab}`}
+              role="tab"
               className={`sandbox-tab${activeTab === tab ? " active" : ""}`}
               onClick={() => setActiveTab(tab)}
               aria-selected={activeTab === tab}
@@ -146,11 +157,19 @@ export function SandboxEditor({
                 html={previewHtml}
                 css={previewCss}
                 js={previewJs}
+                onConsoleMessage={handleConsoleMessage}
+                onResetConsole={handleClearConsole}
               />
             </div>
           </div>
         )}
       </div>
+
+      {/* ── Virtual Console Panel ───────────────────────────────── */}
+      <ConsolePanel
+        messages={consoleMessages}
+        onClear={handleClearConsole}
+      />
     </div>
   );
 }

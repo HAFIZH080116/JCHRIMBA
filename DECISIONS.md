@@ -63,19 +63,8 @@
 ### D-02 — Sumber konten: file JSON vs hardcode di seed — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-22)
 **Keputusan:** Folder `content/courses/` dibuat dengan struktur hierarkis (`course.json`, `module.json`, `lesson.json`, `[exercise].json`). `prisma/seed.ts` membaca konten via `src/lib/content-loader.ts` dan melakukan upsert secara idempotent. Orang 2 dapat berkontribusi materi langsung via file JSON di `content/`.
 
-### D-03 — Isolasi origin preview: srcdoc vs subdomain sandbox
-**Masalah:** preview memakai `srcdoc` → origin `null`. Cookie/storage aplikasi tidak
-bisa dibaca, tapi `null` origin punya karakteristik unik pada beberapa browser.
-
-**Pilihan:**
-1. Tetap `srcdoc` di MVP, tutup mitigasi yang hilang (CSP preview, heartbeat, listener
-   `postMessage` tervalidasi) dan catat `srcdoc` sebagai risk tersisa.
-2. Sediakan subdomain sandbox (mis. `preview.jchrimba.id`) yang menyajikan dokumen
-   preview — butuh DNS + konfigurasi Vercel + CSP `frame-src`.
-
-**Rekomendasi saya: (1) untuk MVP**, dengan (2) dicatat sebagai fase lanjut. Butuh
-subdomain dan origin terpisah; nilainya baru terasa kalau Tier-3 (runner terisolasi)
-juga dibangun.
+### D-03 — Isolasi origin preview: srcdoc vs subdomain sandbox — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-23)
+**Keputusan:** Mempertahankan iframe `srcdoc` terisolasi (`sandbox="allow-scripts"`, origin `null`) untuk MVP dengan mitigasi penuh yang sudah terpasang: CSP dokumen preview (`connect-src 'none'`), listener `postMessage` tervalidasi ketat (source & size), virtual console panel aman (anti-XSS), dan heartbeat infinite-loop watchdog. Subdomain sandbox terpisah dicatat untuk fase lanjut.
 
 ### D-04 — Rate limiting: di mana dan dengan apa
 **Masalah:** tidak ada rate limit di `/api/auth/register`, login, atau submission.
