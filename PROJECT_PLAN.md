@@ -1,4 +1,4 @@
-﻿# PROJECT_PLAN.md — Rencana Proyek JCHRIMBA
+# PROJECT_PLAN.md — Rencana Proyek JCHRIMBA
 
 ## Visi
 
@@ -180,12 +180,12 @@ jchrimba/
 | 1 | Perencanaan & dokumentasi | **SELESAI** | Dokumen fondasi ada; sudah dikoreksi agar sesuai implementasi aktual |
 | 2 | Init app, desain dasar | **SELESAI** | Next 16 + Tailwind 4 + Prisma 7 + Auth.js v5 |
 | 3 | Landing, katalog, halaman pelajaran | **SELESAI** | Data contoh dari database (seed) |
-| 4 | Editor & preview terisolasi | **SEBAGIAN** | Editor + iframe `sandbox="allow-scripts"` ada; panel console, heartbeat, dan CSP dokumen preview **belum** |
-| 5 | Database & seed konten | **SEBAGIAN** | Schema + 3 migrasi + seed idempoten ada; seed masih hardcode, belum dari file `content/` |
+| 4 | Editor & preview terisolasi | **SELESAI** | Editor + iframe `sandbox="allow-scripts"` + virtual console panel + heartbeat watchdog + CSP preview `connect-src 'none'` |
+| 5 | Database & seed konten | **SELESAI** | Schema Prisma + seed berbasis file di folder `content/courses` sesuai CONTENT-GUIDE.md |
 | 6 | Autentikasi & otorisasi | **SEBAGIAN** | Register/login/logout + bcrypt + proteksi route ada; **rate limiting belum ada** |
-| 7 | Latihan & penilaian | **BELUM SESUAI** | Penilaian berjalan **di client**; skor & status lulus dikirim dari browser dan dipercaya server → melanggar model 3 tingkat |
-| 8 | Progres & dashboard | **SEBAGIAN** | Progres & dashboard ada; belum ada riwayat submission per pengguna |
-| 9 | Security review & testing menyeluruh | **BELUM** | 0 test file, `npm run lint` rusak, `npm run test` gagal |
+| 7 | Latihan & penilaian | **SELESAI** | Server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`), tes diuji via JSDOM terisolasi |
+| 8 | Progres & dashboard | **SELESAI** | Progres & dashboard lengkap dengan 4 kartu statistik, riwayat submission, dan endpoint `GET /api/submissions` |
+| 9 | Security review & testing menyeluruh | **AKTIF / SEBAGIAN** | 32 test passing (7 test files), lint & type-check lulus, pengujian keamanan lanjutan |
 | 10 | Deployment & dokumentasi operasional | **BELUM** | Belum ada CI, PR/issue template, deploy Vercel |
 
 **Hindari melompat ke tahap berikutnya** — Tahap 7 dan 9 adalah prasyarat yang belum terpenuhi.

@@ -68,7 +68,7 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | GET | `/api/lessons/[slug]` | Public | BELUM | 9/10 |
 | GET | `/api/exercises/[id]` | Required | Digantikan halaman `/exercise/[id]` | — |
 | POST | `/api/submissions` | Required | Digantikan `/api/exercise/[id]/submit` | — |
-| GET | `/api/submissions?exerciseId=` | Required | BELUM (riwayat submission) | 8 |
+| GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
 | GET | `/api/dashboard` | Required | Digantikan halaman `/dashboard` | — |
 | \* | `/api/admin/*` | ADMIN | FASE LANJUT | 10+ |
 
@@ -219,11 +219,67 @@ Mengirim kode latihan pengguna ke server untuk dievaluasi secara otoritatif oleh
 - Kode pengguna disimpan ke tabel `ExerciseSubmission` (`codeHtml`, `codeCss`, `codeJs`) bersama hasil per tes (`testResults`).
 - Auto-enrollment dan auto-completion pelajaran tetap aktif saat semua latihan lulus.
 
-### GET /api/submissions?exerciseId=[id]
-**Status: BELUM ADA**
+### GET /api/submissions?exerciseId=[id]&limit=[number]
+**Status: AKTIF** · **Auth:** Required
 
-Riwayat submission pengguna sendiri untuk satu latihan. **Hanya** submission milik
-pemohon yang boleh dikembalikan.
+Mengambil riwayat submission latihan milik pengguna sendiri. **Hanya** submission milik pemohon (`userId === session.user.id`) yang dikembalikan (memenuhi OWASP A01 / Broken Access Control).
+
+**Query Params:**
+- `exerciseId` (opsional, string cuid): Filter riwayat untuk latihan tertentu.
+- `limit` (opsional, number, default 20, maks 100): Jumlah riwayat yang dikembalikan.
+
+**Response 200:**
+```json
+{
+  "submissions": [
+    {
+      "id": "cuid",
+      "exerciseId": "cuid",
+      "score": 100,
+      "passed": true,
+      "testsTotal": 2,
+      "testsPassed": 2,
+      "hintsUsed": 0,
+      "codeHtml": "<h1>Halo</h1>",
+      "codeCss": "",
+      "codeJs": "",
+      "testResults": [
+        {
+          "testId": "cuid",
+          "slug": "h1-exists",
+          "description": "Ada elemen `<h1>` di dalam dokumen",
+          "passed": true
+        }
+      ],
+      "submittedAt": "2026-10-23T10:00:00.000Z",
+      "exercise": {
+        "id": "cuid",
+        "slug": "heading-html",
+        "title": "Membuat Heading",
+        "type": "HTML",
+        "lesson": {
+          "id": "cuid",
+          "slug": "tag-heading",
+          "title": "Tag Heading",
+          "module": {
+            "id": "cuid",
+            "title": "HTML Dasar",
+            "course": {
+              "id": "cuid",
+              "slug": "html-dasar",
+              "title": "HTML Dasar"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+**Response 401 / 500:**
+- 401 `{ "message": "Harus login dulu." }`
+- 500 `{ "message": "Terjadi kesalahan server. Silakan coba lagi." }`
 
 ---
 

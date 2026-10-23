@@ -214,6 +214,21 @@ a:hover { color: var(--color-cyan-400); }
   color: var(--color-success);
   border: 1px solid hsl(145 65% 48% / 0.3);
 }
+.badge-warning {
+  background: hsl(38 95% 55% / 0.15);
+  color: var(--color-warning);
+  border: 1px solid hsl(38 95% 55% / 0.3);
+}
+.badge-error {
+  background: hsl(0 80% 60% / 0.15);
+  color: var(--color-error);
+  border: 1px solid hsl(0 80% 60% / 0.3);
+}
+.badge-muted {
+  background: hsl(240 10% 25% / 0.3);
+  color: var(--color-text-muted);
+  border: 1px solid hsl(240 10% 35% / 0.3);
+}
 
 /* Progress bar */
 .progress-bar {
