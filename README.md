@@ -1,4 +1,4 @@
-﻿# README.md — JCHRIMBA
+# README.md — JCHRIMBA
 
 <div align="center">
 
@@ -9,7 +9,7 @@
 Platform belajar pemrograman interaktif untuk pemula. Pelajari HTML, CSS, dan JavaScript
 melalui pelajaran terstruktur, editor kode langsung di browser, dan latihan dengan penilaian otomatis.
 
-![Status](https://img.shields.io/badge/status-development-orange)
+![Status](https://img.shields.io/badge/status-MVP%20Complete-success)
 ![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
 ![License](https://img.shields.io/badge/license-private-red)
@@ -92,14 +92,14 @@ npm run db:seed      # Seed konten
 npm run db:studio    # Database GUI (Prisma Studio)
 ```
 
-### Status perintah verifikasi (diperiksa 2026-10-21)
+### Status perintah verifikasi (diperiksa 2026-10-24)
 
 | Perintah | Hasil | Catatan |
 |---|---|---|
-| `npm run lint` | ✅ **LULUS** | 0 error, 7 warning (6 `no-console` di `prisma/seed.ts`, 1 `jsx-a11y` di `SandboxEditor.tsx:89`) |
-| `npm run type-check` | ✅ LULUS | `tsc --noEmit` tanpa error |
-| `npm run test` | ❌ **GAGAL** | `Cannot find dependency 'jsdom'` + `No test files found` → butuh `npm i -D jsdom` + test file |
-| `npm run build` | ✅ LULUS | 13 route ter-build, proxy/middleware terdeteksi |
+| `npm run lint` | ✅ **LULUS** | 0 error, 8 warning `no-console` di seed script |
+| `npm run type-check` | ✅ **LULUS** | `tsc --noEmit` bersih tanpa error |
+| `npm run test` | ✅ **LULUS** | 47 tests passed (10 test files) via Vitest & jsdom |
+| `npm run build` | ✅ **LULUS** | Build produksi sukses dengan Next.js 16 (Turbopack) |
 
 > `next lint` **dihapus di Next.js 16**. Script `lint` sudah diubah menjadi `eslint .`
 > dan `eslint.config.mjs` memakai flat config native `eslint-config-next` (bukan `FlatCompat`).

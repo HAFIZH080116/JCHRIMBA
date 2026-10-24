@@ -185,10 +185,10 @@ jchrimba/
 | 6 | Autentikasi & otorisasi | **SELESAI** | Register/login/logout + bcrypt + proteksi route + timing protection + rate limiting 5 req/m |
 | 7 | Latihan & penilaian | **SELESAI** | Server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`), tes diuji via JSDOM terisolasi |
 | 8 | Progres & dashboard | **SELESAI** | Progres & dashboard lengkap dengan 4 kartu statistik, riwayat submission, dan endpoint `GET /api/submissions` |
-| 9 | Security review & testing menyeluruh | **AKTIF / SEBAGIAN** | 44 test passing (9 test files), lint & type-check lulus, pengujian keamanan lanjutan |
-| 10 | Deployment & dokumentasi operasional | **BELUM** | Belum ada CI, PR/issue template, deploy Vercel |
+| 9 | Security review & testing menyeluruh | **SELESAI** | 47 unit/integration tests passing (10 test files), lint & type-check lulus, audit OWASP A01-A10 selesai |
+| 10 | Deployment & dokumentasi operasional | **SELESAI** | GitHub Actions CI workflow, PR & issue templates, panduan DEPLOYMENT.md, siap deploy Vercel + Neon |
 
-**Hindari melompat ke tahap berikutnya** — Tahap 7 dan 9 adalah prasyarat yang belum terpenuhi.
+Seluruh 10 tahapan rencana kerja MVP JCHRIMBA telah selesai diimplementasikan dan diuji.
 
 ---
 

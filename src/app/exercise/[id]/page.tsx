@@ -3,7 +3,6 @@ import { db } from "@/lib/db";
 import { ExercisePlayer } from "@/components/exercise/ExercisePlayer";
 import { Navbar } from "@/components/layout/Navbar";
 import type { Metadata } from "next";
-import type { CheckType } from "@/lib/exercise-runner";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -42,8 +41,6 @@ export default async function ExercisePage({ params }: Props) {
     id: t.id,
     slug: t.slug,
     description: t.description,
-    checkType: t.checkType as CheckType,
-    checkConfig: t.checkConfig as Record<string, unknown>,
     order: t.order,
   }));
 

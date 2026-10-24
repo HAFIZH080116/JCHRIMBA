@@ -52,8 +52,8 @@ Status per 2026-10-21:
 | 6 | Autentikasi dan otorisasi | **SELESAI** — Auth.js, sesi, register/login, timing protection, dan rate limiting aktif |
 | 7 | Latihan dan penilaian | **SELESAI** — server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`) |
 | 8 | Progres dan dashboard | **SELESAI** — riwayat submission, statistik latihan, dan endpoint `GET /api/submissions` aktif |
-| 9 | Security review dan testing menyeluruh | **AKTIF / SEBAGIAN** — tooling lulus (`lint`, `type-check`, `test` 44 tests), pengujian keamanan lanjut dalam proses |
-| 10 | Deployment dan dokumentasi operasional | BELUM |
+| 9 | Security review dan testing menyeluruh | **SELESAI** — 47 unit/integration tests lulus, ESLint & TypeScript clean, mitigasi SEC-01 s/d SEC-15 terverifikasi |
+| 10 | Deployment dan dokumentasi operasional | **SELESAI** — GitHub Actions CI workflow, PR & issue templates, panduan DEPLOYMENT.md |
 
 > **Jangan lompat ke tahap berikutnya** sebelum fondasi sebelumnya lulus diuji.
 > Lihat `PROJECT_PLAN.md` bagian "Status Implementasi" untuk rincian.

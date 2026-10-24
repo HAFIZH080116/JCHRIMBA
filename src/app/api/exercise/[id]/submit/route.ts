@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { gradeSubmission } from "@/lib/server-grader";
 import { submissionLimiter, getClientIp } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/logger";
 
 const submitSchema = z.object({
   exerciseId: z.string().optional(),
@@ -27,6 +28,7 @@ export async function POST(
   const clientIp = getClientIp(req);
   const rateLimit = submissionLimiter.check(`${userId}:${clientIp}`);
   if (!rateLimit.success) {
+    logSecurityEvent("warn", "SUBMISSION_RATE_LIMIT", { userId, ip: clientIp });
     return NextResponse.json(
       { message: "Terlalu banyak permintaan evaluasi kode. Tunggu beberapa saat." },
       {

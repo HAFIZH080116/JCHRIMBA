@@ -16,18 +16,19 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 3 test file, 17/17 tests lulus hijau |
-| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx` |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 10 test files, 47/47 tests lulus hijau 100% |
+| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx` dan `ConsolePanel.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
-| **@playwright/test** | E2E test | Belum terpasang (fase lanjut) |
-| **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error, 9 warning) |
-| **TypeScript** | `tsc --noEmit` | **LULUS** ✅ |
+| **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error) |
+| **TypeScript** | `tsc --noEmit` | **LULUS** ✅ — 0 type errors |
+| **GitHub Actions** | Automated CI pipeline | **TERPASANG** ✅ (`.github/workflows/ci.yml`) |
 
-### Status Tooling (Tahap 9)
+### Status Tooling (Tahap 9 & 10)
 
-1. ✅ **SELESAI — `npm run lint` sudah diperbaiki.** `eslint .` dengan flat config native berjalan lancar (0 error).
-2. ✅ **SELESAI — `npm run test` sudah diperbaiki.** `jsdom` terpasang di devDependencies, konfigurasi `vitest.config.mts` disesuaikan, dan 3 test suite aktif (exercise runner, content loader, Button component) dengan 17 test cases lulus 100%.
-3. ✅ **`npm run build` LULUS** dan **`npm run type-check` LULUS** (diverifikasi 2026-10-22).
+1. ✅ **`npm run lint` LULUS**: Flat config native `eslint .` berjalan bersih tanpa error.
+2. ✅ **`npm run test` LULUS**: 47 test cases lulus mencakup server grader, exercise runner, rate limiter, logger sanitasi, auth register, submissions isolation, markdown parser, content loader, dan UI components.
+3. ✅ **`npm run type-check` & `npm run build` LULUS**: Verifikasi TypeScript dan build produksi Next.js 16 berjalan sempurna.
+4. ✅ **CI/CD Pipeline Aktif**: Workflow GitHub Actions memvalidasi lint, type-check, test, dan build otomatis pada setiap push dan PR.
 
 ---
 

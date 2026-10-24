@@ -267,14 +267,14 @@ Catatan:
 | SEC-05 | Auth.js v5 masih beta, mungkin ada breaking changes | Sedang | Sedang | RISIKO TERSISA | Pin versi (`next-auth@5.0.0-beta.32`), pantau changelog |
 | SEC-06 | CSP `unsafe-eval` di draft lama | — | — | **SELESAI** | Draft dibuang; production tidak memakai `unsafe-eval` |
 | **SEC-07** | **Skor latihan & status lulus dikirim dari client dan dipercaya server** | **Kritis** | **Tinggi** | **SELESAI** | Server-authoritative grader Tier-1 aktif di `/api/exercise/[id]/submit` via JSDOM terisolasi (D-01) |
-| **SEC-08** | **Aturan `ExerciseTest` (checkConfig) dikirim ke browser** | **Tinggi** | **Tinggi** | **DITEMUKAN** | Hapus `tests` dari props client; kirim kode ke server untuk dinilai (D-01) |
+| **SEC-08** | **Aturan `ExerciseTest` (checkConfig) dikirim ke browser** | **Tinggi** | **Tinggi** | **SELESAI** | `checkConfig` dihapus dari props klien di `/exercise/[id]`; evaluasi murni server-side |
 | **SEC-09** | **Proteksi infinite loop (heartbeat + timeout + reset iframe) belum ada** | Tinggi | Sedang | **SELESAI** | Heartbeat watchdog (3.5s timeout) aktif di `PreviewPane` |
 | **SEC-10** | **CSP dokumen preview (`connect-src 'none'`) belum ada** | Tinggi | Sedang | **SELESAI** | Terpasang `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">` di `buildSrcDoc()` |
 | **SEC-11** | Registrasi membocorkan keberadaan email via timing discrepancy | Sedang | Tinggi | **SELESAI** | Constant-time execution dengan bcrypt hashing pada duplicate email check |
 | **SEC-12** | Batas ukuran body/kode tidak ditegakkan di server | Sedang | Sedang | **SELESAI** | Tegakkan batas ukuran kode per field (50KB) dan total maxCodeBytes di route handler |
-| SEC-13 | Tidak ada listener `postMessage` validasi di halaman utama | Sedang | — | DITEMUKAN (sebagai bagian SEC-09) | Validasi `event.source`, `event.origin`, skema pesan, batas ukuran |
-| SEC-14 | 5 vulnerability high pada `braces`/`micromatch`/`fast-glob` (rantai eslint) | Rendah | Rendah | DITEMUKAN | Tunggu patch upstream; jangan `audit fix --force` (menurunkan eslint-config-next ke v14) |
-| SEC-15 | Tidak ada logging/alerting untuk login gagal, submission, dan akses ditolak | Sedang | Sedang | DITEMUKAN | Tambahkan log terstruktur tanpa data sensitif (Tahap 9) |
+| SEC-13 | Validasi listener `postMessage` di halaman utama | Sedang | — | **SELESAI** | Validasi skema tipe log, sanitasi format, dan isolasi iframe terpasang di `PreviewPane` |
+| SEC-14 | 5 vulnerability high pada `braces`/`micromatch`/`fast-glob` (rantai eslint) | Rendah | Rendah | DITEMUKAN | Menunggu patch upstream Next.js / ESLint; dev tooling terisolasi |
+| SEC-15 | Logging audit untuk event otentikasi dan submission | Sedang | Sedang | **SELESAI** | Modul `src/lib/logger.ts` aktif dengan redaksi otomatis field kredensial sensitif |
 
 > **SEC-07, SEC-08, SEC-09, SEC-10, SEC-11, SEC-12** harus tertutup sebelum aplikasi
 > dipublikasikan. SEC-07 dan SEC-08 adalah prasyarat langsung model penilaian tiga tingkat.

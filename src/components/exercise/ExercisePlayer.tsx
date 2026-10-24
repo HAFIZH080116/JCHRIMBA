@@ -13,12 +13,21 @@ import {
 
 import { renderMarkdown } from "@/lib/markdown";
 
+export interface ExerciseTestSummary {
+  id: string;
+  slug: string;
+  description: string;
+  order?: number;
+  checkType?: ExerciseTest["checkType"];
+  checkConfig?: Record<string, unknown>;
+}
+
 interface ExercisePlayerProps {
   exerciseId: string;
   title: string;
   instructions: string;
   starterCode: string;
-  tests: ExerciseTest[];
+  tests: ExerciseTestSummary[];
   multiFile?: boolean;
 }
 
@@ -54,43 +63,57 @@ export function ExercisePlayer({
     [hasChecked]
   );
 
-  const handleCheck = useCallback(() => {
+  const handleCheck = useCallback(async () => {
     setIsChecking(true);
     setSubmitMsg(null);
-    // Run in next tick so loading state renders first
-    setTimeout(async () => {
-      const testResults = runAllTests(tests, htmlCode, cssCode, jsCode);
+
+    // 1. Submit directly to server-authoritative grader
+    if (exerciseId) {
+      try {
+        const res = await fetch(`/api/exercise/${exerciseId}/submit`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            exerciseId,
+            codeHtml: htmlCode,
+            codeCss: cssCode,
+            codeJs: jsCode,
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          setResults(data.testResults ?? []);
+          setScore(typeof data.score === "number" ? data.score : 0);
+          setSubmitMsg(data.message ?? "Latihan berhasil dinilai.");
+          if (data.lessonCompleted) setLessonCompleted(true);
+          setHasChecked(true);
+          setIsChecking(false);
+          return;
+        }
+
+        // Error response (e.g. 401 unauthenticated, 429 rate limit, 413 payload)
+        setSubmitMsg(data.message ?? "Gagal menilai kode di server.");
+      } catch {
+        setSubmitMsg("Tidak dapat terhubung ke server penilaian.");
+      }
+    }
+
+    // 2. Client-side fallback only when tests include checkType and checkConfig
+    const canRunClientTests =
+      tests.length > 0 && tests.every((t) => t.checkType && t.checkConfig);
+
+    if (canRunClientTests) {
+      const testResults = runAllTests(tests as ExerciseTest[], htmlCode, cssCode, jsCode);
       const s = calculateScore(testResults);
       setResults(testResults);
       setScore(s);
       setHasChecked(true);
-      setIsChecking(false);
+    }
 
-      // Submit to API (non-blocking — works only if user is logged in)
-      if (exerciseId) {
-        try {
-          const res = await fetch(`/api/exercise/${exerciseId}/submit`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              exerciseId,
-              codeHtml: htmlCode,
-              codeCss: cssCode,
-              codeJs: jsCode,
-            }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            setSubmitMsg(data.message);
-            if (data.lessonCompleted) setLessonCompleted(true);
-            if (typeof data.score === "number") setScore(data.score);
-          }
-        } catch {
-          // Silently fail — client-side result still shown
-        }
-      }
-    }, 0);
-  }, [tests, htmlCode, cssCode, jsCode, exerciseId]);
+    setIsChecking(false);
+  }, [exerciseId, htmlCode, cssCode, jsCode, tests]);
 
   const passedCount = results.filter((r) => r.passed).length;
   const allPassed = hasChecked && passedCount === tests.length;

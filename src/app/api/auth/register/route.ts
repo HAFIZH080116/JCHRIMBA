@@ -3,6 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { registerLimiter, getClientIp } from "@/lib/rate-limit";
+import { logSecurityEvent } from "@/lib/logger";
 
 const registerSchema = z.object({
   name: z.string().min(2).max(100).trim(),
@@ -16,6 +17,7 @@ export async function POST(req: NextRequest) {
   const rateLimit = registerLimiter.check(clientIp);
 
   if (!rateLimit.success) {
+    logSecurityEvent("warn", "REGISTER_RATE_LIMIT", { ip: clientIp });
     return NextResponse.json(
       { message: "Terlalu banyak permintaan pendaftaran. Silakan coba lagi beberapa saat." },
       {
