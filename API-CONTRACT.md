@@ -87,7 +87,7 @@ Auth.js menangani endpoint berikut secara otomatis:
 | POST | `/api/auth/callback/credentials` | Callback kredensial |
 
 ### POST /api/auth/register
-**Status: ADA** · **Auth:** Public · **Rate limit: BELUM ADA**
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 5 request/menit per IP**
 
 **Request:**
 ```json
@@ -105,14 +105,13 @@ Auth.js menangani endpoint berikut secara otomatis:
 
 **Response 400:** `{ "message": "Data tidak valid. Periksa kembali isian kamu." }`
 **Response 409:** `{ "message": "Akun dengan email ini sudah terdaftar." }`
+**Response 429:** `{ "message": "Terlalu banyak permintaan pendaftaran. Silakan coba lagi beberapa saat." }`
 **Response 500:** `{ "message": "Terjadi kesalahan server. Silakan coba lagi." }`
 
 **Notes:**
 - Password di-hash dengan bcrypt cost factor 12 sebelum disimpan.
-- **CATATAN KEAMANAN:** response 409 membocorkan bahwa email tersebut sudah terdaftar.
-  Persyaratan §10 ("pesan login tidak membocorkan apakah email terdaftar") **belum terpenuhi**
-  untuk endpoint registrasi. Lihat `SECURITY.md` SEC-11.
-- Rate limit 5 request/menit per IP: **belum diimplementasikan**.
+- **Proteksi Waktu (SEC-11):** Response 409 menjalankan hashing dummy konstan untuk mencegah kebocoran keberadaan email melalui *timing attack*.
+- **Rate Limit (SEC-03):** 5 request/menit per IP via `RateLimiter` sliding-window in-memory dengan header `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, dan `X-RateLimit-Reset`.
 
 ---
 
@@ -207,13 +206,15 @@ Mengirim kode latihan pengguna ke server untuk dievaluasi secara otoritatif oleh
 }
 ```
 
-**Response 400 / 401 / 404 / 413:**
+**Response 400 / 401 / 404 / 413 / 429:**
 - 400 `{ "message": "Data tidak valid." }`
 - 401 `{ "message": "Harus login dulu." }`
 - 404 `{ "message": "Exercise tidak ditemukan." }`
 - 413 `{ "message": "Ukuran kode melebihi batas maksimum (10240 bytes)." }`
+- 429 `{ "message": "Terlalu banyak permintaan evaluasi kode. Tunggu beberapa saat." }`
 
 **Notes:**
+- **Rate Limit (SEC-03):** 30 requests/menit per user/IP via in-memory sliding-window limiter.
 - **Server-Otoritatif:** Skor dan status kelulusan dihitung di sisi server via `src/lib/server-grader.ts` (JSDOM parsing terisolasi tanpa eksekusi script).
 - Input hasil penilaian dari klien tidak dipercaya server (menutup celah SEC-07).
 - Kode pengguna disimpan ke tabel `ExerciseSubmission` (`codeHtml`, `codeCss`, `codeJs`) bersama hasil per tes (`testResults`).

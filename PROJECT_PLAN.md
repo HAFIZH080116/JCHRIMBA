@@ -182,10 +182,10 @@ jchrimba/
 | 3 | Landing, katalog, halaman pelajaran | **SELESAI** | Data contoh dari database (seed) |
 | 4 | Editor & preview terisolasi | **SELESAI** | Editor + iframe `sandbox="allow-scripts"` + virtual console panel + heartbeat watchdog + CSP preview `connect-src 'none'` |
 | 5 | Database & seed konten | **SELESAI** | Schema Prisma + seed berbasis file di folder `content/courses` sesuai CONTENT-GUIDE.md |
-| 6 | Autentikasi & otorisasi | **SEBAGIAN** | Register/login/logout + bcrypt + proteksi route ada; **rate limiting belum ada** |
+| 6 | Autentikasi & otorisasi | **SELESAI** | Register/login/logout + bcrypt + proteksi route + timing protection + rate limiting 5 req/m |
 | 7 | Latihan & penilaian | **SELESAI** | Server-authoritative Tier-1 grader aktif (`/api/exercise/[id]/submit`), tes diuji via JSDOM terisolasi |
 | 8 | Progres & dashboard | **SELESAI** | Progres & dashboard lengkap dengan 4 kartu statistik, riwayat submission, dan endpoint `GET /api/submissions` |
-| 9 | Security review & testing menyeluruh | **AKTIF / SEBAGIAN** | 32 test passing (7 test files), lint & type-check lulus, pengujian keamanan lanjutan |
+| 9 | Security review & testing menyeluruh | **AKTIF / SEBAGIAN** | 44 test passing (9 test files), lint & type-check lulus, pengujian keamanan lanjutan |
 | 10 | Deployment & dokumentasi operasional | **BELUM** | Belum ada CI, PR/issue template, deploy Vercel |
 
 **Hindari melompat ke tahap berikutnya** — Tahap 7 dan 9 adalah prasyarat yang belum terpenuhi.

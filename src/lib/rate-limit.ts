@@ -1,0 +1,131 @@
+import type { NextRequest } from "next/server";
+
+interface RateLimitOptions {
+  intervalMs?: number; // Duration of window in milliseconds (default: 60_000 / 1 minute)
+  max?: number;        // Maximum number of requests allowed within window (default: 5)
+}
+
+export interface RateLimitResult {
+  success: boolean;
+  limit: number;
+  remaining: number;
+  reset: number; // Unix timestamp in seconds when the window resets
+}
+
+interface WindowRecord {
+  timestamps: number[];
+}
+
+/**
+ * In-memory sliding-window rate limiter for serverless & edge environments.
+ * Cleans up expired entries periodically to prevent memory leaks.
+ */
+export class RateLimiter {
+  private records = new Map<string, WindowRecord>();
+  private intervalMs: number;
+  private max: number;
+  private lastCleanup: number = Date.now();
+
+  constructor(options: RateLimitOptions = {}) {
+    this.intervalMs = options.intervalMs ?? 60_000;
+    this.max = options.max ?? 5;
+  }
+
+  /**
+   * Check rate limit for a given identifier (e.g. IP address).
+   */
+  check(identifier: string): RateLimitResult {
+    const now = Date.now();
+
+    // Periodic cleanup every 2 minutes or when map exceeds 10,000 entries
+    if (now - this.lastCleanup > 120_000 || this.records.size > 10_000) {
+      this.cleanup(now);
+    }
+
+    const windowStart = now - this.intervalMs;
+    const record = this.records.get(identifier) ?? { timestamps: [] };
+
+    // Filter out timestamps outside current sliding window
+    const validTimestamps = record.timestamps.filter((ts) => ts > windowStart);
+
+    const resetTimestampSec = Math.ceil((now + this.intervalMs) / 1000);
+
+    if (validTimestamps.length >= this.max) {
+      // Oldest timestamp in window determines earliest reset time
+      const oldest = validTimestamps[0] ?? now;
+      const resetAtSec = Math.ceil((oldest + this.intervalMs) / 1000);
+
+      return {
+        success: false,
+        limit: this.max,
+        remaining: 0,
+        reset: resetAtSec,
+      };
+    }
+
+    // Allow request & record current timestamp
+    validTimestamps.push(now);
+    this.records.set(identifier, { timestamps: validTimestamps });
+
+    return {
+      success: true,
+      limit: this.max,
+      remaining: this.max - validTimestamps.length,
+      reset: resetTimestampSec,
+    };
+  }
+
+  /**
+   * Reset rate limit for a specific identifier (useful in tests or administrative resets).
+   */
+  reset(identifier: string): void {
+    this.records.delete(identifier);
+  }
+
+  /**
+   * Clear all rate limit records.
+   */
+  clear(): void {
+    this.records.clear();
+  }
+
+  private cleanup(now: number): void {
+    this.lastCleanup = now;
+    const windowStart = now - this.intervalMs;
+
+    for (const [key, record] of this.records.entries()) {
+      const active = record.timestamps.filter((ts) => ts > windowStart);
+      if (active.length === 0) {
+        this.records.delete(key);
+      } else {
+        this.records.set(key, { timestamps: active });
+      }
+    }
+  }
+}
+
+/**
+ * Pre-configured rate limiters:
+ * - registerLimiter: 5 requests per minute per IP
+ * - submissionLimiter: 30 requests per minute per IP
+ */
+export const registerLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
+export const submissionLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
+
+/**
+ * Extracts client IP safely from NextRequest headers.
+ */
+export function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const firstIp = forwarded.split(",")[0]?.trim();
+    if (firstIp) return firstIp;
+  }
+
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp?.trim()) {
+    return realIp.trim();
+  }
+
+  return "127.0.0.1";
+}

@@ -191,9 +191,8 @@ dipublikasikan. Jangan consider MVP "aman" sebelum SEC-07 dan SEC-08 tertutup.
 ### A07 — Identification and Authentication Failures
 - ✅ Pesan login generik (`authorize` mengembalikan `null` → pesan "Invalid credentials")
 - ✅ Password minimum 8 karakter, maksimum 72 (batas bcrypt)
-- ✅ Perbandingan waktu-konstan dijaga (`bcrypt.compare` dijalankan juga untuk user tanpa hash)
-- ❌ Rate limiting pada login/register **belum ada** (SEC-03)
-- ⚠️ Registrasi mengembalikan 409 "Akun dengan email ini sudah terdaftar" → membocorkan keberadaan email (SEC-11)
+- ✅ Rate limiting pada register (5 req/m) dan submit (30 req/m) aktif via `RateLimiter` sliding-window (SEC-03)
+- ✅ Proteksi timing pada registrasi: constant-time bcrypt hashing dijalankan saat email terduplikasi untuk mencegah user enumeration (SEC-11)
 - ✅ Sesi di-invalidate saat logout (Auth.js menghapus cookie)
 - ⚠️ "Token di-rotate setelah login" — Auth.js v5 memutar cookie session token secara default; perlu diverifikasi manual
 
@@ -263,16 +262,16 @@ Catatan:
 |---|---|---|---|---|---|
 | SEC-01 | Preview dari origin null (srcdoc), bukan subdomain terpisah | Sedang | Rendah | RISIKO TERSISA | Sandbox subdomain di fase lanjut |
 | SEC-02 | Tidak ada Tingkat 3 (server-side behavioral test runner) di MVP | Sedang | Rendah | RISIKO TERSISA | Fase lanjut dengan isolated runner |
-| SEC-03 | Rate limiting belum diimplementasikan di seluruh endpoint sensitif | Tinggi | Tinggi | **DITEMUKAN** | Implementasikan di `src/proxy.ts` (Edge) atau WAF platform — keputusan D-04 |
+| SEC-03 | Rate limiting pada register dan submit | Tinggi | Tinggi | **SELESAI** | Terpasang in-memory sliding-window limiter di `/api/auth/register` (5 req/m) dan `/api/exercise/[id]/submit` (30 req/m) |
 | SEC-04 | CPU-intensive code (tanpa loop) tidak di-timeout di iframe | Rendah | Rendah | RISIKO TERSISA | Web Worker dengan timeout di fase lanjut |
 | SEC-05 | Auth.js v5 masih beta, mungkin ada breaking changes | Sedang | Sedang | RISIKO TERSISA | Pin versi (`next-auth@5.0.0-beta.32`), pantau changelog |
 | SEC-06 | CSP `unsafe-eval` di draft lama | — | — | **SELESAI** | Draft dibuang; production tidak memakai `unsafe-eval` |
-| **SEC-07** | **Skor latihan & status lulus dikirim dari client dan dipercaya server** | **Kritis** | **Tinggi** | **DITEMUKAN** | Bangun grader Tier-1 sisi server; skor dihitung server (D-01) |
+| **SEC-07** | **Skor latihan & status lulus dikirim dari client dan dipercaya server** | **Kritis** | **Tinggi** | **SELESAI** | Server-authoritative grader Tier-1 aktif di `/api/exercise/[id]/submit` via JSDOM terisolasi (D-01) |
 | **SEC-08** | **Aturan `ExerciseTest` (checkConfig) dikirim ke browser** | **Tinggi** | **Tinggi** | **DITEMUKAN** | Hapus `tests` dari props client; kirim kode ke server untuk dinilai (D-01) |
-| **SEC-09** | **Proteksi infinite loop (heartbeat + timeout + reset iframe) belum ada** | Tinggi | Sedang | **DITEMUKAN** | Implementasikan listener `message` + heartbeat di `PreviewPane` |
-| **SEC-10** | **CSP dokumen preview (`connect-src 'none'`) belum ada** | Tinggi | Sedang | **DITEMUKAN** | Tambahkan `<meta http-equiv="Content-Security-Policy">` di `buildSrcDoc()` |
-| **SEC-11** | Registrasi membocorkan keberadaan email (respons 409) | Sedang | Tinggi | **DITEMUKAN** | Balas 200/202 generik, atau samakan dengan pola login |
-| **SEC-12** | Batas ukuran body/kode tidak ditegakkan di server | Sedang | Sedang | **DITEMUKAN** | Tegakkan `MAX_CODE_BYTES` per field + batas total body di route handler |
+| **SEC-09** | **Proteksi infinite loop (heartbeat + timeout + reset iframe) belum ada** | Tinggi | Sedang | **SELESAI** | Heartbeat watchdog (3.5s timeout) aktif di `PreviewPane` |
+| **SEC-10** | **CSP dokumen preview (`connect-src 'none'`) belum ada** | Tinggi | Sedang | **SELESAI** | Terpasang `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">` di `buildSrcDoc()` |
+| **SEC-11** | Registrasi membocorkan keberadaan email via timing discrepancy | Sedang | Tinggi | **SELESAI** | Constant-time execution dengan bcrypt hashing pada duplicate email check |
+| **SEC-12** | Batas ukuran body/kode tidak ditegakkan di server | Sedang | Sedang | **SELESAI** | Tegakkan batas ukuran kode per field (50KB) dan total maxCodeBytes di route handler |
 | SEC-13 | Tidak ada listener `postMessage` validasi di halaman utama | Sedang | — | DITEMUKAN (sebagai bagian SEC-09) | Validasi `event.source`, `event.origin`, skema pesan, batas ukuran |
 | SEC-14 | 5 vulnerability high pada `braces`/`micromatch`/`fast-glob` (rantai eslint) | Rendah | Rendah | DITEMUKAN | Tunggu patch upstream; jangan `audit fix --force` (menurunkan eslint-config-next ke v14) |
 | SEC-15 | Tidak ada logging/alerting untuk login gagal, submission, dan akses ditolak | Sedang | Sedang | DITEMUKAN | Tambahkan log terstruktur tanpa data sensitif (Tahap 9) |

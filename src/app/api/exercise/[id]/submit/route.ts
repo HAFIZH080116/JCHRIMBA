@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { gradeSubmission } from "@/lib/server-grader";
+import { submissionLimiter, getClientIp } from "@/lib/rate-limit";
 
 const submitSchema = z.object({
   exerciseId: z.string().optional(),
@@ -21,6 +22,24 @@ export async function POST(
     return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
   }
   const userId = session.user.id;
+
+  // 2. Enforce Rate Limiting (30 submissions / min) — SEC-03
+  const clientIp = getClientIp(req);
+  const rateLimit = submissionLimiter.check(`${userId}:${clientIp}`);
+  if (!rateLimit.success) {
+    return NextResponse.json(
+      { message: "Terlalu banyak permintaan evaluasi kode. Tunggu beberapa saat." },
+      {
+        status: 429,
+        headers: {
+          "Retry-After": String(Math.max(rateLimit.reset - Math.ceil(Date.now() / 1000), 1)),
+          "X-RateLimit-Limit": String(rateLimit.limit),
+          "X-RateLimit-Remaining": String(rateLimit.remaining),
+          "X-RateLimit-Reset": String(rateLimit.reset),
+        },
+      }
+    );
+  }
 
   // 2. Validate body
   let body: unknown;
