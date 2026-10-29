@@ -1,0 +1,47 @@
+{
+  "slug": "buat-daftar-belanja",
+  "title": "Buat Daftar Belanja",
+  "instructions": "Buat daftar belanja di dalam `<body>` menggunakan `<ul>`. Tambahkan tepat tiga item `<li>` sebagai anak langsung `<ul>`. Teks item pertama harus `Apel`; dua item lainnya boleh kamu pilih.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Daftar Belanja</title></head>\n  <body>\n    <!-- Tulis daftar belanja di sini -->\n  </body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Pilih elemen HTML yang cocok untuk membungkus daftar yang urutannya tidak penting.",
+    "Gunakan `<ul>` sebagai pembungkus dan satu `<li>` untuk setiap barang.",
+    "Buat tiga `<li>` tepat di dalam `<ul>`. Isi `<li>` pertama dengan `Apel`."
+  ],
+  "solution": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Daftar Belanja</title></head>\n  <body>\n    <ul>\n      <li>Apel</li>\n      <li>Roti</li>\n      <li>Susu</li>\n    </ul>\n  </body>\n</html>",
+  "tests": [
+    {
+      "slug": "daftar-tak-berurutan-ada",
+      "description": "Ada elemen `<ul>` untuk membungkus daftar",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul"
+      },
+      "order": 1
+    },
+    {
+      "slug": "tiga-item-daftar",
+      "description": "Elemen `<ul>` memiliki tepat tiga item `<li>` sebagai anak langsung",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "ul > li",
+        "count": 3
+      },
+      "order": 2
+    },
+    {
+      "slug": "item-pertama-apel",
+      "description": "Teks item pertama adalah `Apel`",
+      "checkType": "ELEMENT_TEXT",
+      "checkConfig": {
+        "selector": "ul > li:first-child",
+        "text": "Apel",
+        "exact": true
+      },
+      "order": 3
+    }
+  ]
+}
