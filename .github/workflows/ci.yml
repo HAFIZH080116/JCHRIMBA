@@ -18,7 +18,6 @@ jobs:
     env:
       DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/test?sslmode=require"
       AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-characters-long!"
-      NODE_ENV: "production"
 
     steps:
       - name: Checkout Repository
