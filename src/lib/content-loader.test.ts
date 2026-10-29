@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loadContentFromFs } from "./content-loader";
+import { loadContentFromFs, getExerciseContentBySlug } from "./content-loader";
 
 describe("loadContentFromFs", () => {
   it("loads courses from default content directory", () => {
@@ -35,5 +35,16 @@ describe("loadContentFromFs", () => {
   it("returns empty array for non-existent directory", () => {
     const courses = loadContentFromFs("./non-existent-directory-xyz");
     expect(courses).toEqual([]);
+  });
+
+  it("finds exercise content by slug using getExerciseContentBySlug", () => {
+    const ex = getExerciseContentBySlug("buat-heading-pertama");
+    expect(ex).toBeDefined();
+    expect(ex?.slug).toBe("buat-heading-pertama");
+    expect(ex?.title).toBe("Buat Heading Pertama");
+    expect(ex?.tests.length).toBeGreaterThan(0);
+
+    const nonExistent = getExerciseContentBySlug("slug-yang-tidak-pernah-ada-999");
+    expect(nonExistent).toBeNull();
   });
 });

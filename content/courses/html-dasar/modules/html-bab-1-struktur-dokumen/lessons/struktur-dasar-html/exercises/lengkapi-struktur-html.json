@@ -6,8 +6,11 @@
   "type": "HTML",
   "maxCodeBytes": 10240,
   "order": 1,
-  "hints": [],
-  "solution": null,
+  "hints": [
+    "Tag `<title>` harus diletakkan di dalam `<head>`. Contoh: `<title>Halaman Pertamaku</title>`.",
+    "Tag `<h1>` dan `<p>` harus diletakkan di dalam elemen `<body>`. Misalnya: `<h1>Belajar HTML</h1>` dan `<p>Ini paragraf pertamaku.</p>`."
+  ],
+  "solution": "Berikut adalah struktur lengkap yang memenuhi kriteria:\n\n```html\n<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Halaman Pertamaku</title>\n  </head>\n  <body>\n    <h1>Selamat Datang</h1>\n    <p>Ini adalah halaman web pertamaku dengan HTML.</p>\n  </body>\n</html>\n```\n\n**Penjelasan:**\n- `<title>` berada di `<head>` dan menentukan judul yang tampil pada tab browser.\n- `<h1>` dan `<p>` berada di `<body>` dan merupakan konten utama yang terlihat oleh pengunjung website.",
   "tests": [
     {
       "slug": "title-exists",

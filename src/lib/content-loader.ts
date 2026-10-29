@@ -204,3 +204,22 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
   courses.sort((a, b) => a.order - b.order);
   return courses;
 }
+
+export function getExerciseContentBySlug(
+  slug: string,
+  contentBaseDir?: string
+): ExerciseContent | null {
+  const courses = loadContentFromFs(contentBaseDir);
+  for (const course of courses) {
+    for (const mod of course.modules) {
+      for (const lesson of mod.lessons) {
+        for (const ex of lesson.exercises) {
+          if (ex.slug === slug) {
+            return ex;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}

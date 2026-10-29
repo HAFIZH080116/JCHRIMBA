@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { ExercisePlayer } from "@/components/exercise/ExercisePlayer";
 import { Navbar } from "@/components/layout/Navbar";
+import { getExerciseContentBySlug } from "@/lib/content-loader";
 import type { Metadata } from "next";
 
 interface Props {
@@ -44,6 +45,8 @@ export default async function ExercisePage({ params }: Props) {
     order: t.order,
   }));
 
+  const content = getExerciseContentBySlug(exercise.slug);
+
   return (
     <>
       <Navbar />
@@ -53,6 +56,8 @@ export default async function ExercisePage({ params }: Props) {
         instructions={exercise.instructions}
         starterCode={exercise.starterCode ?? ""}
         tests={tests}
+        hints={content?.hints ?? []}
+        solution={content?.solution ?? null}
         multiFile={exercise.type === "MULTI"}
       />
     </>

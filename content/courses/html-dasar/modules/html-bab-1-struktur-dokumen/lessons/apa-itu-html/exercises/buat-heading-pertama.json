@@ -6,8 +6,11 @@
   "type": "HTML",
   "maxCodeBytes": 10240,
   "order": 1,
-  "hints": [],
-  "solution": null,
+  "hints": [
+    "Heading level 1 di HTML ditulis menggunakan tag pembuka `<h1>` dan tag penutup `</h1>`.",
+    "Letakkan teks `Halo, Dunia!` di antara tag tersebut: `<h1>Halo, Dunia!</h1>` di dalam bagian `<body>`."
+  ],
+  "solution": "Berikut adalah solusi yang tepat:\n\n```html\n<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan</title>\n  </head>\n  <body>\n    <h1>Halo, Dunia!</h1>\n  </body>\n</html>\n```\n\n**Penjelasan:** Tag `<h1>` merepresentasikan judul utama dokumen web. Teks diletakkan di antara tag pembuka `<h1>` dan penutup `</h1>` persis di dalam elemen `<body>`.",
   "tests": [
     {
       "slug": "h1-exists",

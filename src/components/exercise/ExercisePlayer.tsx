@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { SandboxEditor } from "@/components/editor/SandboxEditor";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -10,7 +10,6 @@ import {
   type ExerciseTest,
   type TestResult,
 } from "@/lib/exercise-runner";
-
 import { renderMarkdown } from "@/lib/markdown";
 
 export interface ExerciseTestSummary {
@@ -22,13 +21,40 @@ export interface ExerciseTestSummary {
   checkConfig?: Record<string, unknown>;
 }
 
-interface ExercisePlayerProps {
+export interface ExercisePlayerProps {
   exerciseId: string;
   title: string;
   instructions: string;
   starterCode: string;
   tests: ExerciseTestSummary[];
+  hints?: string[];
+  solution?: string | null;
   multiFile?: boolean;
+}
+
+const DRAFT_STORAGE_PREFIX = "jchrimba:draft:exercise:";
+
+function getInitialDraft(exerciseId: string, starterCode: string) {
+  if (typeof window === "undefined" || !exerciseId) {
+    return { html: starterCode, css: "", js: "", restored: false };
+  }
+  try {
+    const saved = localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (typeof parsed.html === "string" && parsed.html !== starterCode) {
+        return {
+          html: parsed.html,
+          css: typeof parsed.css === "string" ? parsed.css : "",
+          js: typeof parsed.js === "string" ? parsed.js : "",
+          restored: true,
+        };
+      }
+    }
+  } catch {
+    // LocalStorage unavailable / private browsing
+  }
+  return { html: starterCode, css: "", js: "", restored: false };
 }
 
 export function ExercisePlayer({
@@ -37,16 +63,70 @@ export function ExercisePlayer({
   instructions,
   starterCode,
   tests,
+  hints = [],
+  solution = null,
+  multiFile = false,
 }: ExercisePlayerProps) {
-  const [htmlCode, setHtmlCode] = useState(starterCode);
-  const [cssCode, setCssCode] = useState("");
-  const [jsCode, setJsCode] = useState("");
+  const [initialDraft] = useState(() => getInitialDraft(exerciseId, starterCode));
+  const [htmlCode, setHtmlCode] = useState(initialDraft.html);
+  const [cssCode, setCssCode] = useState(initialDraft.css);
+  const [jsCode, setJsCode] = useState(initialDraft.js);
   const [results, setResults] = useState<TestResult[]>([]);
   const [score, setScore] = useState<number | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [hasChecked, setHasChecked] = useState(false);
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
   const [lessonCompleted, setLessonCompleted] = useState(false);
+
+  // Draft lokal & Reset
+  const [editorKey, setEditorKey] = useState(0);
+  const [isDraftRestored, setIsDraftRestored] = useState(initialDraft.restored);
+
+  // Petunjuk bertingkat & Pembahasan
+  const [revealedHints, setRevealedHints] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+
+  // ── Draft auto-save on code change (debounced 1000ms) ─────
+  useEffect(() => {
+    if (typeof window === "undefined" || !exerciseId) return;
+    // Jangan simpan jika kode masih persis starter code
+    if (htmlCode === starterCode && !cssCode && !jsCode) return;
+
+    const timer = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          `${DRAFT_STORAGE_PREFIX}${exerciseId}`,
+          JSON.stringify({
+            html: htmlCode,
+            css: cssCode,
+            js: jsCode,
+            savedAt: new Date().toISOString(),
+          })
+        );
+      } catch {
+        // Quota exceeded
+      }
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [exerciseId, htmlCode, cssCode, jsCode, starterCode]);
+
+  const handleReset = useCallback(() => {
+    setHtmlCode(starterCode);
+    setCssCode("");
+    setJsCode("");
+    setResults([]);
+    setScore(null);
+    setHasChecked(false);
+    setSubmitMsg(null);
+    setIsDraftRestored(false);
+    try {
+      localStorage.removeItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
+    } catch {
+      // Ignore
+    }
+    setEditorKey((k) => k + 1);
+  }, [starterCode, exerciseId]);
 
   const handleCodeChange = useCallback(
     (html: string, css: string, js: string) => {
@@ -129,73 +209,187 @@ export function ExercisePlayer({
           dangerouslySetInnerHTML={{ __html: renderMarkdown(instructions) }}
         />
 
-        {tests.length > 0 && (
-          <>
-            <p
+        {/* ── PETUNJUK BERTINGKAT (HINTS) ────────────────────── */}
+        {hints.length > 0 && (
+          <div
+            style={{
+              margin: "1.5rem 0",
+              padding: "1rem",
+              background: "hsl(220 20% 12%)",
+              border: "1px solid hsl(220 20% 20%)",
+              borderRadius: "var(--radius-md)",
+            }}
+          >
+            <div
               style={{
-                fontSize: "0.8125rem",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.08em",
-                color: "var(--color-text-muted)",
-                marginBottom: "0.75rem",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: revealedHints > 0 ? "0.75rem" : "0",
               }}
             >
-              Kriteria Penilaian
-            </p>
-            <div className="exercise-tests" aria-live="polite">
-              {tests.map((test) => {
-                const result = results.find((r) => r.testId === test.id);
-                const isPassed = result?.passed === true;
-                const isFailed = result?.passed === false;
-                return (
-                  <div
-                    key={test.id}
-                    className={`exercise-test${isPassed ? " pass" : isFailed ? " fail" : ""}`}
-                    role="status"
-                  >
-                    <span className="exercise-test-icon">
-                      {isPassed ? "✅" : isFailed ? "❌" : "⬜"}
-                    </span>
-                    <div>
-                      <div className="exercise-test-desc">{test.description}</div>
-                      {result && !result.passed && result.message && (
-                        <div
-                          style={{
-                            marginTop: "0.25rem",
-                            fontSize: "0.8125rem",
-                            color: "var(--color-error)",
-                            fontFamily: "var(--font-mono)",
-                          }}
-                        >
-                          {result.message}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
+              <span
+                style={{
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.375rem",
+                }}
+              >
+                💡 Butuh Bantuan?
+              </span>
+              {revealedHints < hints.length && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => setRevealedHints((prev) => prev + 1)}
+                >
+                  {revealedHints === 0
+                    ? `Buka Petunjuk (1/${hints.length})`
+                    : `Buka Petunjuk (${revealedHints + 1}/${hints.length})`}
+                </Button>
+              )}
             </div>
-          </>
+
+            {revealedHints > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {hints.slice(0, revealedHints).map((hint, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      padding: "0.75rem",
+                      background: "hsl(220 20% 15%)",
+                      borderLeft: "3px solid var(--color-purple-500)",
+                      borderRadius: "0 var(--radius-sm) var(--radius-sm) 0",
+                      fontSize: "0.875rem",
+                      lineHeight: "1.5",
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        fontSize: "0.75rem",
+                        color: "var(--color-purple-300)",
+                        marginBottom: "0.25rem",
+                      }}
+                    >
+                      Petunjuk {idx + 1}:
+                    </div>
+                    <div
+                      dangerouslySetInnerHTML={{ __html: renderMarkdown(hint) }}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
-        {hasChecked && score !== null && (
+        {/* ── PEMBAHASAN SETELAH LULUS ───────────────────────── */}
+        {hasChecked && (score === 100 || allPassed) && solution && (
           <div
-            style={{ marginTop: "1.5rem" }}
-            aria-live="assertive"
+            style={{
+              margin: "1.5rem 0",
+              padding: "1rem",
+              background: "hsl(160 84% 39% / 0.1)",
+              border: "1px solid hsl(160 84% 39% / 0.3)",
+              borderRadius: "var(--radius-md)",
+            }}
           >
-            <ProgressBar
-              value={score}
-              label="Skor"
-              showLabel
-              size="lg"
-            />
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <span
+                style={{
+                  fontWeight: 600,
+                  fontSize: "0.875rem",
+                  color: "var(--color-success)",
+                }}
+              >
+                📖 Pembahasan & Solusi Resmi
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowSolution((prev) => !prev)}
+              >
+                {showSolution ? "Tutup" : "Lihat Solusi"}
+              </Button>
+            </div>
+
+            {showSolution && (
+              <div
+                style={{
+                  marginTop: "0.75rem",
+                  fontSize: "0.875rem",
+                  lineHeight: "1.6",
+                  color: "var(--color-text-secondary)",
+                }}
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(solution) }}
+              />
+            )}
+          </div>
+        )}
+
+        {/* ── HASIL TES ─────────────────────────────────────────── */}
+        <div className="exercise-tests-header">
+          <span style={{ fontWeight: 600, fontSize: "0.875rem" }}>
+            Kriteria Pengujian ({tests.length})
+          </span>
+          {hasChecked && (
+            <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
+              {passedCount}/{tests.length} lulus
+            </span>
+          )}
+        </div>
+
+        {hasChecked && (
+          <div style={{ marginBottom: "1rem" }}>
+            <ProgressBar value={score ?? 0} />
+          </div>
+        )}
+
+        <ul className="exercise-tests-list" aria-label="Daftar kriteria pengujian">
+          {tests.map((test) => {
+            const result = results.find((r) => r.slug === test.slug);
+            const isPassed = result?.passed;
+            const isFailed = result !== undefined && !result.passed;
+
+            return (
+              <li
+                key={test.id}
+                className={`exercise-test-item${
+                  isPassed ? " passed" : isFailed ? " failed" : ""
+                }`}
+              >
+                <span className="exercise-test-icon" aria-hidden="true">
+                  {isPassed ? "✓" : isFailed ? "✗" : "○"}
+                </span>
+                <div style={{ flex: 1 }}>
+                  <div className="exercise-test-desc">{test.description}</div>
+                  {isFailed && result?.message && (
+                    <div className="exercise-test-error" role="alert">
+                      {result.message}
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        {hasChecked && (
+          <div style={{ marginTop: "1.25rem" }}>
             {allPassed && (
               <div
                 style={{
-                  marginTop: "1rem",
-                  padding: "1rem",
-                  background: "hsl(160 84% 39% / 0.1)",
+                  padding: "0.75rem 1rem",
+                  background: "hsl(160 84% 39% / 0.12)",
                   border: "1px solid hsl(160 84% 39% / 0.3)",
                   borderRadius: "var(--radius-md)",
                   fontSize: "0.9375rem",
@@ -245,8 +439,11 @@ export function ExercisePlayer({
       {/* ── EDITOR AREA ───────────────────────────────────────── */}
       <div className="exercise-editor-area">
         <SandboxEditor
-          initialHtml={starterCode}
-          multiFile={false}
+          key={editorKey}
+          initialHtml={htmlCode}
+          initialCss={cssCode}
+          initialJs={jsCode}
+          multiFile={multiFile}
           onChange={handleCodeChange}
         />
 
@@ -263,17 +460,27 @@ export function ExercisePlayer({
 
           <Button
             id="reset-code-btn"
-            onClick={() => {
-              setHtmlCode(starterCode);
-              setResults([]);
-              setScore(null);
-              setHasChecked(false);
-            }}
+            onClick={handleReset}
             variant="ghost"
             size="md"
           >
             Reset Kode
           </Button>
+
+          {isDraftRestored && (
+            <span
+              style={{
+                fontSize: "0.75rem",
+                color: "var(--color-text-muted)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.25rem",
+              }}
+              title="Perubahan terakhir tersimpan di browser ini"
+            >
+              💾 Draft lokal dipulihkan
+            </span>
+          )}
 
           {hasChecked && score !== null && (
             <span

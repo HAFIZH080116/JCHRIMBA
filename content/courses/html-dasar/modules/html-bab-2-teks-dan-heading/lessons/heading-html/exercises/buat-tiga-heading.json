@@ -6,8 +6,11 @@
   "type": "HTML",
   "maxCodeBytes": 10240,
   "order": 1,
-  "hints": [],
-  "solution": null,
+  "hints": [
+    "Buat 1 tag `<h1>Judul Utama</h1>` di dalam `<body>`.",
+    "Tambahkan 2 buah tag `<h2>` (misalnya `<h2>Bab 1</h2>` dan `<h2>Bab 2</h2>`), lalu tambahkan minimal 1 tag `<h3>` di bawah salah satu `<h2>`."
+  ],
+  "solution": "Berikut adalah contoh susunan hierarki heading yang valid:\n\n```html\n<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Heading</title></head>\n  <body>\n    <h1>Panduan Pemrograman Web</h1>\n    <h2>Bab 1: Dasar HTML</h2>\n    <h3>Mengenal Tag dan Elemen</h3>\n    <h2>Bab 2: Dasar CSS</h2>\n  </body>\n</html>\n```\n\n**Penjelasan:** Hierarki heading diatur dari yang paling penting (`<h1>`) menurun ke sub-bagian (`<h2>`), lalu sub-sub bagian (`<h3>`). Jangan pernah melompati level urutan heading demi keterbacaan dan aksesibilitas (SEO & screen reader).",
   "tests": [
     {
       "slug": "h1-count",
