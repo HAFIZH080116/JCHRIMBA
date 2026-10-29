@@ -1,47 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useActionState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-
-interface FormState {
-  error?: string;
-  success?: string;
-}
+import { loginAction, type LoginState } from "./actions";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [state, setState] = useState<FormState>({});
+  const [state, formAction, isPending] = useActionState<LoginState, FormData>(loginAction, {});
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const email = (form.elements.namedItem("email") as HTMLInputElement).value;
-    const password = (form.elements.namedItem("password") as HTMLInputElement).value;
-
-    setState({});
-    startTransition(async () => {
-      try {
-        const { signIn } = await import("next-auth/react");
-        const result = await signIn("credentials", {
-          email,
-          password,
-          redirect: false,
-        });
-
-        if (result?.error) {
-          setState({ error: "Email atau password salah. Silakan coba lagi." });
-        } else {
-          router.push("/dashboard");
-          router.refresh();
-        }
-      } catch {
-        setState({ error: "Terjadi kesalahan. Silakan coba lagi." });
+  // Bersihkan query param sensitif (password/email) dari address bar jika ada bekas form submit GET
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("password") || params.has("email")) {
+        const urlCb = params.get("callbackUrl");
+        const cleanUrl = window.location.pathname + (urlCb ? `?callbackUrl=${encodeURIComponent(urlCb)}` : "");
+        window.history.replaceState({}, "", cleanUrl);
       }
-    });
-  }
+    }
+  }, []);
 
   return (
     <div className="auth-page">
@@ -56,13 +33,19 @@ export default function LoginPage() {
         <h1 className="auth-title">Masuk ke Akunmu</h1>
         <p className="auth-subtitle">Lanjutkan perjalanan belajarmu.</p>
 
-        {state.error && (
+        {state?.error && (
           <div className="auth-alert auth-alert-error" role="alert">
             {state.error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+        {state?.success && (
+          <div className="auth-alert auth-alert-success" role="alert">
+            {state.success}
+          </div>
+        )}
+
+        <form action={formAction} method="POST" className="auth-form" noValidate>
           <div className="form-group">
             <label htmlFor="login-email" className="form-label">Email</label>
             <input
@@ -73,6 +56,7 @@ export default function LoginPage() {
               required
               className="form-input"
               placeholder="kamu@email.com"
+              disabled={isPending}
             />
           </div>
 
@@ -87,6 +71,7 @@ export default function LoginPage() {
               minLength={8}
               className="form-input"
               placeholder="••••••••"
+              disabled={isPending}
             />
           </div>
 
@@ -97,7 +82,7 @@ export default function LoginPage() {
             isLoading={isPending}
             size="lg"
           >
-            {isPending ? "Masuk..." : "Masuk"}
+            {isPending ? "Sedang Masuk..." : "Masuk"}
           </Button>
         </form>
 

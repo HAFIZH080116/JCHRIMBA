@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 interface FormState {
@@ -11,7 +10,6 @@ interface FormState {
 }
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [state, setState] = useState<FormState>({});
 
@@ -44,11 +42,12 @@ export default function RegisterPage() {
           return;
         }
 
+        setState({ success: "Pendaftaran berhasil! Sedang masuk..." });
         // Auto-login after registration
         const { signIn } = await import("next-auth/react");
         await signIn("credentials", { email, password, redirect: false });
-        router.push("/dashboard");
-        router.refresh();
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.href = "/dashboard";
       } catch {
         setState({ error: "Terjadi kesalahan jaringan. Silakan coba lagi." });
       }
@@ -73,7 +72,13 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+        {state.success && (
+          <div className="auth-alert auth-alert-success" role="alert">
+            {state.success}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} method="POST" className="auth-form" noValidate>
           <div className="form-group">
             <label htmlFor="register-name" className="form-label">Nama Lengkap</label>
             <input
