@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { SandboxEditor } from "@/components/editor/SandboxEditor";
+import Link from "next/link";
+import { SandboxEditor, type SandboxMode } from "@/components/editor/SandboxEditor";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import {
+  IconCheckCircle,
+  IconBookBlueprint,
+  IconReset,
+} from "@/components/ui/Icons";
 import {
   runAllTests,
   calculateScore,
@@ -21,6 +27,13 @@ export interface ExerciseTestSummary {
   checkConfig?: Record<string, unknown>;
 }
 
+export interface ExerciseBreadcrumbContext {
+  courseSlug: string;
+  courseTitle: string;
+  lessonSlug: string;
+  lessonTitle: string;
+}
+
 export interface ExercisePlayerProps {
   exerciseId: string;
   title: string;
@@ -30,31 +43,54 @@ export interface ExercisePlayerProps {
   hints?: string[];
   solution?: string | null;
   multiFile?: boolean;
+  exerciseType?: SandboxMode;
+  maxCodeBytes?: number;
+  breadcrumb?: ExerciseBreadcrumbContext;
 }
 
 const DRAFT_STORAGE_PREFIX = "jchrimba:draft:exercise:";
 
-function getInitialDraft(exerciseId: string, starterCode: string) {
+export function getStarterSlots(
+  starterCode: string,
+  mode: SandboxMode
+): { html: string; css: string; js: string } {
+  if (mode === "JS") {
+    return { html: "", css: "", js: starterCode };
+  }
+  if (mode === "CSS") {
+    return { html: "", css: starterCode, js: "" };
+  }
+  return { html: starterCode, css: "", js: "" };
+}
+
+function getInitialDraft(
+  exerciseId: string,
+  starterCode: string,
+  mode: SandboxMode
+) {
+  const base = getStarterSlots(starterCode, mode);
   if (typeof window === "undefined" || !exerciseId) {
-    return { html: starterCode, css: "", js: "", restored: false };
+    return { ...base, restored: false };
   }
   try {
     const saved = localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (typeof parsed.html === "string" && parsed.html !== starterCode) {
-        return {
-          html: parsed.html,
-          css: typeof parsed.css === "string" ? parsed.css : "",
-          js: typeof parsed.js === "string" ? parsed.js : "",
-          restored: true,
-        };
+      const html = typeof parsed.html === "string" ? parsed.html : base.html;
+      const css = typeof parsed.css === "string" ? parsed.css : base.css;
+      const js = typeof parsed.js === "string" ? parsed.js : base.js;
+
+      const isModified =
+        html !== base.html || css !== base.css || js !== base.js;
+
+      if (isModified) {
+        return { html, css, js, restored: true };
       }
     }
   } catch {
     // LocalStorage unavailable / private browsing
   }
-  return { html: starterCode, css: "", js: "", restored: false };
+  return { ...base, restored: false };
 }
 
 export function ExercisePlayer({
@@ -66,8 +102,16 @@ export function ExercisePlayer({
   hints = [],
   solution = null,
   multiFile = false,
+  exerciseType,
+  maxCodeBytes = 10240,
+  breadcrumb,
 }: ExercisePlayerProps) {
-  const [initialDraft] = useState(() => getInitialDraft(exerciseId, starterCode));
+  const effectiveMode: SandboxMode =
+    exerciseType ?? (multiFile ? "MULTI" : "HTML");
+
+  const [initialDraft] = useState(() =>
+    getInitialDraft(exerciseId, starterCode, effectiveMode)
+  );
   const [htmlCode, setHtmlCode] = useState(initialDraft.html);
   const [cssCode, setCssCode] = useState(initialDraft.css);
   const [jsCode, setJsCode] = useState(initialDraft.js);
@@ -89,8 +133,14 @@ export function ExercisePlayer({
   // ── Draft auto-save on code change (debounced 1000ms) ─────
   useEffect(() => {
     if (typeof window === "undefined" || !exerciseId) return;
-    // Jangan simpan jika kode masih persis starter code
-    if (htmlCode === starterCode && !cssCode && !jsCode) return;
+    const base = getStarterSlots(starterCode, effectiveMode);
+    if (
+      htmlCode === base.html &&
+      cssCode === base.css &&
+      jsCode === base.js
+    ) {
+      return;
+    }
 
     const timer = setTimeout(() => {
       try {
@@ -109,12 +159,13 @@ export function ExercisePlayer({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [exerciseId, htmlCode, cssCode, jsCode, starterCode]);
+  }, [exerciseId, htmlCode, cssCode, jsCode, starterCode, effectiveMode]);
 
   const handleReset = useCallback(() => {
-    setHtmlCode(starterCode);
-    setCssCode("");
-    setJsCode("");
+    const base = getStarterSlots(starterCode, effectiveMode);
+    setHtmlCode(base.html);
+    setCssCode(base.css);
+    setJsCode(base.js);
     setResults([]);
     setScore(null);
     setHasChecked(false);
@@ -126,14 +177,13 @@ export function ExercisePlayer({
       // Ignore
     }
     setEditorKey((k) => k + 1);
-  }, [starterCode, exerciseId]);
+  }, [starterCode, effectiveMode, exerciseId]);
 
   const handleCodeChange = useCallback(
     (html: string, css: string, js: string) => {
       setHtmlCode(html);
       setCssCode(css);
       setJsCode(js);
-      // Reset results on edit
       if (hasChecked) {
         setResults([]);
         setScore(null);
@@ -173,7 +223,6 @@ export function ExercisePlayer({
           return;
         }
 
-        // Error response (e.g. 401 unauthenticated, 429 rate limit, 413 payload)
         setSubmitMsg(data.message ?? "Gagal menilai kode di server.");
       } catch {
         setSubmitMsg("Tidak dapat terhubung ke server penilaian.");
@@ -200,9 +249,24 @@ export function ExercisePlayer({
 
   return (
     <div className="exercise-layout">
-      {/* ── INSTRUKSI ─────────────────────────────────────────── */}
+      {/* ── INSTRUKSI & SPESIFIKASI PENGUJIAN ─────────────────── */}
       <aside className="exercise-instructions">
-        <h1 id="exercise-title">{title}</h1>
+        {breadcrumb && (
+          <nav className="exercise-breadcrumb" aria-label="Navigasi kembali">
+            <Link
+              href={`/learn/${breadcrumb.courseSlug}/${breadcrumb.lessonSlug}`}
+              className="exercise-back-link"
+            >
+              ← {breadcrumb.lessonTitle}
+            </Link>
+            <span className="exercise-mode-tag">{`MODE // ${effectiveMode}`}</span>
+          </nav>
+        )}
+
+        <div className="exercise-title-block">
+          <span className="studio-eyebrow">SPESIFIKASI TANTANGAN</span>
+          <h1 id="exercise-title">{title}</h1>
+        </div>
 
         <div
           className="exercise-task"
@@ -211,33 +275,10 @@ export function ExercisePlayer({
 
         {/* ── PETUNJUK BERTINGKAT (HINTS) ────────────────────── */}
         {hints.length > 0 && (
-          <div
-            style={{
-              margin: "1.5rem 0",
-              padding: "1rem",
-              background: "hsl(220 20% 12%)",
-              border: "1px solid hsl(220 20% 20%)",
-              borderRadius: "var(--radius-md)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                marginBottom: revealedHints > 0 ? "0.75rem" : "0",
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.375rem",
-                }}
-              >
-                💡 Butuh Bantuan?
+          <div className="exercise-hint-panel">
+            <div className="exercise-hint-header">
+              <span className="exercise-hint-title">
+                PETUNJUK BERTINGKAT ({revealedHints}/{hints.length})
               </span>
               {revealedHints < hints.length && (
                 <Button
@@ -246,36 +287,17 @@ export function ExercisePlayer({
                   onClick={() => setRevealedHints((prev) => prev + 1)}
                 >
                   {revealedHints === 0
-                    ? `Buka Petunjuk (1/${hints.length})`
-                    : `Buka Petunjuk (${revealedHints + 1}/${hints.length})`}
+                    ? `Buka Petunjuk 1`
+                    : `Petunjuk Berikutnya (${revealedHints + 1}/${hints.length})`}
                 </Button>
               )}
             </div>
 
             {revealedHints > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              <div className="exercise-hint-list">
                 {hints.slice(0, revealedHints).map((hint, idx) => (
-                  <div
-                    key={idx}
-                    style={{
-                      padding: "0.75rem",
-                      background: "hsl(220 20% 15%)",
-                      borderLeft: "3px solid var(--color-purple-500)",
-                      borderRadius: "0 var(--radius-sm) var(--radius-sm) 0",
-                      fontSize: "0.875rem",
-                      lineHeight: "1.5",
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontWeight: 600,
-                        fontSize: "0.75rem",
-                        color: "var(--color-purple-300)",
-                        marginBottom: "0.25rem",
-                      }}
-                    >
-                      Petunjuk {idx + 1}:
-                    </div>
+                  <div key={idx} className="exercise-hint-item">
+                    <div className="exercise-hint-num">PETUNJUK 0{idx + 1}</div>
                     <div
                       dangerouslySetInnerHTML={{ __html: renderMarkdown(hint) }}
                     />
@@ -288,30 +310,11 @@ export function ExercisePlayer({
 
         {/* ── PEMBAHASAN SETELAH LULUS ───────────────────────── */}
         {hasChecked && (score === 100 || allPassed) && solution && (
-          <div
-            style={{
-              margin: "1.5rem 0",
-              padding: "1rem",
-              background: "hsl(160 84% 39% / 0.1)",
-              border: "1px solid hsl(160 84% 39% / 0.3)",
-              borderRadius: "var(--radius-md)",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <span
-                style={{
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  color: "var(--color-success)",
-                }}
-              >
-                📖 Pembahasan & Solusi Resmi
+          <div className="exercise-solution-panel">
+            <div className="exercise-solution-header">
+              <span className="exercise-solution-title">
+                <IconBookBlueprint size={15} />
+                <span>Pembahasan &amp; Solusi Referensi</span>
               </span>
               <Button
                 size="sm"
@@ -324,12 +327,7 @@ export function ExercisePlayer({
 
             {showSolution && (
               <div
-                style={{
-                  marginTop: "0.75rem",
-                  fontSize: "0.875rem",
-                  lineHeight: "1.6",
-                  color: "var(--color-text-secondary)",
-                }}
+                className="exercise-solution-body"
                 dangerouslySetInnerHTML={{ __html: renderMarkdown(solution) }}
               />
             )}
@@ -338,12 +336,12 @@ export function ExercisePlayer({
 
         {/* ── HASIL TES ─────────────────────────────────────────── */}
         <div className="exercise-tests-header">
-          <span style={{ fontWeight: 600, fontSize: "0.875rem" }}>
-            Kriteria Pengujian ({tests.length})
+          <span className="exercise-tests-title">
+            KRITERIA VERIFIKASI ({tests.length})
           </span>
           {hasChecked && (
-            <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-              {passedCount}/{tests.length} lulus
+            <span className="exercise-tests-summary">
+              {passedCount}/{tests.length} LULUS
             </span>
           )}
         </div>
@@ -355,7 +353,7 @@ export function ExercisePlayer({
         )}
 
         <ul className="exercise-tests-list" aria-label="Daftar kriteria pengujian">
-          {tests.map((test) => {
+          {tests.map((test, index) => {
             const result = results.find((r) => r.slug === test.slug);
             const isPassed = result?.passed;
             const isFailed = result !== undefined && !result.passed;
@@ -368,9 +366,9 @@ export function ExercisePlayer({
                 }`}
               >
                 <span className="exercise-test-icon" aria-hidden="true">
-                  {isPassed ? "✓" : isFailed ? "✗" : "○"}
+                  {isPassed ? "✓" : isFailed ? "✕" : `0${index + 1}`}
                 </span>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div className="exercise-test-desc">{test.description}</div>
                   {isFailed && result?.message && (
                     <div className="exercise-test-error" role="alert">
@@ -384,68 +382,41 @@ export function ExercisePlayer({
         </ul>
 
         {hasChecked && (
-          <div style={{ marginTop: "1.25rem" }}>
+          <div className="exercise-feedback-stack">
             {allPassed && (
-              <div
-                style={{
-                  padding: "0.75rem 1rem",
-                  background: "hsl(160 84% 39% / 0.12)",
-                  border: "1px solid hsl(160 84% 39% / 0.3)",
-                  borderRadius: "var(--radius-md)",
-                  fontSize: "0.9375rem",
-                  color: "var(--color-success)",
-                  fontWeight: 600,
-                }}
-              >
-                🎉 Semua kriteria terpenuhi! Latihan selesai.
+              <div className="exercise-banner exercise-banner-pass">
+                <IconCheckCircle size={18} />
+                <span>Semua kriteria verifikasi terpenuhi. Tantangan selesai!</span>
               </div>
             )}
             {submitMsg && (
-              <div
-                style={{
-                  marginTop: "0.75rem",
-                  padding: "0.625rem 1rem",
-                  background: "hsl(265 90% 58% / 0.1)",
-                  border: "1px solid hsl(265 90% 58% / 0.25)",
-                  borderRadius: "var(--radius-md)",
-                  fontSize: "0.875rem",
-                  color: "var(--color-purple-300)",
-                }}
-                aria-live="polite"
-              >
-                ✓ {submitMsg}
+              <div className="exercise-banner exercise-banner-info" aria-live="polite">
+                <span>{submitMsg}</span>
               </div>
             )}
             {lessonCompleted && (
-              <div
-                style={{
-                  marginTop: "0.75rem",
-                  padding: "0.75rem 1rem",
-                  background: "hsl(45 95% 55% / 0.1)",
-                  border: "1px solid hsl(45 95% 55% / 0.3)",
-                  borderRadius: "var(--radius-md)",
-                  fontSize: "0.875rem",
-                  color: "hsl(45 95% 65%)",
-                  fontWeight: 600,
-                }}
-              >
-                ⭐ Pelajaran ini sudah kamu selesaikan!
+              <div className="exercise-banner exercise-banner-complete">
+                <span>Progres pelajaran tercatat selesai di akunmu.</span>
               </div>
             )}
           </div>
         )}
       </aside>
 
-      {/* ── EDITOR AREA ───────────────────────────────────────── */}
+      {/* ── WORKBENCH EDITOR AREA ─────────────────────────────── */}
       <div className="exercise-editor-area">
-        <SandboxEditor
-          key={editorKey}
-          initialHtml={htmlCode}
-          initialCss={cssCode}
-          initialJs={jsCode}
-          multiFile={multiFile}
-          onChange={handleCodeChange}
-        />
+        <div className="exercise-workbench-wrap">
+          <SandboxEditor
+            key={editorKey}
+            initialHtml={htmlCode}
+            initialCss={cssCode}
+            initialJs={jsCode}
+            mode={effectiveMode}
+            multiFile={effectiveMode === "MULTI"}
+            maxCodeBytes={maxCodeBytes}
+            onChange={handleCodeChange}
+          />
+        </div>
 
         <div className="exercise-submit-bar">
           <Button
@@ -455,7 +426,7 @@ export function ExercisePlayer({
             variant="primary"
             size="md"
           >
-            {isChecking ? "Memeriksa..." : "Periksa Jawaban"}
+            {isChecking ? "Memverifikasi di Server..." : "Verifikasi Jawaban"}
           </Button>
 
           <Button
@@ -464,30 +435,25 @@ export function ExercisePlayer({
             variant="ghost"
             size="md"
           >
-            Reset Kode
+            <IconReset size={14} />
+            <span>Reset Starter</span>
           </Button>
 
           {isDraftRestored && (
             <span
-              style={{
-                fontSize: "0.75rem",
-                color: "var(--color-text-muted)",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.25rem",
-              }}
-              title="Perubahan terakhir tersimpan di browser ini"
+              className="exercise-draft-pill"
+              title="Perubahan terakhir dipulihkan dari penyimpanan lokal browser ini"
             >
-              💾 Draft lokal dipulihkan
+              DRAFT LOKAL AKTIF
             </span>
           )}
 
           {hasChecked && score !== null && (
             <span
-              className="exercise-score gradient-text"
+              className={`exercise-score${score === 100 ? " pass" : ""}`}
               aria-label={`Skor: ${score} persen`}
             >
-              {score}%
+              SKOR {score}%
             </span>
           )}
         </div>

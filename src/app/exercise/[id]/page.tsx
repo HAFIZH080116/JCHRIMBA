@@ -59,6 +59,14 @@ export default async function ExercisePage({ params }: Props) {
         hints={content?.hints ?? []}
         solution={content?.solution ?? null}
         multiFile={exercise.type === "MULTI"}
+        exerciseType={exercise.type}
+        maxCodeBytes={exercise.maxCodeBytes}
+        breadcrumb={{
+          courseSlug: exercise.lesson.module.course.slug,
+          courseTitle: exercise.lesson.module.course.title,
+          lessonSlug: exercise.lesson.slug,
+          lessonTitle: exercise.lesson.title,
+        }}
       />
     </>
   );

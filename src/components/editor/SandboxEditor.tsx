@@ -1,32 +1,55 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
-import { PreviewPane } from "./PreviewPane";
+import { PreviewPane, type PreviewViewport } from "./PreviewPane";
 import { ConsolePanel, type ConsoleMessage } from "./ConsolePanel";
+import {
+  IconPlay,
+  IconCopy,
+  IconDesktop,
+  IconTablet,
+  IconMobile,
+  IconShieldLock,
+} from "@/components/ui/Icons";
 
 // Dynamic import — CodeMirror is client-only and heavy
 const CodeEditor = dynamic(
   () => import("./CodeEditor").then((m) => m.CodeEditor),
-  { ssr: false, loading: () => <div className="editor-loading">Memuat editor...</div> }
+  {
+    ssr: false,
+    loading: () => <div className="editor-loading">Memuat mesin editor studio...</div>,
+  }
 );
 
-type EditorTab = "html" | "css" | "js";
+export type EditorTab = "html" | "css" | "js";
+export type SandboxMode = "HTML" | "CSS" | "JS" | "MULTI";
 
 interface SandboxEditorProps {
   initialHtml?: string;
   initialCss?: string;
   initialJs?: string;
-  /** If true, show all 3 tabs; false = HTML only */
+  /** If true, show all 3 tabs; overridden when mode is explicitly provided */
   multiFile?: boolean;
-  /** Callback when code changes (debounced 600ms) */
+  /** Language mode controlling available tabs and initial active tab */
+  mode?: SandboxMode;
+  defaultTab?: EditorTab;
+  /** Maximum allowed UTF-8 byte size for telemetry display (default 50 KB) */
+  maxCodeBytes?: number;
+  /** Callback when code changes (debounced 400ms) */
   onChange?: (html: string, css: string, js: string) => void;
 }
 
-const tabLabels: Record<EditorTab, string> = {
-  html: "HTML",
-  css: "CSS",
-  js: "JS",
+const tabFileNames: Record<EditorTab, string> = {
+  html: "index.html",
+  css: "style.css",
+  js: "script.js",
+};
+
+const tabSpecLabels: Record<EditorTab, string> = {
+  html: "HTML5",
+  css: "CSS3",
+  js: "ES2024",
 };
 
 const tabLangMap: Record<EditorTab, "html" | "css" | "javascript"> = {
@@ -35,36 +58,80 @@ const tabLangMap: Record<EditorTab, "html" | "css" | "javascript"> = {
   js: "javascript",
 };
 
+export function resolveTabsForMode(
+  mode?: SandboxMode,
+  multiFile?: boolean
+): { tabs: EditorTab[]; initialTab: EditorTab } {
+  const effectiveMode: SandboxMode = mode ?? (multiFile ? "MULTI" : "HTML");
+  switch (effectiveMode) {
+    case "MULTI":
+      return { tabs: ["html", "css", "js"], initialTab: "html" };
+    case "JS":
+      return { tabs: ["js", "html"], initialTab: "js" };
+    case "CSS":
+      return { tabs: ["css", "html"], initialTab: "css" };
+    case "HTML":
+    default:
+      return { tabs: ["html"], initialTab: "html" };
+  }
+}
+
+function formatByteSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
 export function SandboxEditor({
   initialHtml = "",
   initialCss = "",
   initialJs = "",
   multiFile = false,
+  mode,
+  defaultTab,
+  maxCodeBytes = 51200,
   onChange,
 }: SandboxEditorProps) {
-  const [activeTab, setActiveTab] = useState<EditorTab>("html");
+  const { tabs, initialTab } = useMemo(
+    () => resolveTabsForMode(mode, multiFile),
+    [mode, multiFile]
+  );
+
+  const [activeTab, setActiveTab] = useState<EditorTab>(defaultTab ?? initialTab);
   const [layout, setLayout] = useState<"split" | "editor" | "preview">("split");
+  const [viewport, setViewport] = useState<PreviewViewport>("desktop");
+  const [autoRun, setAutoRun] = useState(true);
+  const [runNonce, setRunNonce] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [showSecurityInfo, setShowSecurityInfo] = useState(false);
+
   const [html, setHtml] = useState(initialHtml);
   const [cssCode, setCssCode] = useState(initialCss);
   const [jsCode, setJsCode] = useState(initialJs);
+
   const [previewHtml, setPreviewHtml] = useState(initialHtml);
   const [previewCss, setPreviewCss] = useState(initialCss);
   const [previewJs, setPreviewJs] = useState(initialJs);
   const [consoleMessages, setConsoleMessages] = useState<ConsoleMessage[]>([]);
 
-  const tabs = multiFile
-    ? (["html", "css", "js"] as EditorTab[])
-    : (["html"] as EditorTab[]);
-
-  // Debounce preview updates — don't re-render on every keystroke
+  // Notify parent onChange (always debounced) & auto-update preview if autoRun is enabled
   useEffect(() => {
     const t = setTimeout(() => {
-      setPreviewHtml(html);
-      setPreviewCss(cssCode);
-      setPreviewJs(jsCode);
       onChange?.(html, cssCode, jsCode);
-    }, 600);
+      if (autoRun) {
+        setPreviewHtml(html);
+        setPreviewCss(cssCode);
+        setPreviewJs(jsCode);
+      }
+    }, 500);
     return () => clearTimeout(t);
+  }, [html, cssCode, jsCode, autoRun, onChange]);
+
+  const handleRunNow = useCallback(() => {
+    setPreviewHtml(html);
+    setPreviewCss(cssCode);
+    setPreviewJs(jsCode);
+    setRunNonce((n) => n + 1);
+    onChange?.(html, cssCode, jsCode);
   }, [html, cssCode, jsCode, onChange]);
 
   const handleCodeChange = useCallback(
@@ -76,6 +143,19 @@ export function SandboxEditor({
     [activeTab]
   );
 
+  const currentCode =
+    activeTab === "html" ? html : activeTab === "css" ? cssCode : jsCode;
+
+  const handleCopyCode = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(currentCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard API unavailable in non-secure context
+    }
+  }, [currentCode]);
+
   const handleConsoleMessage = useCallback((msg: ConsoleMessage) => {
     setConsoleMessages((prev) => [...prev.slice(-99), msg]);
   }, []);
@@ -84,49 +164,115 @@ export function SandboxEditor({
     setConsoleMessages([]);
   }, []);
 
-  const currentCode =
-    activeTab === "html" ? html : activeTab === "css" ? cssCode : jsCode;
+  const lineCount = useMemo(
+    () => (currentCode.length === 0 ? 1 : currentCode.split("\n").length),
+    [currentCode]
+  );
+
+  const totalBytes = useMemo(() => {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(html + cssCode + jsCode).length;
+    }
+    return (html + cssCode + jsCode).length;
+  }, [html, cssCode, jsCode]);
+
+  const isNearByteLimit = totalBytes > maxCodeBytes * 0.85;
+  const isOverByteLimit = totalBytes > maxCodeBytes;
 
   const showEditor = layout === "split" || layout === "editor";
   const showPreview = layout === "split" || layout === "preview";
 
+  const hasContentForTab = (tab: EditorTab) => {
+    if (tab === "html") return html.trim().length > 0;
+    if (tab === "css") return cssCode.trim().length > 0;
+    return jsCode.trim().length > 0;
+  };
+
   return (
     <div className="sandbox-editor">
-      {/* ── Toolbar ─────────────────────────────────────────────── */}
+      {/* ── Workbench Top Toolbar ────────────────────────────────── */}
       <div className="sandbox-toolbar">
-        <div className="sandbox-tabs" role="tablist" aria-label="Tab editor kode">
+        <div className="sandbox-tabs" role="tablist" aria-label="Tab berkas kode">
           {tabs.map((tab) => (
             <button
               key={tab}
               id={`editor-tab-${tab}`}
+              type="button"
               role="tab"
               className={`sandbox-tab${activeTab === tab ? " active" : ""}`}
               onClick={() => setActiveTab(tab)}
               aria-selected={activeTab === tab}
               aria-controls="sandbox-editor-panel"
             >
-              {tabLabels[tab]}
+              <span className={`sandbox-tab-dot sandbox-tab-dot-${tab}${hasContentForTab(tab) ? " filled" : ""}`} />
+              <span>{tabFileNames[tab]}</span>
             </button>
           ))}
         </div>
 
-        <div className="sandbox-layout-btns">
-          {(["editor", "split", "preview"] as const).map((l) => (
-            <button
-              key={l}
-              id={`layout-btn-${l}`}
-              className={`sandbox-layout-btn${layout === l ? " active" : ""}`}
-              onClick={() => setLayout(l)}
-              title={l === "editor" ? "Hanya editor" : l === "split" ? "Split" : "Hanya preview"}
-              aria-pressed={layout === l}
-            >
-              {l === "editor" ? "⌨️" : l === "split" ? "⬛⬜" : "👁️"}
-            </button>
-          ))}
+        <div className="sandbox-actions">
+          <button
+            type="button"
+            id="sandbox-run-btn"
+            className="sandbox-action-btn sandbox-run-btn"
+            onClick={handleRunNow}
+            title="Jalankan kode sekarang (Ctrl+Enter)"
+          >
+            <IconPlay size={12} />
+            <span>Jalankan</span>
+            <kbd className="sandbox-kbd">Ctrl+↵</kbd>
+          </button>
+
+          <button
+            type="button"
+            className={`sandbox-action-btn${autoRun ? " active" : ""}`}
+            onClick={() => setAutoRun((prev) => !prev)}
+            aria-pressed={autoRun}
+            title={
+              autoRun
+                ? "Auto-Run aktif: preview diperbarui otomatis. Klik untuk jeda saat menulis loop."
+                : "Auto-Run dijeda: klik Jalankan atau tekan Ctrl+Enter untuk memperbarui preview."
+            }
+          >
+            <span className={`sandbox-autorun-led${autoRun ? " on" : ""}`} />
+            <span>{autoRun ? "Auto" : "Manual"}</span>
+          </button>
+
+          <button
+            type="button"
+            className="sandbox-action-btn"
+            onClick={handleCopyCode}
+            title="Salin kode pada tab aktif"
+          >
+            <IconCopy size={13} />
+            <span>{copied ? "Tersalin" : "Salin"}</span>
+          </button>
+
+          <div className="sandbox-layout-btns" role="group" aria-label="Tata letak panel">
+            {(["editor", "split", "preview"] as const).map((l) => (
+              <button
+                key={l}
+                type="button"
+                id={`layout-btn-${l}`}
+                className={`sandbox-layout-btn${layout === l ? " active" : ""}`}
+                onClick={() => setLayout(l)}
+                title={
+                  l === "editor"
+                    ? "Fokus editor kode"
+                    : l === "split"
+                    ? "Tampilan berdampingan (Split)"
+                    : "Fokus kanvas preview"
+                }
+                aria-pressed={layout === l}
+              >
+                {l === "editor" ? "Kode" : l === "split" ? "Split" : "Visual"}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ── Panels ──────────────────────────────────────────────── */}
+      {/* ── Workbench Dual Panels ────────────────────────────────── */}
       <div
         className={`sandbox-panels sandbox-panels-${layout}`}
         id="sandbox-editor-panel"
@@ -137,6 +283,7 @@ export function SandboxEditor({
               id="code-editor"
               value={currentCode}
               onChange={handleCodeChange}
+              onRunShortcut={handleRunNow}
               language={tabLangMap[activeTab]}
               minHeight="320px"
               maxHeight="520px"
@@ -147,16 +294,43 @@ export function SandboxEditor({
         {showPreview && (
           <div className="sandbox-preview-panel">
             <div className="sandbox-preview-header">
-              <span className="sandbox-preview-dot" />
-              <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-                Preview
-              </span>
+              <div className="sandbox-preview-status">
+                <span className={`sandbox-preview-dot${autoRun ? "" : " paused"}`} />
+                <span className="sandbox-preview-title">
+                  {autoRun ? "KANVAS LIVE" : "MODE MANUAL"}
+                </span>
+              </div>
+
+              <div className="sandbox-viewport-btns" role="group" aria-label="Ukuran layar preview">
+                {(
+                  [
+                    { id: "desktop", label: "Penuh", icon: <IconDesktop size={13} /> },
+                    { id: "tablet", label: "768px", icon: <IconTablet size={13} /> },
+                    { id: "mobile", label: "375px", icon: <IconMobile size={13} /> },
+                  ] as const
+                ).map((vp) => (
+                  <button
+                    key={vp.id}
+                    type="button"
+                    className={`sandbox-vp-btn${viewport === vp.id ? " active" : ""}`}
+                    onClick={() => setViewport(vp.id)}
+                    aria-pressed={viewport === vp.id}
+                    title={`Simulasi layar ${vp.id} (${vp.label})`}
+                  >
+                    {vp.icon}
+                    <span>{vp.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div style={{ flex: 1, overflow: "hidden" }}>
+
+            <div className="sandbox-preview-canvas">
               <PreviewPane
                 html={previewHtml}
                 css={previewCss}
                 js={previewJs}
+                viewport={viewport}
+                runNonce={runNonce}
                 onConsoleMessage={handleConsoleMessage}
                 onResetConsole={handleClearConsole}
               />
@@ -165,11 +339,59 @@ export function SandboxEditor({
         )}
       </div>
 
-      {/* ── Virtual Console Panel ───────────────────────────────── */}
+      {/* ── Virtual Console Panel ────────────────────────────────── */}
       <ConsolePanel
         messages={consoleMessages}
         onClear={handleClearConsole}
       />
+
+      {/* ── Telemetry & Security Inspector Footer ────────────────── */}
+      <div className="sandbox-telemetry-bar">
+        <button
+          type="button"
+          className="sandbox-security-pill"
+          onClick={() => setShowSecurityInfo((v) => !v)}
+          aria-expanded={showSecurityInfo}
+          title="Lihat spesifikasi keamanan sandbox"
+        >
+          <IconShieldLock size={13} />
+          <span>SANDBOX TERISOLASI</span>
+          <span className="sandbox-security-sep">·</span>
+          <span className="sandbox-security-detail">opaque-origin / no-net</span>
+        </button>
+
+        <div className="sandbox-telemetry-metrics">
+          <span>{tabSpecLabels[activeTab]}</span>
+          <span className="sandbox-security-sep">·</span>
+          <span>{lineCount} baris</span>
+          <span className="sandbox-security-sep">·</span>
+          <span
+            className={
+              isOverByteLimit
+                ? "telemetry-bytes-over"
+                : isNearByteLimit
+                ? "telemetry-bytes-warn"
+                : ""
+            }
+          >
+            {formatByteSize(totalBytes)} / {formatByteSize(maxCodeBytes)}
+          </span>
+        </div>
+      </div>
+
+      {showSecurityInfo && (
+        <div className="sandbox-security-drawer" role="region" aria-label="Detail isolasi keamanan">
+          <div>
+            <strong>Isolasi Iframe:</strong> <code>sandbox=&quot;allow-scripts&quot;</code> tanpa{" "}
+            <code>allow-same-origin</code> (akses cookie, sesi, &amp; DOM utama diblokir total).
+          </div>
+          <div>
+            <strong>Kebijakan Jaringan &amp; Loop Guard:</strong> CSP{" "}
+            <code>connect-src &apos;none&apos;</code> mencegah eksfiltrasi data + watchdog heartbeat
+            3.5 detik menghentikan infinite loop otomatis.
+          </div>
+        </div>
+      )}
     </div>
   );
 }

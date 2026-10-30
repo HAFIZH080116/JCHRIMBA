@@ -2,25 +2,31 @@
 
 import { useEffect, useRef, useState, useCallback, memo } from "react";
 import type { ConsoleMessage } from "./ConsolePanel";
+import { IconReset, IconShieldLock } from "@/components/ui/Icons";
+
+export type PreviewViewport = "desktop" | "tablet" | "mobile";
 
 interface PreviewPaneProps {
   html: string;
   css: string;
   js: string;
+  viewport?: PreviewViewport;
+  runNonce?: number;
   onConsoleMessage?: (msg: ConsoleMessage) => void;
   onResetConsole?: () => void;
 }
 
 /**
  * Isolated preview sandbox using a sandboxed iframe.
- * Conforms to OWASP and JCHRIMBA Security Policy:
+ * Conforms to OWASP Top 10:2025 and JCHRIMBA Security Policy:
  * - sandbox="allow-scripts": executes JS inside iframe only
- * - NO allow-same-origin: iframe has null/opaque origin (cannot access parent cookies, storage, or DOM)
- * - CSP restricts network access (connect-src 'none') to prevent data exfiltration
- * - postMessage communication strictly validated by source and size
+ * - NO allow-same-origin: iframe has opaque ("null") origin (cannot access parent cookies, storage, or DOM)
+ * - Strict CSP blocks network (connect-src 'none'), forms (form-action 'none'), frames, and base-uri hijacking
+ * - Escapes </style> and </script> breakouts
+ * - Unmounts iframe immediately upon infinite-loop detection to stop 100% CPU spin
  */
-function buildSrcDoc(htmlCode: string, cssCode: string, jsCode: string): string {
-  // Sanitize: strip </script> to prevent closing tag injection
+export function buildSrcDoc(htmlCode: string, cssCode: string, jsCode: string): string {
+  const safeCss = cssCode.replace(/<\/style>/gi, "<\\/style>");
   const safeJs = jsCode.replace(/<\/script>/gi, "<\\/script>");
 
   return `<!DOCTYPE html>
@@ -28,32 +34,41 @@ function buildSrcDoc(htmlCode: string, cssCode: string, jsCode: string): string 
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https: blob:; media-src data: https: blob:; connect-src 'none'; font-src data: https:; script-src 'unsafe-inline';"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https: blob:; media-src data: https: blob:; connect-src 'none'; font-src data: https:; script-src 'unsafe-inline'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none';"/>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111111; }
-${cssCode}
+${safeCss}
 </style>
 </head>
 <body>
 ${htmlCode}
 <script>
 (function() {
+  var MAX_ARG_LEN = 4096;
+  function clampStr(str) {
+    return str.length > MAX_ARG_LEN ? str.slice(0, MAX_ARG_LEN) + "… [dipotong]" : str;
+  }
+
   function serialize(arg) {
     if (arg === null) return "null";
     if (arg === undefined) return "undefined";
-    if (typeof arg === "object") {
-      try { return JSON.stringify(arg); } catch(_) { return String(arg); }
+    if (arg instanceof Error) {
+      return clampStr(arg.name + ": " + arg.message);
     }
-    return String(arg);
+    if (typeof arg === "object") {
+      try { return clampStr(JSON.stringify(arg)); } catch(_) { return clampStr(String(arg)); }
+    }
+    return clampStr(String(arg));
   }
 
   function postLog(level, args) {
     try {
+      var list = Array.prototype.slice.call(args, 0, 25);
       window.parent.postMessage({
         type: "jchrimba:console",
         level: level,
-        args: Array.from(args).map(serialize),
+        args: list.map(serialize),
       }, "*");
     } catch (_) {}
   }
@@ -85,7 +100,14 @@ ${htmlCode}
     return true;
   };
 
-  // Heartbeat signal every 500ms for infinite-loop / freeze detection
+  window.addEventListener("unhandledrejection", function(ev) {
+    var reason = ev && ev.reason;
+    var msg = reason instanceof Error ? reason.message : String(reason);
+    postLog("error", ["Unhandled Promise Rejection: " + msg]);
+  });
+
+  // Immediate + periodic 500ms heartbeat for infinite-loop / freeze detection
+  try { window.parent.postMessage({ type: "jchrimba:heartbeat" }, "*"); } catch (_) {}
   setInterval(function() {
     try {
       window.parent.postMessage({ type: "jchrimba:heartbeat" }, "*");
@@ -103,45 +125,53 @@ ${safeJs}
 </html>`;
 }
 
+const VIEWPORT_WIDTHS: Record<PreviewViewport, string> = {
+  desktop: "100%",
+  tablet: "768px",
+  mobile: "375px",
+};
+
 export const PreviewPane = memo(function PreviewPane({
   html,
   css,
   js,
+  viewport = "desktop",
+  runNonce = 0,
   onConsoleMessage,
   onResetConsole,
 }: PreviewPaneProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isFrozen, setIsFrozen] = useState(false);
-  const [key, setKey] = useState(0);
+  const [manualReloadKey, setManualReloadKey] = useState(0);
   const lastHeartbeatRef = useRef<number>(Date.now());
 
-  // Reload iframe when reset or unfreeze
   const reloadIframe = useCallback(() => {
     setIsFrozen(false);
     lastHeartbeatRef.current = Date.now();
-    setKey((prev) => prev + 1);
+    setManualReloadKey((prev) => prev + 1);
   }, []);
 
-  // Update srcdoc and reset freeze state on code change
+  // Re-render srcdoc and reset freeze state when code or runNonce changes
   useEffect(() => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
-
     onResetConsole?.();
     setIsFrozen(false);
     lastHeartbeatRef.current = Date.now();
-    iframe.srcdoc = buildSrcDoc(html, css, js);
-  }, [html, css, js, onResetConsole, key]);
+  }, [html, css, js, runNonce, manualReloadKey, onResetConsole]);
 
-  // Listen for secure postMessage events from iframe
+  // Listen for secure postMessage events from opaque-origin sandboxed iframe
   useEffect(() => {
     function handleMessage(event: MessageEvent) {
-      // Security Check 1: Must originate from our iframe window
-      if (event.source !== iframeRef.current?.contentWindow) {
+      // Security Check 1: Opaque origin verification ("null" in browsers, "" in jsdom)
+      if (event.origin !== "null" && event.origin !== "") {
         return;
       }
 
-      // Security Check 2: Payload size limit (50 KB max)
+      // Security Check 2: Must originate strictly from our sandboxed iframe window
+      if (!iframeRef.current || event.source !== iframeRef.current.contentWindow) {
+        return;
+      }
+
+      // Security Check 3: Payload size limit (50 KB max)
       try {
         if (JSON.stringify(event.data).length > 50000) return;
       } catch {
@@ -151,13 +181,11 @@ export const PreviewPane = memo(function PreviewPane({
       const data = event.data;
       if (!data || typeof data !== "object") return;
 
-      // Handle Heartbeat
       if (data.type === "jchrimba:heartbeat") {
         lastHeartbeatRef.current = Date.now();
         return;
       }
 
-      // Handle Console Output
       if (data.type === "jchrimba:console" && Array.isArray(data.args)) {
         const level = ["log", "warn", "error", "info"].includes(data.level)
           ? data.level
@@ -166,7 +194,7 @@ export const PreviewPane = memo(function PreviewPane({
         onConsoleMessage?.({
           id: Math.random().toString(36).slice(2) + Date.now(),
           level,
-          args: data.args.map(String),
+          args: data.args.slice(0, 25).map(String),
           timestamp: new Date(),
         });
       }
@@ -176,82 +204,79 @@ export const PreviewPane = memo(function PreviewPane({
     return () => window.removeEventListener("message", handleMessage);
   }, [onConsoleMessage]);
 
-  // Heartbeat watchdog (detects infinite loops / frozen UI thread)
+  // Heartbeat watchdog — checks both JS tab and inline <script> / event handlers in HTML
   useEffect(() => {
-    const hasJs = js.trim().length > 0;
-    if (!hasJs) return;
+    const hasExecutableCode =
+      js.trim().length > 0 ||
+      /<script\b/i.test(html) ||
+      /\bon[a-z]+\s*=/i.test(html);
+
+    if (!hasExecutableCode || isFrozen) return;
+
+    lastHeartbeatRef.current = Date.now();
 
     const timer = setInterval(() => {
       const elapsed = Date.now() - lastHeartbeatRef.current;
-      // If no heartbeat for > 3.5s after running JS, flag freeze
-      if (elapsed > 3500 && !isFrozen) {
+      if (elapsed > 3500) {
         setIsFrozen(true);
       }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [js, isFrozen]);
+  }, [html, js, isFrozen, runNonce, manualReloadKey]);
+
+  const srcDoc = buildSrcDoc(html, css, js);
+  const frameKey = `${runNonce}-${manualReloadKey}`;
+  const targetWidth = VIEWPORT_WIDTHS[viewport];
 
   return (
-    <div style={{ position: "relative", width: "100%", height: "100%" }}>
-      {isFrozen && (
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "hsl(222 16% 12% / 0.95)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "1.5rem",
-            textAlign: "center",
-            zIndex: 10,
-            color: "var(--color-text-primary)",
-          }}
-          role="alert"
-        >
-          <div style={{ fontSize: "2rem", marginBottom: "0.5rem" }}>⚠️</div>
-          <strong style={{ fontSize: "1rem", color: "hsl(0 84% 60%)" }}>
-            Loop Tak Terbatas Terdeteksi!
+    <div className="preview-stage">
+      {isFrozen ? (
+        <div className="preview-freeze-guard" role="alert">
+          <div className="preview-freeze-badge">
+            <IconShieldLock size={18} />
+            <span>WATCHDOG SANDBOX AKTIF</span>
+          </div>
+          <strong className="preview-freeze-title">
+            Eksekusi Dihentikan — Loop Tak Terbatas Terdeteksi
           </strong>
-          <p
-            style={{
-              fontSize: "0.875rem",
-              color: "var(--color-text-secondary)",
-              maxWidth: "360px",
-              margin: "0.5rem 0 1rem",
-            }}
-          >
-            Skrip JavaScript Anda membekukan halaman preview (tidak merespons selama lebih dari 3 detik).
-            Editor preview dihentikan demi menjaga keamanan browser.
+          <p className="preview-freeze-desc">
+            Skrip tidak mengirim sinyal heartbeat selama lebih dari 3.5 detik. Iframe sandbox
+            telah dilepas otomatis agar prosesor browser Anda tetap aman. Perbaiki kondisi
+            perulangan lalu muat ulang preview.
           </p>
           <button
             type="button"
             className="btn btn-primary btn-sm"
             onClick={reloadIframe}
           >
-            Muat Ulang Preview
+            <IconReset size={14} />
+            <span>Muat Ulang Sandbox</span>
           </button>
         </div>
+      ) : (
+        <div
+          className={`preview-viewport-frame preview-viewport-${viewport}`}
+          style={{ width: targetWidth, maxWidth: "100%" }}
+        >
+          <iframe
+            key={frameKey}
+            ref={iframeRef}
+            srcDoc={srcDoc}
+            title="Preview hasil kode"
+            id="preview-iframe"
+            sandbox="allow-scripts"
+            style={{
+              width: "100%",
+              height: "100%",
+              border: "none",
+              background: "#ffffff",
+              display: "block",
+            }}
+            aria-label="Preview hasil kode HTML/CSS/JS terisolasi"
+          />
+        </div>
       )}
-
-      <iframe
-        key={key}
-        ref={iframeRef}
-        title="Preview hasil kode"
-        id="preview-iframe"
-        sandbox="allow-scripts"
-        style={{
-          width: "100%",
-          height: "100%",
-          border: "none",
-          background: "#ffffff",
-          display: "block",
-        }}
-        aria-label="Preview hasil kode HTML/CSS/JS"
-      />
     </div>
   );
 });

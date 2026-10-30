@@ -16,6 +16,7 @@ type EditorLanguage = "html" | "css" | "javascript";
 interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
+  onRunShortcut?: () => void;
   language?: EditorLanguage;
   readOnly?: boolean;
   minHeight?: string;
@@ -32,6 +33,7 @@ const languageExtension = (lang: EditorLanguage) => {
 export function CodeEditor({
   value,
   onChange,
+  onRunShortcut,
   language = "html",
   readOnly = false,
   minHeight = "200px",
@@ -40,9 +42,16 @@ export function CodeEditor({
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  // Keep latest onChange in a ref to avoid recreating the editor on each render
   const onChangeRef = useRef(onChange);
-  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
+  const onRunRef = useRef(onRunShortcut);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    onRunRef.current = onRunShortcut;
+  }, [onRunShortcut]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -53,9 +62,23 @@ export function CodeEditor({
       }
     });
 
+    const runShortcutKeymap = keymap.of([
+      {
+        key: "Mod-Enter",
+        run: () => {
+          if (onRunRef.current) {
+            onRunRef.current();
+            return true;
+          }
+          return false;
+        },
+      },
+    ]);
+
     const state = EditorState.create({
       doc: value,
       extensions: [
+        runShortcutKeymap,
         nord,
         lineNumbers(),
         highlightActiveLine(),
@@ -73,23 +96,37 @@ export function CodeEditor({
         updateListener,
         EditorView.theme({
           "&": {
-            background: "hsl(222 16% 12%)",
-            color: "hsl(220 14% 71%)",
+            background: "#0d0f13",
+            color: "#e6e2d8",
             fontFamily: "var(--font-mono, 'JetBrains Mono', monospace)",
             fontSize: "0.875rem",
             lineHeight: "1.7",
           },
-          ".cm-content": { minHeight },
+          ".cm-content": {
+            minHeight,
+            caretColor: "#f25c2a",
+            padding: "0.75rem 0",
+          },
           ".cm-scroller": { maxHeight, overflow: "auto" },
           ".cm-gutters": {
-            background: "hsl(222 16% 10%)",
-            borderRight: "1px solid hsl(222 16% 18%)",
-            color: "hsl(220 14% 40%)",
+            background: "#090b0e",
+            borderRight: "1px solid #1d222b",
+            color: "#555d6d",
+            paddingRight: "4px",
           },
-          ".cm-activeLineGutter": { background: "hsl(222 16% 15%)" },
-          ".cm-activeLine": { background: "hsl(222 16% 15%)" },
+          ".cm-activeLineGutter": {
+            background: "#141820",
+            color: "#f25c2a",
+          },
+          ".cm-activeLine": { background: "rgba(242, 92, 42, 0.055)" },
+          ".cm-selectionBackground, ::selection": {
+            background: "rgba(242, 92, 42, 0.22) !important",
+          },
           "&.cm-focused": { outline: "none" },
-          "&.cm-focused .cm-cursor": { borderLeftColor: "hsl(265 90% 70%)" },
+          "&.cm-focused .cm-cursor": {
+            borderLeftColor: "#f25c2a",
+            borderLeftWidth: "2px",
+          },
         }),
       ],
     });
@@ -102,7 +139,7 @@ export function CodeEditor({
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, readOnly]); // Only recreate on language/readOnly change
+  }, [language, readOnly]);
 
   // Sync external value changes without recreating the editor
   useEffect(() => {
@@ -125,7 +162,7 @@ export function CodeEditor({
       ref={containerRef}
       id={id}
       onClick={handleFocus}
-      style={{ borderRadius: "0 0 8px 8px", overflow: "hidden", cursor: "text" }}
+      style={{ overflow: "hidden", cursor: "text" }}
       aria-label={`Editor kode ${language.toUpperCase()}`}
     />
   );
