@@ -107,25 +107,34 @@ export class RateLimiter {
 /**
  * Pre-configured rate limiters:
  * - registerLimiter: 5 requests per minute per IP
+ * - loginLimiter: 10 requests per minute per IP
  * - submissionLimiter: 30 requests per minute per IP
  */
 export const registerLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
+export const loginLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
 export const submissionLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
 
 /**
- * Extracts client IP safely from NextRequest headers.
+ * Extracts client IP safely from any Headers-like object (NextRequest.headers or next/headers).
  */
-export function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
+export function getClientIpFromHeaders(hdrs: { get(name: string): string | null }): string {
+  const forwarded = hdrs.get("x-forwarded-for");
   if (forwarded) {
     const firstIp = forwarded.split(",")[0]?.trim();
     if (firstIp) return firstIp;
   }
 
-  const realIp = req.headers.get("x-real-ip");
+  const realIp = hdrs.get("x-real-ip");
   if (realIp?.trim()) {
     return realIp.trim();
   }
 
   return "127.0.0.1";
+}
+
+/**
+ * Extracts client IP safely from NextRequest headers.
+ */
+export function getClientIp(req: NextRequest): string {
+  return getClientIpFromHeaders(req.headers);
 }

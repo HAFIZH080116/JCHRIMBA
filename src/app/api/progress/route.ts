@@ -15,7 +15,13 @@ export async function POST(req: NextRequest) {
   }
   const userId = session.user.id;
 
-  const body = await req.json();
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ message: "Format JSON tidak valid." }, { status: 400 });
+  }
+
   const parsed = progressSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ message: "Data tidak valid." }, { status: 400 });
@@ -23,40 +29,48 @@ export async function POST(req: NextRequest) {
 
   const { lessonId, completed } = parsed.data;
 
-  // Verify lesson exists and get courseId for auto-enrollment
-  const lesson = await db.lesson.findUnique({
-    where: { id: lessonId },
-    include: { module: { select: { courseId: true } } },
-  });
+  try {
+    // Verify lesson exists and get courseId for auto-enrollment
+    const lesson = await db.lesson.findUnique({
+      where: { id: lessonId },
+      include: { module: { select: { courseId: true } } },
+    });
 
-  if (!lesson) {
-    return NextResponse.json({ message: "Pelajaran tidak ditemukan." }, { status: 404 });
+    if (!lesson) {
+      return NextResponse.json({ message: "Pelajaran tidak ditemukan." }, { status: 404 });
+    }
+
+    const courseId = lesson.module.courseId;
+
+    // Auto-enroll in course
+    await db.enrollment.upsert({
+      where: { userId_courseId: { userId, courseId } },
+      update: {},
+      create: { userId, courseId },
+    });
+
+    // Upsert lesson progress
+    const progress = await db.lessonProgress.upsert({
+      where: { userId_lessonId: { userId, lessonId } },
+      update: {
+        ...(completed ? { completed: true, completedAt: new Date() } : {}),
+      },
+      create: {
+        userId,
+        lessonId,
+        completed,
+        completedAt: completed ? new Date() : null,
+      },
+    });
+
+    return NextResponse.json({ message: "Progres disimpan.", progress });
+  } catch (err) {
+    console.error("[progress:POST] Error:", err);
+    return NextResponse.json(
+      { message: "Terjadi kesalahan server saat menyimpan progres." },
+      { status: 500 }
+    );
   }
-
-  const courseId = lesson.module.courseId;
-
-  // Auto-enroll in course
-  await db.enrollment.upsert({
-    where: { userId_courseId: { userId, courseId } },
-    update: {},
-    create: { userId, courseId },
-  });
-
-  // Upsert lesson progress
-  const progress = await db.lessonProgress.upsert({
-    where: { userId_lessonId: { userId, lessonId } },
-    update: {
-      ...(completed ? { completed: true, completedAt: new Date() } : {}),
-    },
-    create: {
-      userId,
-      lessonId,
-      completed,
-      completedAt: completed ? new Date() : null,
-    },
-  });
-
-  return NextResponse.json({ message: "Progres disimpan.", progress });
 }
 
 export async function GET(req: NextRequest) {

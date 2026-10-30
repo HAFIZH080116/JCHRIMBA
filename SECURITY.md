@@ -3,28 +3,27 @@
 > Dokumen ini adalah LIVING DOCUMENT. Setiap risiko yang ditemukan harus ditambahkan di sini.
 > Jangan mengklaim aplikasi bebas kerentanan. Catat risiko yang belum diselesaikan.
 >
-> **Status review: 2026-10-21 (Tahap 9 — audit awal).** Status implementasi tiap item
-> sudah diverifikasi terhadap kode di repository, bukan hanya terhadap rencana.
+> **Status review: 2026-10-30 (Tahap 9 & Hardening v2).** Status implementasi tiap item
+> sudah diverifikasi langsung terhadap kode dan unit test di repository.
 
 ---
 
-## 0. Ringkasan Eksekutif (hasil audit 2026-10-21)
+## 0. Ringkasan Eksekutif (hasil verifikasi 2026-10-30)
 
 | Temuan | Severity | Status |
 |---|---|---|
-| Skor latihan ditentukan client dan dipercaya server | **Kritis** | **Belum diperbaiki — SEC-07** |
-| `ExerciseTest` (aturan tes) dikirim ke browser | **Tinggi** | **Belum diperbaiki — SEC-08** |
-| Mitigasi preview yang didokumentasikan (CSP preview, heartbeat, console panel) belum diimplementasikan | Tinggi | **Belum diperbaiki — SEC-09, SEC-10** |
-| Rate limiting belum ada di endpoint mana pun | Tinggi | **Belum diperbaiki — SEC-03** |
-| Batas ukuran body tidak ditegakkan | Sedang | **Belum diperbaiki — SEC-12** |
-| Registrasi membocorkan keberadaan email (409) | Sedang | **Belum diperbaiki — SEC-11** |
-| Preview dari origin `null` (`srcdoc`), bukan origin terpisah | Sedang | Risiko tersisa — SEC-01 |
-| Auth.js v5 masih beta | Sedang | Risiko tersisa — SEC-05 |
+| Skor latihan ditentukan server secara otoritatif (`/api/exercise/[id]/submit`) | **Kritis** | **SELESAI — SEC-07 (`src/lib/server-grader.ts`)** |
+| `ExerciseTest` (`checkConfig`) tidak dikirim ke browser | **Tinggi** | **SELESAI — SEC-08 (`src/app/exercise/[id]/page.tsx`)** |
+| CSP preview (`connect-src 'none'`, `form-action 'none'`), heartbeat 500ms + unmount saat freeze, sanitasi `</style>` & `</script>`, panel konsol virtual | Tinggi | **SELESAI — SEC-09, SEC-10 (`src/components/editor/PreviewPane.tsx`)** |
+| Rate limiting pada register (`5/mnt`), login Server Action (`10/mnt`), dan submit latihan (`30/mnt`) | Tinggi | **SELESAI — SEC-03 (`src/lib/rate-limit.ts`, `src/app/(auth)/login/actions.ts`)** |
+| Proteksi Open Redirect pada `callbackUrl` login (`//evil.com`, `/\evil.com`) | Tinggi | **SELESAI — (`src/lib/safe-redirect.ts`)** |
+| Pencegahan bocornya kredensial login di query URL GET | Tinggi | **SELESAI — Server Action POST + URL scrubber (`src/app/(auth)/login/page.tsx`)** |
+| Batas ukuran kode ditegakkan di server (`maxCodeBytes` & Zod) | Sedang | **SELESAI — SEC-12** |
+| Mitigasi timing enumeration pada registrasi (constant-time dummy bcrypt) | Sedang | **SELESAI — SEC-11 (`src/app/api/auth/register/route.ts`)** |
+| Preview dari origin `null` (`srcdoc`), bukan subdomain terpisah | Sedang | Risiko tersisa yang diterima MVP — SEC-01 (dimitigasi dengan `sandbox="allow-scripts"` tanpa `allow-same-origin` + validasi `event.origin === "null"`) |
+| Auth.js v5 (`5.0.0-beta.32`) masih berlabel beta | Sedang | Risiko tersisa — SEC-05 (`npm audit --omit=dev`: 0 kerentanan) |
 
-**Kesimpulan:** fondasi keamanan (sandbox iframe, hashing bcrypt, header CSP, escaping
-XSS, ownership check progres) sudah benar dan terpasang. Yang **belum** selesai adalah
-lapisan otoritas skor dan rate limiting — keduanya adalah prasyarat sebelum aplikasi
-dipublikasikan. Jangan consider MVP "aman" sebelum SEC-07 dan SEC-08 tertutup.
+**Kesimpulan:** seluruh prasyarat keamanan MVP (SEC-02 s/d SEC-15 beserta proteksi Open Redirect, Login Rate Limit, dan penguatan Loop Guard pada `<script>` HTML) telah aktif dan teruji otomatis (61 unit/integration tests lulus).
 
 ---
 

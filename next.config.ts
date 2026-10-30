@@ -53,6 +53,11 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // Include only content/courses JSON files for exercise hints/solutions on serverless deploys
+  outputFileTracingIncludes: {
+    "/exercise/[id]": ["./content/courses/**/*"],
+  },
+
   // Strict mode for React
   reactStrictMode: true,
 };

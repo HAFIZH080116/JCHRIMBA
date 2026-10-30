@@ -61,27 +61,28 @@ export interface CourseContent {
   modules: ModuleContent[];
 }
 
+const DEFAULT_COURSES_DIR = path.join(process.cwd(), "content", "courses");
+
 /**
  * Load all courses, modules, lessons, and exercises from the filesystem content directory.
  * @param contentBaseDir Optional custom path to content directory (defaults to <cwd>/content/courses)
  */
 export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
-  const coursesDir =
-    contentBaseDir || path.resolve(process.cwd(), "content", "courses");
+  const coursesDir = contentBaseDir ?? DEFAULT_COURSES_DIR;
 
-  if (!fs.existsSync(coursesDir)) {
+  if (!fs.existsSync(/* turbopackIgnore: true */ coursesDir)) {
     return [];
   }
 
   const courseFolders = fs
-    .readdirSync(coursesDir, { withFileTypes: true })
+    .readdirSync(/* turbopackIgnore: true */ coursesDir, { withFileTypes: true })
     .filter((dirent) => dirent.isDirectory())
     .map((dirent) => dirent.name);
 
   const courses: CourseContent[] = [];
 
   for (const courseSlug of courseFolders) {
-    const courseDirPath = path.join(coursesDir, courseSlug);
+    const courseDirPath = path.join(/* turbopackIgnore: true */ coursesDir, courseSlug);
     const courseJsonPath = path.join(courseDirPath, "course.json");
 
     if (!fs.existsSync(courseJsonPath)) {
