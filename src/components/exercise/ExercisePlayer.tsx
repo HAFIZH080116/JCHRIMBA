@@ -17,6 +17,7 @@ import {
   type TestResult,
 } from "@/lib/exercise-runner";
 import { renderMarkdown } from "@/lib/markdown";
+import { splitCodeIntoTabs } from "@/lib/playground-codec";
 
 export interface ExerciseTestSummary {
   id: string;
@@ -77,6 +78,13 @@ export function getStarterSlots(
   }
   if (mode === "CSS") {
     return { html: "", css: starterCode, js: "" };
+  }
+  if (
+    mode === "MULTI" &&
+    !/<!doctype\s+html/i.test(starterCode) &&
+    /<(style|script)[\s>]/i.test(starterCode)
+  ) {
+    return splitCodeIntoTabs(starterCode);
   }
   return { html: starterCode, css: "", js: "" };
 }

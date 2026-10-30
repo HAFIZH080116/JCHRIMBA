@@ -668,7 +668,7 @@ a:hover {
 
 .tracks-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
 }
 .track-card {
@@ -830,7 +830,7 @@ a:hover {
 }
 .courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
 }
 .course-card {
@@ -2977,6 +2977,227 @@ a:hover {
   background: var(--color-surface-950);
   border-left: 2px solid var(--color-surface-600);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+@media (max-width: 780px) {
+  .courses-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Formative Concept Quiz (Editorial Blueprint Assessment)
+   ============================================================ */
+.concept-quiz {
+  margin: 2rem 0;
+  background: var(--color-surface-900);
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.concept-quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.25rem;
+  background: var(--color-surface-950);
+  border-bottom: 1px solid var(--color-surface-700);
+}
+.concept-quiz-title {
+  margin: 0.15rem 0 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.concept-quiz-mastery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 3px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #34d399;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.concept-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 1.25rem;
+}
+.concept-quiz-card {
+  padding: 1.1rem 1.15rem;
+  background: var(--color-surface-950);
+  border: 1px solid var(--color-surface-800);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.concept-quiz-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.concept-quiz-q-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  letter-spacing: 0.08em;
+}
+.concept-quiz-q-status {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.concept-quiz-q-status.correct {
+  color: #34d399;
+}
+.concept-quiz-q-status.wrong {
+  color: #f87171;
+}
+.concept-quiz-question {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  line-height: 1.55;
+}
+.concept-quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.concept-quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.65rem 0.85rem;
+  background: var(--color-surface-900);
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.concept-quiz-option:hover:not(:disabled) {
+  border-color: var(--color-surface-500);
+  color: var(--color-text-primary);
+}
+.concept-quiz-option.option-selected {
+  border-color: var(--color-accent);
+  background: rgba(242, 92, 42, 0.1);
+  color: var(--color-text-primary);
+}
+.concept-quiz-option.option-correct {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.11);
+  color: #ecfdf5;
+  cursor: default;
+}
+.concept-quiz-option.option-wrong {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fecaca;
+  cursor: default;
+}
+.concept-quiz-option.option-dim {
+  opacity: 0.6;
+  cursor: default;
+}
+.concept-quiz-opt-key {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: var(--color-surface-800);
+  border: 1px solid var(--color-surface-600);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+.concept-quiz-option.option-selected .concept-quiz-opt-key {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
+}
+.concept-quiz-option.option-correct .concept-quiz-opt-key {
+  background: rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #34d399;
+}
+.concept-quiz-option.option-wrong .concept-quiz-opt-key {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(239, 68, 68, 0.55);
+  color: #f87171;
+}
+.concept-quiz-opt-text {
+  flex: 1;
+}
+.concept-quiz-explanation {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+.concept-quiz-explanation.ok {
+  background: rgba(16, 185, 129, 0.07);
+  border-left: 2px solid #10b981;
+}
+.concept-quiz-explanation.review {
+  background: rgba(245, 158, 11, 0.08);
+  border-left: 2px solid #f59e0b;
+}
+.concept-quiz-exp-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-text-primary);
+}
+.concept-quiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.25rem;
+  background: var(--color-surface-950);
+  border-top: 1px solid var(--color-surface-800);
+}
+.concept-quiz-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+.concept-quiz-score {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+.concept-quiz-score.perfect {
+  color: #34d399;
+}
+.concept-quiz-score.partial {
+  color: #fbbf24;
 }
 
 @media print {

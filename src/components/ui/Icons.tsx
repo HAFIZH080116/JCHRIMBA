@@ -407,10 +407,27 @@ export function IconShareLink({ size = 14, ...props }: IconProps) {
   );
 }
 
+export function IconCapstoneApp({ size = 20, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <rect x="3" y="3.5" width="18" height="17" rx="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M3 8.5H21M9 8.5V20.5" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M12.5 13L14.5 15L18 11.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CourseTechGlyph({ slug, size = 22 }: { slug: string; size?: number }) {
   if (slug === "html-dasar") return <IconHtmlStruct size={size} />;
   if (slug === "css-dasar") return <IconCssLayers size={size} />;
   if (slug === "javascript-dasar") return <IconJsLogic size={size} />;
+  if (slug === "proyek-akhir-web") return <IconCapstoneApp size={size} />;
   return <IconBookBlueprint size={size} />;
 }
 

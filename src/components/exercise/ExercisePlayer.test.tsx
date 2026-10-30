@@ -38,5 +38,14 @@ describe("Exercise language mode routing", () => {
     expect(resolveTabsForMode("MULTI").tabs).toEqual(["html", "css", "js"]);
     expect(resolveTabsForMode("HTML").tabs).toEqual(["html"]);
   });
+
+  it("splits MULTI fragment starterCode with inline <style> and <script> into dedicated tabs", () => {
+    const multiStarter = `<main id="app"></main>\n<style>.app { display: flex; }</style>\n<script>const tugas = [];</script>`;
+    expect(getStarterSlots(multiStarter, "MULTI")).toEqual({
+      html: `<main id="app"></main>`,
+      css: `.app { display: flex; }`,
+      js: `const tugas = [];`,
+    });
+  });
 });
 

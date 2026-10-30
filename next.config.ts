@@ -53,9 +53,11 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  // Include only content/courses JSON files for exercise hints/solutions on serverless deploys
+  // Include content/courses JSON files for hints, solutions, references, quizzes, and admin audit on serverless deploys
   outputFileTracingIncludes: {
     "/exercise/[id]": ["./content/courses/**/*"],
+    "/learn/[courseSlug]/[lessonSlug]": ["./content/courses/**/*"],
+    "/admin": ["./content/courses/**/*"],
   },
 
   // Strict mode for React

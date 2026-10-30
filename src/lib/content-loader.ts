@@ -29,6 +29,14 @@ export interface ExerciseContent {
   tests: ExerciseTestContent[];
 }
 
+export interface QuizQuestionContent {
+  id: string;
+  question: string;
+  options: string[];
+  answerIndex: number;
+  explanation: string;
+}
+
 export interface LessonContent {
   slug: string;
   title: string;
@@ -40,6 +48,7 @@ export interface LessonContent {
   version?: string;
   order: number;
   references?: Array<{ title: string; url: string }>;
+  quiz?: QuizQuestionContent[];
   exercises: ExerciseContent[];
 }
 
@@ -163,6 +172,30 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
               exercises.sort((a, b) => a.order - b.order);
             }
 
+            const quiz: QuizQuestionContent[] = Array.isArray(lRaw.quiz)
+              ? lRaw.quiz
+                  .filter(
+                    (q: QuizQuestionContent) =>
+                      Boolean(q) &&
+                      typeof q.id === "string" &&
+                      typeof q.question === "string" &&
+                      Array.isArray(q.options) &&
+                      q.options.length >= 2 &&
+                      typeof q.answerIndex === "number" &&
+                      Number.isInteger(q.answerIndex) &&
+                      q.answerIndex >= 0 &&
+                      q.answerIndex < q.options.length &&
+                      typeof q.explanation === "string"
+                  )
+                  .map((q: QuizQuestionContent) => ({
+                    id: q.id,
+                    question: q.question,
+                    options: q.options.map((opt) => String(opt)),
+                    answerIndex: q.answerIndex,
+                    explanation: q.explanation,
+                  }))
+              : [];
+
             lessons.push({
               slug: lRaw.slug,
               title: lRaw.title,
@@ -174,6 +207,7 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
               version: lRaw.version ?? "1.0.0",
               order: lRaw.order ?? 1,
               references: lRaw.references ?? [],
+              quiz,
               exercises,
             });
           }

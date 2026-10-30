@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
 import { LessonNotebook } from "@/components/lesson/LessonNotebook";
+import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
 import { IconExternal } from "@/components/ui/Icons";
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
@@ -78,6 +79,7 @@ export default async function LessonPage({ params }: Props) {
   const safeReferences = (fsLessonContent?.references ?? []).filter(
     (ref) => typeof ref.url === "string" && ref.url.startsWith("https://")
   );
+  const quizQuestions = fsLessonContent?.quiz ?? [];
 
   const session = await auth();
   let isLessonCompleted = false;
@@ -250,6 +252,15 @@ export default async function LessonPage({ params }: Props) {
               ))}
             </ul>
           </section>
+        )}
+
+        {/* Interactive Formative Concept Quiz */}
+        {quizQuestions.length > 0 && (
+          <ConceptQuiz
+            key={lesson.slug}
+            lessonSlug={lesson.slug}
+            questions={quizQuestions}
+          />
         )}
 
         {/* Personal Bookmark & Study Notes */}
