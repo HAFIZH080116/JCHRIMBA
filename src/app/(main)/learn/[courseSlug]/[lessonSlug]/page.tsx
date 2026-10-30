@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
+import { IconExternal } from "@/components/ui/Icons";
+import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Metadata } from "next";
 
@@ -71,6 +73,10 @@ export default async function LessonPage({ params }: Props) {
       : null;
 
   const renderedContent = renderMarkdown(lesson.content);
+  const fsLessonContent = getLessonContentBySlug(lesson.slug);
+  const safeReferences = (fsLessonContent?.references ?? []).filter(
+    (ref) => typeof ref.url === "string" && ref.url.startsWith("https://")
+  );
 
   const session = await auth();
   let isLessonCompleted = false;
@@ -220,6 +226,28 @@ export default async function LessonPage({ params }: Props) {
             codeExample={lesson.codeExample}
             courseSlug={courseSlug}
           />
+        )}
+
+        {/* Official MDN / W3C References */}
+        {safeReferences.length > 0 && (
+          <section className="lesson-references" aria-label="Referensi dokumentasi resmi">
+            <span className="studio-eyebrow">DOKUMENTASI STANDAR // REFERENSI EKSTERNAL</span>
+            <ul className="lesson-references-list">
+              {safeReferences.map((ref) => (
+                <li key={ref.url}>
+                  <a
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="lesson-ref-link"
+                  >
+                    <span>{ref.title}</span>
+                    <IconExternal size={12} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* Exercise Challenge Banner */}

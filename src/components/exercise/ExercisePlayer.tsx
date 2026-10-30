@@ -34,6 +34,22 @@ export interface ExerciseBreadcrumbContext {
   lessonTitle: string;
 }
 
+export interface PreviousAttemptSummary {
+  id: string;
+  score: number;
+  passed: boolean;
+  submittedAt: string;
+  codeHtml: string;
+  codeCss: string;
+  codeJs: string;
+}
+
+export interface NextLessonTarget {
+  courseSlug: string;
+  slug: string;
+  title: string;
+}
+
 export interface ExercisePlayerProps {
   exerciseId: string;
   title: string;
@@ -45,6 +61,8 @@ export interface ExercisePlayerProps {
   multiFile?: boolean;
   exerciseType?: SandboxMode;
   maxCodeBytes?: number;
+  previousAttempts?: PreviousAttemptSummary[];
+  nextLesson?: NextLessonTarget | null;
   breadcrumb?: ExerciseBreadcrumbContext;
 }
 
@@ -66,30 +84,45 @@ export function getStarterSlots(
 function getInitialDraft(
   exerciseId: string,
   starterCode: string,
-  mode: SandboxMode
+  mode: SandboxMode,
+  latestAttempt?: PreviousAttemptSummary
 ) {
   const base = getStarterSlots(starterCode, mode);
-  if (typeof window === "undefined" || !exerciseId) {
-    return { ...base, restored: false };
-  }
-  try {
-    const saved = localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      const html = typeof parsed.html === "string" ? parsed.html : base.html;
-      const css = typeof parsed.css === "string" ? parsed.css : base.css;
-      const js = typeof parsed.js === "string" ? parsed.js : base.js;
+  if (typeof window !== "undefined" && exerciseId) {
+    try {
+      const saved = localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        const html = typeof parsed.html === "string" ? parsed.html : base.html;
+        const css = typeof parsed.css === "string" ? parsed.css : base.css;
+        const js = typeof parsed.js === "string" ? parsed.js : base.js;
 
-      const isModified =
-        html !== base.html || css !== base.css || js !== base.js;
+        const isModified =
+          html !== base.html || css !== base.css || js !== base.js;
 
-      if (isModified) {
-        return { html, css, js, restored: true };
+        if (isModified) {
+          return { html, css, js, restored: true };
+        }
       }
+    } catch {
+      // LocalStorage unavailable / private browsing
     }
-  } catch {
-    // LocalStorage unavailable / private browsing
   }
+
+  // Fallback to user's latest server submission if available
+  if (latestAttempt) {
+    const hasAttemptCode =
+      latestAttempt.codeHtml || latestAttempt.codeCss || latestAttempt.codeJs;
+    if (hasAttemptCode) {
+      return {
+        html: latestAttempt.codeHtml,
+        css: latestAttempt.codeCss,
+        js: latestAttempt.codeJs,
+        restored: false,
+      };
+    }
+  }
+
   return { ...base, restored: false };
 }
 
@@ -104,13 +137,15 @@ export function ExercisePlayer({
   multiFile = false,
   exerciseType,
   maxCodeBytes = 10240,
+  previousAttempts = [],
+  nextLesson = null,
   breadcrumb,
 }: ExercisePlayerProps) {
   const effectiveMode: SandboxMode =
     exerciseType ?? (multiFile ? "MULTI" : "HTML");
 
   const [initialDraft] = useState(() =>
-    getInitialDraft(exerciseId, starterCode, effectiveMode)
+    getInitialDraft(exerciseId, starterCode, effectiveMode, previousAttempts[0])
   );
   const [htmlCode, setHtmlCode] = useState(initialDraft.html);
   const [cssCode, setCssCode] = useState(initialDraft.css);
@@ -126,9 +161,10 @@ export function ExercisePlayer({
   const [editorKey, setEditorKey] = useState(0);
   const [isDraftRestored, setIsDraftRestored] = useState(initialDraft.restored);
 
-  // Petunjuk bertingkat & Pembahasan
+  // Petunjuk bertingkat, Pembahasan, & Riwayat Submission
   const [revealedHints, setRevealedHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   // ── Draft auto-save on code change (debounced 1000ms) ─────
   useEffect(() => {
@@ -179,6 +215,16 @@ export function ExercisePlayer({
     setEditorKey((k) => k + 1);
   }, [starterCode, effectiveMode, exerciseId]);
 
+  const handleRestoreAttempt = useCallback((attempt: PreviousAttemptSummary) => {
+    setHtmlCode(attempt.codeHtml);
+    setCssCode(attempt.codeCss);
+    setJsCode(attempt.codeJs);
+    setResults([]);
+    setScore(null);
+    setHasChecked(false);
+    setEditorKey((k) => k + 1);
+  }, []);
+
   const handleCodeChange = useCallback(
     (html: string, css: string, js: string) => {
       setHtmlCode(html);
@@ -208,6 +254,7 @@ export function ExercisePlayer({
             codeHtml: htmlCode,
             codeCss: cssCode,
             codeJs: jsCode,
+            hintsUsed: revealedHints,
           }),
         });
 
@@ -242,7 +289,7 @@ export function ExercisePlayer({
     }
 
     setIsChecking(false);
-  }, [exerciseId, htmlCode, cssCode, jsCode, tests]);
+  }, [exerciseId, htmlCode, cssCode, jsCode, revealedHints, tests]);
 
   const passedCount = results.filter((r) => r.passed).length;
   const allPassed = hasChecked && passedCount === tests.length;
@@ -399,6 +446,82 @@ export function ExercisePlayer({
                 <span>Progres pelajaran tercatat selesai di akunmu.</span>
               </div>
             )}
+            {allPassed && nextLesson && (
+              <Link
+                href={`/learn/${nextLesson.courseSlug}/${nextLesson.slug}`}
+                className="btn btn-primary btn-md btn-full"
+                style={{ marginTop: "0.35rem" }}
+              >
+                Lanjut Materi: {nextLesson.title} →
+              </Link>
+            )}
+            {allPassed && !nextLesson && breadcrumb && (
+              <Link
+                href={`/courses/${breadcrumb.courseSlug}`}
+                className="btn btn-primary btn-md btn-full"
+                style={{ marginTop: "0.35rem" }}
+              >
+                Selesai Jalur Ini — Kembali ke Silabus →
+              </Link>
+            )}
+          </div>
+        )}
+
+        {/* ── RIWAYAT SUBMISSION PELAJAR ────────────────────────── */}
+        {previousAttempts.length > 0 && (
+          <div className="exercise-history-box">
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <span className="exercise-tests-title">
+                RIWAYAT SUBMISSION ({previousAttempts.length})
+              </span>
+              <button
+                type="button"
+                className="sandbox-action-btn"
+                onClick={() => setShowHistory((v) => !v)}
+              >
+                {showHistory ? "Tutup" : "Lihat & Muat"}
+              </button>
+            </div>
+
+            {showHistory && (
+              <div className="exercise-history-list">
+                {previousAttempts.map((att) => (
+                  <div key={att.id} className="exercise-history-row">
+                    <div>
+                      <strong
+                        style={{
+                          color: att.passed ? "var(--color-jade)" : "var(--color-amber)",
+                        }}
+                      >
+                        {att.score}%
+                      </strong>{" "}
+                      <span style={{ color: "var(--color-text-muted)" }}>
+                        ·{" "}
+                        {new Date(att.submittedAt).toLocaleString("id-ID", {
+                          day: "2-digit",
+                          month: "short",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="sandbox-action-btn"
+                      onClick={() => handleRestoreAttempt(att)}
+                    >
+                      Muat Kode
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </aside>
@@ -413,6 +536,7 @@ export function ExercisePlayer({
             initialJs={jsCode}
             mode={effectiveMode}
             multiFile={effectiveMode === "MULTI"}
+            projectTitle={title}
             maxCodeBytes={maxCodeBytes}
             onChange={handleCodeChange}
           />

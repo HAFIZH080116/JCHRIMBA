@@ -91,6 +91,24 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     const res = gradeSubmission(jsTests, "", "", jsCode);
     expect(res.passed).toBe(true);
     expect(res.score).toBe(100);
+
+    // Commented-out declarations must NOT falsely pass
+    const commentedRes = gradeSubmission(
+      jsTests,
+      "",
+      "",
+      "// const nama = 'Budi';\n/* function sapa() {} */"
+    );
+    expect(commentedRes.passed).toBe(false);
+
+    // Single-param arrow functions & inline <script> in HTML should pass
+    const inlineRes = gradeSubmission(
+      jsTests,
+      "<script>let nama = 'Alya'; const sapa = x => x;</script>",
+      "",
+      ""
+    );
+    expect(inlineRes.passed).toBe(true);
   });
 
   it("evaluates CSS_PROPERTY correctly from separate css code or inline style", () => {
@@ -126,5 +144,15 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     const failRes = gradeSubmission(cssTests, "", failCss, "");
     expect(failRes.passed).toBe(false);
     expect(failRes.results.find((r) => r.slug === "h1-color")?.passed).toBe(false);
+
+    // Rules inside @media queries should also be parsed cleanly without breaking flat rules
+    const mediaCss = `
+      h1 { color: blue; }
+      @media (max-width: 640px) {
+        .container { display: flex; flex-direction: column; }
+      }
+    `;
+    const mediaRes = gradeSubmission(cssTests, "", mediaCss, "");
+    expect(mediaRes.passed).toBe(true);
   });
 });

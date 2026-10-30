@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { ExercisePlayer } from "@/components/exercise/ExercisePlayer";
+import { auth } from "@/lib/auth";
+import { ExercisePlayer, type PreviousAttemptSummary } from "@/components/exercise/ExercisePlayer";
 import { Navbar } from "@/components/layout/Navbar";
 import { getExerciseContentBySlug } from "@/lib/content-loader";
 import type { Metadata } from "next";
@@ -28,9 +29,15 @@ export default async function ExercisePage({ params }: Props) {
       tests: { orderBy: { order: "asc" } },
       lesson: {
         select: {
+          id: true,
           slug: true,
           title: true,
-          module: { select: { course: { select: { slug: true, title: true } } } },
+          module: {
+            select: {
+              courseId: true,
+              course: { select: { slug: true, title: true } },
+            },
+          },
         },
       },
     },
@@ -47,6 +54,57 @@ export default async function ExercisePage({ params }: Props) {
 
   const content = getExerciseContentBySlug(exercise.slug);
 
+  // Determine the next lesson in the course so learners can continue seamlessly upon passing
+  const courseModules = await db.module.findMany({
+    where: { courseId: exercise.lesson.module.courseId },
+    orderBy: { order: "asc" },
+    select: {
+      lessons: {
+        where: { published: true },
+        orderBy: { order: "asc" },
+        select: { slug: true, title: true },
+      },
+    },
+  });
+  const flatLessons = courseModules.flatMap((m) => m.lessons);
+  const currentLessonIdx = flatLessons.findIndex((l) => l.slug === exercise.lesson.slug);
+  const nextLessonItem =
+    currentLessonIdx >= 0 && currentLessonIdx < flatLessons.length - 1
+      ? flatLessons[currentLessonIdx + 1]
+      : null;
+
+  // Fetch current user's recent 5 attempts strictly scoped to session.user.id (OWASP A01)
+  const session = await auth();
+  let previousAttempts: PreviousAttemptSummary[] = [];
+  if (session?.user?.id) {
+    const subs = await db.exerciseSubmission.findMany({
+      where: {
+        userId: session.user.id,
+        exerciseId: exercise.id,
+      },
+      orderBy: { submittedAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        score: true,
+        passed: true,
+        submittedAt: true,
+        codeHtml: true,
+        codeCss: true,
+        codeJs: true,
+      },
+    });
+    previousAttempts = subs.map((s) => ({
+      id: s.id,
+      score: s.score,
+      passed: s.passed,
+      submittedAt: s.submittedAt.toISOString(),
+      codeHtml: s.codeHtml ?? "",
+      codeCss: s.codeCss ?? "",
+      codeJs: s.codeJs ?? "",
+    }));
+  }
+
   return (
     <>
       <Navbar />
@@ -61,6 +119,16 @@ export default async function ExercisePage({ params }: Props) {
         multiFile={exercise.type === "MULTI"}
         exerciseType={exercise.type}
         maxCodeBytes={exercise.maxCodeBytes}
+        previousAttempts={previousAttempts}
+        nextLesson={
+          nextLessonItem
+            ? {
+                courseSlug: exercise.lesson.module.course.slug,
+                slug: nextLessonItem.slug,
+                title: nextLessonItem.title,
+              }
+            : null
+        }
         breadcrumb={{
           courseSlug: exercise.lesson.module.course.slug,
           courseTitle: exercise.lesson.module.course.title,

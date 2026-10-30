@@ -33,3 +33,4 @@ describe("sanitizeCallbackUrl (Open Redirect Protection)", () => {
     expect(sanitizeCallbackUrl("")).toBe("/dashboard");
   });
 });
+

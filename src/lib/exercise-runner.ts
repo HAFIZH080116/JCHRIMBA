@@ -145,7 +145,7 @@ function runTest(
         }
 
         const cleanCss = combinedCss.replace(/\/\*[\s\S]*?\*\//g, "");
-        const ruleRegex = /([^{]+)\{([^}]+)\}/g;
+        const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
 
         let match;
         let propFound = false;
@@ -203,12 +203,20 @@ function runTest(
       }
 
       case "AST_VARIABLE_DECLARED": {
-        // Simple text-based check for variable declarations in JS
         const varName = config.selector ?? "";
-        const patterns = [
-          new RegExp(`\\b(const|let|var)\\s+${varName}\\b`),
-        ];
-        const passed = patterns.some((p) => p.test(_jsCode));
+        let combinedJs = _jsCode;
+        const inlineScripts = htmlCode.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
+        if (inlineScripts) {
+          inlineScripts.forEach((s) => {
+            combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
+          });
+        }
+        const cleanJs = combinedJs
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\/\/.*$/gm, "");
+        const escapedName = varName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const pattern = new RegExp(`\\b(const|let|var)\\s+${escapedName}\\b`);
+        const passed = Boolean(varName) && pattern.test(cleanJs);
         return {
           ...base,
           passed,
@@ -218,11 +226,24 @@ function runTest(
 
       case "AST_FUNCTION_DECLARED": {
         const fnName = config.selector ?? "";
+        let combinedJs = _jsCode;
+        const inlineScripts = htmlCode.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
+        if (inlineScripts) {
+          inlineScripts.forEach((s) => {
+            combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
+          });
+        }
+        const cleanJs = combinedJs
+          .replace(/\/\*[\s\S]*?\*\//g, "")
+          .replace(/\/\/.*$/gm, "");
+        const escapedName = fnName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const patterns = [
-          new RegExp(`\\bfunction\\s+${fnName}\\s*\\(`),
-          new RegExp(`\\b(const|let|var)\\s+${fnName}\\s*=\\s*(function|\\(.*\\)\\s*=>)`),
+          new RegExp(`\\b(?:async\\s+)?function\\s+${escapedName}\\s*\\(`),
+          new RegExp(
+            `\\b(?:const|let|var)\\s+${escapedName}\\s*=\\s*(?:async\\s+)?(?:function\\b|\\([^)]*\\)\\s*=>|[A-Za-z_$][\\w$]*\\s*=>)`
+          ),
         ];
-        const passed = patterns.some((p) => p.test(_jsCode));
+        const passed = Boolean(fnName) && patterns.some((p) => p.test(cleanJs));
         return {
           ...base,
           passed,

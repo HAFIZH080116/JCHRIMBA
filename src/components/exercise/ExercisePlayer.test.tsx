@@ -39,3 +39,4 @@ describe("Exercise language mode routing", () => {
     expect(resolveTabsForMode("HTML").tabs).toEqual(["html"]);
   });
 });
+

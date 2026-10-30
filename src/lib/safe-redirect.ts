@@ -43,3 +43,4 @@ export function sanitizeCallbackUrl(
     return fallback;
   }
 }
+

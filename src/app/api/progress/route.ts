@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 const progressSchema = z.object({
-  lessonId: z.string().cuid(),
+  lessonId: z.cuid(),
   completed: z.boolean().optional().default(false),
 });
 

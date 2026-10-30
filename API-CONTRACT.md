@@ -69,6 +69,7 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | GET | `/api/exercises/[id]` | Required | Digantikan halaman `/exercise/[id]` | — |
 | POST | `/api/submissions` | Required | Digantikan `/api/exercise/[id]/submit` | — |
 | GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
+| GET | `/api/search?q=` | Public | **AKTIF** (Command Palette `Ctrl+K`) | 10+ |
 | GET | `/api/dashboard` | Required | Digantikan halaman `/dashboard` | — |
 | \* | `/api/admin/*` | ADMIN | FASE LANJUT | 10+ |
 
@@ -179,9 +180,11 @@ Mengirim kode latihan pengguna ke server untuk dievaluasi secara otoritatif oleh
 **Request:**
 ```json
 {
-  "codeHtml": "string (opsional, maks 50KB)",
-  "codeCss": "string (opsional, maks 50KB)",
-  "codeJs": "string (opsional, maks 50KB)"
+  "exerciseId": "cuid (opsional, bila dikirim wajib cocok dengan [id] di path)",
+  "codeHtml": "string (opsional, maks maxCodeBytes / 50KB)",
+  "codeCss": "string (opsional, maks maxCodeBytes / 50KB)",
+  "codeJs": "string (opsional, maks maxCodeBytes / 50KB)",
+  "hintsUsed": "integer (opsional, 0..20, default 0)"
 }
 ```
 
@@ -284,6 +287,59 @@ Mengambil riwayat submission latihan milik pengguna sendiri. **Hanya** submissio
 
 ---
 
+## Endpoint Pencarian Kurikulum
+
+### GET /api/search?q=[query]
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
+
+Digunakan oleh Global Command Palette (`Ctrl+K` / `Cmd+K`) untuk mencari kursus, pelajaran, dan latihan terpublikasi secara cepat.
+
+**Query Params:**
+- `q` (string, di-trim, maks 80 karakter): Kata kunci pencarian. Jika kurang dari 2 karakter, mengembalikan `{ "results": [] }` tanpa menyentuh database.
+
+**Response 200:**
+```json
+{
+  "results": [
+    {
+      "kind": "course",
+      "id": "cuid",
+      "title": "HTML Dasar",
+      "subtitle": "Fondasi struktur halaman web modern",
+      "href": "/courses/html-dasar",
+      "badge": "BEGINNER"
+    },
+    {
+      "kind": "lesson",
+      "id": "cuid",
+      "title": "Menyusun Tabel Data dengan HTML",
+      "subtitle": "HTML Dasar · Bab 4: List, Tabel, dan Formulir",
+      "href": "/learn/html-dasar/tabel-html-dasar",
+      "badge": "PELAJARAN"
+    },
+    {
+      "kind": "exercise",
+      "id": "cuid",
+      "title": "Buat Tabel Jadwal Belajar",
+      "subtitle": "Latihan · Menyusun Tabel Data dengan HTML",
+      "href": "/exercise/cuid",
+      "badge": "HTML"
+    }
+  ]
+}
+```
+
+**Response 400 / 429 / 500:**
+- 400 `{ "message": "Parameter pencarian tidak valid." }`
+- 429 `{ "message": "Terlalu banyak pencarian. Tunggu sebentar." }`
+- 500 `{ "message": "Gagal memuat hasil pencarian." }`
+
+**Notes:**
+- Hanya mengembalikan konten dengan `course.published = true` dan `lesson.published = true`.
+- Tabel `ExerciseTest` (`checkConfig` / solusi) **tidak pernah** di-query atau diekspos di endpoint ini.
+
+---
+
 ## Endpoint Konten (untuk Bravo/Charlie — BELUM ADA)
 
 Endpoint ini umumnya tidak wajib untuk MVP karena halaman
@@ -325,5 +381,6 @@ Dokumentasikan di sini sebelum implementasi:
 |---|---|---|---|
 | 2026-10-19 | 0.1.0 | Kontrak awal MVP | Orang 1 |
 | 2026-10-21 | 0.1.1 | **Rekonsiliasi dengan implementasi aktual.** Kontrak v0.1.0 mendokumentasikan `/api/courses`, `/api/lessons/[slug]`, `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` — **semuanya belum ada**. Yang benar-benar ada: `/api/auth/register`, `/api/progress` (POST + GET dengan query param), `/api/exercise/[id]/submit`. Rute `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` **digantikan** (bukan ditambahkan). Format error dokumen `{error, code}` vs implementasi `{message}` dicatat sebagai deviasi. | Orang 1 |
+| 2026-10-30 | 0.2.0 | Menambahkan `GET /api/search?q=` (rate-limited 60 req/menit/IP, tervalidasi Zod, untuk Global Command Palette `Ctrl+K`) serta field telemetri `hintsUsed` dan validasi kecocokan `exerciseId` pada `POST /api/exercise/[id]/submit`. | Orang 1 |
 
 *Setiap perubahan yang breaking harus diberitahukan ke Orang 2 sebelum di-merge.*

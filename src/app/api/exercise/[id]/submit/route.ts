@@ -11,6 +11,7 @@ const submitSchema = z.object({
   codeHtml: z.string().max(51200, "Ukuran kode HTML melebihi batas 50KB").default(""),
   codeCss: z.string().max(51200, "Ukuran kode CSS melebihi batas 50KB").default(""),
   codeJs: z.string().max(51200, "Ukuran kode JS melebihi batas 50KB").default(""),
+  hintsUsed: z.number().int().min(0).max(20).optional().default(0),
 });
 
 export async function POST(
@@ -43,7 +44,7 @@ export async function POST(
     );
   }
 
-  // 2. Validate body
+  // 3. Validate body
   let body: unknown;
   try {
     body = await req.json();
@@ -58,91 +59,108 @@ export async function POST(
   }
 
   const { id } = await params;
-  const targetExerciseId = parsed.data.exerciseId || id;
-  const { codeHtml, codeCss, codeJs } = parsed.data;
-
-  // 3. Fetch exercise with its tests from database
-  const exercise = await db.exercise.findUnique({
-    where: { id: targetExerciseId },
-    include: {
-      tests: { orderBy: { order: "asc" } },
-      lesson: { include: { module: { include: { course: true } } } },
-    },
-  });
-
-  if (!exercise) {
-    return NextResponse.json({ message: "Exercise tidak ditemukan." }, { status: 404 });
-  }
-
-  // 4. Verify code payload size against exercise limits
-  const totalBytes =
-    Buffer.byteLength(codeHtml, "utf8") +
-    Buffer.byteLength(codeCss, "utf8") +
-    Buffer.byteLength(codeJs, "utf8");
-
-  if (totalBytes > exercise.maxCodeBytes) {
+  if (parsed.data.exerciseId && parsed.data.exerciseId !== id) {
     return NextResponse.json(
-      { message: `Ukuran kode melebihi batas maksimum (${exercise.maxCodeBytes} bytes).` },
-      { status: 413 }
+      { message: "ID latihan pada body tidak sesuai dengan rute." },
+      { status: 400 }
     );
   }
 
-  // 5. Run Server-Authoritative Tier-1 Grader
-  const grading = gradeSubmission(exercise.tests, codeHtml, codeCss, codeJs);
-  const { passed, score, testsTotal, testsPassed, results } = grading;
+  const { codeHtml, codeCss, codeJs, hintsUsed } = parsed.data;
 
-  const courseId = exercise.lesson.module.courseId;
-  const lessonId = exercise.lessonId;
+  try {
+    // 4. Fetch exercise with its tests from database
+    const exercise = await db.exercise.findUnique({
+      where: { id },
+      include: {
+        tests: { orderBy: { order: "asc" } },
+        lesson: { include: { module: { include: { course: true } } } },
+      },
+    });
 
-  // 6. Record exercise submission
-  const submission = await db.exerciseSubmission.create({
-    data: {
-      userId,
-      exerciseId: exercise.id,
-      codeHtml,
-      codeCss,
-      codeJs,
+    if (!exercise) {
+      return NextResponse.json({ message: "Exercise tidak ditemukan." }, { status: 404 });
+    }
+
+    // 5. Verify code payload size against exercise limits
+    const totalBytes =
+      Buffer.byteLength(codeHtml, "utf8") +
+      Buffer.byteLength(codeCss, "utf8") +
+      Buffer.byteLength(codeJs, "utf8");
+
+    if (totalBytes > exercise.maxCodeBytes) {
+      return NextResponse.json(
+        { message: `Ukuran kode melebihi batas maksimum (${exercise.maxCodeBytes} bytes).` },
+        { status: 413 }
+      );
+    }
+
+    // 6. Run Server-Authoritative Tier-1 Grader
+    const grading = gradeSubmission(exercise.tests, codeHtml, codeCss, codeJs);
+    const { passed, score, testsTotal, testsPassed, results } = grading;
+
+    const courseId = exercise.lesson.module.courseId;
+    const lessonId = exercise.lessonId;
+
+    // 7. Record exercise submission (including hintsUsed telemetry)
+    const submission = await db.exerciseSubmission.create({
+      data: {
+        userId,
+        exerciseId: exercise.id,
+        codeHtml,
+        codeCss,
+        codeJs,
+        score,
+        passed,
+        testsTotal,
+        testsPassed,
+        hintsUsed,
+        testResults: JSON.parse(JSON.stringify(results)),
+      },
+    });
+
+    // 8. Auto-enroll in course if not already enrolled
+    await db.enrollment.upsert({
+      where: { userId_courseId: { userId, courseId } },
+      update: {},
+      create: { userId, courseId },
+    });
+
+    // 9. If all exercises in the lesson are passed, mark lesson completed
+    const totalExercises = await db.exercise.count({ where: { lessonId } });
+    const passedExercises = await db.exerciseSubmission.findMany({
+      where: { userId, exercise: { lessonId }, passed: true },
+      distinct: ["exerciseId"],
+      select: { exerciseId: true },
+    });
+
+    const lessonCompleted = passedExercises.length >= totalExercises && totalExercises > 0;
+
+    if (lessonCompleted) {
+      await db.lessonProgress.upsert({
+        where: { userId_lessonId: { userId, lessonId } },
+        update: { completed: true, completedAt: new Date() },
+        create: { userId, lessonId, completed: true, completedAt: new Date() },
+      });
+    }
+
+    return NextResponse.json({
+      message: passed
+        ? "Verifikasi server lulus 100%. Jawaban tersimpan."
+        : "Sebagian kriteria belum terpenuhi. Tinjau pesan galat dan coba lagi.",
       score,
       passed,
       testsTotal,
       testsPassed,
-      testResults: JSON.parse(JSON.stringify(results)),
-    },
-  });
-
-  // 7. Auto-enroll in course if not already enrolled
-  await db.enrollment.upsert({
-    where: { userId_courseId: { userId, courseId } },
-    update: {},
-    create: { userId, courseId },
-  });
-
-  // 8. If all exercises in the lesson are passed, mark lesson completed
-  const totalExercises = await db.exercise.count({ where: { lessonId } });
-  const passedExercises = await db.exerciseSubmission.findMany({
-    where: { userId, exercise: { lessonId }, passed: true },
-    distinct: ["exerciseId"],
-    select: { exerciseId: true },
-  });
-
-  const lessonCompleted = passedExercises.length >= totalExercises && totalExercises > 0;
-
-  if (lessonCompleted) {
-    await db.lessonProgress.upsert({
-      where: { userId_lessonId: { userId, lessonId } },
-      update: { completed: true, completedAt: new Date() },
-      create: { userId, lessonId, completed: true, completedAt: new Date() },
+      testResults: results,
+      lessonCompleted,
+      submissionId: submission.id,
     });
+  } catch (err) {
+    console.error("[exercise:submit] Error:", err);
+    return NextResponse.json(
+      { message: "Terjadi kesalahan server saat mengevaluasi jawaban." },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json({
-    message: passed ? "Selamat, semua test lulus! 🎉" : "Coba lagi, kamu bisa!",
-    score,
-    passed,
-    testsTotal,
-    testsPassed,
-    testResults: results,
-    lessonCompleted,
-    submissionId: submission.id,
-  });
 }
