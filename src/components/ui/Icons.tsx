@@ -368,6 +368,45 @@ export function IconSettings({ size = 16, ...props }: IconProps) {
   );
 }
 
+export function IconBookmark({
+  size = 15,
+  filled = false,
+  ...props
+}: IconProps & { filled?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M6 3.75H18C18.5523 3.75 19 4.19772 19 4.75V20.5L12 16.25L5 20.5V4.75C5 4.19772 5.44772 3.75 6 3.75Z"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconShareLink({ size = 14, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M10 14L14 10M8.5 17.5L7 19C5.34315 20.6569 2.65685 20.6569 1 19C-0.656854 17.3431 -0.656854 14.6569 1 13L3.5 10.5"
+        transform="translate(2 0)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14.5 6.5L16 5C17.6569 3.34315 20.3431 3.34315 22 5C23.6569 6.65685 23.6569 9.34315 22 11L19.5 13.5"
+        transform="translate(-2 0)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function CourseTechGlyph({ slug, size = 22 }: { slug: string; size?: number }) {
   if (slug === "html-dasar") return <IconHtmlStruct size={size} />;
   if (slug === "css-dasar") return <IconCssLayers size={size} />;

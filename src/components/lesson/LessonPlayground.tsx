@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import { SandboxEditor, type SandboxMode } from "@/components/editor/SandboxEditor";
-import { IconPlay, IconCopy, IconTerminal } from "@/components/ui/Icons";
+import { IconPlay, IconCopy, IconExternal, IconTerminal } from "@/components/ui/Icons";
+import { encodePlaygroundSnippet, splitCodeIntoTabs } from "@/lib/playground-codec";
 
 interface LessonPlaygroundProps {
   codeExample: string;
   courseSlug: string;
+  lessonTitle?: string;
 }
 
 function parseCodeForPlayground(
@@ -56,7 +59,11 @@ function parseCodeForPlayground(
   };
 }
 
-export function LessonPlayground({ codeExample, courseSlug }: LessonPlaygroundProps) {
+export function LessonPlayground({
+  codeExample,
+  courseSlug,
+  lessonTitle,
+}: LessonPlaygroundProps) {
   const [isLive, setIsLive] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -64,6 +71,17 @@ export function LessonPlayground({ codeExample, courseSlug }: LessonPlaygroundPr
     () => parseCodeForPlayground(codeExample, courseSlug),
     [codeExample, courseSlug]
   );
+
+  const forkHref = useMemo(() => {
+    const split = splitCodeIntoTabs(codeExample, courseSlug);
+    const token = encodePlaygroundSnippet({
+      title: lessonTitle ? `Lab: ${lessonTitle}` : "Contoh Pelajaran",
+      html: split.html,
+      css: split.css,
+      js: split.js,
+    });
+    return token ? `/playground?s=${token}` : "/playground";
+  }, [codeExample, courseSlug, lessonTitle]);
 
   async function handleCopy() {
     try {
@@ -94,6 +112,14 @@ export function LessonPlayground({ codeExample, courseSlug }: LessonPlaygroundPr
               <span>{copied ? "Tersalin" : "Salin"}</span>
             </button>
           )}
+          <Link
+            href={forkHref}
+            className="sandbox-action-btn"
+            title="Buka dan modifikasi contoh ini di Lab Playground penuh"
+          >
+            <span>Fork ke Lab</span>
+            <IconExternal size={12} />
+          </Link>
           <button
             type="button"
             className={`sandbox-action-btn ${isLive ? "active" : "sandbox-run-btn"}`}

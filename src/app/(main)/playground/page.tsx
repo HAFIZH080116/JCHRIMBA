@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlaygroundStudio } from "@/components/playground/PlaygroundStudio";
+import { decodePlaygroundSnippet } from "@/lib/playground-codec";
 
 export const metadata: Metadata = {
   title: "Lab Playground Interaktif",
   description:
-    "Ruang eksperimen bebas HTML, CSS, dan JavaScript di dalam sandbox terisolasi JCHRIMBA dengan ekspor berkas .html mandiri.",
+    "Ruang eksperimen bebas HTML, CSS, dan JavaScript di dalam sandbox terisolasi JCHRIMBA dengan tautan berbagi snippet dan ekspor berkas .html mandiri.",
 };
 
-export default function PlaygroundPage() {
+interface PlaygroundPageProps {
+  searchParams: Promise<{ s?: string | string[] }>;
+}
+
+export default async function PlaygroundPage({ searchParams }: PlaygroundPageProps) {
+  const sp = await searchParams;
+  const rawToken = Array.isArray(sp.s) ? sp.s[0] : sp.s;
+  const sharedSnippet = decodePlaygroundSnippet(rawToken);
+
   return (
     <div className="catalog blueprint-surface" style={{ paddingTop: "2.5rem" }}>
       <div className="container">
@@ -30,8 +39,8 @@ export default function PlaygroundPage() {
               Lab Playground <span className="editorial-serif">HTML · CSS · JS</span>
             </h1>
             <p style={{ maxWidth: "640px", fontSize: "0.95rem" }}>
-              Uji ide antarmuka dan skrip JavaScript secara instan di sandbox terisolasi, simulasi
-              ukuran layar responsif, lalu unduh hasilnya sebagai berkas <code>.html</code> mandiri.
+              Uji ide antarmuka dan skrip JavaScript secara instan di sandbox terisolasi, bagikan
+              tautan snippet ke rekan belajar, atau unduh sebagai berkas <code>.html</code> mandiri.
             </p>
           </div>
 
@@ -40,7 +49,7 @@ export default function PlaygroundPage() {
           </Link>
         </div>
 
-        <PlaygroundStudio />
+        <PlaygroundStudio initialSharedSnippet={sharedSnippet} />
       </div>
     </div>
   );

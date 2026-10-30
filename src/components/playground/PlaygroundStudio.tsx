@@ -2,7 +2,16 @@
 
 import { useState, useCallback, useEffect } from "react";
 import { SandboxEditor } from "@/components/editor/SandboxEditor";
-import { IconReset, IconTerminal } from "@/components/ui/Icons";
+import {
+  IconReset,
+  IconShareLink,
+  IconShieldLock,
+  IconTerminal,
+} from "@/components/ui/Icons";
+import {
+  encodePlaygroundSnippet,
+  type SharedPlaygroundSnippet,
+} from "@/lib/playground-codec";
 
 interface PlaygroundPreset {
   id: string;
@@ -280,17 +289,34 @@ function loadInitialScratchpad() {
   };
 }
 
-export function PlaygroundStudio() {
-  const [initial] = useState(loadInitialScratchpad);
-  const [activePresetId, setActivePresetId] = useState(initial.presetId);
-  const [html, setHtml] = useState(initial.html);
-  const [css, setCss] = useState(initial.css);
-  const [js, setJs] = useState(initial.js);
-  const [editorKey, setEditorKey] = useState(0);
-  const [savedNotice, setSavedNotice] = useState(initial.restored);
+interface PlaygroundStudioProps {
+  initialSharedSnippet?: SharedPlaygroundSnippet | null;
+}
 
+export function PlaygroundStudio({ initialSharedSnippet = null }: PlaygroundStudioProps) {
+  const [initial] = useState(loadInitialScratchpad);
+  const [sharedTitle, setSharedTitle] = useState<string | null>(
+    initialSharedSnippet ? initialSharedSnippet.title : null
+  );
+  const [activePresetId, setActivePresetId] = useState(initial.presetId);
+  const [html, setHtml] = useState(
+    initialSharedSnippet ? initialSharedSnippet.html : initial.html
+  );
+  const [css, setCss] = useState(
+    initialSharedSnippet ? initialSharedSnippet.css : initial.css
+  );
+  const [js, setJs] = useState(
+    initialSharedSnippet ? initialSharedSnippet.js : initial.js
+  );
+  const [editorKey, setEditorKey] = useState(0);
+  const [savedNotice, setSavedNotice] = useState(
+    initialSharedSnippet ? false : initial.restored
+  );
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "too-large">("idle");
+
+  // Do not overwrite user's personal localStorage draft while viewing an external shared link
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || sharedTitle !== null) return;
     const t = setTimeout(() => {
       try {
         localStorage.setItem(
@@ -303,9 +329,13 @@ export function PlaygroundStudio() {
       }
     }, 800);
     return () => clearTimeout(t);
-  }, [activePresetId, html, css, js]);
+  }, [activePresetId, html, css, js, sharedTitle]);
 
   const handleSelectPreset = useCallback((preset: PlaygroundPreset) => {
+    setSharedTitle(null);
+    if (typeof window !== "undefined" && window.location.search.includes("s=")) {
+      window.history.replaceState(null, "", "/playground");
+    }
     setActivePresetId(preset.id);
     setHtml(preset.html);
     setCss(preset.css);
@@ -313,7 +343,27 @@ export function PlaygroundStudio() {
     setEditorKey((k) => k + 1);
   }, []);
 
+  const handleAdoptSharedToLocal = useCallback(() => {
+    setSharedTitle(null);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", "/playground");
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ presetId: activePresetId, html, css, js })
+        );
+        setSavedNotice(true);
+      } catch {
+        // Ignore
+      }
+    }
+  }, [activePresetId, html, css, js]);
+
   const handleResetActivePreset = useCallback(() => {
+    setSharedTitle(null);
+    if (typeof window !== "undefined" && window.location.search.includes("s=")) {
+      window.history.replaceState(null, "", "/playground");
+    }
     const preset = PRESETS.find((p) => p.id === activePresetId) ?? PRESETS[0];
     setHtml(preset.html);
     setCss(preset.css);
@@ -334,14 +384,76 @@ export function PlaygroundStudio() {
   }, []);
 
   const activePreset = PRESETS.find((p) => p.id === activePresetId) ?? PRESETS[0];
+  const currentProjectTitle = sharedTitle ?? activePreset.title;
+
+  const handleShareSnippet = useCallback(async () => {
+    const token = encodePlaygroundSnippet({
+      title: currentProjectTitle,
+      html,
+      css,
+      js,
+    });
+    if (!token) {
+      setShareStatus("too-large");
+      setTimeout(() => setShareStatus("idle"), 2800);
+      return;
+    }
+
+    const shareUrl = `${window.location.origin}/playground?s=${token}`;
+    window.history.replaceState(null, "", `/playground?s=${token}`);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+    setShareStatus("copied");
+    setTimeout(() => setShareStatus("idle"), 2400);
+  }, [currentProjectTitle, html, css, js]);
 
   return (
     <div className="playground-shell">
+      {/* ── EXTERNAL SHARED SNIPPET ISOLATION NOTICE ─────────────── */}
+      {sharedTitle !== null && (
+        <div className="playground-shared-banner" role="status">
+          <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+            <span style={{ color: "var(--color-jade)", display: "inline-flex" }}>
+              <IconShieldLock size={17} />
+            </span>
+            <div>
+              <div className="studio-eyebrow" style={{ color: "var(--color-jade)" }}>
+                SNIPPET TAUTAN TERBAGI // SANDBOX TERISOLASI
+              </div>
+              <div style={{ fontSize: "0.86rem", color: "var(--color-text-primary)" }}>
+                Menampilkan <strong>{sharedTitle}</strong> tanpa menimpa draf lokalmu (dieksekusi di{" "}
+                <code>sandbox=&quot;allow-scripts&quot;</code>).
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleAdoptSharedToLocal}
+            >
+              Simpan ke Draf Lokal
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => handleSelectPreset(activePreset)}
+            >
+              Kembali ke Cetakan
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ── PRESET BLUEPRINT SELECTOR BAR ────────────────────────── */}
       <div className="playground-presets-bar">
         <div className="playground-presets-list" role="tablist" aria-label="Template eksperimen">
           {PRESETS.map((preset) => {
-            const isSelected = preset.id === activePresetId;
+            const isSelected = sharedTitle === null && preset.id === activePresetId;
             return (
               <button
                 key={preset.id}
@@ -360,24 +472,42 @@ export function PlaygroundStudio() {
         </div>
 
         <div className="playground-meta-row">
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
             <IconTerminal size={15} />
             <span>
-              Cetakan aktif: <strong>{activePreset.title}</strong>
+              Proyek aktif: <strong>{currentProjectTitle}</strong>
             </span>
-            {savedNotice && (
+            {savedNotice && sharedTitle === null && (
               <span className="exercise-draft-pill">TERSINKRON DI BROWSER</span>
             )}
           </div>
 
-          <button
-            type="button"
-            className="sandbox-action-btn"
-            onClick={handleResetActivePreset}
-          >
-            <IconReset size={13} />
-            <span>Reset Cetakan</span>
-          </button>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="sandbox-action-btn"
+              onClick={handleShareSnippet}
+              title="Salin tautan berbagi kode ini"
+            >
+              <IconShareLink size={13} />
+              <span>
+                {shareStatus === "copied"
+                  ? "Tautan Tersalin!"
+                  : shareStatus === "too-large"
+                    ? "Melebihi 24KB"
+                    : "Bagikan Tautan"}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="sandbox-action-btn"
+              onClick={handleResetActivePreset}
+            >
+              <IconReset size={13} />
+              <span>Reset Cetakan</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -389,8 +519,18 @@ export function PlaygroundStudio() {
         initialJs={js}
         mode="MULTI"
         multiFile
-        defaultTab={activePresetId === "algoritma-js" ? "js" : "html"}
-        projectTitle={activePreset.title}
+        defaultTab={
+          sharedTitle !== null
+            ? html.trim()
+              ? "html"
+              : js.trim()
+                ? "js"
+                : "css"
+            : activePresetId === "algoritma-js"
+              ? "js"
+              : "html"
+        }
+        projectTitle={currentProjectTitle}
         onChange={handleCodeChange}
       />
     </div>
