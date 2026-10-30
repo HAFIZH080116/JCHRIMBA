@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { syncCourseCompletion } from "@/lib/course-completion";
 
 const progressSchema = z.object({
   lessonId: z.cuid(),
@@ -63,7 +64,16 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    return NextResponse.json({ message: "Progres disimpan.", progress });
+    const completion = completed
+      ? await syncCourseCompletion(userId, courseId)
+      : null;
+
+    return NextResponse.json({
+      message: "Progres disimpan.",
+      progress,
+      courseCompleted: completion?.courseCompleted ?? false,
+      certificateId: completion?.courseCompleted ? completion.enrollmentId : null,
+    });
   } catch (err) {
     console.error("[progress:POST] Error:", err);
     return NextResponse.json(

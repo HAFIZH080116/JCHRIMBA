@@ -339,6 +339,35 @@ export function IconExternal({ size = 13, ...props }: IconProps) {
   );
 }
 
+export function IconAward({ size = 18, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <circle cx="12" cy="9" r="6" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M9.5 14.2L8 21L12 18.8L16 21L14.5 14.2"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function IconSettings({ size = 16, ...props }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5.6 5.6L7.4 7.4M16.6 16.6L18.4 18.4M18.4 5.6L16.6 7.4M7.4 16.6L5.6 18.4"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function CourseTechGlyph({ slug, size = 22 }: { slug: string; size?: number }) {
   if (slug === "html-dasar") return <IconHtmlStruct size={size} />;
   if (slug === "css-dasar") return <IconCssLayers size={size} />;

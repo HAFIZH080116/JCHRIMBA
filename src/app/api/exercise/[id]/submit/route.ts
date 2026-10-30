@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { gradeSubmission } from "@/lib/server-grader";
 import { submissionLimiter, getClientIp } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/logger";
+import { syncCourseCompletion } from "@/lib/course-completion";
 
 const submitSchema = z.object({
   exerciseId: z.string().optional(),
@@ -136,12 +137,19 @@ export async function POST(
 
     const lessonCompleted = passedExercises.length >= totalExercises && totalExercises > 0;
 
+    let courseCompleted = false;
+    let certificateId: string | null = null;
+
     if (lessonCompleted) {
       await db.lessonProgress.upsert({
         where: { userId_lessonId: { userId, lessonId } },
         update: { completed: true, completedAt: new Date() },
         create: { userId, lessonId, completed: true, completedAt: new Date() },
       });
+
+      const completion = await syncCourseCompletion(userId, courseId);
+      courseCompleted = completion.courseCompleted;
+      certificateId = completion.courseCompleted ? completion.enrollmentId : null;
     }
 
     return NextResponse.json({
@@ -154,6 +162,8 @@ export async function POST(
       testsPassed,
       testResults: results,
       lessonCompleted,
+      courseCompleted,
+      certificateId,
       submissionId: submission.id,
     });
   } catch (err) {
