@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useMemo } from "react";
 import dynamic from "next/dynamic";
 import { PreviewPane, type PreviewViewport } from "./PreviewPane";
 import { ConsolePanel, type ConsoleMessage } from "./ConsolePanel";
+import { buildStandaloneHtmlExport } from "@/lib/html-exporter";
 import {
   IconPlay,
   IconCopy,
@@ -11,6 +12,9 @@ import {
   IconTablet,
   IconMobile,
   IconShieldLock,
+  IconDownload,
+  IconMaximize,
+  IconMinimize,
 } from "@/components/ui/Icons";
 
 // Dynamic import — CodeMirror is client-only and heavy
@@ -34,9 +38,11 @@ interface SandboxEditorProps {
   /** Language mode controlling available tabs and initial active tab */
   mode?: SandboxMode;
   defaultTab?: EditorTab;
+  /** Optional title used when exporting standalone .html bundle */
+  projectTitle?: string;
   /** Maximum allowed UTF-8 byte size for telemetry display (default 50 KB) */
   maxCodeBytes?: number;
-  /** Callback when code changes (debounced 400ms) */
+  /** Callback when code changes (debounced 500ms) */
   onChange?: (html: string, css: string, js: string) => void;
 }
 
@@ -57,6 +63,8 @@ const tabLangMap: Record<EditorTab, "html" | "css" | "javascript"> = {
   css: "css",
   js: "javascript",
 };
+
+const FONT_SIZES = [13, 14, 16] as const;
 
 export function resolveTabsForMode(
   mode?: SandboxMode,
@@ -88,6 +96,7 @@ export function SandboxEditor({
   multiFile = false,
   mode,
   defaultTab,
+  projectTitle = "Proyek Studio JCHRIMBA",
   maxCodeBytes = 51200,
   onChange,
 }: SandboxEditorProps) {
@@ -102,6 +111,8 @@ export function SandboxEditor({
   const [autoRun, setAutoRun] = useState(true);
   const [runNonce, setRunNonce] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [fontSize, setFontSize] = useState<number>(14);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [showSecurityInfo, setShowSecurityInfo] = useState(false);
 
   const [html, setHtml] = useState(initialHtml);
@@ -112,6 +123,18 @@ export function SandboxEditor({
   const [previewCss, setPreviewCss] = useState(initialCss);
   const [previewJs, setPreviewJs] = useState(initialJs);
   const [consoleMessages, setConsoleMessages] = useState<ConsoleMessage[]>([]);
+
+  // Escape key exits Zen Fullscreen mode
+  useEffect(() => {
+    if (!isFullscreen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setIsFullscreen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFullscreen]);
 
   // Notify parent onChange (always debounced) & auto-update preview if autoRun is enabled
   useEffect(() => {
@@ -156,6 +179,35 @@ export function SandboxEditor({
     }
   }, [currentCode]);
 
+  const handleExportHtml = useCallback(() => {
+    const bundled = buildStandaloneHtmlExport({
+      title: projectTitle,
+      html,
+      css: cssCode,
+      js: jsCode,
+    });
+    const slugName = projectTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "jchrimba-studio";
+    const blob = new Blob([bundled], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${slugName}.html`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  }, [projectTitle, html, cssCode, jsCode]);
+
+  const cycleFontSize = useCallback(() => {
+    setFontSize((curr) => {
+      const idx = FONT_SIZES.indexOf(curr as (typeof FONT_SIZES)[number]);
+      return FONT_SIZES[(idx + 1) % FONT_SIZES.length] ?? 14;
+    });
+  }, []);
+
   const handleConsoleMessage = useCallback((msg: ConsoleMessage) => {
     setConsoleMessages((prev) => [...prev.slice(-99), msg]);
   }, []);
@@ -189,7 +241,7 @@ export function SandboxEditor({
   };
 
   return (
-    <div className="sandbox-editor">
+    <div className={`sandbox-editor${isFullscreen ? " sandbox-fullscreen" : ""}`}>
       {/* ── Workbench Top Toolbar ────────────────────────────────── */}
       <div className="sandbox-toolbar">
         <div className="sandbox-tabs" role="tablist" aria-label="Tab berkas kode">
@@ -204,7 +256,11 @@ export function SandboxEditor({
               aria-selected={activeTab === tab}
               aria-controls="sandbox-editor-panel"
             >
-              <span className={`sandbox-tab-dot sandbox-tab-dot-${tab}${hasContentForTab(tab) ? " filled" : ""}`} />
+              <span
+                className={`sandbox-tab-dot sandbox-tab-dot-${tab}${
+                  hasContentForTab(tab) ? " filled" : ""
+                }`}
+              />
               <span>{tabFileNames[tab]}</span>
             </button>
           ))}
@@ -241,11 +297,30 @@ export function SandboxEditor({
           <button
             type="button"
             className="sandbox-action-btn"
+            onClick={cycleFontSize}
+            title="Ubah ukuran huruf editor (13px / 14px / 16px)"
+          >
+            <span>Aa {fontSize}</span>
+          </button>
+
+          <button
+            type="button"
+            className="sandbox-action-btn"
             onClick={handleCopyCode}
             title="Salin kode pada tab aktif"
           >
             <IconCopy size={13} />
             <span>{copied ? "Tersalin" : "Salin"}</span>
+          </button>
+
+          <button
+            type="button"
+            className="sandbox-action-btn"
+            onClick={handleExportHtml}
+            title="Unduh seluruh proyek (HTML+CSS+JS) sebagai satu berkas .html mandiri"
+          >
+            <IconDownload size={13} />
+            <span>.html</span>
           </button>
 
           <div className="sandbox-layout-btns" role="group" aria-label="Tata letak panel">
@@ -269,6 +344,16 @@ export function SandboxEditor({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            className={`sandbox-action-btn${isFullscreen ? " active" : ""}`}
+            onClick={() => setIsFullscreen((v) => !v)}
+            aria-pressed={isFullscreen}
+            title={isFullscreen ? "Keluar layar penuh (Esc)" : "Mode fokus layar penuh"}
+          >
+            {isFullscreen ? <IconMinimize size={13} /> : <IconMaximize size={13} />}
+          </button>
         </div>
       </div>
 
@@ -276,6 +361,7 @@ export function SandboxEditor({
       <div
         className={`sandbox-panels sandbox-panels-${layout}`}
         id="sandbox-editor-panel"
+        style={isFullscreen ? { flex: 1, minHeight: 0 } : undefined}
       >
         {showEditor && (
           <div className="sandbox-editor-panel">
@@ -285,8 +371,9 @@ export function SandboxEditor({
               onChange={handleCodeChange}
               onRunShortcut={handleRunNow}
               language={tabLangMap[activeTab]}
-              minHeight="320px"
-              maxHeight="520px"
+              fontSize={fontSize}
+              minHeight={isFullscreen ? "55vh" : "320px"}
+              maxHeight={isFullscreen ? "72vh" : "520px"}
             />
           </div>
         )}

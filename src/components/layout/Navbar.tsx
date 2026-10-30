@@ -11,7 +11,15 @@ export async function Navbar() {
   return (
     <header className="navbar">
       <div className="container">
-        <div className="navbar-inner" style={{ flexWrap: "wrap", height: "auto", minHeight: "64px", paddingBlock: "0.65rem" }}>
+        <div
+          className="navbar-inner"
+          style={{
+            flexWrap: "wrap",
+            height: "auto",
+            minHeight: "64px",
+            paddingBlock: "0.65rem",
+          }}
+        >
           <Link href="/" className="navbar-brand" aria-label="JCHRIMBA — ke beranda">
             <IconBrandMark size={22} />
             <span className="navbar-brand-text">JCHRIMBA</span>
@@ -20,7 +28,10 @@ export async function Navbar() {
 
           <nav className="navbar-links" aria-label="Navigasi utama">
             <Link href="/courses" className="navbar-link">
-              Kurikulum &amp; Kursus
+              Kurikulum
+            </Link>
+            <Link href="/playground" className="navbar-link">
+              Lab Playground
             </Link>
             {user && (
               <Link href="/dashboard" className="navbar-link">

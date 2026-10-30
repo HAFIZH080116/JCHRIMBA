@@ -123,3 +123,4 @@ export function LessonPlayground({ codeExample, courseSlug }: LessonPlaygroundPr
     </section>
   );
 }
+

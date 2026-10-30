@@ -21,6 +21,7 @@ interface CodeEditorProps {
   readOnly?: boolean;
   minHeight?: string;
   maxHeight?: string;
+  fontSize?: number;
   id?: string;
 }
 
@@ -38,6 +39,7 @@ export function CodeEditor({
   readOnly = false,
   minHeight = "200px",
   maxHeight = "480px",
+  fontSize = 14,
   id,
 }: CodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -99,7 +101,7 @@ export function CodeEditor({
             background: "#0d0f13",
             color: "#e6e2d8",
             fontFamily: "var(--font-mono, 'JetBrains Mono', monospace)",
-            fontSize: "0.875rem",
+            fontSize: `${fontSize}px`,
             lineHeight: "1.7",
           },
           ".cm-content": {
@@ -139,7 +141,7 @@ export function CodeEditor({
       viewRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, readOnly]);
+  }, [language, readOnly, fontSize]);
 
   // Sync external value changes without recreating the editor
   useEffect(() => {

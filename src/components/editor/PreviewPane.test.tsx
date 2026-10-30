@@ -30,3 +30,4 @@ describe("PreviewPane & Sandbox Isolation (SEC-01 / SEC-02)", () => {
     expect(iframe.getAttribute("sandbox")).not.toContain("allow-same-origin");
   });
 });
+

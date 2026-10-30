@@ -109,10 +109,12 @@ export class RateLimiter {
  * - registerLimiter: 5 requests per minute per IP
  * - loginLimiter: 10 requests per minute per IP
  * - submissionLimiter: 30 requests per minute per IP
+ * - searchLimiter: 60 requests per minute per IP
  */
 export const registerLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
 export const loginLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
 export const submissionLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
+export const searchLimiter = new RateLimiter({ intervalMs: 60_000, max: 60 });
 
 /**
  * Extracts client IP safely from any Headers-like object (NextRequest.headers or next/headers).

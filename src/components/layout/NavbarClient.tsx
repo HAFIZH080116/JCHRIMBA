@@ -4,6 +4,7 @@ import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
 import { IconMenu, IconClose } from "@/components/ui/Icons";
+import { CommandPalette } from "./CommandPalette";
 
 interface NavbarClientProps {
   userName: string | null;
@@ -17,6 +18,8 @@ export function NavbarClient({ userName }: NavbarClientProps) {
   return (
     <>
       <div className="navbar-auth">
+        <CommandPalette />
+
         {userName ? (
           <div style={{ position: "relative" }}>
             <button
@@ -59,7 +62,7 @@ export function NavbarClient({ userName }: NavbarClientProps) {
                       color: "var(--color-text-muted)",
                     }}
                   >
-                    SESI AKTIF // PELAJAR
+                    {`SESI AKTIF // PELAJAR`}
                   </div>
                   <Link
                     href="/dashboard"
@@ -71,13 +74,22 @@ export function NavbarClient({ userName }: NavbarClientProps) {
                     Dashboard &amp; Progres
                   </Link>
                   <Link
+                    href="/playground"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Lab Playground
+                  </Link>
+                  <Link
                     href="/courses"
                     className="navbar-link"
                     style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
                     onClick={() => setIsUserMenuOpen(false)}
                     role="menuitem"
                   >
-                    Katalog Kursus
+                    Katalog Kurikulum
                   </Link>
                   <div style={{ height: "1px", background: "var(--color-surface-700)" }} />
                   <button
@@ -140,7 +152,14 @@ export function NavbarClient({ userName }: NavbarClientProps) {
             className="navbar-link"
             onClick={() => setIsMobileOpen(false)}
           >
-            Katalog Kursus
+            Kurikulum &amp; Kursus
+          </Link>
+          <Link
+            href="/playground"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Lab Playground Interaktif
           </Link>
           {userName ? (
             <>

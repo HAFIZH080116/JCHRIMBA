@@ -52,23 +52,23 @@ export default function LandingPage() {
               <Link href="/courses" className="btn btn-primary btn-lg">
                 Masuk ke Kurikulum →
               </Link>
-              <Link href="/register" className="btn btn-secondary btn-lg">
-                Buat Akun Studio Gratis
+              <Link href="/playground" className="btn btn-secondary btn-lg">
+                Buka Lab Playground
               </Link>
             </div>
 
             <div className="hero-metrics" aria-label="Ringkasan platform">
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">03</span>
-                <span className="hero-metric-lbl">Jalur Kurikulum Inti</span>
+                <span className="hero-metric-val">20</span>
+                <span className="hero-metric-lbl">Materi &amp; Tantangan Praktik</span>
               </div>
               <div className="hero-metric-cell">
                 <span className="hero-metric-val">AST+DOM</span>
                 <span className="hero-metric-lbl">Mesin Penilai Server</span>
               </div>
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">100%</span>
-                <span className="hero-metric-lbl">Akses Terbuka &amp; Gratis</span>
+                <span className="hero-metric-val">Ctrl+K</span>
+                <span className="hero-metric-lbl">Navigasi Cepat &amp; Lab Live</span>
               </div>
             </div>
           </div>
