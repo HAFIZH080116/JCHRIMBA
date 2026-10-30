@@ -8,5 +8,30 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "CSS: Cascading Style Sheets — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "css-1-q1",
+      "question": "Dalam aturan CSS `h1 { color: tomato; }`, bagian manakah yang berperan sebagai selector?",
+      "options": ["color", "h1", "tomato"],
+      "answerIndex": 1,
+      "explanation": "Selector (`h1`) menentukan elemen HTML mana yang ditargetkan, sedangkan `color` adalah properti dan `tomato` adalah nilainya."
+    },
+    {
+      "id": "css-1-q2",
+      "question": "Cara penghubungan CSS manakah yang paling direkomendasikan untuk proyek web multi-halaman agar mudah dirawat?",
+      "options": [
+        "External CSS menggunakan <link rel=\"stylesheet\" href=\"style.css\" />",
+        "Menulis atribut style langsung pada setiap tag HTML",
+        "Menyimpan aturan CSS di dalam tag <script>"
+      ],
+      "answerIndex": 0,
+      "explanation": "External CSS memisahkan struktur HTML dari aturan tampilan dan memungkinkan satu berkas stylesheet dipakai bersama oleh banyak halaman."
+    }
+  ]
 }

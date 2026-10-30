@@ -8,5 +8,26 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "Document.querySelector() — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dom-1-q1",
+      "question": "Argumen selector CSS apakah yang tepat diberikan ke document.querySelector() untuk memilih elemen <button id=\"simpan\">?",
+      "options": ["\"simpan\"", "\".simpan\"", "\"#simpan\""],
+      "answerIndex": 2,
+      "explanation": "document.querySelector() menggunakan sintaks selector CSS standar: awalan # untuk atribut id dan awalan titik (.) untuk class."
+    },
+    {
+      "id": "dom-1-q2",
+      "question": "Properti DOM manakah yang mengubah isi teks sebuah elemen secara aman tanpa mengeksekusi tag HTML di dalamnya?",
+      "options": ["elemen.textContent", "elemen.innerHTML", "elemen.outerHTML"],
+      "answerIndex": 0,
+      "explanation": "textContent menulis teks murni apa adanya tanpa mem-parsing markup HTML sehingga aman dari celah injeksi skrip."
+    }
+  ]
 }

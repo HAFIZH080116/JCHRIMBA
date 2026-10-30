@@ -1,0 +1,50 @@
+{
+  "slug": "gaya-antarmuka-papan-tugas",
+  "title": "Menata Antarmuka Responsif Papan Tugas",
+  "instructions": "Buka tab `style.css` dan lengkapi sistem tata letak aplikasi Papan Tugas agar memenuhi ketiga spesifikasi visual berikut:\n\n1. Pada selector `.app-shell`, tetapkan properti `max-width` (misalnya `520px`) agar lebar aplikasi terkendali.\n2. Pada selector `.form-baris`, aktifkan Flexbox dengan `display: flex` agar input dan tombol tersusun sejajar.\n3. Pada selector `.item-tugas`, aktifkan `display: flex` dan `justify-content: space-between` agar teks tugas dan label status terpisah rapi di kiri-kanan.",
+  "starterCode": "<main class=\"app-shell\">\n  <h1>Papan Tugas Studio</h1>\n  <form id=\"form-tugas\" class=\"form-baris\">\n    <input id=\"input-tugas\" type=\"text\" placeholder=\"Tulis tugas baru...\" />\n    <button type=\"submit\">Tambah</button>\n  </form>\n  <ul id=\"daftar-tugas\">\n    <li class=\"item-tugas\">\n      <span>Rancang tata letak Flexbox</span>\n      <small>AKTIF</small>\n    </li>\n  </ul>\n</main>\n<style>\nbody {\n  font-family: system-ui, sans-serif;\n  margin: 0;\n  padding: 16px;\n  background: #f8fafc;\n}\n\n/* Lengkapi aturan .app-shell, .form-baris, dan .item-tugas di bawah ini */\n.app-shell {\n  background: #ffffff;\n  padding: 20px;\n  border-radius: 8px;\n}\n</style>",
+  "type": "MULTI",
+  "maxCodeBytes": 15360,
+  "order": 1,
+  "hints": [
+    "Klik tab `style.css` pada editor. Tambahkan `max-width: 520px;` dan `margin: 0 auto;` di dalam blok `.app-shell`.",
+    "Buat blok baru `.form-baris { display: flex; gap: 8px; }` di bawah `.app-shell`.",
+    "Buat blok `.item-tugas { display: flex; justify-content: space-between; align-items: center; }` untuk meratakan kartu tugas."
+  ],
+  "solution": "Pada tab `style.css`:\n\n```css\n.app-shell {\n  max-width: 520px;\n  margin: 0 auto;\n  background: #ffffff;\n  padding: 20px;\n  border-radius: 8px;\n}\n\n.form-baris {\n  display: flex;\n  gap: 8px;\n  margin-bottom: 16px;\n}\n\n.form-baris input {\n  flex: 1;\n  padding: 8px 10px;\n}\n\n.item-tugas {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  padding: 10px 12px;\n  border: 1px solid #e2e8f0;\n  border-radius: 6px;\n}\n```",
+  "tests": [
+    {
+      "slug": "cek-css-app-shell-max-width",
+      "description": "Selector `.app-shell` memiliki deklarasi `max-width`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".app-shell",
+        "property": "max-width"
+      },
+      "order": 1
+    },
+    {
+      "slug": "cek-css-form-baris-flex",
+      "description": "Selector `.form-baris` menggunakan `display: flex`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".form-baris",
+        "property": "display",
+        "value": "flex"
+      },
+      "order": 2
+    },
+    {
+      "slug": "cek-css-item-tugas-between",
+      "description": "Selector `.item-tugas` mengatur `justify-content: space-between`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".item-tugas",
+        "property": "justify-content",
+        "value": "space-between"
+      },
+      "order": 3
+    }
+  ]
+}
+

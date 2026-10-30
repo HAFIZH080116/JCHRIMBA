@@ -8,5 +8,30 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "Basic Concepts of Flexbox — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "flex-1-q1",
+      "question": "Ketika flex-direction bernilai default (row), properti manakah yang mendistribusikan elemen anak ke ujung paling kiri dan ujung paling kanan?",
+      "options": [
+        "align-items: center",
+        "justify-content: space-between",
+        "flex-direction: column"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pada sumbu utama horizontal (row), justify-content: space-between mendorong item pertama ke tepi awal dan item terakhir ke tepi akhir dengan ruang merata di antaranya."
+    },
+    {
+      "id": "flex-1-q2",
+      "question": "Properti apakah pada flex container yang paling bersih untuk memberi jarak seragam hanya di antara flex items tanpa menambah margin luar?",
+      "options": ["padding", "gap", "border-spacing"],
+      "answerIndex": 1,
+      "explanation": "Properti gap mengatur celah antar-anak Flexbox secara presisi tanpa menciptakan margin berlebih di sisi terluar container."
+    }
+  ]
 }

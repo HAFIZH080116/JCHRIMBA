@@ -17,5 +17,21 @@
       "title": "<input>: The HTML Input element - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input"
     }
+  ],
+  "quiz": [
+    {
+      "id": "form-1-q1",
+      "question": "Atribut apakah pada elemen <label> yang harus cocok dengan atribut id pada elemen <input> agar keduanya terhubung secara aksesibel?",
+      "options": ["name", "for", "type"],
+      "answerIndex": 1,
+      "explanation": "Pasangan <label for='email'> dan <input id='email'> mengikat label dengan kolom input bagi pembaca layar serta memperluas area klik."
+    },
+    {
+      "id": "form-1-q2",
+      "question": "Nilai atribut type manakah pada <input> yang memberikan validasi format alamat surel (@) bawaan browser?",
+      "options": ["type=\"text\"", "type=\"email\"", "type=\"mail\""],
+      "answerIndex": 1,
+      "explanation": "Menggunakan type=\"email\" mengaktifkan validasi sintaks alamat email secara otomatis serta memunculkan papan ketik khusus email di perangkat seluler."
+    }
   ]
 }

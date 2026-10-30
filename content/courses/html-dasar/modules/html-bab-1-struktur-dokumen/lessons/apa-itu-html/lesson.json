@@ -8,5 +8,30 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "HTML: HyperText Markup Language — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-1-q1",
+      "question": "Bagian manakah dari dokumen HTML yang menyimpan elemen-elemen visual yang benar-benar tampil di layar pengguna?",
+      "options": ["<head>", "<body>", "<!DOCTYPE html>"],
+      "answerIndex": 1,
+      "explanation": "Elemen <body> memuat seluruh konten visual halaman (judul, paragraf, gambar, tombol), sedangkan <head> menyimpan metadata dokumen."
+    },
+    {
+      "id": "html-1-q2",
+      "question": "Apa fungsi deklarasi <!DOCTYPE html> pada baris paling atas dokumen?",
+      "options": [
+        "Memberi tahu browser untuk merender halaman menggunakan standar HTML5 modern",
+        "Menampilkan judul besar di tab browser",
+        "Menghubungkan halaman HTML dengan file CSS"
+      ],
+      "answerIndex": 0,
+      "explanation": "Deklarasi <!DOCTYPE html> menginstruksikan browser agar berjalan pada mode standar HTML5, bukan quirks mode lawas."
+    }
+  ]
 }

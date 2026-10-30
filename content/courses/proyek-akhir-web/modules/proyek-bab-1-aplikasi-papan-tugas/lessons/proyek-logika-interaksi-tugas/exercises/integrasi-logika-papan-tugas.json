@@ -1,0 +1,65 @@
+{
+  "slug": "integrasi-logika-papan-tugas",
+  "title": "Capstone: Integrasi Penuh Aplikasi Papan Tugas",
+  "instructions": "Selesaikan aplikasi **Papan Tugas Studio** dengan mengintegrasikan ketiga berkas (`index.html`, `style.css`, dan `script.js`) sekaligus:\n\n1. Pastikan `index.html` tetap memuat elemen `#form-tugas` dan `#daftar-tugas`.\n2. Pastikan `style.css` mempertahankan tata letak `display: flex` pada `.form-baris`.\n3. Buka tab `script.js`, lalu:\n   - Deklarasikan variabel state **`daftarTugas`** (berupa array awal, misalnya `const daftarTugas = [];`).\n   - Deklarasikan fungsi **`tambahTugas`** untuk memvalidasi teks tugas, menyimpannya ke `daftarTugas`, dan merender elemen `<li>` baru menggunakan `textContent` ke `#daftar-tugas`.\n   - Hubungkan event `submit` pada `#form-tugas` (dengan `event.preventDefault()`) agar memanggil `tambahTugas` saat pengguna menambah tugas.",
+  "starterCode": "<main class=\"app-shell\">\n  <h1>Papan Tugas Studio</h1>\n  <form id=\"form-tugas\" class=\"form-baris\">\n    <input id=\"input-tugas\" type=\"text\" placeholder=\"Tulis tugas baru...\" required />\n    <button type=\"submit\">Tambah</button>\n  </form>\n  <ul id=\"daftar-tugas\"></ul>\n</main>\n<style>\nbody {\n  font-family: system-ui, sans-serif;\n  background: #f8fafc;\n  margin: 0;\n  padding: 16px;\n}\n.app-shell {\n  max-width: 520px;\n  margin: 0 auto;\n  padding: 20px;\n  background: #ffffff;\n  border: 1px solid #e2e8f0;\n  border-radius: 10px;\n}\n.form-baris {\n  display: flex;\n  gap: 8px;\n  margin-bottom: 16px;\n}\n.form-baris input {\n  flex: 1;\n  padding: 8px 12px;\n}\n.item-tugas {\n  display: flex;\n  justify-content: space-between;\n  padding: 10px 12px;\n  border-bottom: 1px solid #e2e8f0;\n}\n</style>\n<script>\n// Lengkapi deklarasi state daftarTugas, fungsi tambahTugas, dan event listener submit di sini\n</script>",
+  "type": "MULTI",
+  "maxCodeBytes": 20480,
+  "order": 1,
+  "hints": [
+    "Buka tab `script.js` dan mulai dengan mendeklarasikan state: `const daftarTugas = [];`.",
+    "Buat fungsi `function tambahTugas(judul) { ... }` yang mengecek `if (!judul.trim()) return;`, mendorong ke `daftarTugas.push(judul.trim())`, lalu membuat `document.createElement(\"li\")` dengan `li.textContent = judul.trim()` dan memasukkannya ke `#daftar-tugas`.",
+    "Pasang `document.querySelector(\"#form-tugas\").addEventListener(\"submit\", (e) => { e.preventDefault(); ... });` untuk memanggil `tambahTugas(input.value)`."
+  ],
+  "solution": "Pada tab `script.js`:\n\n```javascript\nconst daftarTugas = [];\n\nconst formTugas = document.querySelector(\"#form-tugas\");\nconst inputTugas = document.querySelector(\"#input-tugas\");\nconst wadahDaftar = document.querySelector(\"#daftar-tugas\");\n\nfunction tambahTugas(judul) {\n  const teksBersih = judul.trim();\n  if (!teksBersih) return;\n\n  daftarTugas.push(teksBersih);\n\n  const itemLi = document.createElement(\"li\");\n  itemLi.className = \"item-tugas\";\n  itemLi.textContent = teksBersih;\n  wadahDaftar.appendChild(itemLi);\n}\n\nformTugas.addEventListener(\"submit\", (event) => {\n  event.preventDefault();\n  tambahTugas(inputTugas.value);\n  inputTugas.value = \"\";\n});\n```\n\n**Selamat!** Kamu telah merakit aplikasi web 3-lapisan (HTML5 Semantik + CSS Flexbox + State DOM JavaScript) yang bersih, responsif, dan terlindung dari DOM XSS!",
+  "tests": [
+    {
+      "slug": "capstone-html-form",
+      "description": "Lapisan HTML memuat elemen formulir `#form-tugas`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "#form-tugas"
+      },
+      "order": 1
+    },
+    {
+      "slug": "capstone-html-list",
+      "description": "Lapisan HTML memuat wadah daftar `#daftar-tugas`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "#daftar-tugas"
+      },
+      "order": 2
+    },
+    {
+      "slug": "capstone-css-flex",
+      "description": "Lapisan CSS mempertahankan `display: flex` pada `.form-baris`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".form-baris",
+        "property": "display",
+        "value": "flex"
+      },
+      "order": 3
+    },
+    {
+      "slug": "capstone-js-state-var",
+      "description": "Lapisan JS mendeklarasikan variabel state `daftarTugas`",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "daftarTugas"
+      },
+      "order": 4
+    },
+    {
+      "slug": "capstone-js-action-fn",
+      "description": "Lapisan JS mendeklarasikan fungsi aksi `tambahTugas`",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "tambahTugas"
+      },
+      "order": 5
+    }
+  ]
+}
+

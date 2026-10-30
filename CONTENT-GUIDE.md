@@ -100,6 +100,15 @@ content/
       "title": "HTML: HyperText Markup Language - MDN",
       "url": "https://developer.mozilla.org/id/docs/Web/HTML"
     }
+  ],
+  "quiz": [
+    {
+      "id": "html-1-q1",
+      "question": "Bagian manakah dari dokumen HTML yang menyimpan elemen visual halaman?",
+      "options": ["<head>", "<body>", "<!DOCTYPE html>"],
+      "answerIndex": 1,
+      "explanation": "Elemen <body> memuat seluruh konten visual yang tampil di jendela browser."
+    }
   ]
 }
 ```
@@ -113,6 +122,7 @@ content/
 - `youtubeId`: HANYA ID YouTube (contoh: `"dD2EISBDjWM"`), BUKAN URL lengkap. Kosongkan dengan `null` jika tidak ada.
 - `version`: ikuti format semantic versioning sederhana `"X.Y.Z"`
 - `references`: array objek `{ title, url }` — hanya URL resmi (MDN, web.dev, spec resmi)
+- `quiz` *(opsional)*: array 1–3 soal pilihan ganda formatif `{ id, question, options, answerIndex, explanation }` untuk menguji pemahaman konsep sebelum pelajar masuk ke tantangan praktik. `answerIndex` berbasis 0 (`0` = opsi pertama).
 
 ---
 

@@ -4,6 +4,7 @@ import {
   IconHtmlStruct,
   IconCssLayers,
   IconJsLogic,
+  IconCapstoneApp,
   IconShieldLock,
   IconTerminal,
   IconCheckCircle,
@@ -59,8 +60,8 @@ export default function LandingPage() {
 
             <div className="hero-metrics" aria-label="Ringkasan platform">
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">20</span>
-                <span className="hero-metric-lbl">Materi &amp; Tantangan Praktik</span>
+                <span className="hero-metric-val">23</span>
+                <span className="hero-metric-lbl">Materi, Kuis &amp; Tantangan</span>
               </div>
               <div className="hero-metric-cell">
                 <span className="hero-metric-val">AST+DOM</span>
@@ -122,15 +123,15 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
         <div className="container">
           <div className="section-split-header">
             <div>
-              <span className="studio-eyebrow">MATRIKS KURIKULUM // 01—03</span>
+              <span className="studio-eyebrow">MATRIKS KURIKULUM // 01—04</span>
               <h2>
-                Tiga disiplin fondasi,{" "}
-                <span className="editorial-serif">dirancang berurutan.</span>
+                Dari tiga fondasi ke{" "}
+                <span className="editorial-serif">proyek aplikasi utuh.</span>
               </h2>
             </div>
             <p>
-              Setiap modul menggabungkan konsep ringkas, laboratorium kode live di dalam materi,
-              petunjuk bertingkat, dan tantangan terukur.
+              Setiap modul memadukan kuis pemahaman konsep, laboratorium kode live di dalam materi,
+              petunjuk bertingkat, hingga sertifikat kelulusan terverifikasi.
             </p>
           </div>
 
@@ -155,10 +156,18 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
               {
                 step: "MODUL 03 // LOGIKA & INTERAKSI",
                 title: "JavaScript Dasar",
-                desc: "Deklarasi variabel modern, tipe data, struktur fungsi modular, alur logika, serta inspeksi eksekusi via konsol.",
-                topics: ["const / let", "Functions", "Control Flow", "AST Checked"],
+                desc: "Deklarasi variabel modern, tipe data, struktur fungsi modular, alur logika, serta manipulasi event DOM.",
+                topics: ["const / let", "Functions", "DOM Events", "AST Checked"],
                 glyph: <IconJsLogic size={20} />,
                 href: "/courses/javascript-dasar",
+              },
+              {
+                step: "MODUL 04 // CAPSTONE MULTI-FILE",
+                title: "Proyek Akhir: Aplikasi Web",
+                desc: "Rakit aplikasi Papan Tugas interaktif dengan menyatukan index.html, style.css, dan script.js dalam satu workbench.",
+                topics: ["3-File Studio", "State Array", "Anti-XSS DOM", "Sertifikat"],
+                glyph: <IconCapstoneApp size={20} />,
+                href: "/courses/proyek-akhir-web",
               },
             ].map((track) => (
               <Link key={track.step} href={track.href} className="track-card">

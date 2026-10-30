@@ -4,17 +4,19 @@ import {
   getExerciseContentBySlug,
   getLessonContentBySlug,
 } from "./content-loader";
+import { gradeSubmission } from "./server-grader";
 
 describe("loadContentFromFs", () => {
   it("loads courses from default content directory", () => {
     const courses = loadContentFromFs();
 
-    expect(courses.length).toBeGreaterThanOrEqual(3);
+    expect(courses.length).toBeGreaterThanOrEqual(4);
 
     const slugs = courses.map((c) => c.slug);
     expect(slugs).toContain("html-dasar");
     expect(slugs).toContain("css-dasar");
     expect(slugs).toContain("javascript-dasar");
+    expect(slugs).toContain("proyek-akhir-web");
   });
 
   it("loads modules, lessons, and exercises with correct structure", () => {
@@ -58,6 +60,8 @@ describe("loadContentFromFs", () => {
     const exerciseSlugs = new Set<string>();
     let totalLessons = 0;
     let totalExercises = 0;
+    let totalQuizQuestions = 0;
+    const quizIds = new Set<string>();
 
     for (const course of courses) {
       for (const mod of course.modules) {
@@ -72,6 +76,17 @@ describe("loadContentFromFs", () => {
             expect(ref.title.length).toBeGreaterThan(0);
           }
 
+          for (const q of lesson.quiz ?? []) {
+            totalQuizQuestions++;
+            expect(quizIds.has(q.id)).toBe(false);
+            quizIds.add(q.id);
+            expect(q.question.length).toBeGreaterThan(10);
+            expect(q.options.length).toBeGreaterThanOrEqual(2);
+            expect(q.answerIndex).toBeGreaterThanOrEqual(0);
+            expect(q.answerIndex).toBeLessThan(q.options.length);
+            expect(q.explanation.length).toBeGreaterThan(10);
+          }
+
           for (const ex of lesson.exercises) {
             totalExercises++;
             expect(exerciseSlugs.has(ex.slug)).toBe(false);
@@ -82,11 +97,37 @@ describe("loadContentFromFs", () => {
       }
     }
 
-    expect(totalLessons).toBeGreaterThanOrEqual(20);
-    expect(totalExercises).toBeGreaterThanOrEqual(20);
+    expect(totalLessons).toBeGreaterThanOrEqual(23);
+    expect(totalExercises).toBeGreaterThanOrEqual(23);
+    expect(totalQuizQuestions).toBeGreaterThanOrEqual(18);
 
     const tabelLesson = getLessonContentBySlug("tabel-html-dasar");
     expect(tabelLesson?.title).toContain("Tabel");
     expect(getLessonContentBySlug("pelajaran-fiktif-404")).toBeNull();
+  });
+
+  it("verifies capstone multi-layer exercise passes server-authoritative grading 100%", () => {
+    const capstoneEx = getExerciseContentBySlug("integrasi-logika-papan-tugas");
+    expect(capstoneEx).not.toBeNull();
+
+    const serverTests = (capstoneEx?.tests ?? []).map((t, idx) => ({
+      id: `test-${idx}`,
+      slug: t.slug,
+      description: t.description,
+      checkType: t.checkType,
+      checkConfig: t.checkConfig,
+      order: t.order,
+    }));
+
+    const result = gradeSubmission(
+      serverTests,
+      `<main class="app-shell"><form id="form-tugas" class="form-baris"><input id="input-tugas" type="text" /><button type="submit">Tambah</button></form><ul id="daftar-tugas"></ul></main>`,
+      `.form-baris { display: flex; gap: 8px; }`,
+      `const daftarTugas = []; function tambahTugas(judul) { daftarTugas.push(judul); }`
+    );
+
+    expect(result.passed).toBe(true);
+    expect(result.score).toBe(100);
+    expect(result.testsPassed).toBe(5);
   });
 });

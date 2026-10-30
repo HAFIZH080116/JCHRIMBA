@@ -8,5 +8,26 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "JavaScript Grammar and Types (const & let) — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-1-q1",
+      "question": "Kata kunci deklarasi manakah yang sebaiknya digunakan sebagai pilihan utama ketika nilai variabel tidak perlu ditugaskan ulang?",
+      "options": ["var", "const", "let"],
+      "answerIndex": 1,
+      "explanation": "Menggunakan const secara default mencegah penimpaan referensi variabel yang tidak disengaja dan membuat alur data lebih mudah dilacak."
+    },
+    {
+      "id": "js-1-q2",
+      "question": "Karakter pembungkus apakah yang wajib dipakai untuk menulis Template Literal berinterpolasi `${nama}` di JavaScript?",
+      "options": ["Tanda kutip ganda (\"...\")", "Backtick (`...`)", "Tanda kurung siku ([...])"],
+      "answerIndex": 1,
+      "explanation": "Hanya string yang dibungkus backtick (`...`) yang mengevaluasi ekspresi interpolasi ${...} di JavaScript."
+    }
+  ]
 }

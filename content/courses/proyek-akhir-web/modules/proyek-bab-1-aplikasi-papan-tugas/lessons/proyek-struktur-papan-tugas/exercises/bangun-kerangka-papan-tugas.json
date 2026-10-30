@@ -1,0 +1,57 @@
+{
+  "slug": "bangun-kerangka-papan-tugas",
+  "title": "Membangun Kerangka DOM Papan Tugas",
+  "instructions": "Bangun kerangka semantik aplikasi Papan Tugas di tab `index.html` sesuai spesifikasi kontrak berikut:\n\n1. Buat elemen pembungkus `<main class=\"app-shell\">`.\n2. Di dalamnya, tambahkan formulir `<form id=\"form-tugas\" class=\"form-baris\">`.\n3. Di dalam formulir tersebut, sediakan elemen `<input id=\"input-tugas\" type=\"text\" />` dan sebuah `<button type=\"submit\">`.\n4. Di bawah formulir, sediakan elemen daftar `<ul id=\"daftar-tugas\"></ul>`.",
+  "starterCode": "<!-- Tulis kerangka semantik aplikasi Papan Tugas di bawah ini -->\n<div class=\"sementara\">\n  <h1>Papan Tugas Studio</h1>\n</div>",
+  "type": "MULTI",
+  "maxCodeBytes": 15360,
+  "order": 1,
+  "hints": [
+    "Ganti `<div class=\"sementara\">` menjadi `<main class=\"app-shell\">...</main>`.",
+    "Tambahkan `<form id=\"form-tugas\" class=\"form-baris\">` yang memuat `<input id=\"input-tugas\" type=\"text\" placeholder=\"Tugas baru...\" />` dan `<button type=\"submit\">Tambah</button>`.",
+    "Jangan lupa menambahkan wadah `<ul id=\"daftar-tugas\"></ul>` tepat setelah penutup `</form>` di dalam `<main>`."
+  ],
+  "solution": "```html\n<main class=\"app-shell\">\n  <h1>Papan Tugas Studio</h1>\n  <form id=\"form-tugas\" class=\"form-baris\">\n    <input id=\"input-tugas\" type=\"text\" placeholder=\"Tulis tugas baru...\" required />\n    <button type=\"submit\">Tambah</button>\n  </form>\n  <ul id=\"daftar-tugas\"></ul>\n</main>\n```\n\n**Penjelasan:** Kerangka ini menetapkan seluruh titik jangkar (`main.app-shell`, `#form-tugas`, `#input-tugas`, dan `#daftar-tugas`) yang akan ditata dengan CSS Flexbox dan dihidupkan dengan JavaScript pada tahap berikutnya.",
+  "tests": [
+    {
+      "slug": "cek-main-app-shell",
+      "description": "Terdapat elemen semantik `<main class=\"app-shell\">`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "main.app-shell"
+      },
+      "order": 1
+    },
+    {
+      "slug": "cek-form-tugas",
+      "description": "Terdapat elemen `<form id=\"form-tugas\">` di dalam dokumen",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "form#form-tugas"
+      },
+      "order": 2
+    },
+    {
+      "slug": "cek-input-tugas-text",
+      "description": "Elemen `#input-tugas` memiliki atribut `type=\"text\"`",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "#input-tugas",
+        "attribute": "type",
+        "value": "text",
+        "exact": true
+      },
+      "order": 3
+    },
+    {
+      "slug": "cek-ul-daftar-tugas",
+      "description": "Terdapat wadah daftar `<ul id=\"daftar-tugas\">`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul#daftar-tugas"
+      },
+      "order": 4
+    }
+  ]
+}
+

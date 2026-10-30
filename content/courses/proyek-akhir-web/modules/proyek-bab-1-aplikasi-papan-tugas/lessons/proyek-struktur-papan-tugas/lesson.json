@@ -1,0 +1,46 @@
+{
+  "slug": "proyek-struktur-papan-tugas",
+  "title": "Arsitektur Semantik Aplikasi Papan Tugas",
+  "objective": "Merancang kerangka DOM semantik dan formulir aksesibel sebagai fondasi aplikasi Papan Tugas multi-file.",
+  "content": "Selamat datang di **Proyek Akhir JCHRIMBA**! Pada tiga jalur sebelumnya, kamu telah mempelajari HTML, CSS, dan JavaScript secara terpisah. Di dunia rekayasa web nyata, ketiganya selalu bekerja berdampingan dalam arsitektur **Pemisahan Tanggung Jawab** (*Separation of Concerns*).\n\n| Berkas | Lapisan Arsitektur | Tanggung Jawab Utama |\n| --- | --- | --- |\n| `index.html` | Struktur & Semantik | Menyediakan elemen bermakna, label aksesibel, dan jangkar ID bagi skrip |\n| `style.css` | Presentasi & Responsivitas | Mengatur hierarki ruang, kartu fleksibel, dan adaptasi layar |\n| `script.js` | State & Interaksi | Menyimpan daftar data di memori, memvalidasi input, dan merender DOM |\n\n## Merancang Kontrak ID dan Kelas\n\nSebelum menulis satu baris CSS atau JavaScript pun, seorang perekayasa web menetapkan **kontrak penamaan DOM** agar ketiga berkas selaras:\n\n1. **Pembungkus Utama (`<main class=\"app-shell\">`)**: Menandai area aplikasi utama bagi browser dan pembaca layar (*screen reader*).\n2. **Formulir Penambahan (`<form id=\"form-tugas\" class=\"form-baris\">`)**: Menggunakan elemen `<form>` asli (bukan sekadar `<div>` + `<button>`) memastikan pengguna dapat menekan tombol **Enter** di papan ketik untuk mengirim tugas secara alami.\n3. **Kolom Masukan (`<input id=\"input-tugas\" type=\"text\" required />`)**: Dilengkapi atribut `id` unik dan `<label>` agar aksesibel.\n4. **Wadah Daftar (`<ul id=\"daftar-tugas\">`)**: Elemen daftar tak berurutan tempat item tugas `<li>` akan dirender secara dinamis.\n\n> Tip Arsitektur: Gunakan `class` (seperti `.app-shell`, `.form-baris`) untuk penataan gaya CSS yang dapat dipakai ulang, dan gunakan `id` unik (seperti `#form-tugas`, `#daftar-tugas`) sebagai titik tambat presisi untuk `document.querySelector()` di JavaScript.",
+  "codeExample": "<main class=\"app-shell\">\n  <header class=\"app-header\">\n    <h1>Papan Tugas Studio</h1>\n    <p>Rencanakan fokus harianmu secara terstruktur.</p>\n  </header>\n\n  <form id=\"form-tugas\" class=\"form-baris\">\n    <label for=\"input-tugas\" class=\"sr-only\">Judul Tugas</label>\n    <input\n      id=\"input-tugas\"\n      type=\"text\"\n      placeholder=\"Contoh: Selesaikan modul Flexbox...\"\n      required\n    />\n    <button type=\"submit\">Tambah Tugas</button>\n  </form>\n\n  <ul id=\"daftar-tugas\">\n    <li class=\"item-tugas\">Mempelajari kontrak struktur HTML5</li>\n    <li class=\"item-tugas\">Menyiapkan jangkar ID untuk DOM</li>\n  </ul>\n</main>\n<style>\n.app-shell {\n  font-family: system-ui, sans-serif;\n  padding: 16px;\n  color: #0f172a;\n}\n.sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n}\n</style>",
+  "starterCode": "<main class=\"app-shell\">\n  <!-- Rancang struktur Papan Tugas di sini -->\n</main>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Elemen Semantik <main> — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/main"
+    },
+    {
+      "title": "Struktur Formulir Web <form> — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/form"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "proyek-1-q1",
+      "question": "Mengapa membungkus input dan tombol di dalam elemen <form> lebih unggul dibanding hanya memakai <div> dan event click pada <button>?",
+      "options": [
+        "Karena <form> otomatis mengubah tampilan tombol menjadi berwarna biru",
+        "Karena <form> mendukung pengiriman alami lewat tombol Enter keyboard dan validasi atribut seperti required",
+        "Karena JavaScript tidak dapat membaca nilai <input> jika berada di luar <form>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <form> memberikan aksesibilitas bawaan browser: pengguna bisa menekan Enter di dalam kolom input untuk memicu event submit serta menjalankan validasi HTML5 (seperti required) secara otomatis."
+    },
+    {
+      "id": "proyek-1-q2",
+      "question": "Praktik manakah yang paling rapi saat membagi peran antara atribut class dan id pada aplikasi multi-file?",
+      "options": [
+        "Gunakan class untuk aturan gaya CSS modular, dan id unik untuk elemen tunggal yang ditargetkan label atau JavaScript",
+        "Gunakan id yang sama berulang kali untuk semua item daftar <li>",
+        "Hindari penggunaan class di CSS dan tulis semua gaya langsung di atribut style inline"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nilai id wajib unik satu kali per dokumen sehingga ideal untuk pasangan <label for='...'> dan seleksi elemen spesifik di JS, sedangkan class fleksibel dipakai ulang untuk komponen visual di CSS."
+    }
+  ]
+}
+
