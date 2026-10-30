@@ -1,0 +1,34 @@
+{
+  "slug": "deklarasi-variabel",
+  "title": "Mendeklarasikan Variabel JavaScript",
+  "instructions": "Praktikkan deklarasi variabel di JavaScript:\n\n1. Deklarasikan sebuah konstanta bernama `bahasa` menggunakan `const`\n2. Deklarasikan sebuah variabel bernama `skor` menggunakan `let`",
+  "starterCode": "// Tulis deklarasi variabel kamu di sini\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan kata kunci `const` untuk mendeklarasikan variabel yang nilainya tidak akan diubah: `const bahasa = \"JavaScript\";`.",
+    "Gunakan kata kunci `let` untuk variabel yang nilainya dapat berubah: `let skor = 100;`."
+  ],
+  "solution": "```javascript\nconst bahasa = \"JavaScript\";\nlet skor = 100;\n```\n\n**Penjelasan:** Pada standar modern JavaScript (ES6+), kita menggunakan `const` sebagai pilihan utama untuk variabel tetap, dan `let` jika nilainya perlu di-reassign (diubah) nanti. Hindari penggunaan kata kunci lama `var`.",
+  "tests": [
+    {
+      "slug": "var-bahasa",
+      "description": "Variabel konstanta `bahasa` dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "bahasa"
+      },
+      "order": 1
+    },
+    {
+      "slug": "var-skor",
+      "description": "Variabel `skor` dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "skor"
+      },
+      "order": 2
+    }
+  ]
+}

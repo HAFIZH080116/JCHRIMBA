@@ -45,7 +45,7 @@ export interface ServerGradingResult {
 export function gradeSubmission(
   tests: ServerExerciseTest[],
   codeHtml: string = "",
-  _codeCss: string = "",
+  codeCss: string = "",
   codeJs: string = ""
 ): ServerGradingResult {
   if (tests.length === 0) {
@@ -160,6 +160,87 @@ export function gradeSubmission(
               ? undefined
               : `Ditemukan ${els.length} elemen \`${config.selector}\`. Yang diharapkan: ${expectedCount}.`,
           });
+          break;
+        }
+
+        case "CSS_PROPERTY": {
+          const selector = config.selector ?? "";
+          const property = (config.property ?? config.attribute ?? "").toLowerCase();
+          const expectedValue = config.value ? String(config.value).toLowerCase().trim() : null;
+
+          if (!selector || !property) {
+            results.push({
+              ...base,
+              passed: false,
+              message: "Konfigurasi CSS test tidak lengkap (memerlukan selector dan property)",
+            });
+            break;
+          }
+
+          let combinedCss = codeCss;
+          const styleMatches = codeHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/gi);
+          if (styleMatches) {
+            styleMatches.forEach((s) => {
+              combinedCss += "\n" + s.replace(/<\/?style[^>]*>/gi, "");
+            });
+          }
+
+          const cleanCss = combinedCss.replace(/\/\*[\s\S]*?\*\//g, "");
+          const ruleRegex = /([^{]+)\{([^}]+)\}/g;
+
+          let match;
+          let propFound = false;
+          let valMatched = false;
+          let actualVal = "";
+
+          while ((match = ruleRegex.exec(cleanCss)) !== null) {
+            const rawSelectors = match[1];
+            const declarations = match[2];
+            if (!rawSelectors || !declarations) continue;
+
+            const ruleSelectors = rawSelectors.split(",").map((s) => s.trim().toLowerCase());
+            const targetSelector = selector.toLowerCase().trim();
+
+            const isSelectorMatch = ruleSelectors.some(
+              (s) => s === targetSelector || s.endsWith(" " + targetSelector) || s.endsWith(">" + targetSelector)
+            );
+
+            if (!isSelectorMatch) continue;
+
+            const propRegex = new RegExp(`\\b${property}\\s*:\\s*([^;!]+)`, "i");
+            const propMatch = declarations.match(propRegex);
+            if (propMatch && propMatch[1]) {
+              propFound = true;
+              actualVal = propMatch[1].trim();
+              if (expectedValue) {
+                const normActual = actualVal.toLowerCase().replace(/['"]/g, "").trim();
+                const normExpected = expectedValue.replace(/['"]/g, "").trim();
+                if (normActual === normExpected || normActual.includes(normExpected)) {
+                  valMatched = true;
+                  break;
+                }
+              } else {
+                valMatched = true;
+                break;
+              }
+            }
+          }
+
+          if (!propFound) {
+            results.push({
+              ...base,
+              passed: false,
+              message: `Properti CSS \`${property}\` pada selector \`${selector}\` belum ditemukan.`,
+            });
+          } else if (expectedValue && !valMatched) {
+            results.push({
+              ...base,
+              passed: false,
+              message: `Nilai \`${property}\` pada \`${selector}\` adalah "${actualVal}". Yang diharapkan: "${expectedValue}".`,
+            });
+          } else {
+            results.push({ ...base, passed: true });
+          }
           break;
         }
 

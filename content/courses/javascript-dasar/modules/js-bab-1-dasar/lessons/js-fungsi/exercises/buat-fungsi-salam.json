@@ -1,0 +1,25 @@
+{
+  "slug": "buat-fungsi-salam",
+  "title": "Membuat Fungsi Salam",
+  "instructions": "Buat fungsi modular di JavaScript:\n\n1. Deklarasikan sebuah fungsi bernama `salam`\n2. Fungsi ini menerima parameter dan mengembalikan kalimat sapaan",
+  "starterCode": "// Buat fungsi salam di bawah ini\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Kamu bisa menggunakan sintaks fungsi standar: `function salam(nama) { return \"Halo \" + nama; }`.",
+    "Atau kamu juga bisa menggunakan arrow function: `const salam = (nama) => \"Halo \" + nama;`."
+  ],
+  "solution": "```javascript\nfunction salam(nama) {\n  return `Halo, ${nama}! Selamat datang di JCHRIMBA.`;\n}\n```\n\n**Penjelasan:** Fungsi adalah blok kode terorganisir dan dapat digunakan kembali untuk melakukan satu tindakan tertentu. Kata kunci `return` digunakan untuk mengembalikan hasil komputasi fungsi ke pemanggilnya.",
+  "tests": [
+    {
+      "slug": "fn-salam",
+      "description": "Fungsi bernama `salam` dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "salam"
+      },
+      "order": 1
+    }
+  ]
+}

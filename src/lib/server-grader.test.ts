@@ -92,4 +92,39 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     expect(res.passed).toBe(true);
     expect(res.score).toBe(100);
   });
+
+  it("evaluates CSS_PROPERTY correctly from separate css code or inline style", () => {
+    const cssTests: ServerExerciseTest[] = [
+      {
+        id: "c1",
+        slug: "h1-color",
+        description: "Warna h1 adalah biru",
+        checkType: "CSS_PROPERTY",
+        checkConfig: { selector: "h1", property: "color", value: "blue" },
+        order: 1,
+      },
+      {
+        id: "c2",
+        slug: "box-flex",
+        description: "Container menggunakan display flex",
+        checkType: "CSS_PROPERTY",
+        checkConfig: { selector: ".container", property: "display", value: "flex" },
+        order: 2,
+      },
+    ];
+
+    const cssCode = `
+      h1 { color: blue; font-size: 24px; }
+      .container { display: flex; justify-content: center; }
+    `;
+
+    const res = gradeSubmission(cssTests, "<h1>Judul</h1><div class='container'></div>", cssCode, "");
+    expect(res.passed).toBe(true);
+    expect(res.score).toBe(100);
+
+    const failCss = `h1 { color: red; }`;
+    const failRes = gradeSubmission(cssTests, "", failCss, "");
+    expect(failRes.passed).toBe(false);
+    expect(failRes.results.find((r) => r.slug === "h1-color")?.passed).toBe(false);
+  });
 });

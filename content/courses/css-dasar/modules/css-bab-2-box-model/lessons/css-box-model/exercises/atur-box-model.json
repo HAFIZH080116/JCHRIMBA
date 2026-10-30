@@ -1,0 +1,38 @@
+{
+  "slug": "atur-box-model",
+  "title": "Atur Margin dan Padding Box Model",
+  "instructions": "Berikan gaya pada kartu dengan selector class `.card`:\n\n1. Atur ruang dalam elemen dengan `padding: 20px`\n2. Atur jarak luar elemen dengan `margin: 15px`",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Box Model</title>\n  </head>\n  <body>\n    <div class=\"card\">\n      <h2>Kartu Informasi</h2>\n      <p>Mengenal margin dan padding pada CSS Box Model.</p>\n    </div>\n  </body>\n</html>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan selector class dengan awalan titik: `.card { ... }`.",
+    "Tulis properti `padding: 20px;` dan `margin: 15px;` di dalam blok aturan `.card`."
+  ],
+  "solution": "```css\n.card {\n  padding: 20px;\n  margin: 15px;\n}\n```\n\n**Penjelasan:** Pada konsep CSS Box Model, `padding` memberi jarak antara konten dan border, sedangkan `margin` memberi jarak antara border elemen dengan elemen lain di sekitarnya.",
+  "tests": [
+    {
+      "slug": "card-padding",
+      "description": "Selector `.card` memiliki properti `padding: 20px`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".card",
+        "property": "padding",
+        "value": "20px"
+      },
+      "order": 1
+    },
+    {
+      "slug": "card-margin",
+      "description": "Selector `.card` memiliki properti `margin: 15px`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".card",
+        "property": "margin",
+        "value": "15px"
+      },
+      "order": 2
+    }
+  ]
+}

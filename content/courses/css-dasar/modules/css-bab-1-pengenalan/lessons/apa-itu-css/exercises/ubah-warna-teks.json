@@ -1,0 +1,38 @@
+{
+  "slug": "ubah-warna-teks",
+  "title": "Ubah Warna Teks dengan CSS",
+  "instructions": "Ubah tampilan teks menggunakan properti CSS:\n\n1. Atur warna teks elemen `<h1>` menjadi **biru** (`blue`)\n2. Atur warna teks elemen `<p>` menjadi **abu-abu** (`gray`)",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan CSS</title>\n  </head>\n  <body>\n    <h1>Judul Halaman Web</h1>\n    <p>Ini adalah paragraf pengantar artikel.</p>\n  </body>\n</html>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan selector tag `h1` lalu buka kurung kurawal `{ ... }`.",
+    "Di dalam kurung kurawal, tulis `color: blue;` untuk `h1` dan `color: gray;` untuk selector `p`."
+  ],
+  "solution": "```css\nh1 {\n  color: blue;\n}\n\np {\n  color: gray;\n}\n```\n\n**Penjelasan:** Properti `color` digunakan untuk mengubah warna teks pada elemen HTML. Kita menargetkan elemen menggunakan nama tag (`h1` dan `p`) sebagai selector.",
+  "tests": [
+    {
+      "slug": "h1-color",
+      "description": "Warna teks `<h1>` diatur menjadi biru (blue)",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": "h1",
+        "property": "color",
+        "value": "blue"
+      },
+      "order": 1
+    },
+    {
+      "slug": "p-color",
+      "description": "Warna teks `<p>` diatur menjadi abu-abu (gray)",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": "p",
+        "property": "color",
+        "value": "gray"
+      },
+      "order": 2
+    }
+  ]
+}

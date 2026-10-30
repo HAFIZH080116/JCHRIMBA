@@ -152,4 +152,21 @@ describe("runAllTests - JavaScript checks", () => {
     expect(runAllTests([test], "", "", jsArrow)[0]?.passed).toBe(true);
     expect(runAllTests([test], "", "", jsNone)[0]?.passed).toBe(false);
   });
+
+  it("evaluates CSS_PROPERTY tests accurately", () => {
+    const test: ExerciseTest = {
+      id: "css-1",
+      slug: "btn-color",
+      description: "Tombol memiliki warna latar belakang hijau",
+      checkType: "CSS_PROPERTY",
+      checkConfig: { selector: ".btn", property: "background-color", value: "green" },
+      order: 1,
+    };
+
+    const validCss = ".btn { background-color: green; padding: 10px; }";
+    const invalidCss = ".btn { background-color: red; }";
+
+    expect(runAllTests([test], "", validCss, "")[0]?.passed).toBe(true);
+    expect(runAllTests([test], "", invalidCss, "")[0]?.passed).toBe(false);
+  });
 });

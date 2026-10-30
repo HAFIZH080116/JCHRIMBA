@@ -1,0 +1,38 @@
+{
+  "slug": "layout-flexbox",
+  "title": "Membuat Layout Baris dengan Flexbox",
+  "instructions": "Atur layout navigasi menggunakan Flexbox:\n\n1. Atur `.nav-bar` menjadi flex container dengan `display: flex`\n2. Sebarkan elemen logo dan menu ke kedua sisi dengan `justify-content: space-between`",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Flexbox Layout</title>\n  </head>\n  <body>\n    <nav class=\"nav-bar\">\n      <div class=\"logo\">JCHRIMBA</div>\n      <div class=\"menu\">Beranda</div>\n    </nav>\n  </body>\n</html>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Aktifkan flexbox dengan menambahkan `display: flex;` pada selector `.nav-bar`.",
+    "Tambahkan `justify-content: space-between;` untuk memisahkan anak elemen ke ujung kiri dan kanan."
+  ],
+  "solution": "```css\n.nav-bar {\n  display: flex;\n  justify-content: space-between;\n}\n```\n\n**Penjelasan:** Flexbox adalah modul layout CSS yang sangat kuat. `display: flex` mengubah elemen menjadi flex container, dan `justify-content: space-between` mendistribusikan item secara merata di sepanjang sumbu utama (main axis).",
+  "tests": [
+    {
+      "slug": "flex-display",
+      "description": "Selector `.nav-bar` menggunakan `display: flex`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".nav-bar",
+        "property": "display",
+        "value": "flex"
+      },
+      "order": 1
+    },
+    {
+      "slug": "flex-justify",
+      "description": "Selector `.nav-bar` memiliki `justify-content: space-between`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".nav-bar",
+        "property": "justify-content",
+        "value": "space-between"
+      },
+      "order": 2
+    }
+  ]
+}
