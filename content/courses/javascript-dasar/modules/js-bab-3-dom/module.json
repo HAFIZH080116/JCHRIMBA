@@ -1,6 +1,6 @@
 {
   "slug": "js-bab-3-dom",
-  "title": "Bab 3: Manipulasi DOM",
-  "description": null,
+  "title": "Bab 3: Manipulasi DOM & Event",
+  "description": "Menghubungkan kode JavaScript dengan elemen HTML serta merespons klik dan input pengguna secara langsung.",
   "order": 3
 }

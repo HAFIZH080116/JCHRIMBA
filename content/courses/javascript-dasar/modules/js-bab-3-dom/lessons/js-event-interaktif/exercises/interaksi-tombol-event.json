@@ -1,0 +1,52 @@
+{
+  "slug": "interaksi-tombol-event",
+  "title": "Bangun Penghitung Klik dengan Event Listener",
+  "instructions": "Hubungkan elemen HTML dan logika Event JavaScript:\n\n1. Pastikan di `index.html` terdapat tombol `<button id=\"tombol-tambah\">` dan penampil `<span id=\"angka\">`.\n2. Di tab `script.js`, deklarasikan variabel `tombolTambah` untuk menyimpan elemen `#tombol-tambah`.\n3. Deklarasikan fungsi `tanganiKlik` lalu daftarkan pada `tombolTambah.addEventListener(\"click\", tanganiKlik)`.",
+  "starterCode": "<div class=\"counter-box\">\n  <h2>Skor Latihan: <span id=\"angka\">0</span></h2>\n  <button id=\"tombol-tambah\" type=\"button\">Tambah Poin +1</button>\n</div>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Buka tab `script.js`, lalu ambil tombol dengan `const tombolTambah = document.querySelector(\"#tombol-tambah\");`.",
+    "Deklarasikan `function tanganiKlik() { ... }` dan hubungkan lewat `tombolTambah.addEventListener(\"click\", tanganiKlik);`."
+  ],
+  "solution": "Pada tab `script.js`:\n\n```javascript\nconst tombolTambah = document.querySelector(\"#tombol-tambah\");\nconst angkaEl = document.querySelector(\"#angka\");\nlet skor = 0;\n\nfunction tanganiKlik() {\n  skor += 1;\n  if (angkaEl) {\n    angkaEl.textContent = String(skor);\n  }\n}\n\nif (tombolTambah) {\n  tombolTambah.addEventListener(\"click\", tanganiKlik);\n}\n```\n\n**Penjelasan:** `addEventListener(\"click\", tanganiKlik)` mendaftarkan fungsi callback `tanganiKlik` agar dijalankan setiap kali pengguna menekan tombol `#tombol-tambah`.",
+  "tests": [
+    {
+      "slug": "btn-tambah-exists",
+      "description": "Elemen `button#tombol-tambah` tersedia di HTML",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "button#tombol-tambah"
+      },
+      "order": 1
+    },
+    {
+      "slug": "span-angka-exists",
+      "description": "Elemen `#angka` tersedia di HTML",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "#angka"
+      },
+      "order": 2
+    },
+    {
+      "slug": "var-tombol-tambah",
+      "description": "Variabel `tombolTambah` dideklarasikan di JavaScript",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "tombolTambah"
+      },
+      "order": 3
+    },
+    {
+      "slug": "fn-tangani-klik",
+      "description": "Fungsi `tanganiKlik` dideklarasikan di JavaScript",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "tanganiKlik"
+      },
+      "order": 4
+    }
+  ]
+}

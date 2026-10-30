@@ -1,6 +1,6 @@
 {
   "slug": "js-bab-2-kontrol",
-  "title": "Bab 2: Kontrol Alur",
-  "description": null,
+  "title": "Bab 2: Kontrol Alur & Array",
+  "description": "Mengatur percabangan logika, perulangan, dan pengolahan kumpulan data menggunakan Array.",
   "order": 2
 }

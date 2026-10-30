@@ -1,0 +1,46 @@
+{
+  "slug": "buat-tautan-navigasi",
+  "title": "Buat Tautan Navigasi Eksternal",
+  "instructions": "Buat sebuah elemen tautan `<a>` dengan atribut `href` yang mengarah ke `https://developer.mozilla.org` dan teks tautan yang memuat kata `MDN`.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Tautan HTML</title>\n</head>\n<body>\n  <p>Referensi belajar utama:</p>\n  <!-- Tambahkan elemen <a> di bawah ini -->\n\n</body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Elemen tautan ditulis menggunakan tag `<a href=\"...\">Teks</a>`.",
+    "Pastikan nilai `href` berisi `https://developer.mozilla.org` dan teks di dalamnya mengandung `MDN`."
+  ],
+  "solution": "```html\n<a href=\"https://developer.mozilla.org\">Dokumentasi MDN Web Docs</a>\n```",
+  "tests": [
+    {
+      "slug": "elemen-a-ada",
+      "description": "Terdapat elemen tautan <a>",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "a" },
+      "order": 1
+    },
+    {
+      "slug": "atribut-href-mdn",
+      "description": "Atribut href mengarah ke https://developer.mozilla.org",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "a",
+        "attribute": "href",
+        "value": "https://developer.mozilla.org",
+        "exact": false
+      },
+      "order": 2
+    },
+    {
+      "slug": "teks-tautan-mdn",
+      "description": "Teks tautan memuat kata MDN",
+      "checkType": "ELEMENT_TEXT",
+      "checkConfig": {
+        "selector": "a",
+        "text": "MDN",
+        "exact": false
+      },
+      "order": 3
+    }
+  ]
+}

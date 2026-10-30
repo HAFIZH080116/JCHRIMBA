@@ -1,0 +1,38 @@
+{
+  "slug": "selektor-class-id",
+  "title": "Targetkan Elemen dengan Selektor Class dan ID",
+  "instructions": "Buka tab `style.css`, lalu tulis aturan CSS untuk:\n1. Selektor ID `#header-utama` dengan `background-color: #111317`.\n2. Selektor class `.sorotan` dengan `color: #f25c2a`.",
+  "starterCode": "<header id=\"header-utama\">\n  <h1>Studio Rekayasa Web</h1>\n  <p class=\"sorotan\">Selektor presisi dengan Class dan ID</p>\n</header>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Selektor ID diawali tanda pagar `#`, misalnya `#header-utama { ... }`.",
+    "Selektor class diawali tanda titik `.`, misalnya `.sorotan { color: #f25c2a; }`."
+  ],
+  "solution": "```css\n#header-utama {\n  background-color: #111317;\n  padding: 20px;\n}\n\n.sorotan {\n  color: #f25c2a;\n}\n```",
+  "tests": [
+    {
+      "slug": "id-bg-color",
+      "description": "Selektor #header-utama memiliki background-color: #111317",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": "#header-utama",
+        "property": "background-color",
+        "value": "#111317"
+      },
+      "order": 1
+    },
+    {
+      "slug": "class-text-color",
+      "description": "Selektor .sorotan memiliki color: #f25c2a",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".sorotan",
+        "property": "color",
+        "value": "#f25c2a"
+      },
+      "order": 2
+    }
+  ]
+}

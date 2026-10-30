@@ -1,0 +1,34 @@
+{
+  "slug": "olah-daftar-array",
+  "title": "Olah Data Array dengan Perulangan",
+  "instructions": "Tulis kode JavaScript untuk mengolah kumpulan nilai:\n\n1. Deklarasikan variabel Array bernama `daftarNilai` (gunakan `const` atau `let`), misalnya `[80, 85, 95]`.\n2. Deklarasikan fungsi bernama `hitungRataRata` yang menerima sebuah Array angka dan menghitung rata-ratanya.",
+  "starterCode": "// Deklarasikan array daftarNilai dan fungsi hitungRataRata di bawah ini\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Deklarasikan Array dengan tanda kurung siku: `const daftarNilai = [80, 90, 100];`.",
+    "Tulis fungsi `function hitungRataRata(data) { let total = 0; for (const n of data) { total += n; } return total / data.length; }`."
+  ],
+  "solution": "```javascript\nconst daftarNilai = [80, 90, 100];\n\nfunction hitungRataRata(data) {\n  if (data.length === 0) return 0;\n  let total = 0;\n  for (const nilai of data) {\n    total += nilai;\n  }\n  return total / data.length;\n}\n\nconsole.log(\"Rata-rata:\", hitungRataRata(daftarNilai));\n```\n\n**Penjelasan:** Perulangan `for...of` menelusuri setiap angka dalam Array `data` untuk diakumulasikan ke dalam `total`, lalu hasilnya dibagi `data.length`.",
+  "tests": [
+    {
+      "slug": "var-daftar-nilai",
+      "description": "Variabel Array `daftarNilai` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "daftarNilai"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-hitung-rata-rata",
+      "description": "Fungsi `hitungRataRata` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "hitungRataRata"
+      },
+      "order": 2
+    }
+  ]
+}

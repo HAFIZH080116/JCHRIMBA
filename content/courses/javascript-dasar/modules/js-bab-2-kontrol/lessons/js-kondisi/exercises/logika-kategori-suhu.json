@@ -1,0 +1,30 @@
+{
+  "slug": "logika-kategori-suhu",
+  "title": "Percabangan Kategori Suhu Ruangan",
+  "instructions": "Pada tab `script.js`:\n1. Deklarasikan variabel `suhu` (menggunakan `const` atau `let`) berisi angka.\n2. Buat fungsi bernama `cekSuhu` yang menerima satu parameter dan mengembalikan `\"Panas\"` jika di atas 30, `\"Nyaman\"` jika 20 sampai 30, atau `\"Dingin\"` jika di bawah 20.",
+  "starterCode": "// 1. Deklarasikan variabel suhu\n\n// 2. Deklarasikan fungsi cekSuhu(derajat)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan `const suhu = 26;` untuk mendeklarasikan variabel suhu.",
+    "Buat `function cekSuhu(derajat) { if (derajat > 30) return \"Panas\"; ... }` lalu uji dengan `console.log(cekSuhu(suhu));`."
+  ],
+  "solution": "```javascript\nconst suhu = 26;\n\nfunction cekSuhu(derajat) {\n  if (derajat > 30) {\n    return \"Panas\";\n  } else if (derajat >= 20) {\n    return \"Nyaman\";\n  } else {\n    return \"Dingin\";\n  }\n}\n\nconsole.log(cekSuhu(suhu));\n```",
+  "tests": [
+    {
+      "slug": "variabel-suhu-ada",
+      "description": "Variabel `suhu` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": { "selector": "suhu" },
+      "order": 1
+    },
+    {
+      "slug": "fungsi-ceksuhu-ada",
+      "description": "Fungsi `cekSuhu` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": { "selector": "cekSuhu" },
+      "order": 2
+    }
+  ]
+}

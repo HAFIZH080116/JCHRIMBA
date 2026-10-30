@@ -1,0 +1,37 @@
+{
+  "slug": "format-paragraf-teks",
+  "title": "Susun Paragraf dan Penekanan Teks",
+  "instructions": "Buat sebuah paragraf `<p>` yang menjelaskan tujuan belajarmu. Di dalam paragraf tersebut, gunakan elemen `<strong>` untuk menebalkan kata penting dan elemen `<em>` untuk memberi penekanan miring.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Paragraf Semantik</title>\n</head>\n<body>\n  <!-- Tulis elemen <p> yang memuat <strong> dan <em> di bawah ini -->\n\n</body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Mulailah dengan menulis tag pembuka `<p>` dan penutup `</p>` di dalam `<body>`.",
+    "Sisipkan `<strong>teks penting</strong>` serta `<em>penekanan</em>` di dalam elemen `<p>` tersebut."
+  ],
+  "solution": "Gunakan `<p>` untuk paragraf, `<strong>` untuk teks berdampak penting, dan `<em>` untuk penekanan intonasi:\n\n```html\n<p>Saya belajar <strong>rekayasa web</strong> secara <em>konsisten</em> setiap hari.</p>\n```",
+  "tests": [
+    {
+      "slug": "ada-paragraf",
+      "description": "Terdapat elemen <p> di dalam dokumen",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "p" },
+      "order": 1
+    },
+    {
+      "slug": "ada-strong-dalam-p",
+      "description": "Terdapat elemen <strong> di dalam paragraf <p>",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "p strong" },
+      "order": 2
+    },
+    {
+      "slug": "ada-em-dalam-p",
+      "description": "Terdapat elemen <em> di dalam paragraf <p>",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "p em" },
+      "order": 3
+    }
+  ]
+}

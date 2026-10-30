@@ -1,0 +1,47 @@
+{
+  "slug": "tampilkan-gambar-aksesibel",
+  "title": "Sematkan Gambar dengan Teks Alternatif",
+  "instructions": "Tambahkan elemen `<img>` di dalam `<figure>` dengan atribut `src` bernilai `https://placehold.co/400x240` dan atribut `alt` yang memuat kata `Diagram` untuk aksesibilitas pembaca layar.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Gambar Aksesibel</title>\n</head>\n<body>\n  <figure>\n    <!-- Tambahkan elemen <img> dengan src dan alt di sini -->\n\n  </figure>\n</body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tag `<img>` adalah elemen kosong (self-closing) yang memerlukan atribut `src` dan `alt`.",
+    "Contoh struktur: `<img src=\"https://placehold.co/400x240\" alt=\"Diagram arsitektur web\" />`."
+  ],
+  "solution": "Selalu sertakan atribut `alt` yang deskriptif agar pengguna pembaca layar memahami konteks visual:\n\n```html\n<figure>\n  <img src=\"https://placehold.co/400x240\" alt=\"Diagram struktur HTML\" />\n</figure>\n```",
+  "tests": [
+    {
+      "slug": "img-ada",
+      "description": "Terdapat elemen <img> di dalam <figure>",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "figure img" },
+      "order": 1
+    },
+    {
+      "slug": "img-src-valid",
+      "description": "Atribut src berisi URL gambar placehold.co",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "img",
+        "attribute": "src",
+        "value": "https://placehold.co/400x240",
+        "exact": false
+      },
+      "order": 2
+    },
+    {
+      "slug": "img-alt-diagram",
+      "description": "Atribut alt memuat deskripsi yang mengandung kata 'Diagram'",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "img",
+        "attribute": "alt",
+        "value": "Diagram",
+        "exact": false
+      },
+      "order": 3
+    }
+  ]
+}

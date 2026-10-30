@@ -224,3 +224,20 @@ export function getExerciseContentBySlug(
   }
   return null;
 }
+
+export function getLessonContentBySlug(
+  slug: string,
+  contentBaseDir?: string
+): LessonContent | null {
+  const courses = loadContentFromFs(contentBaseDir);
+  for (const course of courses) {
+    for (const mod of course.modules) {
+      for (const lesson of mod.lessons) {
+        if (lesson.slug === slug) {
+          return lesson;
+        }
+      }
+    }
+  }
+  return null;
+}

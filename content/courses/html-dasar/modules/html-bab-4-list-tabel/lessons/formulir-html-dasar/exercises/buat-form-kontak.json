@@ -1,0 +1,58 @@
+{
+  "slug": "buat-form-kontak",
+  "title": "Rancang Formulir Pendaftaran Kelas",
+  "instructions": "Buat formulir pendaftaran yang aksesibel di dalam `<body>`:\n\n1. Gunakan elemen pembungkus `<form>`.\n2. Tambahkan elemen `<label for=\"email\">`.\n3. Tambahkan elemen `<input>` dengan `id=\"email\"` dan `type=\"email\"`.\n4. Tambahkan tombol `<button type=\"submit\">`.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Formulir Pendaftaran</title>\n  </head>\n  <body>\n    <h1>Daftar Kelas Web</h1>\n    <!-- Tulis elemen form di bawah ini -->\n  </body>\n</html>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Hubungkan `<label for=\"email\">Email</label>` dengan `<input id=\"email\" type=\"email\" />`.",
+    "Akhiri isi `<form>` dengan `<button type=\"submit\">Daftar</button>`."
+  ],
+  "solution": "```html\n<form>\n  <label for=\"email\">Alamat Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required />\n  <button type=\"submit\">Daftar Kelas</button>\n</form>\n```\n\n**Penjelasan:** Menghubungkan `<label for=\"email\">` ke `<input id=\"email\" type=\"email\">` meningkatkan aksesibilitas pembaca layar sekaligus mengaktifkan validasi format email bawaan browser.",
+  "tests": [
+    {
+      "slug": "form-exists",
+      "description": "Elemen `<form>` tersedia di halaman",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "form"
+      },
+      "order": 1
+    },
+    {
+      "slug": "label-exists",
+      "description": "Elemen `<label>` tersedia di dalam `<form>`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "form label"
+      },
+      "order": 2
+    },
+    {
+      "slug": "email-input-type",
+      "description": "Elemen `input#email` memiliki atribut `type=\"email\"`",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "input#email",
+        "attribute": "type",
+        "value": "email",
+        "exact": true
+      },
+      "order": 3
+    },
+    {
+      "slug": "submit-button-type",
+      "description": "Tombol `<button>` memiliki atribut `type=\"submit\"`",
+      "checkType": "ATTRIBUTE_VALUE",
+      "checkConfig": {
+        "selector": "form button",
+        "attribute": "type",
+        "value": "submit",
+        "exact": true
+      },
+      "order": 4
+    }
+  ]
+}

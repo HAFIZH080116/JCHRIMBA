@@ -1,0 +1,49 @@
+{
+  "slug": "layout-responsif-fleksibel",
+  "title": "Susun Galeri Kartu Responsif",
+  "instructions": "Buka tab `style.css` dan buat galeri kartu yang adaptif di berbagai lebar layar:\n\n1. Pada selektor `.galeri`, tetapkan `display: flex`.\n2. Tambahkan `flex-wrap: wrap` pada `.galeri` agar kartu otomatis turun baris di layar sempit.\n3. Pada selektor `.kartu`, tetapkan `max-width: 100%` agar kartu tidak pernah meluber keluar layar ponsel.",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Galeri Responsif</title>\n  </head>\n  <body>\n    <section class=\"galeri\">\n      <article class=\"kartu\">Modul 01 — Struktur HTML</article>\n      <article class=\"kartu\">Modul 02 — Layout CSS</article>\n      <article class=\"kartu\">Modul 03 — Interaksi JS</article>\n    </section>\n  </body>\n</html>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Di tab `style.css`, tulis `.galeri { display: flex; flex-wrap: wrap; gap: 16px; }`.",
+    "Tambahkan aturan `.kartu { max-width: 100%; }` untuk menjaga batas lebar kartu."
+  ],
+  "solution": "```css\n.galeri {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n}\n\n.kartu {\n  flex: 1 1 200px;\n  max-width: 100%;\n  padding: 16px;\n  border: 1px solid #cbd5e1;\n}\n```\n\n**Penjelasan:** Kombinasi `display: flex` dan `flex-wrap: wrap` memungkinkan baris kartu membungkus otomatis tanpa memerlukan banyak kode rumit, sementara `max-width: 100%` mencegah elemen melampaui lebar kontainer di perangkat seluler.",
+  "tests": [
+    {
+      "slug": "galeri-display-flex",
+      "description": "Selektor `.galeri` menggunakan `display: flex`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".galeri",
+        "property": "display",
+        "value": "flex"
+      },
+      "order": 1
+    },
+    {
+      "slug": "galeri-flex-wrap",
+      "description": "Selektor `.galeri` menggunakan `flex-wrap: wrap`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".galeri",
+        "property": "flex-wrap",
+        "value": "wrap"
+      },
+      "order": 2
+    },
+    {
+      "slug": "kartu-max-width",
+      "description": "Selektor `.kartu` menetapkan `max-width: 100%`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".kartu",
+        "property": "max-width",
+        "value": "100%"
+      },
+      "order": 3
+    }
+  ]
+}

@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { loadContentFromFs, getExerciseContentBySlug } from "./content-loader";
+import {
+  loadContentFromFs,
+  getExerciseContentBySlug,
+  getLessonContentBySlug,
+} from "./content-loader";
 
 describe("loadContentFromFs", () => {
   it("loads courses from default content directory", () => {
@@ -46,5 +50,43 @@ describe("loadContentFromFs", () => {
 
     const nonExistent = getExerciseContentBySlug("slug-yang-tidak-pernah-ada-999");
     expect(nonExistent).toBeNull();
+  });
+
+  it("ensures every lesson across all courses has valid references and at least one graded exercise", () => {
+    const courses = loadContentFromFs();
+    const lessonSlugs = new Set<string>();
+    const exerciseSlugs = new Set<string>();
+    let totalLessons = 0;
+    let totalExercises = 0;
+
+    for (const course of courses) {
+      for (const mod of course.modules) {
+        for (const lesson of mod.lessons) {
+          totalLessons++;
+          expect(lessonSlugs.has(lesson.slug)).toBe(false);
+          lessonSlugs.add(lesson.slug);
+
+          expect(lesson.exercises.length).toBeGreaterThanOrEqual(1);
+          for (const ref of lesson.references ?? []) {
+            expect(ref.url.startsWith("https://")).toBe(true);
+            expect(ref.title.length).toBeGreaterThan(0);
+          }
+
+          for (const ex of lesson.exercises) {
+            totalExercises++;
+            expect(exerciseSlugs.has(ex.slug)).toBe(false);
+            exerciseSlugs.add(ex.slug);
+            expect(ex.tests.length).toBeGreaterThanOrEqual(1);
+          }
+        }
+      }
+    }
+
+    expect(totalLessons).toBeGreaterThanOrEqual(20);
+    expect(totalExercises).toBeGreaterThanOrEqual(20);
+
+    const tabelLesson = getLessonContentBySlug("tabel-html-dasar");
+    expect(tabelLesson?.title).toContain("Tabel");
+    expect(getLessonContentBySlug("pelajaran-fiktif-404")).toBeNull();
   });
 });

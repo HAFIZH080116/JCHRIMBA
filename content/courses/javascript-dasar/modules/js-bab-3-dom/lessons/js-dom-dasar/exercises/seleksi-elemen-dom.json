@@ -1,0 +1,37 @@
+{
+  "slug": "seleksi-elemen-dom",
+  "title": "Seleksi dan Pembaruan Teks DOM",
+  "instructions": "Pastikan di `index.html` terdapat elemen `<p id=\"status-dom\">` dan di tab `script.js` deklarasikan variabel `elemenStatus` serta fungsi `perbaruiStatus` untuk mengubah `textContent` elemen tersebut.",
+  "starterCode": "<div class=\"panel\">\n  <p id=\"status-dom\">Menunggu pembaruan...</p>\n</div>",
+  "type": "MULTI",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Buka tab `script.js` di sebelah `index.html`.",
+    "Tulis `const elemenStatus = document.querySelector(\"#status-dom\");` dan `function perbaruiStatus() { elemenStatus.textContent = \"DOM Aktif!\"; }`."
+  ],
+  "solution": "Pada tab `script.js`:\n\n```javascript\nconst elemenStatus = document.querySelector(\"#status-dom\");\n\nfunction perbaruiStatus() {\n  elemenStatus.textContent = \"DOM Berhasil Diperbarui!\";\n}\n\nperbaruiStatus();\n```",
+  "tests": [
+    {
+      "slug": "elemen-status-html",
+      "description": "Elemen #status-dom tersedia di dokumen HTML",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": { "selector": "#status-dom" },
+      "order": 1
+    },
+    {
+      "slug": "var-elemen-status",
+      "description": "Variabel `elemenStatus` dideklarasikan di JavaScript",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": { "selector": "elemenStatus" },
+      "order": 2
+    },
+    {
+      "slug": "fn-perbarui-status",
+      "description": "Fungsi `perbaruiStatus` dideklarasikan di JavaScript",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": { "selector": "perbaruiStatus" },
+      "order": 3
+    }
+  ]
+}
