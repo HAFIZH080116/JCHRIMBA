@@ -108,11 +108,13 @@ export class RateLimiter {
  * Pre-configured rate limiters:
  * - registerLimiter: 5 requests per minute per IP
  * - loginLimiter: 10 requests per minute per IP
+ * - accountLimiter: 10 requests per minute per user+IP
  * - submissionLimiter: 30 requests per minute per IP
  * - searchLimiter: 60 requests per minute per IP
  */
 export const registerLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
 export const loginLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
+export const accountLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
 export const submissionLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
 export const searchLimiter = new RateLimiter({ intervalMs: 60_000, max: 60 });
 

@@ -8,9 +8,10 @@ import { CommandPalette } from "./CommandPalette";
 
 interface NavbarClientProps {
   userName: string | null;
+  isAdmin?: boolean;
 }
 
-export function NavbarClient({ userName }: NavbarClientProps) {
+export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const initial = userName ? userName.charAt(0).toUpperCase() : "";
@@ -62,7 +63,7 @@ export function NavbarClient({ userName }: NavbarClientProps) {
                       color: "var(--color-text-muted)",
                     }}
                   >
-                    {`SESI AKTIF // PELAJAR`}
+                    {isAdmin ? `SESI AKTIF // LEAD ADMIN` : `SESI AKTIF // PELAJAR`}
                   </div>
                   <Link
                     href="/dashboard"
@@ -73,6 +74,31 @@ export function NavbarClient({ userName }: NavbarClientProps) {
                   >
                     Dashboard &amp; Progres
                   </Link>
+                  <Link
+                    href="/dashboard/profile"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Profil &amp; Sertifikat
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="navbar-link"
+                      style={{
+                        display: "block",
+                        padding: "0.7rem 1rem",
+                        borderRadius: 0,
+                        color: "var(--color-accent)",
+                      }}
+                      onClick={() => setIsUserMenuOpen(false)}
+                      role="menuitem"
+                    >
+                      Panel Inspeksi Admin
+                    </Link>
+                  )}
                   <Link
                     href="/playground"
                     className="navbar-link"
@@ -170,6 +196,22 @@ export function NavbarClient({ userName }: NavbarClientProps) {
               >
                 Dashboard Progres
               </Link>
+              <Link
+                href="/dashboard/profile"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Profil &amp; Sertifikat
+              </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="navbar-link"
+                  onClick={() => setIsMobileOpen(false)}
+                >
+                  Panel Inspeksi Admin
+                </Link>
+              )}
               <button
                 type="button"
                 className="btn btn-danger btn-sm"

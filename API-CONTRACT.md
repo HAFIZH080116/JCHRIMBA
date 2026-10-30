@@ -70,6 +70,7 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | POST | `/api/submissions` | Required | Digantikan `/api/exercise/[id]/submit` | — |
 | GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
 | GET | `/api/search?q=` | Public | **AKTIF** (Command Palette `Ctrl+K`) | 10+ |
+| PATCH | `/api/account` | Required | **AKTIF** (nama tampilan & rotasi password) | 10+ |
 | GET | `/api/dashboard` | Required | Digantikan halaman `/dashboard` | — |
 | \* | `/api/admin/*` | ADMIN | FASE LANJUT | 10+ |
 
@@ -113,6 +114,38 @@ Auth.js menangani endpoint berikut secara otomatis:
 - Password di-hash dengan bcrypt cost factor 12 sebelum disimpan.
 - **Proteksi Waktu (SEC-11):** Response 409 menjalankan hashing dummy konstan untuk mencegah kebocoran keberadaan email melalui *timing attack*.
 - **Rate Limit (SEC-03):** 5 request/menit per IP via `RateLimiter` sliding-window in-memory dengan header `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, dan `X-RateLimit-Reset`.
+
+### PATCH /api/account
+**Status: AKTIF** · **Auth:** Required · **Rate limit: 10 request/menit per user+IP**
+
+Memperbarui nama tampilan sertifikat atau mengganti password akun milik pengguna sendiri (`session.user.id`).
+
+**Request (Perbarui Nama Tampilan):**
+```json
+{
+  "action": "profile",
+  "name": "string (min 2, max 100, di-trim, karakter kontrol dihapus)"
+}
+```
+
+**Request (Rotasi Password):**
+```json
+{
+  "action": "password",
+  "currentPassword": "string (wajib cocok dengan passwordHash saat ini)",
+  "newPassword": "string (min 8, max 72, wajib berbeda dari currentPassword)"
+}
+```
+
+**Response 200:**
+- Profil: `{ "message": "Nama tampilan berhasil diperbarui.", "name": "Rimba Pratama" }`
+- Password: `{ "message": "Password berhasil diperbarui." }`
+
+**Response 400 / 401 / 429 / 500:**
+- 400 `{ "message": "Password saat ini tidak sesuai." }` (atau pesan validasi Zod)
+- 401 `{ "message": "Harus login dulu." }`
+- 429 `{ "message": "Terlalu banyak perubahan akun. Silakan coba lagi sebentar." }`
+- 500 `{ "message": "Terjadi kesalahan server. Silakan coba lagi." }`
 
 ---
 
@@ -382,5 +415,6 @@ Dokumentasikan di sini sebelum implementasi:
 | 2026-10-19 | 0.1.0 | Kontrak awal MVP | Orang 1 |
 | 2026-10-21 | 0.1.1 | **Rekonsiliasi dengan implementasi aktual.** Kontrak v0.1.0 mendokumentasikan `/api/courses`, `/api/lessons/[slug]`, `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` — **semuanya belum ada**. Yang benar-benar ada: `/api/auth/register`, `/api/progress` (POST + GET dengan query param), `/api/exercise/[id]/submit`. Rute `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` **digantikan** (bukan ditambahkan). Format error dokumen `{error, code}` vs implementasi `{message}` dicatat sebagai deviasi. | Orang 1 |
 | 2026-10-30 | 0.2.0 | Menambahkan `GET /api/search?q=` (rate-limited 60 req/menit/IP, tervalidasi Zod, untuk Global Command Palette `Ctrl+K`) serta field telemetri `hintsUsed` dan validasi kecocokan `exerciseId` pada `POST /api/exercise/[id]/submit`. | Orang 1 |
+| 2026-10-31 | 0.3.0 | Menambahkan `PATCH /api/account` (pembaruan nama tampilan & rotasi password bcrypt), sinkronisasi kelulusan kursus otomatis (`courseCompleted`, `certificateId`), sertifikat verifikasi publik `/certificates/[id]`, dan panel RBAC `/admin`. | Orang 1 |
 
 *Setiap perubahan yang breaking harus diberitahukan ke Orang 2 sebelum di-merge.*

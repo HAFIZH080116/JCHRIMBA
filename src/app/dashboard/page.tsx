@@ -5,19 +5,23 @@ import { Footer } from "@/components/layout/Footer";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import {
   CourseTechGlyph,
+  IconAward,
   IconBookBlueprint,
   IconCheckCircle,
-  IconTerminal,
   IconCompass,
+  IconPlay,
+  IconSettings,
+  IconTerminal,
 } from "@/components/ui/Icons";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Dashboard Studio",
-  description: "Telemetri progres belajar dan buku catatan submission latihan di JCHRIMBA.",
+  description: "Telemetri progres belajar, sertifikat kelulusan, dan buku catatan submission latihan di JCHRIMBA.",
 };
 
 function formatSubmissionDate(date: Date): string {
@@ -34,27 +38,48 @@ function formatSubmissionDate(date: Date): string {
   }
 }
 
+function toLocalDateKey(d: Date): string {
+  const yr = d.getFullYear();
+  const mo = String(d.getMonth() + 1).padStart(2, "0");
+  const da = String(d.getDate()).padStart(2, "0");
+  return `${yr}-${mo}-${da}`;
+}
+
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
 
   const userId = session.user.id;
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
   const [
+    dbUser,
     enrollments,
-    completedLessons,
+    lessonProgressRows,
     passedExercisesCount,
     allCourses,
     recentSubmissions,
+    weekSubmissions,
   ] = await Promise.all([
+    db.user.findUnique({
+      where: { id: userId },
+      select: { name: true, email: true, role: true },
+    }),
     db.enrollment.findMany({
       where: { userId },
       include: {
         course: {
           include: {
             modules: {
+              orderBy: { order: "asc" },
               include: {
-                _count: { select: { lessons: true } },
+                lessons: {
+                  where: { published: true },
+                  orderBy: { order: "asc" },
+                  select: { id: true, slug: true, title: true },
+                },
               },
             },
           },
@@ -64,10 +89,25 @@ export default async function DashboardPage() {
       take: 10,
     }),
     db.lessonProgress.findMany({
-      where: { userId, completed: true },
+      where: { userId },
+      orderBy: { lastViewedAt: "desc" },
       select: {
         lessonId: true,
-        lesson: { select: { module: { select: { courseId: true } } } },
+        completed: true,
+        completedAt: true,
+        lastViewedAt: true,
+        lesson: {
+          select: {
+            slug: true,
+            title: true,
+            module: {
+              select: {
+                courseId: true,
+                course: { select: { slug: true, title: true } },
+              },
+            },
+          },
+        },
       },
     }),
     db.exerciseSubmission
@@ -121,14 +161,86 @@ export default async function DashboardPage() {
         },
       },
     }),
+    db.exerciseSubmission.findMany({
+      where: { userId, submittedAt: { gte: sevenDaysAgo } },
+      select: { submittedAt: true },
+    }),
   ]);
 
+  const completedLessonIds = new Set(
+    lessonProgressRows.filter((p) => p.completed).map((p) => p.lessonId)
+  );
   const enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
-  const completedCountByCourse = new Map<string, number>();
-  for (const item of completedLessons) {
-    const cid = item.lesson.module.courseId;
-    completedCountByCourse.set(cid, (completedCountByCourse.get(cid) ?? 0) + 1);
+
+  // Build per-enrollment computed state (next uncompleted lesson, completion %, certificate readiness)
+  const enrichedEnrollments = await Promise.all(
+    enrollments.map(async (enrollment) => {
+      const flatLessons = enrollment.course.modules.flatMap((m) => m.lessons);
+      const totalLessons = flatLessons.length;
+      const doneCount = flatLessons.filter((l) => completedLessonIds.has(l.id)).length;
+      const pct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
+      const nextLesson = flatLessons.find((l) => !completedLessonIds.has(l.id)) ?? null;
+      const isComplete = totalLessons > 0 && doneCount >= totalLessons;
+
+      if (isComplete && !enrollment.completedAt) {
+        await syncCourseCompletion(userId, enrollment.courseId);
+      }
+
+      return {
+        enrollment,
+        totalLessons,
+        doneCount,
+        pct,
+        nextLesson,
+        isComplete,
+        certificateCode: isComplete
+          ? buildCertificateCode(enrollment.id, enrollment.course.slug)
+          : null,
+      };
+    })
+  );
+
+  const earnedCertificatesCount = enrichedEnrollments.filter((e) => e.isComplete).length;
+
+  // Smart Resume Target: prefer most recently viewed course that still has an unfinished lesson
+  const mostRecentCourseId = lessonProgressRows[0]?.lesson.module.courseId;
+  const resumeEnrollment =
+    enrichedEnrollments.find(
+      (e) => e.enrollment.courseId === mostRecentCourseId && e.nextLesson !== null
+    ) ??
+    enrichedEnrollments.find((e) => e.nextLesson !== null) ??
+    null;
+
+  // 7-Day Activity Matrix
+  const activityByDay = new Map<string, number>();
+  for (const p of lessonProgressRows) {
+    if (p.completedAt && p.completedAt >= sevenDaysAgo) {
+      const key = toLocalDateKey(p.completedAt);
+      activityByDay.set(key, (activityByDay.get(key) ?? 0) + 1);
+    }
   }
+  for (const s of weekSubmissions) {
+    const key = toLocalDateKey(s.submittedAt);
+    activityByDay.set(key, (activityByDay.get(key) ?? 0) + 1);
+  }
+
+  const dayFormatter = new Intl.DateTimeFormat("id-ID", { weekday: "short" });
+  const last7Days = Array.from({ length: 7 }, (_, idx) => {
+    const d = new Date(sevenDaysAgo);
+    d.setDate(sevenDaysAgo.getDate() + idx);
+    const key = toLocalDateKey(d);
+    const count = activityByDay.get(key) ?? 0;
+    return {
+      key,
+      label: idx === 6 ? "HARI INI" : dayFormatter.format(d).toUpperCase(),
+      count,
+    };
+  });
+  const activeDaysInWeek = last7Days.filter((d) => d.count > 0).length;
+
+  const displayName =
+    dbUser?.name?.split(" ")[0] ?? session.user.name?.split(" ")[0] ?? "Pelajar";
+  const isAdmin = dbUser?.role === "ADMIN";
 
   return (
     <>
@@ -143,7 +255,7 @@ export default async function DashboardPage() {
               justifyContent: "space-between",
               gap: "1.5rem",
               flexWrap: "wrap",
-              marginBottom: "2.25rem",
+              marginBottom: "2rem",
               paddingBottom: "1.5rem",
               borderBottom: "1px solid var(--color-surface-800)",
             }}
@@ -151,19 +263,116 @@ export default async function DashboardPage() {
             <div>
               <span className="studio-eyebrow">TELEMETRI PELAJAR // RUANG KERJA</span>
               <h1 style={{ marginTop: "0.4rem", marginBottom: "0.25rem" }}>
-                Selamat datang,{" "}
-                <span className="editorial-serif">
-                  {session.user.name?.split(" ")[0] ?? "Pelajar"}
-                </span>
+                Selamat datang, <span className="editorial-serif">{displayName}</span>
               </h1>
               <p style={{ fontSize: "0.95rem" }}>
-                Ringkasan penyelesaian kurikulum, metrik verifikasi latihan, dan log submission
-                server.
+                Ringkasan penyelesaian kurikulum, sertifikat terverifikasi, dan log evaluasi
+                latihan server.
               </p>
             </div>
-            <Link href="/courses" className="btn btn-primary btn-md">
-              Buka Katalog Kurikulum →
-            </Link>
+
+            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+              <Link href="/dashboard/profile" className="btn btn-secondary btn-md">
+                <IconSettings size={15} />
+                <span>Profil &amp; Sertifikat</span>
+              </Link>
+              {isAdmin && (
+                <Link href="/admin" className="btn btn-secondary btn-md">
+                  Inspeksi Admin
+                </Link>
+              )}
+              <Link href="/courses" className="btn btn-primary btn-md">
+                Katalog Kurikulum →
+              </Link>
+            </div>
+          </div>
+
+          {/* ── SMART RESUME SPOTLIGHT & 7-DAY CADENCE STRIP ───────── */}
+          <div className="dashboard-spotlight-grid">
+            {resumeEnrollment && resumeEnrollment.nextLesson ? (
+              <div className="card dashboard-resume-card">
+                <div>
+                  <span className="studio-eyebrow">LANJUTKAN STUDI TERAKHIR</span>
+                  <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
+                    {resumeEnrollment.nextLesson.title}
+                  </h2>
+                  <p style={{ fontSize: "0.86rem" }}>
+                    {resumeEnrollment.enrollment.course.title} · Progres saat ini{" "}
+                    <strong>
+                      {resumeEnrollment.doneCount}/{resumeEnrollment.totalLessons} materi (
+                      {resumeEnrollment.pct}%)
+                    </strong>
+                  </p>
+                </div>
+
+                <Link
+                  href={`/learn/${resumeEnrollment.enrollment.course.slug}/${resumeEnrollment.nextLesson.slug}`}
+                  className="btn btn-primary btn-md"
+                >
+                  <IconPlay size={13} />
+                  <span>Lanjutkan Materi →</span>
+                </Link>
+              </div>
+            ) : (
+              <div className="card dashboard-resume-card">
+                <div>
+                  <span className="studio-eyebrow">SIAP MEMULAI EKSPERIMEN</span>
+                  <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
+                    {earnedCertificatesCount > 0
+                      ? "Seluruh Jalur Aktif Telah Diselesaikan!"
+                      : "Pilih Jalur Kurikulum Pertamamu"}
+                  </h2>
+                  <p style={{ fontSize: "0.86rem" }}>
+                    {earnedCertificatesCount > 0
+                      ? "Buka arsip sertifikatmu atau bereksperimen bebas di Lab Playground HTML/CSS/JS."
+                      : "Mulai dari HTML Dasar untuk membangun fondasi web semantik langkah demi langkah."}
+                  </p>
+                </div>
+
+                <Link
+                  href={earnedCertificatesCount > 0 ? "/playground" : "/courses/html-dasar"}
+                  className="btn btn-primary btn-md"
+                >
+                  {earnedCertificatesCount > 0 ? "Buka Lab Playground →" : "Mulai HTML Dasar →"}
+                </Link>
+              </div>
+            )}
+
+            {/* 7-Day Activity Matrix */}
+            <div className="card dashboard-cadence-card">
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: "0.75rem",
+                }}
+              >
+                <span className="studio-eyebrow">RITME 7 HARI TERAKHIR</span>
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.72rem",
+                    color: activeDaysInWeek > 0 ? "var(--color-jade)" : "var(--color-text-muted)",
+                  }}
+                >
+                  {activeDaysInWeek}/7 HARI AKTIF
+                </span>
+              </div>
+
+              <div className="cadence-days-row">
+                {last7Days.map((day) => (
+                  <div
+                    key={day.key}
+                    className={`cadence-day-cell${day.count > 0 ? " active" : ""}`}
+                    title={`${day.label}: ${day.count} aktivitas`}
+                  >
+                    <span className="cadence-day-count">{day.count}</span>
+                    <span className="cadence-day-label">{day.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* ── TELEMETRY STATS GRID ───────────────────────────────── */}
@@ -178,7 +387,7 @@ export default async function DashboardPage() {
               {
                 code: "METRIK // 02",
                 label: "Materi Selesai",
-                value: String(completedLessons.length).padStart(2, "0"),
+                value: String(completedLessonIds.size).padStart(2, "0"),
                 icon: <IconCheckCircle size={16} />,
               },
               {
@@ -189,9 +398,9 @@ export default async function DashboardPage() {
               },
               {
                 code: "METRIK // 04",
-                label: "Kurikulum Tersedia",
-                value: String(allCourses.length).padStart(2, "0"),
-                icon: <IconCompass size={16} />,
+                label: "Sertifikat Terbit",
+                value: String(earnedCertificatesCount).padStart(2, "0"),
+                icon: <IconAward size={16} />,
               },
             ].map((stat) => (
               <div key={stat.label} className="dashboard-stat-card">
@@ -216,7 +425,7 @@ export default async function DashboardPage() {
               marginBottom: "3rem",
             }}
           >
-            {/* Enrolled courses with live progress bars */}
+            {/* Enrolled courses with live progress bars + certificate unlock */}
             <div>
               <div
                 style={{
@@ -238,7 +447,7 @@ export default async function DashboardPage() {
                 </span>
               </div>
 
-              {enrollments.length === 0 ? (
+              {enrichedEnrollments.length === 0 ? (
                 <div className="card" style={{ padding: "2.25rem 1.5rem" }}>
                   <p style={{ color: "var(--color-text-secondary)", marginBottom: "1rem" }}>
                     Belum ada jalur kurikulum yang dimulai. Buka pelajaran pertama untuk mencatat
@@ -250,30 +459,31 @@ export default async function DashboardPage() {
                 </div>
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                  {enrollments.map((enrollment) => {
-                    const totalLessons = enrollment.course.modules.reduce(
-                      (s, m) => s + m._count.lessons,
-                      0
-                    );
-                    const doneCount = completedCountByCourse.get(enrollment.courseId) ?? 0;
-                    const pct =
-                      totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
-
-                    return (
-                      <Link
+                  {enrichedEnrollments.map(
+                    ({
+                      enrollment,
+                      totalLessons,
+                      doneCount,
+                      pct,
+                      nextLesson,
+                      isComplete,
+                      certificateCode,
+                    }) => (
+                      <div
                         key={enrollment.id}
-                        href={`/courses/${enrollment.course.slug}`}
-                        className="card card-hoverable"
+                        className="card"
                         style={{
                           display: "flex",
                           flexDirection: "column",
-                          gap: "0.75rem",
+                          gap: "0.8rem",
                           padding: "1.1rem 1.25rem",
-                          textDecoration: "none",
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
-                          <div className="course-card-glyph" style={{ width: "36px", height: "36px" }}>
+                          <div
+                            className="course-card-glyph"
+                            style={{ width: "36px", height: "36px" }}
+                          >
                             <CourseTechGlyph slug={enrollment.course.slug} size={18} />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -284,20 +494,64 @@ export default async function DashboardPage() {
                               style={{
                                 fontFamily: "var(--font-mono)",
                                 fontSize: "0.72rem",
-                                color: "var(--color-text-muted)",
+                                color: isComplete
+                                  ? "var(--color-jade)"
+                                  : "var(--color-text-muted)",
                               }}
                             >
                               {doneCount}/{totalLessons} MATERI SELESAI ({pct}%)
+                              {certificateCode ? ` · ${certificateCode}` : ""}
                             </div>
                           </div>
-                          <span style={{ color: "var(--color-accent)", fontFamily: "var(--font-mono)" }}>
-                            →
-                          </span>
+                          {isComplete ? (
+                            <Badge variant="success">LULUS 100%</Badge>
+                          ) : (
+                            <Badge variant="muted">{`${pct}%`}</Badge>
+                          )}
                         </div>
+
                         <ProgressBar value={pct} />
-                      </Link>
-                    );
-                  })}
+
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            gap: "0.6rem",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <Link
+                            href={`/courses/${enrollment.course.slug}`}
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.74rem",
+                              color: "var(--color-text-secondary)",
+                            }}
+                          >
+                            Silabus Kursus →
+                          </Link>
+
+                          {isComplete ? (
+                            <Link
+                              href={`/certificates/${enrollment.id}`}
+                              className="btn btn-primary btn-sm"
+                            >
+                              <IconAward size={14} />
+                              <span>Lihat Sertifikat →</span>
+                            </Link>
+                          ) : nextLesson ? (
+                            <Link
+                              href={`/learn/${enrollment.course.slug}/${nextLesson.slug}`}
+                              className="btn btn-secondary btn-sm"
+                            >
+                              Lanjut: {nextLesson.title} →
+                            </Link>
+                          ) : null}
+                        </div>
+                      </div>
+                    )
+                  )}
                 </div>
               )}
             </div>
@@ -312,7 +566,12 @@ export default async function DashboardPage() {
                   marginBottom: "1rem",
                 }}
               >
-                <h2 style={{ fontSize: "1.2rem" }}>Indeks Kurikulum</h2>
+                <h2 style={{ fontSize: "1.2rem" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                    <IconCompass size={17} />
+                    <span>Indeks Kurikulum</span>
+                  </span>
+                </h2>
                 <Link
                   href="/courses"
                   style={{
@@ -392,8 +651,7 @@ export default async function DashboardPage() {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
                 {recentSubmissions.map((sub) => {
-                  const courseTitle =
-                    sub.exercise.lesson.module.course.title || "Kursus";
+                  const courseTitle = sub.exercise.lesson.module.course.title || "Kursus";
                   const lessonTitle = sub.exercise.lesson.title;
 
                   return (

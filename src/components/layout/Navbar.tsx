@@ -1,12 +1,24 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { NavbarClient } from "./NavbarClient";
 import { IconBrandMark } from "@/components/ui/Icons";
 
 export async function Navbar() {
   const session = await auth();
-  const user = session?.user ?? null;
-  const userName = user ? (user.name ?? user.email ?? "Pelajar") : null;
+  const sessionUser = session?.user ?? null;
+
+  let userName: string | null = null;
+  let isAdmin = false;
+
+  if (sessionUser?.id) {
+    const dbUser = await db.user.findUnique({
+      where: { id: sessionUser.id },
+      select: { name: true, email: true, role: true },
+    });
+    userName = dbUser?.name ?? sessionUser.name ?? dbUser?.email ?? sessionUser.email ?? "Pelajar";
+    isAdmin = dbUser?.role === "ADMIN";
+  }
 
   return (
     <header className="navbar">
@@ -33,14 +45,19 @@ export async function Navbar() {
             <Link href="/playground" className="navbar-link">
               Lab Playground
             </Link>
-            {user && (
+            {sessionUser && (
               <Link href="/dashboard" className="navbar-link">
                 Dashboard
               </Link>
             )}
+            {isAdmin && (
+              <Link href="/admin" className="navbar-link">
+                Inspeksi Admin
+              </Link>
+            )}
           </nav>
 
-          <NavbarClient userName={userName} />
+          <NavbarClient userName={userName} isAdmin={isAdmin} />
         </div>
       </div>
     </header>

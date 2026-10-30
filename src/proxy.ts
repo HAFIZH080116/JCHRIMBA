@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { decode } from "next-auth/jwt";
 
 // Routes yang butuh login
-const PROTECTED_PREFIXES = ["/dashboard", "/exercise"];
+const PROTECTED_PREFIXES = ["/dashboard", "/exercise", "/admin"];
 // Routes yang hanya untuk guest (sudah login = redirect ke dashboard)
 const GUEST_ONLY = ["/login", "/register"];
 

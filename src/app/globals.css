@@ -2439,3 +2439,470 @@ a:hover {
     display: none;
   }
 }
+
+/* ============================================================
+   Markdown GFM Tables, Blockquotes, Ordered Lists & Rules
+   ============================================================ */
+.md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.15rem 0;
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-950);
+}
+.md-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.md-table-wrap th {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  background: var(--color-surface-900);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--color-surface-700);
+}
+.md-table-wrap td {
+  padding: 0.62rem 0.9rem;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-surface-800);
+}
+.md-table-wrap tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.lesson-prose blockquote,
+.exercise-instructions blockquote {
+  margin: 1.1rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--color-accent);
+  background: rgba(242, 92, 42, 0.06);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--color-text-primary);
+}
+.lesson-prose blockquote p,
+.exercise-instructions blockquote p {
+  margin: 0;
+}
+
+.lesson-prose ol,
+.exercise-instructions ol {
+  padding-left: 1.35rem;
+  margin: 0.85rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  color: var(--color-text-secondary);
+}
+.lesson-prose hr,
+.exercise-instructions hr {
+  border: none;
+  border-top: 1px solid var(--color-surface-700);
+  margin: 1.5rem 0;
+}
+
+/* ============================================================
+   Dashboard Resume Spotlight & 7-Day Cadence Matrix
+   ============================================================ */
+.dashboard-spotlight-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+.dashboard-resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.35rem 1.5rem;
+  border-left: 3px solid var(--color-accent);
+  flex-wrap: wrap;
+}
+.dashboard-cadence-card {
+  padding: 1.2rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cadence-days-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+}
+.cadence-day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-950);
+  border: 1px solid var(--color-surface-800);
+}
+.cadence-day-cell.active {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+.cadence-day-count {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.cadence-day-cell.active .cadence-day-count {
+  color: var(--color-jade);
+}
+.cadence-day-label {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ============================================================
+   Profile & Security Settings Page
+   ============================================================ */
+.profile-forms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+.profile-form-card {
+  padding: 1.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.profile-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+.profile-notice-ok {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+.profile-notice-err {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+/* ============================================================
+   Archival Blueprint Certificate & A4 Print Layout
+   ============================================================ */
+.cert-page-shell {
+  padding: 2.5rem 0 5rem;
+}
+.cert-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.15rem;
+  margin-bottom: 1.5rem;
+  background: var(--color-surface-900);
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-md);
+}
+.cert-toolbar-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--color-jade);
+}
+.cert-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cert-sheet {
+  background: #faf7f0;
+  color: #121417;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  border: 1px solid #d6cfc2;
+}
+.cert-inner-frame {
+  border: 2px solid #181b20;
+  padding: 2.5rem 2.75rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+.cert-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid #d5cec0;
+}
+.cert-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #121417;
+}
+.cert-brand-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+}
+.cert-brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: #5b616e;
+  letter-spacing: 0.08em;
+}
+.cert-serial-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-mono);
+}
+.cert-serial-box span {
+  font-size: 0.62rem;
+  color: #6b7280;
+  letter-spacing: 0.08em;
+}
+.cert-serial-box strong {
+  font-size: 0.92rem;
+  color: #121417;
+  background: #efeae0;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #cfc7b8;
+  margin-top: 0.2rem;
+}
+
+.cert-body {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+.cert-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #d9481a;
+}
+.cert-preface {
+  font-size: 0.92rem;
+  color: #4b5563;
+  margin: 0;
+}
+.cert-recipient {
+  font-family: var(--font-serif, Georgia, serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+  line-height: 1.15;
+  color: #111317;
+  margin: 0.2rem 0 0.4rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #c9c0b0;
+  min-width: min(420px, 100%);
+}
+.cert-statement {
+  max-width: 540px;
+  font-size: 0.92rem;
+  color: #374151;
+  line-height: 1.6;
+  margin: 0;
+}
+.cert-course-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: left;
+  margin-top: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  background: #121417;
+  color: #faf7f0;
+  border-left: 4px solid #f25c2a;
+}
+.cert-course-glyph {
+  color: #f25c2a;
+  display: inline-flex;
+}
+.cert-course-title {
+  font-size: 1.25rem;
+  color: #faf7f0;
+  margin: 0;
+}
+.cert-course-level {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #cbd5e1;
+}
+.cert-modules-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  max-width: 680px;
+}
+.cert-module-chip {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.22rem 0.55rem;
+  background: #efeae0;
+  border: 1px solid #d4ccb9;
+  color: #272b33;
+}
+
+.cert-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 1.35rem;
+  border-top: 1px solid #d5cec0;
+}
+.cert-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.cert-meta-col span {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  color: #6b7280;
+  letter-spacing: 0.08em;
+}
+.cert-meta-col strong {
+  font-size: 0.9rem;
+  color: #121417;
+}
+.cert-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0.85rem;
+  border: 1.5px solid #0f766e;
+  background: rgba(15, 118, 110, 0.08);
+  color: #0f766e;
+  font-family: var(--font-mono);
+}
+.cert-seal strong {
+  display: block;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+.cert-seal span {
+  display: block;
+  font-size: 0.6rem;
+  opacity: 0.85;
+}
+
+/* ============================================================
+   Admin Inspection & Curriculum Diagnostics
+   ============================================================ */
+.admin-sync-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+.admin-sync-cell {
+  padding: 0.85rem 1rem;
+  background: var(--color-surface-950);
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.admin-sync-label {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+.admin-sync-numbers {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.admin-table th {
+  text-align: left;
+  padding: 0.8rem 1.1rem;
+  background: var(--color-surface-950);
+  border-bottom: 1px solid var(--color-surface-700);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.admin-table td {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--color-surface-800);
+  vertical-align: middle;
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.admin-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+@media (max-width: 860px) {
+  .dashboard-spotlight-grid {
+    grid-template-columns: 1fr;
+  }
+  .cert-inner-frame {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .navbar,
+  .footer,
+  .cert-no-print {
+    display: none !important;
+  }
+  .cert-page-shell {
+    padding: 0 !important;
+    background: none !important;
+  }
+  .cert-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+}
