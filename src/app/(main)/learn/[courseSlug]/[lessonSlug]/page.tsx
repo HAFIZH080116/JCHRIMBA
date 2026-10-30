@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
+import { LessonNotebook } from "@/components/lesson/LessonNotebook";
 import { IconExternal } from "@/components/ui/Icons";
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
@@ -225,6 +226,7 @@ export default async function LessonPage({ params }: Props) {
           <LessonPlayground
             codeExample={lesson.codeExample}
             courseSlug={courseSlug}
+            lessonTitle={lesson.title}
           />
         )}
 
@@ -249,6 +251,14 @@ export default async function LessonPage({ params }: Props) {
             </ul>
           </section>
         )}
+
+        {/* Personal Bookmark & Study Notes */}
+        <LessonNotebook
+          lessonSlug={lesson.slug}
+          courseSlug={courseSlug}
+          lessonTitle={lesson.title}
+          courseTitle={mod.course.title}
+        />
 
         {/* Exercise Challenge Banner */}
         {lesson.exercises[0] && (
@@ -275,7 +285,11 @@ export default async function LessonPage({ params }: Props) {
 
         {/* Mark lesson done */}
         <div style={{ display: "flex", justifyContent: "flex-end", margin: "1.5rem 0" }}>
-          <MarkLessonDone lessonId={lesson.id} initialCompleted={isLessonCompleted} />
+          <MarkLessonDone
+            lessonId={lesson.id}
+            initialCompleted={isLessonCompleted}
+            trackView={Boolean(session?.user?.id)}
+          />
         </div>
 
         {/* Cross-Module Prev / Next Navigation */}

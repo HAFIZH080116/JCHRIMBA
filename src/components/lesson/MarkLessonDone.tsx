@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { IconCheckCircle } from "@/components/ui/Icons";
@@ -8,12 +8,29 @@ import { IconCheckCircle } from "@/components/ui/Icons";
 interface MarkLessonDoneProps {
   lessonId: string;
   initialCompleted?: boolean;
+  trackView?: boolean;
 }
 
-export function MarkLessonDone({ lessonId, initialCompleted = false }: MarkLessonDoneProps) {
+export function MarkLessonDone({
+  lessonId,
+  initialCompleted = false,
+  trackView = false,
+}: MarkLessonDoneProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [certificateId, setCertificateId] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
+
+  // Record lastViewedAt & auto-enrollment for authenticated learners
+  useEffect(() => {
+    if (!trackView) return;
+    fetch("/api/progress", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lessonId, completed: false }),
+    }).catch(() => {
+      // Ignore background telemetry error
+    });
+  }, [lessonId, trackView]);
 
   async function handleMark() {
     if (completed) return;

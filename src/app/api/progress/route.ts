@@ -50,10 +50,11 @@ export async function POST(req: NextRequest) {
       create: { userId, courseId },
     });
 
-    // Upsert lesson progress
+    // Upsert lesson progress (always refresh lastViewedAt; preserve completed=true once earned)
     const progress = await db.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       update: {
+        lastViewedAt: new Date(),
         ...(completed ? { completed: true, completedAt: new Date() } : {}),
       },
       create: {

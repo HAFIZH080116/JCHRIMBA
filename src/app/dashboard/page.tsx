@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { SavedNotesPanel } from "@/components/dashboard/SavedNotesPanel";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import {
   CourseTechGlyph,
@@ -625,6 +626,9 @@ export default async function DashboardPage() {
               </div>
             </div>
           </div>
+
+          {/* ── PERSONAL BOOKMARKS & STUDY NOTES ───────────────────── */}
+          <SavedNotesPanel />
 
           {/* ── SUBMISSION LEDGER ───────────────────────────────────── */}
           <div>

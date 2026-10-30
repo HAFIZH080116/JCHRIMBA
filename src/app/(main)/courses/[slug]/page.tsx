@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { CourseTechGlyph } from "@/components/ui/Icons";
+import { CourseTechGlyph, IconAward } from "@/components/ui/Icons";
+import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import type { Metadata } from "next";
 
 interface Props {
@@ -53,6 +54,9 @@ export default async function CourseDetailPage({ params }: Props) {
 
   const session = await auth();
   const completedLessonIds = new Set<string>();
+  let certificateId: string | null = null;
+  let certificateCode: string | null = null;
+
   if (session?.user?.id && totalLessons > 0) {
     const completed = await db.lessonProgress.findMany({
       where: {
@@ -63,6 +67,14 @@ export default async function CourseDetailPage({ params }: Props) {
       select: { lessonId: true },
     });
     completed.forEach((p) => completedLessonIds.add(p.lessonId));
+
+    if (completedLessonIds.size >= totalLessons) {
+      const status = await syncCourseCompletion(session.user.id, course.id);
+      if (status.courseCompleted && status.enrollmentId) {
+        certificateId = status.enrollmentId;
+        certificateCode = buildCertificateCode(status.enrollmentId, course.slug);
+      }
+    }
   }
 
   const progressPercent =
@@ -148,14 +160,38 @@ export default async function CourseDetailPage({ params }: Props) {
               </span>
             </div>
             <ProgressBar value={progressPercent} />
-            {nextTargetLesson && (
-              <Link
-                href={`/learn/${course.slug}/${nextTargetLesson.slug}`}
-                className="btn btn-primary btn-md btn-full"
-                style={{ marginTop: "1.1rem" }}
-              >
-                {completedLessonIds.size > 0 ? "Lanjutkan Materi →" : "Mulai Pelajaran 01 →"}
-              </Link>
+            {certificateId ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginTop: "1.1rem" }}>
+                <Link
+                  href={`/certificates/${certificateId}`}
+                  className="btn btn-primary btn-md btn-full"
+                >
+                  <IconAward size={16} />
+                  <span>Lihat Sertifikat Kelulusan →</span>
+                </Link>
+                {certificateCode && (
+                  <div
+                    style={{
+                      textAlign: "center",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.7rem",
+                      color: "var(--color-jade)",
+                    }}
+                  >
+                    TERVERIFIKASI // {certificateCode}
+                  </div>
+                )}
+              </div>
+            ) : (
+              nextTargetLesson && (
+                <Link
+                  href={`/learn/${course.slug}/${nextTargetLesson.slug}`}
+                  className="btn btn-primary btn-md btn-full"
+                  style={{ marginTop: "1.1rem" }}
+                >
+                  {completedLessonIds.size > 0 ? "Lanjutkan Materi →" : "Mulai Pelajaran 01 →"}
+                </Link>
+              )
             )}
           </div>
         </div>
