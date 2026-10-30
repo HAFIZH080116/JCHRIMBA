@@ -55,4 +55,26 @@ Paragraf biasa dengan **teks tebal** dan \`kode inline\`.
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;alert(&#039;xss&#039;)&lt;/script&gt;");
   });
+
+  it("renders GFM tables, blockquotes, and ordered lists safely", () => {
+    const raw = `> Gunakan \`<table>\` murni untuk **data tabular**.
+
+| Elemen | Peran |
+|--------|-------|
+| \`<th>\` | Kepala kolom |
+| \`<td>\` | <img src=x onerror=alert(1)> |
+
+Langkah pengerjaan:
+1. Buat elemen \`<form>\`
+2. Tambahkan tombol **submit**`;
+
+    const html = renderMarkdown(raw);
+
+    expect(html).toContain("<blockquote><p>Gunakan <code>&lt;table&gt;</code> murni untuk <strong>data tabular</strong>.</p></blockquote>");
+    expect(html).toContain('<div class="md-table-wrap"><table><thead><tr><th>Elemen</th><th>Peran</th></tr></thead>');
+    expect(html).toContain("<td><code>&lt;th&gt;</code></td>");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+    expect(html).toContain("<ol><li>Buat elemen <code>&lt;form&gt;</code></li><li>Tambahkan tombol <strong>submit</strong></li></ol>");
+  });
 });
