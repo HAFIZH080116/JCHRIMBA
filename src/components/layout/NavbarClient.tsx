@@ -3,102 +3,188 @@
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
+import { IconMenu, IconClose } from "@/components/ui/Icons";
 
 interface NavbarClientProps {
-  userName: string;
+  userName: string | null;
 }
 
 export function NavbarClient({ userName }: NavbarClientProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const initial = userName.charAt(0).toUpperCase();
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const initial = userName ? userName.charAt(0).toUpperCase() : "";
 
   return (
-    <div style={{ position: "relative" }}>
-      <button
-        id="navbar-user-btn"
-        onClick={() => setIsOpen((v) => !v)}
-        className="btn btn-ghost btn-sm"
-        style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-        aria-expanded={isOpen}
-        aria-haspopup="true"
-      >
-        <span
-          style={{
-            width: "28px",
-            height: "28px",
-            borderRadius: "50%",
-            background: "linear-gradient(135deg, var(--color-purple-500), var(--color-cyan-500))",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "0.75rem",
-            fontWeight: 700,
-            color: "#fff",
-            flexShrink: 0,
-          }}
-        >
-          {initial}
-        </span>
-        <span style={{ maxWidth: "120px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {userName.split(" ")[0]}
-        </span>
-        <span style={{ fontSize: "0.625rem", color: "var(--color-text-muted)" }}>▼</span>
-      </button>
-
-      {isOpen && (
-        <>
-          {/* Overlay to close on click outside */}
-          <div
-            style={{ position: "fixed", inset: 0, zIndex: 40 }}
-            onClick={() => setIsOpen(false)}
-            aria-hidden
-          />
-          <div
-            role="menu"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: "calc(100% + 8px)",
-              minWidth: "180px",
-              background: "var(--color-surface-800)",
-              border: "1px solid var(--color-surface-600)",
-              borderRadius: "var(--radius-md)",
-              boxShadow: "var(--shadow-card)",
-              zIndex: 50,
-              overflow: "hidden",
-            }}
-          >
-            <Link
-              href="/dashboard"
-              className="navbar-link"
-              style={{ display: "block", padding: "0.75rem 1rem", fontSize: "0.9rem" }}
-              onClick={() => setIsOpen(false)}
-              role="menuitem"
-            >
-              📊 Dashboard
-            </Link>
-            <div style={{ height: "1px", background: "var(--color-surface-700)" }} />
+    <>
+      <div className="navbar-auth">
+        {userName ? (
+          <div style={{ position: "relative" }}>
             <button
-              id="navbar-logout-btn"
-              role="menuitem"
-              onClick={() => { setIsOpen(false); signOut({ callbackUrl: "/" }); }}
-              style={{
-                display: "block",
-                width: "100%",
-                padding: "0.75rem 1rem",
-                textAlign: "left",
-                background: "transparent",
-                border: "none",
-                color: "hsl(0 80% 70%)",
-                fontSize: "0.9rem",
-                cursor: "pointer",
-              }}
+              id="navbar-user-btn"
+              type="button"
+              onClick={() => setIsUserMenuOpen((v) => !v)}
+              className="btn btn-secondary btn-sm"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
+              aria-expanded={isUserMenuOpen}
+              aria-haspopup="true"
             >
-              🚪 Keluar
+              <span className="navbar-user-chip">{initial}</span>
+              <span
+                style={{
+                  maxWidth: "120px",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {userName.split(" ")[0]}
+              </span>
+              <span style={{ fontSize: "0.6rem", color: "var(--color-text-muted)" }}>▾</span>
             </button>
+
+            {isUserMenuOpen && (
+              <>
+                <div
+                  style={{ position: "fixed", inset: 0, zIndex: 40 }}
+                  onClick={() => setIsUserMenuOpen(false)}
+                  aria-hidden
+                />
+                <div role="menu" className="navbar-dropdown">
+                  <div
+                    style={{
+                      padding: "0.65rem 1rem",
+                      borderBottom: "1px solid var(--color-surface-700)",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.7rem",
+                      color: "var(--color-text-muted)",
+                    }}
+                  >
+                    SESI AKTIF // PELAJAR
+                  </div>
+                  <Link
+                    href="/dashboard"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Dashboard &amp; Progres
+                  </Link>
+                  <Link
+                    href="/courses"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Katalog Kursus
+                  </Link>
+                  <div style={{ height: "1px", background: "var(--color-surface-700)" }} />
+                  <button
+                    id="navbar-logout-btn"
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setIsUserMenuOpen(false);
+                      signOut({ callbackUrl: "/" });
+                    }}
+                    style={{
+                      display: "block",
+                      width: "100%",
+                      padding: "0.7rem 1rem",
+                      textAlign: "left",
+                      background: "transparent",
+                      border: "none",
+                      color: "#f87171",
+                      fontSize: "0.875rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                  >
+                    Keluar dari Studio
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-        </>
+        ) : (
+          <div className="navbar-desktop-guest" style={{ display: "flex", gap: "0.5rem" }}>
+            <Link href="/login" className="btn btn-ghost btn-sm">
+              Masuk
+            </Link>
+            <Link href="/register" className="btn btn-primary btn-sm">
+              Akses Studio
+            </Link>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="navbar-mobile-toggle"
+          onClick={() => setIsMobileOpen((v) => !v)}
+          aria-expanded={isMobileOpen}
+          aria-label={isMobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+        >
+          {isMobileOpen ? <IconClose size={18} /> : <IconMenu size={18} />}
+        </button>
+      </div>
+
+      {isMobileOpen && (
+        <nav
+          className="navbar-mobile-drawer"
+          aria-label="Navigasi seluler"
+          style={{ width: "100%" }}
+        >
+          <Link
+            href="/courses"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Katalog Kursus
+          </Link>
+          {userName ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Dashboard Progres
+              </Link>
+              <button
+                type="button"
+                className="btn btn-danger btn-sm"
+                style={{ marginTop: "0.35rem" }}
+                onClick={() => {
+                  setIsMobileOpen(false);
+                  signOut({ callbackUrl: "/" });
+                }}
+              >
+                Keluar ({userName.split(" ")[0]})
+              </button>
+            </>
+          ) : (
+            <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.35rem" }}>
+              <Link
+                href="/login"
+                className="btn btn-secondary btn-sm"
+                style={{ flex: 1 }}
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Masuk
+              </Link>
+              <Link
+                href="/register"
+                className="btn btn-primary btn-sm"
+                style={{ flex: 1 }}
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Daftar Gratis
+              </Link>
+            </div>
+          )}
+        </nav>
       )}
-    </div>
+    </>
   );
 }

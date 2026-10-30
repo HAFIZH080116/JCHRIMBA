@@ -1,36 +1,35 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { NavbarClient } from "./NavbarClient";
+import { IconBrandMark } from "@/components/ui/Icons";
 
 export async function Navbar() {
   const session = await auth();
   const user = session?.user ?? null;
+  const userName = user ? (user.name ?? user.email ?? "Pelajar") : null;
 
   return (
     <header className="navbar">
       <div className="container">
-        <div className="navbar-inner">
+        <div className="navbar-inner" style={{ flexWrap: "wrap", height: "auto", minHeight: "64px", paddingBlock: "0.65rem" }}>
           <Link href="/" className="navbar-brand" aria-label="JCHRIMBA — ke beranda">
-            <span className="gradient-text">JCHRIMBA</span>
+            <IconBrandMark size={22} />
+            <span className="navbar-brand-text">JCHRIMBA</span>
+            <span className="navbar-brand-tag">STUDIO</span>
           </Link>
 
           <nav className="navbar-links" aria-label="Navigasi utama">
-            <Link href="/courses" className="navbar-link">Kursus</Link>
+            <Link href="/courses" className="navbar-link">
+              Kurikulum &amp; Kursus
+            </Link>
             {user && (
-              <Link href="/dashboard" className="navbar-link">Dashboard</Link>
+              <Link href="/dashboard" className="navbar-link">
+                Dashboard
+              </Link>
             )}
           </nav>
 
-          <div className="navbar-auth">
-            {user ? (
-              <NavbarClient userName={user.name ?? user.email ?? "Pengguna"} />
-            ) : (
-              <>
-                <Link href="/login" className="btn btn-ghost btn-sm">Masuk</Link>
-                <Link href="/register" className="btn btn-primary btn-sm">Daftar Gratis</Link>
-              </>
-            )}
-          </div>
+          <NavbarClient userName={userName} />
         </div>
       </div>
     </header>

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { CourseTechGlyph } from "@/components/ui/Icons";
 import type { Metadata } from "next";
 
 interface Props {
@@ -23,12 +25,6 @@ const levelLabel: Record<string, string> = {
   BEGINNER: "Pemula",
   INTERMEDIATE: "Menengah",
   ADVANCED: "Lanjut",
-};
-
-const courseIcons: Record<string, string> = {
-  "html-dasar": "🏗️",
-  "css-dasar": "🎨",
-  "javascript-dasar": "⚡",
 };
 
 export default async function CourseDetailPage({ params }: Props) {
@@ -52,99 +48,214 @@ export default async function CourseDetailPage({ params }: Props) {
 
   if (!course) notFound();
 
-  const totalLessons = course.modules.reduce(
-    (sum, mod) => sum + mod.lessons.length,
-    0
-  );
+  const allLessons = course.modules.flatMap((m) => m.lessons);
+  const totalLessons = allLessons.length;
+
+  const session = await auth();
+  const completedLessonIds = new Set<string>();
+  if (session?.user?.id && totalLessons > 0) {
+    const completed = await db.lessonProgress.findMany({
+      where: {
+        userId: session.user.id,
+        completed: true,
+        lesson: { module: { courseId: course.id } },
+      },
+      select: { lessonId: true },
+    });
+    completed.forEach((p) => completedLessonIds.add(p.lessonId));
+  }
+
+  const progressPercent =
+    totalLessons > 0
+      ? Math.round((completedLessonIds.size / totalLessons) * 100)
+      : 0;
+
+  // Pick first incomplete lesson for "Lanjutkan Belajar", else first lesson
+  const nextTargetLesson =
+    allLessons.find((l) => !completedLessonIds.has(l.id)) ?? allLessons[0];
 
   return (
-    <div className="catalog" style={{ paddingTop: "3rem" }}>
+    <div className="catalog">
       <div className="container">
         {/* Breadcrumb */}
-        <nav style={{ marginBottom: "2rem", fontSize: "0.875rem", color: "var(--color-text-muted)" }}>
+        <nav
+          style={{
+            marginBottom: "1.75rem",
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.75rem",
+            color: "var(--color-text-muted)",
+          }}
+        >
           <Link href="/courses" style={{ color: "var(--color-text-muted)" }}>
-            Kursus
+            KURIKULUM
           </Link>
           {" / "}
-          <span style={{ color: "var(--color-text-primary)" }}>{course.title}</span>
+          <span style={{ color: "var(--color-accent)" }}>
+            {course.slug.toUpperCase()}
+          </span>
         </nav>
 
-        {/* Course header */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "2rem", alignItems: "start", marginBottom: "3rem" }}>
+        {/* Course Header */}
+        <div className="course-hero-grid">
           <div>
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>
-              {courseIcons[course.slug] ?? "📚"}
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.75rem",
+                marginBottom: "1rem",
+              }}
+            >
+              <div className="course-card-glyph">
+                <CourseTechGlyph slug={course.slug} size={22} />
+              </div>
+              <span className="studio-eyebrow">SILABUS &amp; MODUL PRAKTIK</span>
             </div>
+
             <h1 style={{ marginBottom: "0.75rem" }}>{course.title}</h1>
-            <p style={{ color: "var(--color-text-secondary)", fontSize: "1.0625rem", lineHeight: "1.7", marginBottom: "1.25rem" }}>
+            <p
+              style={{
+                color: "var(--color-text-secondary)",
+                fontSize: "1.025rem",
+                lineHeight: "1.7",
+                marginBottom: "1.25rem",
+                maxWidth: "660px",
+              }}
+            >
               {course.description}
             </p>
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
               <Badge variant="purple">{levelLabel[course.level] ?? course.level}</Badge>
-              <Badge variant="muted">{course.modules.length} modul</Badge>
-              <Badge variant="muted">{totalLessons} pelajaran</Badge>
+              <Badge variant="muted">{course.modules.length} MODUL</Badge>
+              <Badge variant="muted">{totalLessons} PELAJARAN</Badge>
             </div>
           </div>
 
-          <div className="card" style={{ minWidth: "220px" }}>
-            <ProgressBar value={0} label="Progres" showLabel />
-            <Link
-              href={`/learn/${course.slug}/${course.modules[0]?.lessons[0]?.slug ?? ""}`}
-              className="btn btn-primary btn-md btn-full"
-              style={{ marginTop: "1rem" }}
+          <div className="card">
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.72rem",
+                color: "var(--color-text-muted)",
+                marginBottom: "0.5rem",
+              }}
             >
-              Mulai Belajar →
-            </Link>
+              <span>PROGRES STUDI</span>
+              <span style={{ color: "var(--color-text-primary)", fontWeight: 700 }}>
+                {completedLessonIds.size}/{totalLessons} ({progressPercent}%)
+              </span>
+            </div>
+            <ProgressBar value={progressPercent} />
+            {nextTargetLesson && (
+              <Link
+                href={`/learn/${course.slug}/${nextTargetLesson.slug}`}
+                className="btn btn-primary btn-md btn-full"
+                style={{ marginTop: "1.1rem" }}
+              >
+                {completedLessonIds.size > 0 ? "Lanjutkan Materi →" : "Mulai Pelajaran 01 →"}
+              </Link>
+            )}
           </div>
         </div>
 
         {/* Modules & Lessons */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-          {course.modules.map((mod) => (
-            <div key={mod.id} className="card" style={{ padding: "0" }}>
-              <div style={{
-                padding: "1.25rem 1.5rem",
-                borderBottom: "1px solid var(--color-surface-700)",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}>
-                <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700 }}>{mod.title}</h3>
-                <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)" }}>
-                  {mod.lessons.length} pelajaran
+        <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+          {course.modules.map((mod, modIdx) => (
+            <div key={mod.id} className="card" style={{ padding: "0", overflow: "hidden" }}>
+              <div
+                style={{
+                  padding: "1.1rem 1.5rem",
+                  background: "var(--color-surface-950)",
+                  borderBottom: "1px solid var(--color-surface-700)",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "1rem",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.72rem",
+                      fontWeight: 700,
+                      color: "var(--color-accent)",
+                    }}
+                  >
+                    BAB 0{modIdx + 1}
+                  </span>
+                  <h3 style={{ margin: 0, fontSize: "1rem", fontWeight: 700 }}>{mod.title}</h3>
+                </div>
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.72rem",
+                    color: "var(--color-text-muted)",
+                  }}
+                >
+                  {mod.lessons.length} MATERI
                 </span>
               </div>
-              <ul style={{ listStyle: "none", padding: "0.5rem 0", margin: 0 }}>
-                {mod.lessons.map((lesson, idx) => (
-                  <li key={lesson.id}>
-                    <Link
-                      href={`/learn/${course.slug}/${lesson.slug}`}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "0.75rem",
-                        padding: "0.75rem 1.5rem",
-                        color: "var(--color-text-secondary)",
-                        textDecoration: "none",
-                        fontSize: "0.9375rem",
-                        transition: "all 0.15s ease",
-                      }}
-                      className="lesson-nav-item"
-                    >
-                      <span style={{
-                        width: "24px", height: "24px",
-                        borderRadius: "50%",
-                        background: "var(--color-surface-700)",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                        fontSize: "0.75rem", fontWeight: 700, flexShrink: 0,
-                        color: "var(--color-text-muted)"
-                      }}>
-                        {idx + 1}
-                      </span>
-                      {lesson.title}
-                    </Link>
-                  </li>
-                ))}
+
+              <ul style={{ listStyle: "none", padding: "0.35rem 0", margin: 0 }}>
+                {mod.lessons.map((lesson, idx) => {
+                  const isDone = completedLessonIds.has(lesson.id);
+                  return (
+                    <li key={lesson.id}>
+                      <Link
+                        href={`/learn/${course.slug}/${lesson.slug}`}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.85rem",
+                          padding: "0.75rem 1.5rem",
+                          color: isDone
+                            ? "var(--color-text-primary)"
+                            : "var(--color-text-secondary)",
+                          textDecoration: "none",
+                          fontSize: "0.925rem",
+                        }}
+                        className="lesson-nav-item"
+                      >
+                        <span
+                          style={{
+                            width: "24px",
+                            height: "24px",
+                            borderRadius: "4px",
+                            background: isDone
+                              ? "rgba(16, 185, 129, 0.16)"
+                              : "var(--color-surface-800)",
+                            border: isDone
+                              ? "1px solid rgba(16, 185, 129, 0.45)"
+                              : "1px solid var(--color-surface-700)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.7rem",
+                            fontWeight: 700,
+                            flexShrink: 0,
+                            color: isDone ? "#34d399" : "var(--color-text-muted)",
+                          }}
+                        >
+                          {isDone ? "✓" : `0${idx + 1}`}
+                        </span>
+                        <span style={{ flex: 1 }}>{lesson.title}</span>
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.72rem",
+                            color: isDone ? "var(--color-jade)" : "var(--color-text-muted)",
+                          }}
+                        >
+                          {isDone ? "SELESAI" : "BUKA →"}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
+import { LessonPlayground } from "@/components/lesson/LessonPlayground";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Metadata } from "next";
 
@@ -23,7 +24,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LessonPage({ params }: Props) {
   const { courseSlug, lessonSlug } = await params;
 
-  // Fetch lesson with full module/course context
   const lesson = await db.lesson.findUnique({
     where: { slug: lessonSlug, published: true },
     include: {
@@ -38,7 +38,7 @@ export default async function LessonPage({ params }: Props) {
         },
       },
       exercises: {
-        select: { id: true, slug: true, title: true },
+        select: { id: true, slug: true, title: true, type: true },
         orderBy: { order: "asc" },
         take: 1,
       },
@@ -48,13 +48,8 @@ export default async function LessonPage({ params }: Props) {
   if (!lesson || lesson.module.course.slug !== courseSlug) notFound();
 
   const { module: mod } = lesson;
-  const lessons = mod.lessons;
-  const currentIdx = lessons.findIndex((l) => l.slug === lessonSlug);
-  const prevLesson = currentIdx > 0 ? lessons[currentIdx - 1] : null;
-  const nextLesson =
-    currentIdx < lessons.length - 1 ? lessons[currentIdx + 1] : null;
 
-  // Fetch all modules for sidebar (include lesson id for progress check)
+  // Fetch all modules in course so Prev/Next works seamlessly across module boundaries too
   const allModules = await db.module.findMany({
     where: { courseId: mod.courseId },
     orderBy: { order: "asc" },
@@ -67,9 +62,16 @@ export default async function LessonPage({ params }: Props) {
     },
   });
 
+  const flatLessons = allModules.flatMap((m) => m.lessons);
+  const currentIdx = flatLessons.findIndex((l) => l.slug === lessonSlug);
+  const prevLesson = currentIdx > 0 ? flatLessons[currentIdx - 1] : null;
+  const nextLesson =
+    currentIdx >= 0 && currentIdx < flatLessons.length - 1
+      ? flatLessons[currentIdx + 1]
+      : null;
+
   const renderedContent = renderMarkdown(lesson.content);
 
-  // Check user progress for this lesson AND all lessons in the course
   const session = await auth();
   let isLessonCompleted = false;
   const completedLessonIds = new Set<string>();
@@ -88,24 +90,12 @@ export default async function LessonPage({ params }: Props) {
 
   return (
     <div className="lesson-layout">
-      {/* ── SIDEBAR ─────────────────────────────────────────────── */}
+      {/* ── SIDEBAR SILABUS ─────────────────────────────────────── */}
       <aside className="lesson-sidebar" aria-label="Navigasi pelajaran">
         <div className="lesson-sidebar-title">{mod.course.title}</div>
         {allModules.map((m) => (
           <div key={m.id}>
-            <div
-              style={{
-                padding: "0.5rem 1.25rem",
-                fontSize: "0.8rem",
-                fontWeight: 700,
-                color: "var(--color-text-muted)",
-                textTransform: "uppercase",
-                letterSpacing: "0.06em",
-                marginTop: "0.5rem",
-              }}
-            >
-              {m.title}
-            </div>
+            <div className="lesson-module-heading">{m.title}</div>
             {m.lessons.map((l) => {
               const isDone = completedLessonIds.has(l.id);
               const isActive = l.slug === lessonSlug;
@@ -117,26 +107,29 @@ export default async function LessonPage({ params }: Props) {
                 >
                   <span
                     style={{
-                      width: "16px",
-                      height: "16px",
-                      borderRadius: "50%",
+                      width: "18px",
+                      height: "18px",
+                      borderRadius: "3px",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
+                      fontFamily: "var(--font-mono)",
                       fontSize: "0.625rem",
                       flexShrink: 0,
                       background: isDone
-                        ? "var(--color-success)"
+                        ? "rgba(16, 185, 129, 0.2)"
                         : isActive
-                        ? "var(--color-purple-500)"
-                        : "var(--color-surface-600)",
-                      color: "white",
+                        ? "var(--color-accent)"
+                        : "var(--color-surface-800)",
+                      border: isDone
+                        ? "1px solid rgba(16, 185, 129, 0.45)"
+                        : "1px solid var(--color-surface-700)",
+                      color: isDone ? "#34d399" : "#ffffff",
                       fontWeight: 700,
-                      transition: "background 0.2s",
                     }}
                     aria-label={isDone ? "Selesai" : isActive ? "Sedang dibaca" : ""}
                   >
-                    {isDone ? "✓" : ""}
+                    {isDone ? "✓" : isActive ? "•" : ""}
                   </span>
                   <span style={{ flex: 1 }}>{l.title}</span>
                 </Link>
@@ -146,41 +139,58 @@ export default async function LessonPage({ params }: Props) {
         ))}
       </aside>
 
-      {/* ── MAIN CONTENT ────────────────────────────────────────── */}
+      {/* ── ARTIKEL & LABORATORIUM KODE ─────────────────────────── */}
       <article className="lesson-main">
-        {/* Breadcrumb */}
         <nav
-          style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginBottom: "1.5rem" }}
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "0.74rem",
+            color: "var(--color-text-muted)",
+            marginBottom: "1.25rem",
+          }}
         >
           <Link href="/courses" style={{ color: "var(--color-text-muted)" }}>
-            Kursus
+            KURIKULUM
           </Link>
           {" / "}
           <Link
             href={`/courses/${courseSlug}`}
             style={{ color: "var(--color-text-muted)" }}
           >
-            {mod.course.title}
+            {mod.course.title.toUpperCase()}
           </Link>
           {" / "}
-          <span style={{ color: "var(--color-text-primary)" }}>
-            {lesson.title}
+          <span style={{ color: "var(--color-accent)" }}>
+            MATERI {String(currentIdx + 1).padStart(2, "0")}
           </span>
         </nav>
 
         <h1 className="lesson-title">{lesson.title}</h1>
 
-        {/* Objective */}
         <div className="lesson-objective">
-          <strong>Tujuan belajar:</strong> {lesson.objective}
+          <span
+            style={{
+              display: "block",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              fontWeight: 700,
+              letterSpacing: "0.08em",
+              color: "var(--color-accent)",
+              marginBottom: "0.25rem",
+            }}
+          >
+            SASARAN KOMPETENSI
+          </span>
+          {lesson.objective}
         </div>
 
         {/* Video embed (YouTube nocookie) */}
         {lesson.youtubeId && (
           <div
             style={{
-              margin: "1.5rem 0",
+              margin: "1.75rem 0",
               borderRadius: "var(--radius-lg)",
+              border: "1px solid var(--color-surface-700)",
               overflow: "hidden",
               aspectRatio: "16/9",
             }}
@@ -198,58 +208,39 @@ export default async function LessonPage({ params }: Props) {
           </div>
         )}
 
-        {/* Content */}
+        {/* Trusted Markdown Lesson Content */}
         <div
           className="lesson-content"
-          // Content is server-generated from trusted DB seed content,
-          // escaped then re-tagged. Not from user input.
           dangerouslySetInnerHTML={{ __html: renderedContent }}
         />
 
-        {/* Code Example */}
+        {/* Interactive Code Playground */}
         {lesson.codeExample && (
-          <div className="lesson-code-example">
-            <div className="lesson-code-example-header">
-              <span className="lesson-code-example-label">📄 Contoh Kode</span>
-            </div>
-            <pre
-              style={{
-                margin: 0,
-                padding: "1.25rem",
-                background: "var(--color-surface-900)",
-                fontFamily: "var(--font-mono)",
-                fontSize: "0.875rem",
-                lineHeight: "1.7",
-                color: "var(--color-text-secondary)",
-                overflowX: "auto",
-              }}
-            >
-              <code>{lesson.codeExample}</code>
-            </pre>
-          </div>
+          <LessonPlayground
+            codeExample={lesson.codeExample}
+            courseSlug={courseSlug}
+          />
         )}
 
-        {/* Exercise CTA */}
+        {/* Exercise Challenge Banner */}
         {lesson.exercises[0] && (
-          <div
-            className="card"
-            style={{
-              margin: "2rem 0",
-              background: "hsl(265 90% 58% / 0.08)",
-              borderColor: "hsl(265 90% 58% / 0.2)",
-            }}
-          >
-            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1rem" }}>
-              🏋️ Waktunya Latihan!
-            </h3>
-            <p style={{ margin: "0 0 1rem", fontSize: "0.9375rem" }}>
-              {lesson.exercises[0].title}
-            </p>
+          <div className="lesson-challenge-cta">
+            <div>
+              <span className="studio-eyebrow">
+                TANTANGAN PRAKTIK // MODE {lesson.exercises[0].type}
+              </span>
+              <h3 style={{ margin: "0.35rem 0 0.25rem", fontSize: "1.1rem" }}>
+                {lesson.exercises[0].title}
+              </h3>
+              <p style={{ margin: 0, fontSize: "0.875rem" }}>
+                Uji pemahamanmu di workbench dengan penilaian server otomatis.
+              </p>
+            </div>
             <Link
               href={`/exercise/${lesson.exercises[0].id}`}
-              className="btn btn-primary btn-sm"
+              className="btn btn-primary btn-md"
             >
-              Kerjakan Latihan →
+              Buka Tantangan →
             </Link>
           </div>
         )}
@@ -259,7 +250,7 @@ export default async function LessonPage({ params }: Props) {
           <MarkLessonDone lessonId={lesson.id} initialCompleted={isLessonCompleted} />
         </div>
 
-        {/* Prev / Next navigation */}
+        {/* Cross-Module Prev / Next Navigation */}
         <div className="lesson-nav-buttons">
           {prevLesson ? (
             <Link

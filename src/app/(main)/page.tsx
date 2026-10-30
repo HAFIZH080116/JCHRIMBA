@@ -1,135 +1,279 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import {
+  IconHtmlStruct,
+  IconCssLayers,
+  IconJsLogic,
+  IconShieldLock,
+  IconTerminal,
+  IconCheckCircle,
+  IconBookBlueprint,
+} from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
-  title: "JCHRIMBA — Belajar kode, langsung terasa.",
+  title: "JCHRIMBA — Atelier Pemrograman Web Interaktif",
   description:
-    "Platform belajar pemrograman interaktif untuk pemula. Kuasai HTML, CSS, dan JavaScript dengan editor langsung di browser.",
+    "Studio belajar pemrograman web interaktif untuk pemula. Kuasai HTML, CSS, dan JavaScript di dalam sandbox terisolasi dengan penilaian AST & DOM otomatis.",
 };
 
 export default function LandingPage() {
   return (
     <div className="landing">
-      {/* ── HERO ─────────────────────────────────────────────────── */}
-      <section className="hero">
-        <div className="container">
+      {/* ── TECHNICAL STATUS TICKER ──────────────────────────────── */}
+      <div className="studio-ticker">
+        <div className="container studio-ticker-inner">
+          <span className="studio-status-live">
+            <span className="studio-led-jade" />
+            <span>SYS.SANDBOX: OPAQUE-ORIGIN ISOLATION AKTIF</span>
+          </span>
+          <span>KURIKULUM TERSTRUKTUR: HTML5 · CSS3 · ES2024</span>
+          <span>SERVER GRADER: AST + DOM VERIFICATION</span>
+        </div>
+      </div>
+
+      {/* ── EDITORIAL BLUEPRINT HERO ─────────────────────────────── */}
+      <section className="hero blueprint-surface">
+        <div className="container hero-grid">
           <div className="hero-inner">
-            <div className="hero-badge">
-              <span className="badge badge-purple">✦ Gratis untuk Pemula</span>
-            </div>
+            <span className="studio-eyebrow">ATELIER PEMROGRAMAN WEB // EDISI PEMULA</span>
+
             <h1 className="hero-title">
-              Belajar kode,{" "}
-              <span className="gradient-text">langsung terasa.</span>
+              Bangun fondasi web di studio yang{" "}
+              <span className="editorial-serif">presisi &amp; hidup.</span>
             </h1>
+
             <p className="hero-subtitle">
-              Kuasai HTML, CSS, dan JavaScript melalui pelajaran interaktif,
-              editor kode langsung di browser, dan latihan dengan penilaian
-              otomatis. Untuk pemula, dari nol.
+              Bukan sekadar menonton video pasif. Tulis HTML, rancang tata letak CSS, dan jalankan
+              logika JavaScript langsung di workbench terisolasi dengan konsol virtual, simulasi
+              layar responsif, serta verifikasi otomatis di sisi server.
             </p>
+
             <div className="hero-cta">
               <Link href="/courses" className="btn btn-primary btn-lg">
-                Mulai Belajar Gratis →
+                Masuk ke Kurikulum →
               </Link>
-              <Link href="/courses" className="btn btn-secondary btn-lg">
-                Lihat Kursus
+              <Link href="/register" className="btn btn-secondary btn-lg">
+                Buat Akun Studio Gratis
               </Link>
             </div>
-            <div className="hero-stats">
-              {[
-                { value: "3", label: "Kursus" },
-                { value: "20+", label: "Pelajaran" },
-                { value: "100%", label: "Gratis" },
-              ].map((stat) => (
-                <div key={stat.label} className="hero-stat">
-                  <span className="hero-stat-value gradient-text">{stat.value}</span>
-                  <span className="hero-stat-label">{stat.label}</span>
-                </div>
-              ))}
+
+            <div className="hero-metrics" aria-label="Ringkasan platform">
+              <div className="hero-metric-cell">
+                <span className="hero-metric-val">03</span>
+                <span className="hero-metric-lbl">Jalur Kurikulum Inti</span>
+              </div>
+              <div className="hero-metric-cell">
+                <span className="hero-metric-val">AST+DOM</span>
+                <span className="hero-metric-lbl">Mesin Penilai Server</span>
+              </div>
+              <div className="hero-metric-cell">
+                <span className="hero-metric-val">100%</span>
+                <span className="hero-metric-lbl">Akses Terbuka &amp; Gratis</span>
+              </div>
             </div>
           </div>
 
-          <div className="hero-code-card">
-            <div className="code-card-header">
-              <div className="code-card-dots">
-                <span /><span /><span />
+          {/* ── WORKBENCH BLUEPRINT SHOWCASE ─────────────────────── */}
+          <div className="hero-workbench-card" aria-label="Pratinjau workbench JCHRIMBA">
+            <div className="hero-wb-topbar">
+              <div className="hero-wb-tabs">
+                <span className="hero-wb-tab">index.html</span>
+                <span className="hero-wb-tab">style.css</span>
+                <span className="hero-wb-tab active">script.js</span>
               </div>
-              <span className="code-card-title">index.html</span>
+              <span className="hero-wb-shield">
+                <IconShieldLock size={13} />
+                <span>connect-src &apos;none&apos;</span>
+              </span>
             </div>
-            <pre className="code-card-body">
-              <code>{`<!DOCTYPE html>
-<html lang="id">
-  <head>
-    <title>Halaman Pertamaku</title>
-  </head>
-  <body>
-    <h1>Halo, Dunia!</h1>
-    <p>Aku baru belajar HTML 🎉</p>
-  </body>
-</html>`}</code>
+
+            <pre className="hero-wb-code">
+              <code>{`// Latihan 03 — Fungsi & Manipulasi Data
+function sapaPelajar(nama, modulAktif) {
+  const status = "SIAP PRAKTIK";
+  return \`[\${status}] Halo \${nama}, lanjut ke \${modulAktif}\`;
+}
+
+console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
             </pre>
+
+            <div className="hero-wb-output">
+              <div
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.73rem",
+                  color: "var(--color-text-secondary)",
+                }}
+              >
+                <span style={{ color: "var(--color-text-muted)" }}>[LOG 22:45:01]</span>{" "}
+                [SIAP PRAKTIK] Halo Rimba, lanjut ke Flexbox Architecture
+              </div>
+              <div className="hero-wb-grader-row">
+                <span>✓ AST_FUNCTION_DECLARED: sapaPelajar() terverifikasi</span>
+                <span>SKOR 100%</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── JALUR BELAJAR ─────────────────────────────────────────── */}
-      <section className="tracks">
+      {/* ── MATRIKS KURIKULUM ────────────────────────────────────── */}
+      <section className="curriculum-section">
         <div className="container">
-          <div className="section-header">
-            <h2>Jalur Belajar</h2>
-            <p>Dari nol sampai bisa membuat halaman web interaktif, langkah demi langkah.</p>
+          <div className="section-split-header">
+            <div>
+              <span className="studio-eyebrow">MATRIKS KURIKULUM // 01—03</span>
+              <h2>
+                Tiga disiplin fondasi,{" "}
+                <span className="editorial-serif">dirancang berurutan.</span>
+              </h2>
+            </div>
+            <p>
+              Setiap modul menggabungkan konsep ringkas, laboratorium kode live di dalam materi,
+              petunjuk bertingkat, dan tantangan terukur.
+            </p>
           </div>
+
           <div className="tracks-grid">
             {[
-              { icon: "🏗️", step: "01", title: "HTML Dasar", desc: "Struktur dokumen, teks, tautan, gambar, tabel, dan form.", color: "orange", href: "/courses/html-dasar" },
-              { icon: "🎨", step: "02", title: "CSS Dasar", desc: "Warna, tipografi, box model, dan layout flexbox.", color: "cyan", href: "/courses/css-dasar" },
-              { icon: "⚡", step: "03", title: "JavaScript Dasar", desc: "Variabel, kondisi, fungsi, dan manipulasi DOM.", color: "purple", href: "/courses/javascript-dasar" },
+              {
+                step: "MODUL 01 // STRUKTUR",
+                title: "HTML Dasar",
+                desc: "Arsitektur dokumen semantik, hierarki tipografi, navigasi tautan, media, tabel data, hingga struktur formulir.",
+                topics: ["DOM Tree", "Semantic Tags", "Forms", "A11y"],
+                glyph: <IconHtmlStruct size={20} />,
+                href: "/courses/html-dasar",
+              },
+              {
+                step: "MODUL 02 // VISUAL & TATA LETAK",
+                title: "CSS Dasar",
+                desc: "Selektor presisi, sistem warna, perhitungan Box Model, hingga penyusunan komponen responsif dengan Flexbox.",
+                topics: ["Selectors", "Box Model", "Flexbox", "Viewport"],
+                glyph: <IconCssLayers size={20} />,
+                href: "/courses/css-dasar",
+              },
+              {
+                step: "MODUL 03 // LOGIKA & INTERAKSI",
+                title: "JavaScript Dasar",
+                desc: "Deklarasi variabel modern, tipe data, struktur fungsi modular, alur logika, serta inspeksi eksekusi via konsol.",
+                topics: ["const / let", "Functions", "Control Flow", "AST Checked"],
+                glyph: <IconJsLogic size={20} />,
+                href: "/courses/javascript-dasar",
+              },
             ].map((track) => (
               <Link key={track.step} href={track.href} className="track-card">
-                <div className={`track-icon track-icon-${track.color}`}>{track.icon}</div>
-                <div className="track-step">Tahap {track.step}</div>
+                <div className="track-card-top">
+                  <span className="track-index">{track.step}</span>
+                  <div className="track-glyph">{track.glyph}</div>
+                </div>
                 <h3 className="track-title">{track.title}</h3>
                 <p className="track-desc">{track.desc}</p>
-                <span className="track-link">Mulai belajar →</span>
+                <div className="track-topics">
+                  {track.topics.map((t) => (
+                    <span key={t} className="track-topic-chip">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="track-link">
+                  <span>BUKA SILABUS</span>
+                  <span>→</span>
+                </div>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CARA KERJA ────────────────────────────────────────────── */}
-      <section className="how-it-works">
+      {/* ── ARSITEKTUR WORKBENCH & KEAMANAN ──────────────────────── */}
+      <section className="architecture-section">
         <div className="container">
-          <div className="section-header">
-            <h2>Cara Kerja JCHRIMBA</h2>
-            <p>Belajar dengan cara yang efektif dan menyenangkan.</p>
+          <div className="section-split-header">
+            <div>
+              <span className="studio-eyebrow">PERKAKAS &amp; KEAMANAN STUDIO</span>
+              <h2>
+                Perkakas kelas produksi,{" "}
+                <span className="editorial-serif">aman sejak baris pertama.</span>
+              </h2>
+            </div>
+            <p>
+              Dirancang dengan standar keamanan OWASP Top 10:2025 agar kamu bebas bereksperimen
+              tanpa risiko merusak sesi atau membekukan browser.
+            </p>
           </div>
-          <div className="steps-grid">
-            {[
-              { num: "1", title: "Baca Penjelasan", desc: "Penjelasan konsep yang singkat dan mudah dipahami.", icon: "📖" },
-              { num: "2", title: "Lihat Contoh Kode", desc: "Contoh kode yang bisa langsung kamu jalankan.", icon: "👀" },
-              { num: "3", title: "Tulis Kode Sendiri", desc: "Editor kode langsung di browser — tulis dan lihat hasilnya seketika.", icon: "⌨️" },
-              { num: "4", title: "Kerjakan Latihan", desc: "Latihan dengan penilaian otomatis dan petunjuk bertingkat.", icon: "✅" },
-            ].map((step) => (
-              <div key={step.num} className="step-card">
-                <div className="step-icon">{step.icon}</div>
-                <div className="step-num">{step.num}</div>
-                <h3 className="step-title">{step.title}</h3>
-                <p className="step-desc">{step.desc}</p>
+
+          <div className="arch-grid">
+            <div className="arch-card">
+              <div className="arch-card-head">
+                <span>01 / ISOLATION</span>
+                <IconShieldLock size={16} />
               </div>
-            ))}
+              <h3>Sandbox Opaque-Origin</h3>
+              <p>
+                Kode dieksekusi di iframe terisolasi penuh tanpa akses cookie, penyimpanan sesi,
+                maupun jaringan eksternal (<code>connect-src &apos;none&apos;</code>).
+              </p>
+            </div>
+
+            <div className="arch-card">
+              <div className="arch-card-head">
+                <span>02 / WATCHDOG</span>
+                <IconTerminal size={16} />
+              </div>
+              <h3>Loop Guard &amp; Mode Manual</h3>
+              <p>
+                Detektor heartbeat 500ms otomatis memutus eksekusi <em>infinite loop</em> dalam
+                3.5 detik, dilengkapi sakelar Auto/Manual &amp; pintasan <kbd>Ctrl+↵</kbd>.
+              </p>
+            </div>
+
+            <div className="arch-card">
+              <div className="arch-card-head">
+                <span>03 / VERIFICATION</span>
+                <IconCheckCircle size={16} />
+              </div>
+              <h3>Server AST &amp; CSS Grader</h3>
+              <p>
+                Penilaian dilakukan secara otoritatif di server menggunakan parser HTML, aturan
+                deklarasi CSS, dan Abstract Syntax Tree (Acorn) JavaScript.
+              </p>
+            </div>
+
+            <div className="arch-card">
+              <div className="arch-card-head">
+                <span>04 / WORKFLOW</span>
+                <IconBookBlueprint size={16} />
+              </div>
+              <h3>Simulasi Layar &amp; Draft Lokal</h3>
+              <p>
+                Uji responsivitas di viewport Desktop, Tablet (768px), dan Seluler (375px) dengan
+                penyimpanan draft otomatis serta petunjuk bertingkat.
+              </p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ── CTA ────────────────────────────────────────────────────── */}
+      {/* ── CTA BLUEPRINT ────────────────────────────────────────── */}
       <section className="cta-section">
         <div className="container">
           <div className="cta-card">
-            <h2>Siap mulai belajar?</h2>
-            <p>Gratis selamanya. Tidak perlu kartu kredit.</p>
-            <Link href="/register" className="btn btn-primary btn-lg">
-              Daftar Sekarang — Gratis
-            </Link>
+            <div>
+              <span className="studio-eyebrow">AKSES TERBUKA // TANPA BIAYA</span>
+              <h2>Mulai sesi pertamamu di Studio JCHRIMBA.</h2>
+              <p>
+                Simpan riwayat submission latihan, pantau persentase kelulusan, dan kuasai dasar
+                rekayasa web langkah demi langkah.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+              <Link href="/register" className="btn btn-primary btn-lg">
+                Daftar Akun Gratis →
+              </Link>
+              <Link href="/courses" className="btn btn-secondary btn-lg">
+                Jelajahi Materi
+              </Link>
+            </div>
           </div>
         </div>
       </section>

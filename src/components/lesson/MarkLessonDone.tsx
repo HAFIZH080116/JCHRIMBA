@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { IconCheckCircle } from "@/components/ui/Icons";
 
 interface MarkLessonDoneProps {
   lessonId: string;
@@ -36,16 +37,18 @@ export function MarkLessonDone({ lessonId, initialCompleted = false }: MarkLesso
           display: "inline-flex",
           alignItems: "center",
           gap: "0.5rem",
-          padding: "0.625rem 1.25rem",
-          background: "hsl(160 84% 39% / 0.12)",
-          border: "1px solid hsl(160 84% 39% / 0.3)",
+          padding: "0.55rem 1.1rem",
+          background: "rgba(16, 185, 129, 0.12)",
+          border: "1px solid rgba(16, 185, 129, 0.35)",
           borderRadius: "var(--radius-md)",
-          color: "var(--color-success)",
+          color: "#34d399",
+          fontFamily: "var(--font-mono)",
           fontWeight: 600,
-          fontSize: "0.9rem",
+          fontSize: "0.8rem",
         }}
       >
-        ✅ Pelajaran selesai
+        <IconCheckCircle size={16} />
+        <span>MATERI TERCATAT SELESAI</span>
       </div>
     );
   }
@@ -58,7 +61,7 @@ export function MarkLessonDone({ lessonId, initialCompleted = false }: MarkLesso
       isLoading={isPending}
       onClick={handleMark}
     >
-      {isPending ? "Menyimpan..." : "✓ Tandai Selesai"}
+      {isPending ? "Menyimpan..." : "✓ Tandai Materi Selesai"}
     </Button>
   );
 }
