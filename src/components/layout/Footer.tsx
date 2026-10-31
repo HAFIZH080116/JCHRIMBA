@@ -16,7 +16,7 @@ export function Footer() {
             </span>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "1.25rem", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
             <span
               style={{
                 display: "inline-flex",
@@ -25,6 +25,7 @@ export function Footer() {
                 fontFamily: "var(--font-mono)",
                 fontSize: "0.72rem",
                 color: "var(--color-jade)",
+                marginRight: "0.35rem",
               }}
             >
               <IconShieldLock size={14} />
@@ -33,8 +34,17 @@ export function Footer() {
             <Link href="/courses" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Kurikulum
             </Link>
-            <Link href="/login" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
-              Akses Studio
+            <Link href="/playground" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Lab Playground
+            </Link>
+            <Link href="/cheatsheet" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Kamus Kode
+            </Link>
+            <Link href="/verify" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Verifikasi Sertifikat
+            </Link>
+            <Link href="/panduan" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Panduan Studio
             </Link>
           </div>
         </div>

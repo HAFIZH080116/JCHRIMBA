@@ -75,6 +75,15 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     Dashboard &amp; Progres
                   </Link>
                   <Link
+                    href="/dashboard/submissions"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Arsip Submission
+                  </Link>
+                  <Link
                     href="/dashboard/profile"
                     className="navbar-link"
                     style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
@@ -107,6 +116,24 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     role="menuitem"
                   >
                     Lab Playground
+                  </Link>
+                  <Link
+                    href="/cheatsheet"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Kamus Kode Kilat
+                  </Link>
+                  <Link
+                    href="/verify"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Verifikasi Sertifikat
                   </Link>
                   <Link
                     href="/courses"
@@ -187,6 +214,27 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
           >
             Lab Playground Interaktif
           </Link>
+          <Link
+            href="/cheatsheet"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Kamus Kode &amp; Cheat Sheet
+          </Link>
+          <Link
+            href="/panduan"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Panduan &amp; Pintasan Studio
+          </Link>
+          <Link
+            href="/verify"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Verifikasi Sertifikat
+          </Link>
           {userName ? (
             <>
               <Link
@@ -195,6 +243,13 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                 onClick={() => setIsMobileOpen(false)}
               >
                 Dashboard Progres
+              </Link>
+              <Link
+                href="/dashboard/submissions"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Arsip Riwayat Submission
               </Link>
               <Link
                 href="/dashboard/profile"

@@ -45,6 +45,12 @@ export async function Navbar() {
             <Link href="/playground" className="navbar-link">
               Lab Playground
             </Link>
+            <Link href="/cheatsheet" className="navbar-link">
+              Kamus Kode
+            </Link>
+            <Link href="/panduan" className="navbar-link">
+              Panduan
+            </Link>
             {sessionUser && (
               <Link href="/dashboard" className="navbar-link">
                 Dashboard

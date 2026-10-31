@@ -632,11 +632,32 @@ export default async function DashboardPage() {
 
           {/* ── SUBMISSION LEDGER ───────────────────────────────────── */}
           <div>
-            <div style={{ marginBottom: "1.15rem" }}>
-              <span className="studio-eyebrow">LOG EVALUASI SERVER</span>
-              <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
-                Riwayat Verifikasi Latihan
-              </h2>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "flex-end",
+                justifyContent: "space-between",
+                gap: "1rem",
+                flexWrap: "wrap",
+                marginBottom: "1.15rem",
+              }}
+            >
+              <div>
+                <span className="studio-eyebrow">LOG EVALUASI SERVER</span>
+                <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
+                  Riwayat Verifikasi Latihan
+                </h2>
+              </div>
+              <Link
+                href="/dashboard/submissions"
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.75rem",
+                  color: "var(--color-accent)",
+                }}
+              >
+                LIHAT ARSIP LENGKAP →
+              </Link>
             </div>
 
             {recentSubmissions.length === 0 ? (
