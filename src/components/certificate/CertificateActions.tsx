@@ -53,6 +53,13 @@ export function CertificateActions({ certificateCode }: CertificateActionsProps)
           <span>Cetak / Simpan PDF</span>
         </button>
 
+        <Link
+          href={`/verify?code=${encodeURIComponent(certificateCode)}`}
+          className="btn btn-ghost btn-sm"
+        >
+          Portal Verifikasi
+        </Link>
+
         <Link href="/dashboard" className="btn btn-ghost btn-sm">
           Dashboard →
         </Link>

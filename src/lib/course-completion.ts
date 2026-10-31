@@ -9,6 +9,50 @@ export interface CourseCompletionStatus {
   totalLessons: number;
 }
 
+export interface VerifiedCertificateSummary {
+  enrollmentId: string;
+  certificateCode: string;
+  recipientName: string;
+  courseSlug: string;
+  courseTitle: string;
+  courseLevel: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+  completedAt: Date;
+  completedLessons: number;
+  totalLessons: number;
+  passedExercisesCount: number;
+}
+
+export type ParsedCertificateLookup =
+  | { kind: "serial"; value: string; trackTag: string }
+  | { kind: "id"; value: string };
+
+/**
+ * Safely parses and normalizes a user-entered certificate serial code (`JCH-...`),
+ * full certificate URL (`.../certificates/<id>`), or raw enrollment ID.
+ * Rejects malformed or oversized inputs before hitting PostgreSQL.
+ */
+export function parseCertificateQueryInput(raw: string): ParsedCertificateLookup | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.length > 200) return null;
+
+  const urlMatch = trimmed.match(/\/certificates\/([a-zA-Z0-9_-]{6,40})(?:[/?#]|$)/);
+  if (urlMatch?.[1]) {
+    return { kind: "id", value: urlMatch[1] };
+  }
+
+  const upper = trimmed.toUpperCase();
+  const serialMatch = upper.match(/^JCH-([A-Z0-9]{2,6})-([0-9A-F]{8})$/);
+  if (serialMatch?.[1]) {
+    return { kind: "serial", value: upper, trackTag: serialMatch[1] };
+  }
+
+  if (/^[a-zA-Z0-9_-]{8,40}$/.test(trimmed) && !upper.startsWith("JCH-")) {
+    return { kind: "id", value: trimmed };
+  }
+
+  return null;
+}
+
 /**
  * Generates a deterministic, human-readable verification code for an official
  * JCHRIMBA course completion certificate without exposing private user data.
@@ -105,5 +149,106 @@ export async function syncCourseCompletion(
     enrollmentId: existingEnrollment.id,
     completedLessons,
     totalLessons,
+  };
+}
+
+/**
+ * Looks up and authoritatively verifies an official JCHRIMBA certificate
+ * by serial number (`JCH-<TRACK>-<8HEX>`), certificate URL, or enrollment ID.
+ * Never selects private fields (`email`, `passwordHash`).
+ */
+export async function verifyCertificateByCodeOrId(
+  rawQuery: string
+): Promise<VerifiedCertificateSummary | null> {
+  const parsed = parseCertificateQueryInput(rawQuery);
+  if (!parsed) return null;
+
+  let matchedEnrollment: {
+    id: string;
+    userId: string;
+    courseId: string;
+    completedAt: Date | null;
+    user: { name: string | null };
+    course: {
+      slug: string;
+      title: string;
+      level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
+    };
+  } | null = null;
+
+  if (parsed.kind === "id") {
+    matchedEnrollment = await db.enrollment.findUnique({
+      where: { id: parsed.value },
+      select: {
+        id: true,
+        userId: true,
+        courseId: true,
+        completedAt: true,
+        user: { select: { name: true } },
+        course: { select: { slug: true, title: true, level: true } },
+      },
+    });
+  } else {
+    const slugPrefix =
+      parsed.trackTag === "JS" ? "javascript" : parsed.trackTag.toLowerCase();
+
+    const candidates = await db.enrollment.findMany({
+      where: {
+        completedAt: { not: null },
+        course: { slug: { startsWith: slugPrefix } },
+      },
+      orderBy: { completedAt: "desc" },
+      take: 500,
+      select: {
+        id: true,
+        userId: true,
+        courseId: true,
+        completedAt: true,
+        user: { select: { name: true } },
+        course: { select: { slug: true, title: true, level: true } },
+      },
+    });
+
+    matchedEnrollment =
+      candidates.find(
+        (c) => buildCertificateCode(c.id, c.course.slug) === parsed.value
+      ) ?? null;
+  }
+
+  if (!matchedEnrollment) return null;
+
+  const completion = await syncCourseCompletion(
+    matchedEnrollment.userId,
+    matchedEnrollment.courseId
+  );
+  if (!completion.courseCompleted) return null;
+
+  const passedExercises = await db.exerciseSubmission.findMany({
+    where: {
+      userId: matchedEnrollment.userId,
+      passed: true,
+      exercise: {
+        lesson: { module: { courseId: matchedEnrollment.courseId } },
+      },
+    },
+    distinct: ["exerciseId"],
+    select: { exerciseId: true },
+  });
+
+  return {
+    enrollmentId: matchedEnrollment.id,
+    certificateCode: buildCertificateCode(
+      matchedEnrollment.id,
+      matchedEnrollment.course.slug
+    ),
+    recipientName: matchedEnrollment.user.name?.trim() || "Pelajar JCHRIMBA",
+    courseSlug: matchedEnrollment.course.slug,
+    courseTitle: matchedEnrollment.course.title,
+    courseLevel: matchedEnrollment.course.level,
+    completedAt:
+      completion.completedAt ?? matchedEnrollment.completedAt ?? new Date(),
+    completedLessons: completion.completedLessons,
+    totalLessons: completion.totalLessons,
+    passedExercisesCount: passedExercises.length,
   };
 }
