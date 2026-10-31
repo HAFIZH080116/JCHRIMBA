@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -13,17 +15,21 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Next.js requires unsafe-inline for styles; tighten in production review
+      // Next.js App Router requires 'unsafe-inline' for RSC flight/hydration bootstrap scripts
+      // on static/hybrid routes without dynamic per-request nonces; 'unsafe-eval' is dev-only
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+      // Next.js & CodeMirror 6 (style-mod) require 'unsafe-inline' for runtime styles
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      // Only allow embedding from YouTube and our own origin
+      // Only allow embedding from YouTube and our own origin (preview uses sandbox="allow-scripts" + inner CSP)
       "frame-src 'self' https://www.youtube-nocookie.com",
-      "connect-src 'self'",
+      `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
       "worker-src 'none'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      "frame-ancestors 'self'",
     ].join("; "),
   },
 ];

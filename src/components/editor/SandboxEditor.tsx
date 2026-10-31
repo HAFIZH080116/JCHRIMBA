@@ -18,13 +18,10 @@ import {
 } from "@/components/ui/Icons";
 
 // Dynamic import — CodeMirror is client-only and heavy
-const CodeEditor = dynamic(
-  () => import("./CodeEditor").then((m) => m.CodeEditor),
-  {
-    ssr: false,
-    loading: () => <div className="editor-loading">Memuat mesin editor studio...</div>,
-  }
-);
+const CodeEditor = dynamic(() => import("./CodeEditor"), {
+  ssr: false,
+  loading: () => <div className="editor-loading">Memuat mesin editor studio...</div>,
+});
 
 export type EditorTab = "html" | "css" | "js";
 export type SandboxMode = "HTML" | "CSS" | "JS" | "MULTI";

@@ -215,9 +215,11 @@
 
 ## 4. Header Keamanan (next.config.ts)
 
-Kode yang benar-benar terpasang (`next.config.ts:3-29`):
+Kode yang benar-benar terpasang (`next.config.ts:3-36`):
 
 ```typescript
+const isDev = process.env.NODE_ENV !== "production";
+
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "on" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -228,30 +230,26 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "frame-src 'self' https://www.youtube-nocookie.com",
-      "connect-src 'self'",
+      `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
       "worker-src 'none'",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      "frame-ancestors 'self'",
     ].join("; "),
   },
 ];
 ```
 
 Catatan:
-- `script-src` tidak didefinisikan eksplisit → jatuh ke `default-src 'self'`.
-  **Tidak ada `unsafe-eval`** di production build (diverifikasi: `next build` sukses tanpa
-  complaining CSP). Ini lebih ketat dari draft dokumen sebelumnya.
-- `script-src 'unsafe-inline'` **tidak** dipakai. Addon Next.js menyuntikkan script inline;
-  kalau CSP production nanti complains, gunakan nonce (Next.js 16 mendukung nonce via
-  middleware) — jangan turunkan ke `unsafe-inline` tanpa analisis.
-- `frame-src` memuat `'self'` (iframe preview memakai `srcdoc` sehingga tetap satu origin
-  dokumen) dan `youtube-nocookie.com`. Tidak ada sandbox origin terpisah di MVP (SEC-01).
-- CSP preview (di dalam iframe `srcdoc`) adalah **CSP terpisah** dan belum ada — SEC-10.
+- `script-src 'self' 'unsafe-inline'` mengikuti panduan resmi Next.js 16 App Router (`content-security-policy.md` — *Without Nonces*) agar skrip inline bootstrap hidrasi RSC (`self.__next_f`) dapat dieksekusi baik pada rute statis (`○ Static`) maupun dinamis (`ƒ Dynamic`).
+- `'unsafe-eval'` dan `ws: wss:` **hanya** aktif saat `NODE_ENV !== "production"` (diperlukan React 19 & Turbopack HMR di mode development). Production build **tidak** memakai `'unsafe-eval'` (SEC-06 tetap terjaga).
+- Kode HTML/CSS/JS pengguna **tidak pernah** dirender di dokumen utama — seluruh eksekusi kode pengguna diisolasi di dalam `<iframe sandbox="allow-scripts">` tanpa `allow-same-origin` (opaque origin `null`) dengan CSP internal terpisah (`connect-src 'none'`, `form-action 'none'`, `frame-src 'none'`, `base-uri 'none'`) di `buildSrcDoc()` (`src/components/editor/PreviewPane.tsx`) — SEC-10 selesai.
 
 ---
 

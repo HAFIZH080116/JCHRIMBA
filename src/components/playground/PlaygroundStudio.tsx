@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import { SandboxEditor } from "@/components/editor/SandboxEditor";
 import {
   IconReset,
@@ -252,9 +252,13 @@ console.log("Lulus >= 85%:", lulusCumlaude.join(", "));`,
 
 const STORAGE_KEY = "jchrimba:playground:v1";
 
-function loadInitialScratchpad() {
+const emptySubscribe = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
+
+function loadInitialScratchpad(allowStorage: boolean) {
   const fallback = PRESETS[0];
-  if (typeof window === "undefined") {
+  if (!allowStorage || typeof window === "undefined") {
     return {
       presetId: fallback.id,
       html: fallback.html,
@@ -294,7 +298,30 @@ interface PlaygroundStudioProps {
 }
 
 export function PlaygroundStudio({ initialSharedSnippet = null }: PlaygroundStudioProps) {
-  const [initial] = useState(loadInitialScratchpad);
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
+
+  return (
+    <PlaygroundStudioWorkbench
+      key={isHydrated ? "client" : "server"}
+      allowStorage={isHydrated}
+      initialSharedSnippet={initialSharedSnippet}
+    />
+  );
+}
+
+interface PlaygroundStudioWorkbenchProps extends PlaygroundStudioProps {
+  allowStorage: boolean;
+}
+
+function PlaygroundStudioWorkbench({
+  initialSharedSnippet = null,
+  allowStorage,
+}: PlaygroundStudioWorkbenchProps) {
+  const [initial] = useState(() => loadInitialScratchpad(allowStorage));
   const [sharedTitle, setSharedTitle] = useState<string | null>(
     initialSharedSnippet ? initialSharedSnippet.title : null
   );
@@ -316,7 +343,7 @@ export function PlaygroundStudio({ initialSharedSnippet = null }: PlaygroundStud
 
   // Do not overwrite user's personal localStorage draft while viewing an external shared link
   useEffect(() => {
-    if (typeof window === "undefined" || sharedTitle !== null) return;
+    if (!allowStorage || typeof window === "undefined" || sharedTitle !== null) return;
     const t = setTimeout(() => {
       try {
         localStorage.setItem(
@@ -329,7 +356,7 @@ export function PlaygroundStudio({ initialSharedSnippet = null }: PlaygroundStud
       }
     }, 800);
     return () => clearTimeout(t);
-  }, [activePresetId, html, css, js, sharedTitle]);
+  }, [allowStorage, activePresetId, html, css, js, sharedTitle]);
 
   const handleSelectPreset = useCallback((preset: PlaygroundPreset) => {
     setSharedTitle(null);

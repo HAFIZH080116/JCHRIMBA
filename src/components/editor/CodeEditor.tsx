@@ -164,8 +164,10 @@ export function CodeEditor({
       ref={containerRef}
       id={id}
       onClick={handleFocus}
-      style={{ overflow: "hidden", cursor: "text" }}
+      style={{ overflow: "hidden", cursor: "text", minHeight }}
       aria-label={`Editor kode ${language.toUpperCase()}`}
     />
   );
 }
+
+export default CodeEditor;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { SandboxEditor, type SandboxMode } from "@/components/editor/SandboxEditor";
 import { Button } from "@/components/ui/Button";
@@ -69,6 +69,10 @@ export interface ExercisePlayerProps {
 
 const DRAFT_STORAGE_PREFIX = "jchrimba:draft:exercise:";
 
+const emptySubscribe = () => () => {};
+const getClientHydrated = () => true;
+const getServerHydrated = () => false;
+
 export function getStarterSlots(
   starterCode: string,
   mode: SandboxMode
@@ -93,10 +97,11 @@ function getInitialDraft(
   exerciseId: string,
   starterCode: string,
   mode: SandboxMode,
-  latestAttempt?: PreviousAttemptSummary
+  latestAttempt: PreviousAttemptSummary | undefined,
+  allowStorage: boolean
 ) {
   const base = getStarterSlots(starterCode, mode);
-  if (typeof window !== "undefined" && exerciseId) {
+  if (allowStorage && typeof window !== "undefined" && exerciseId) {
     try {
       const saved = localStorage.getItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
       if (saved) {
@@ -134,7 +139,27 @@ function getInitialDraft(
   return { ...base, restored: false };
 }
 
-export function ExercisePlayer({
+export function ExercisePlayer(props: ExercisePlayerProps) {
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientHydrated,
+    getServerHydrated
+  );
+
+  return (
+    <ExercisePlayerWorkbench
+      key={isHydrated ? "client" : "server"}
+      allowStorage={isHydrated}
+      {...props}
+    />
+  );
+}
+
+interface ExercisePlayerWorkbenchProps extends ExercisePlayerProps {
+  allowStorage: boolean;
+}
+
+function ExercisePlayerWorkbench({
   exerciseId,
   title,
   instructions,
@@ -148,12 +173,19 @@ export function ExercisePlayer({
   previousAttempts = [],
   nextLesson = null,
   breadcrumb,
-}: ExercisePlayerProps) {
+  allowStorage,
+}: ExercisePlayerWorkbenchProps) {
   const effectiveMode: SandboxMode =
     exerciseType ?? (multiFile ? "MULTI" : "HTML");
 
   const [initialDraft] = useState(() =>
-    getInitialDraft(exerciseId, starterCode, effectiveMode, previousAttempts[0])
+    getInitialDraft(
+      exerciseId,
+      starterCode,
+      effectiveMode,
+      previousAttempts[0],
+      allowStorage
+    )
   );
   const [htmlCode, setHtmlCode] = useState(initialDraft.html);
   const [cssCode, setCssCode] = useState(initialDraft.css);
@@ -176,7 +208,7 @@ export function ExercisePlayer({
 
   // ── Draft auto-save on code change (debounced 1000ms) ─────
   useEffect(() => {
-    if (typeof window === "undefined" || !exerciseId) return;
+    if (!allowStorage || typeof window === "undefined" || !exerciseId) return;
     const base = getStarterSlots(starterCode, effectiveMode);
     if (
       htmlCode === base.html &&
@@ -203,7 +235,7 @@ export function ExercisePlayer({
     }, 1000);
 
     return () => clearTimeout(timer);
-  }, [exerciseId, htmlCode, cssCode, jsCode, starterCode, effectiveMode]);
+  }, [allowStorage, exerciseId, htmlCode, cssCode, jsCode, starterCode, effectiveMode]);
 
   const handleReset = useCallback(() => {
     const base = getStarterSlots(starterCode, effectiveMode);
