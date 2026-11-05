@@ -66,30 +66,8 @@
 ### D-03 — Isolasi origin preview: srcdoc vs subdomain sandbox — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-23)
 **Keputusan:** Mempertahankan iframe `srcdoc` terisolasi (`sandbox="allow-scripts"`, origin `null`) untuk MVP dengan mitigasi penuh yang sudah terpasang: CSP dokumen preview (`connect-src 'none'`), listener `postMessage` tervalidasi ketat (source & size), virtual console panel aman (anti-XSS), dan heartbeat infinite-loop watchdog. Subdomain sandbox terpisah dicatat untuk fase lanjut.
 
-### D-04 — Rate limiting: di mana dan dengan apa
-**Masalah:** tidak ada rate limit di `/api/auth/register`, login, atau submission.
-Dampak: brute force password, spam submission, penyalahgunaan endpoint.
+### D-04 — Rate limiting: di mana dan dengan apa — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-23)
+**Keputusan:** Menggunakan `RateLimiter` sliding-window in-memory di `src/lib/rate-limit.ts` untuk register (`5/mnt`), login Server Action (`10/mnt`), update akun (`10/mnt`), submit latihan (`30/mnt`), dan pencarian/kurikulum (`60/mnt`), dilengkapi header standar `Retry-After` dan `X-RateLimit-*` (menutup SEC-03).
 
-**Pilihan:**
-1. Counter in-memory di `src/proxy.ts` (Edge) — sederhana, **tidak** durable di serverless
-   (setiap instance Vercel punya counter sendiri), restart mereset.
-2. Store terdistribusi (Upstash Redis / Vercel KV) — durable, tapi menambah dependensi
-   dan akun layanan.
-3. Rate limit di sisi platform (Vercel WAF / Cloudflare) — tanpa kode, tapi tidak portable.
-
-**Rekomendasi saya: (1) sekarang + (3) sebagai lapisan produksi.** (1) cukup untuk
-menghentikan skrip sederhana, (3) menutup przypotesis multi-instance. (2) baru perlu
-kalau traffic naik.
-
-### D-05 — Infrastruktur test
-**Masalah:** `npm run test` gagal (`jsdom` belum terpasang, 0 test file).
-`npm run lint` juga rusak (`next lint` dihapus di Next.js 16).
-
-**Pilihan:**
-1. `jsdom` + suite Vitest lokal; integration test memakai **branch database Neon** khusus
-   test (env `DATABASE_URL` test) — tanpa dependensi baru selain `jsdom`.
-2. Tambahkan `testcontainers`/`PGlite` untuk database test terisolasi — lebih hassle di laptop terbatas.
-3. E2E dengan Playwright sekarang — menambah browser download besar, belum perlu.
-
-**Rekomendasi saya: (1).** `jsdom` adalah dev dependency kecil; database test memakai
-branch Neon yang dibuat/di-reset via skrip. Playwright ditunda ke Tahap 10.
+### D-05 — Infrastruktur test — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-24)
+**Keputusan:** Menggunakan Vitest 5 + `@testing-library/react` + `jsdom` (26 berkas tes, 104 pengujian otomatis lulus) dengan CI otomatis di `.github/workflows/ci.yml`.

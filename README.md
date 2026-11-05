@@ -81,24 +81,24 @@ Buka [http://localhost:3000](http://localhost:3000) di browser.
 npm run dev          # Development server (Next.js + Turbopack)
 npm run build        # Production build
 npm run start        # Production server
-npm run lint         # ESLint  (sudah diperbaiki: `eslint .`)
+npm run lint         # ESLint (`eslint .`)
 npm run type-check   # TypeScript type check (tsc --noEmit)
-npm run test         # Vitest  (CATATAN: masih gagal, lihat di bawah)
+npm run test         # Vitest (26 berkas tes, 104 pengujian otomatis)
 npm run test:watch   # Test dalam mode watch
 npm run db:generate  # Generate Prisma Client
 npm run db:migrate   # Buat & jalankan migrasi baru (dev)
 npm run db:push      # Push schema tanpa migrasi (hanya untuk prototyping)
-npm run db:seed      # Seed konten
+npm run db:seed      # Seed konten dari folder content/courses/
 npm run db:studio    # Database GUI (Prisma Studio)
 ```
 
-### Status perintah verifikasi (diperiksa 2026-10-24)
+### Status perintah verifikasi (diperiksa 2026-11-05)
 
 | Perintah | Hasil | Catatan |
 |---|---|---|
 | `npm run lint` | ✅ **LULUS** | 0 error, 8 warning `no-console` di seed script |
 | `npm run type-check` | ✅ **LULUS** | `tsc --noEmit` bersih tanpa error |
-| `npm run test` | ✅ **LULUS** | 47 tests passed (10 test files) via Vitest & jsdom |
+| `npm run test` | ✅ **LULUS** | 104 tests passed (26 test files) via Vitest & jsdom |
 | `npm run build` | ✅ **LULUS** | Build produksi sukses dengan Next.js 16 (Turbopack) |
 
 > `next lint` **dihapus di Next.js 16**. Script `lint` sudah diubah menjadi `eslint .`
@@ -127,19 +127,16 @@ Lihat [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) untuk struktur folder lengkap
 ### Untuk Orang 2 (Assistant Developer)
 
 1. Buat branch dari `main`: `git checkout -b content/nama-materi`
-2. Tambah atau ubah file di folder `content/`
-   ⚠️ **Folder `content/` belum ada.** Alur ini baru bisa dipakai setelah pipeline
-   konten berbasis file diimplementasikan (keputusan D-02 di `DECISIONS.md`).
-   Sementara ini, konten masih ditulis langsung di `prisma/seed.ts` oleh Orang 1.
-3. Ikuti format di [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md)
-4. Buat PR ke `main` dengan template PR *(template belum ada — target Tahap 9)*
+2. Tambah atau ubah file JSON di folder `content/courses/` (sudah aktif dengan 4 kursus, 11 modul, 23 pelajaran, 23 latihan, 64 tes otomatis, dan 18 kuis konsep)
+3. Ikuti format di [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) dan jalankan `npm test` untuk memvalidasi struktur JSON secara otomatis
+4. Buat PR ke `main` dengan template PR di `.github/pull_request_template.md`
 5. Tunggu review Orang 1
 
 ### Aturan PR
 
 - Semua PR ke `main` memerlukan review.
 - PR tidak boleh berisi file `.env`, `node_modules`, atau build output.
-- Semua CI check harus lulus sebelum merge. *(CI belum dikonfigurasi)*
+- Semua CI check (`.github/workflows/ci.yml`) harus lulus sebelum merge.
 
 ---
 

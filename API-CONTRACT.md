@@ -42,14 +42,13 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | 403 | Forbidden — tidak punya akses |
 | 404 | Not Found — resource tidak ditemukan |
 | 409 | Conflict — resource sudah ada (misal: sudah terdaftar) |
-| 413 | Payload Too Large — kode melebihi batas ukuran (**belum diimplementasikan**) |
-| 429 | Too Many Requests — rate limit tercapai (**belum diimplementasikan**) |
+| 413 | Payload Too Large — kode melebihi batas ukuran (`maxCodeBytes` / 50 KB) |
+| 429 | Too Many Requests — rate limit tercapai (sliding-window limiter) |
 | 500 | Internal Server Error — error server (log internal, jangan ekspos detail) |
 
 ### Batas Ukuran Body
-- `MAX_CODE_BYTES` (default 51200) adalah batas **per field kode**.
-- Batas ini saat ini **belum ditegakkan di server** pada endpoint mana pun —
-  lihat `SECURITY.md` SEC-10. Wajib ditegakkan saat kontrak submission berubah ke v1.1.
+- `MAX_CODE_BYTES` (default 51200) adalah batas **per field kode**, ditambah batas `exercise.maxCodeBytes` untuk total payload gabungan HTML+CSS+JS.
+- Ditegakkan secara otoritatif di server pada `POST /api/exercise/[id]/submit` (mengembalikan `413` jika terlampaui — menutup SEC-12).
 
 ---
 
@@ -57,22 +56,22 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 
 | Method | Path | Auth | Status | Tahap |
 |---|---|---|---|---|
-| POST | `/api/auth/register` | Public | **ADA** | 6 |
-| GET/POST | `/api/auth/[...nextauth]` | Public | **ADA** | 6 |
-| POST | `/api/progress` | Required | **ADA** | 7 |
-| GET | `/api/progress?lessonId=` | Required | **ADA** | 7 |
-| GET | `/api/progress?courseId=` | Required | **ADA** | 7 |
-| POST | `/api/exercise/[id]/submit` | Required | **ADA** (deviasi — lihat v1.1) | 7 |
-| GET | `/api/courses` | Public | BELUM | 9/10 |
-| GET | `/api/courses/[slug]` | Public | BELUM | 9/10 |
-| GET | `/api/lessons/[slug]` | Public | BELUM | 9/10 |
+| POST | `/api/auth/register` | Public | **AKTIF** | 6 |
+| GET/POST | `/api/auth/[...nextauth]` | Public | **AKTIF** | 6 |
+| POST | `/api/progress` | Required | **AKTIF** | 7 |
+| GET | `/api/progress?lessonId=` | Required | **AKTIF** | 7 |
+| GET | `/api/progress?courseId=` | Required | **AKTIF** | 7 |
+| POST | `/api/exercise/[id]/submit` | Required | **AKTIF (Server-Otoritatif)** | 7 |
+| GET | `/api/courses` | Public | **AKTIF** | 9/10 |
+| GET | `/api/courses/[slug]` | Public | **AKTIF** | 9/10 |
+| GET | `/api/lessons/[slug]` | Public | Digantikan halaman `/learn/[courseSlug]/[lessonSlug]` | — |
 | GET | `/api/exercises/[id]` | Required | Digantikan halaman `/exercise/[id]` | — |
 | POST | `/api/submissions` | Required | Digantikan `/api/exercise/[id]/submit` | — |
 | GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
 | GET | `/api/search?q=` | Public | **AKTIF** (Command Palette `Ctrl+K`) | 10+ |
 | PATCH | `/api/account` | Required | **AKTIF** (nama tampilan & rotasi password) | 10+ |
 | GET | `/api/dashboard` | Required | Digantikan halaman `/dashboard` | — |
-| \* | `/api/admin/*` | ADMIN | FASE LANJUT | 10+ |
+| \* | `/api/admin/*` | ADMIN | Digantikan Server Component `/admin` (RBAC) | 10+ |
 
 ---
 
@@ -373,38 +372,17 @@ Digunakan oleh Global Command Palette (`Ctrl+K` / `Cmd+K`) untuk mencari kursus,
 
 ---
 
-## Endpoint Konten (untuk Bravo/Charlie — BELUM ADA)
-
-Endpoint ini umumnya tidak wajib untuk MVP karena halaman
-server component sudah mengambil data langsung dari database. Dibuat bila Orang 2 butuh
-akses dari client-side.
+## Endpoint Konten Kurikulum Publik
 
 ### GET /api/courses
-**Auth:** Public · Daftar semua kursus `published: true`.
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
+
+Mengembalikan daftar seluruh kursus `published: true` beserta outline modul, pelajaran terpublikasi, serta hitungan `moduleCount` dan `lessonCount`.
 
 ### GET /api/courses/[slug]
-**Auth:** Public · Detail kursus + modul + daftar pelajaran.
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
 
-### GET /api/lessons/[slug]
-**Auth:** Public (konten), progres butuh auth.
-`ExerciseTest` **TIDAK** boleh ikut dalam response ini.
-
----
-
-## Endpoint Dashboard (BELUM ADA)
-
-### GET /api/dashboard
-**Auth:** Required · Data untuk halaman dashboard pengguna:
-`lastLesson`, `enrollments` + `percentComplete`, dan (rencana) riwayat submission.
-
----
-
-## Endpoint Admin (Fase Lanjut — Tidak Dibangun di MVP)
-
-Dokumentasikan di sini sebelum implementasi:
-- `GET/POST/PUT/DELETE /api/admin/courses`
-- `GET/POST/PUT/DELETE /api/admin/lessons`
-- Akses dibatasi hanya untuk role `ADMIN` (cek `session.user.role`).
+Mengembalikan detail kursus terpublikasi berdasarkan `slug` (divalidasi Zod `^[a-z0-9-]+$`), termasuk daftar modul, pelajaran, dan metadata latihan (`id`, `slug`, `title`, `type`, `order`). Aturan `ExerciseTest` (`checkConfig`) **tidak pernah** disertakan dalam respons ini (menegakkan SEC-08).
 
 ---
 
@@ -413,8 +391,9 @@ Dokumentasikan di sini sebelum implementasi:
 | Tanggal | Versi | Perubahan | Oleh |
 |---|---|---|---|
 | 2026-10-19 | 0.1.0 | Kontrak awal MVP | Orang 1 |
-| 2026-10-21 | 0.1.1 | **Rekonsiliasi dengan implementasi aktual.** Kontrak v0.1.0 mendokumentasikan `/api/courses`, `/api/lessons/[slug]`, `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` — **semuanya belum ada**. Yang benar-benar ada: `/api/auth/register`, `/api/progress` (POST + GET dengan query param), `/api/exercise/[id]/submit`. Rute `/api/progress/[courseSlug]`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard` **digantikan** (bukan ditambahkan). Format error dokumen `{error, code}` vs implementasi `{message}` dicatat sebagai deviasi. | Orang 1 |
+| 2026-10-21 | 0.1.1 | **Rekonsiliasi dengan implementasi aktual.** | Orang 1 |
 | 2026-10-30 | 0.2.0 | Menambahkan `GET /api/search?q=` (rate-limited 60 req/menit/IP, tervalidasi Zod, untuk Global Command Palette `Ctrl+K`) serta field telemetri `hintsUsed` dan validasi kecocokan `exerciseId` pada `POST /api/exercise/[id]/submit`. | Orang 1 |
 | 2026-10-31 | 0.3.0 | Menambahkan `PATCH /api/account` (pembaruan nama tampilan & rotasi password bcrypt), sinkronisasi kelulusan kursus otomatis (`courseCompleted`, `certificateId`), sertifikat verifikasi publik `/certificates/[id]`, dan panel RBAC `/admin`. | Orang 1 |
+| 2026-11-05 | 0.4.0 | Menambahkan `GET /api/courses` dan `GET /api/courses/[slug]` (kurikulum publik aman tanpa `ExerciseTest`), serta suite pengujian integrasi penuh untuk `/api/exercise/[id]/submit`, `/api/progress`, `/api/courses`, dan `src/proxy.ts`. | Orang 1 |
 
 *Setiap perubahan yang breaking harus diberitahukan ke Orang 2 sebelum di-merge.*

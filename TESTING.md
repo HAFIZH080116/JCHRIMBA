@@ -16,17 +16,17 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 10 test files, 47/47 tests lulus hijau 100% |
-| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx` dan `ConsolePanel.test.tsx` |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 26 test files, 104/104 tests lulus hijau 100% |
+| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
 | **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error) |
 | **TypeScript** | `tsc --noEmit` | **LULUS** ✅ — 0 type errors |
 | **GitHub Actions** | Automated CI pipeline | **TERPASANG** ✅ (`.github/workflows/ci.yml`) |
 
-### Status Tooling (Tahap 9 & 10)
+### Status Tooling (Terverifikasi 2026-11-05)
 
 1. ✅ **`npm run lint` LULUS**: Flat config native `eslint .` berjalan bersih tanpa error.
-2. ✅ **`npm run test` LULUS**: 47 test cases lulus mencakup server grader, exercise runner, rate limiter, logger sanitasi, auth register, submissions isolation, markdown parser, content loader, dan UI components.
+2. ✅ **`npm run test` LULUS**: 104 test cases (26 berkas tes) lulus mencakup server grader (`server-grader.test.ts`), exercise runner (`exercise-runner.test.ts`), rate limiter, logger sanitasi, auth register, endpoint submit server-otoritatif (`/api/exercise/[id]/submit`), endpoint progres (`/api/progress`), endpoint kurikulum (`/api/courses`), isolasi submission (`/api/submissions`), akun (`/api/account`), pencarian (`/api/search`), proteksi proxy (`src/proxy.test.ts`), CodeMirror & SandboxEditor (`SandboxEditor.test.tsx`), PreviewPane CSP (`PreviewPane.test.tsx`), kuis konsep (`ConceptQuiz.test.tsx`), dan validasi konten JSON (`content-loader.test.ts`).
 3. ✅ **`npm run type-check` & `npm run build` LULUS**: Verifikasi TypeScript dan build produksi Next.js 16 berjalan sempurna.
 4. ✅ **CI/CD Pipeline Aktif**: Workflow GitHub Actions memvalidasi lint, type-check, test, dan build otomatis pada setiap push dan PR.
 
@@ -36,90 +36,40 @@
 
 ### Level 1 — Unit Test
 
-Fungsi yang WAJIB punya unit test:
-
 | Fungsi | File | Status |
 |---|---|---|
-| HTML Grader (parse elemen, atribut) — sisi server | `src/lib/grader/html-grader.ts` | **Belum ada** (belum ada folder grader) |
-| CSS Grader (parse selector, properti) — sisi server | `src/lib/grader/css-grader.ts` | **Belum ada** |
-| JS Grader (parse AST, periksa node) — sisi server | `src/lib/grader/js-grader.ts` | **Belum ada** |
-| Runner client-side yang ada sekarang | `src/lib/exercise-runner.ts` | **Ada, 0 test** |
-| Zod validation schemas | `src/lib/validations/` | **Belum ada** (validasi inline di route handler) |
-| Score calculator | `src/lib/exercise-runner.ts` (`calculateScore`) | **Ada, 0 test** |
-| postMessage validator (iframe) | `src/lib/sandbox/message-validator.ts` | **Belum ada** |
-| Password hashing / validasi auth | `src/lib/auth.ts`, `src/app/api/auth/register/route.ts` | **Belum ada test** |
+| Server-Authoritative Tier-1 Grader (HTML/CSS/JS) | `src/lib/server-grader.test.ts` | **LULUS (5 tests)** ✅ |
+| Runner client-side (Tier-2 instant feedback) & `calculateScore` | `src/lib/exercise-runner.test.ts` | **LULUS (11 tests)** ✅ |
+| Content Loader & Validasi 4 Kursus / 23 Pelajaran / 64 Tes | `src/lib/content-loader.test.ts` | **LULUS (6 tests)** ✅ |
+| Preview Sandbox CSP, Tag Escape, & Atribut `sandbox` | `src/components/editor/PreviewPane.test.tsx` | **LULUS (3 tests)** ✅ |
+| CodeMirror 6 Mount, Tab MULTI, & Next.js CSP Hydration Guard | `src/components/editor/SandboxEditor.test.tsx` | **LULUS (3 tests)** ✅ |
+| Virtual Console Panel & Anti-XSS Text Rendering | `src/components/editor/ConsolePanel.test.tsx` | **LULUS (4 tests)** ✅ |
+| Evaluasi Kuis Konsep Formatif | `src/components/lesson/ConceptQuiz.test.tsx` | **LULUS (2 tests)** ✅ |
+| Sinkronisasi Kelulusan Kursus & Verifikasi Kode Seri Sertifikat | `src/lib/course-completion.test.ts` | **LULUS (5 tests)** ✅ |
+| Rate Limiter Sliding-Window & IP Extraction | `src/lib/rate-limit.test.ts` | **LULUS (8 tests)** ✅ |
+| Proteksi Open Redirect (`callbackUrl`) | `src/lib/safe-redirect.test.ts` | **LULUS (5 tests)** ✅ |
+| Sanitasi Markdown, Logger Redaction, Codec, & Exporter | `src/lib/{markdown,logger,playground-codec,html-exporter,study-notes,cheatsheet-data}.test.ts` | **LULUS (17 tests)** ✅ |
 
-> Catatan: `src/lib/exercise-runner.ts` saat ini adalah runner **client-side** yang
-> sekaligus berfungsi sebagai "Tier 2" (umpan balik mandiri). Implementasi Tier-1
-> (server-side) belum ada — lihat `SECURITY.md` SEC-07.
+### Level 2 — Integration Test Endpoint API
 
-**Contoh test case grader (HTML) — target Tier-1 server:**
-
-```typescript
-// Aturan: elemen h1 harus ada dengan teks "Hello World"
-describe('html-grader', () => {
-  it('lulus jika h1 dengan teks yang benar ada', () => {
-    const code = '<h1>Hello World</h1>';
-    const rule = { type: 'ELEMENT_TEXT', selector: 'h1', text: 'Hello World' };
-    expect(checkHtml(code, rule).passed).toBe(true);
-  });
-
-  it('gagal jika h1 tidak ada', () => {
-    const code = '<p>Hello World</p>';
-    expect(checkHtml(code, rule).passed).toBe(false);
-  });
-
-  it('gagal jika teks tidak cocok', () => {
-    const code = '<h1>Hello</h1>';
-    expect(checkHtml(code, rule).passed).toBe(false);
-  });
-});
-```
-
-Kasus uji tambahan yang wajib ada (kasus batas & penyerang):
-- HTML dengan tag tidak tertutup → parser harus menangani tanpa melempar error tak terduga.
-- HTML berisi `<script>alert(1)</script>` → **tidak boleh dieksekusi** (grader hanya parse).
-- CSS dengan selector tidak valid → gagal dengan pesan ramah, bukan crash.
-- JS dengan sintaks rusak → gagal dengan pesan ramah, bukan 500.
-- Kode melebihi `maxCodeBytes` → ditolak dengan 413.
-
-### Level 2 — Integration Test
-
-| Skenario | Endpoint | Status |
+| Skenario | Endpoint / File Test | Status |
 |---|---|---|
-| GET daftar kursus published | `GET /api/courses` | Endpoint **belum ada** |
-| POST submission dengan kode valid menyimpan submission | `POST /api/exercise/[id]/submit` | Endpoint ada, **0 test** |
-| POST submission tanpa auth → 401 | `POST /api/exercise/[id]/submit` | **Belum ada test** |
-| POST submission dengan kode terlalu besar → 413 | — | **Belum ada** (batas ukuran belum ada) |
-| GET progress milik pengguna lain → 403/tidak bocor | `GET /api/progress` | **Belum ada test** (implementasi sudah benar) |
-| POST progress mencatat progres pengguna yang benar | `POST /api/progress` | **Belum ada test** |
-| Registrasi berhasil → 201 + user tersimpan (hash) | `POST /api/auth/register` | **Belum ada test** |
-| Registrasi email ganda → pesan generik | `POST /api/auth/register` | **Belum ada test** (saat ini 409 membocorkan, SEC-11) |
+| GET daftar kursus & detail kursus published tanpa membocorkan `ExerciseTest` (SEC-08) | `src/app/api/courses/route.test.ts` | **LULUS (2 tests)** ✅ |
+| POST submission server-otoritatif, tolak skor palsu klien (SEC-07), 401/400/413 (SEC-12)/429 (SEC-03) | `src/app/api/exercise/[id]/submit/route.test.ts` | **LULUS (6 tests)** ✅ |
+| POST & GET progres dengan isolasi kepemilikan `session.user.id` (OWASP A01) | `src/app/api/progress/route.test.ts` | **LULUS (3 tests)** ✅ |
+| GET riwayat submission terisolasi per pemilik akun | `src/app/api/submissions/route.test.ts` | **LULUS (4 tests)** ✅ |
+| POST registrasi akun + timing protection (SEC-11) + rate limit 429 | `src/app/api/auth/register/route.test.ts` | **LULUS (4 tests)** ✅ |
+| PATCH nama tampilan & rotasi password terverifikasi | `src/app/api/account/route.test.ts` | **LULUS (3 tests)** ✅ |
+| GET pencarian kurikulum (`Ctrl+K`) & validasi panjang query | `src/app/api/search/route.test.ts` | **LULUS (2 tests)** ✅ |
 
-> Integration test memerlukan database test. Rekomendasi: PostgreSQL terpisah di Neon
-> (branch dev) + variabel `DATABASE_URL` khusus test, atau database container lokal.
-> **Belum disiapkan.**
+### Level 3 & 4 — Test Otorisasi Rute & Pemisahan Data Antar Pengguna
 
-### Level 3 — Auth dan Otorisasi Test
-
-| Skenario | Status |
-|---|---|
-| Login dengan kredensial valid → sesi terbuat | **Belum dijalankan** |
-| Login dengan kredensial salah → 401, pesan generik | **Belum dijalankan** |
-| Akses halaman dashboard tanpa login → redirect ke /login | **Belum dijalankan** (implementasi `src/proxy.ts` sudah ada) |
-| Akses `/exercise/:id` tanpa login → redirect | **Belum dijalankan** (sudah ada di `src/proxy.ts`) |
-| Pengguna A tidak bisa melihat submission pengguna B | **Belum dijalankan** |
-| Endpoint admin tidak bisa diakses role USER | **Belum dijalankan** (endpoint admin belum ada) |
-| Rate limit login: >5 request/menit → 429 | **Belum dijalankan** (rate limit belum ada) |
-
-### Level 4 — Test Pemisahan Data Antar Pengguna
-
-| Skenario | Status |
-|---|---|
-| LessonProgress pengguna A tidak tampil di pengguna B | **Belum dijalankan** |
-| ExerciseSubmission hanya tampil untuk pemiliknya | **Belum dijalankan** (endpoint riwayat belum ada) |
-| Ubah skor submission via request langsung → ditolak | **Belum dijalankan** — ⚠️ **saat ini SKOR BISA DIUBAH oleh klien (SEC-07)** |
-| Non-logged user tidak bisa menulis progres | **Belum dijalankan** |
+| Skenario | File Test | Status |
+|---|---|---|
+| Redirect akses tanpa login pada `/dashboard`, `/exercise/:id`, `/admin` ke `/login?callbackUrl=` | `src/proxy.test.ts` | **LULUS** ✅ |
+| Redirect pengguna login dari `/login` & `/register` ke `/dashboard` | `src/proxy.test.ts` | **LULUS** ✅ |
+| Pengguna A tidak bisa menulis progres atau melihat submission pengguna B | `src/app/api/progress/route.test.ts`, `src/app/api/submissions/route.test.ts` | **LULUS** ✅ |
+| Klaim `score: 100, passed: true` palsu dari body klien diabaikan oleh grader server (SEC-07) | `src/app/api/exercise/[id]/submit/route.test.ts` | **LULUS** ✅ |
 
 ### Level 5 — Test Keamanan Preview Sandbox
 
@@ -147,25 +97,24 @@ penutupan Tahap 4 dan akan dikerjakan ulang setelah SEC-09/SEC-10 ditutup.
 Wajib dijalankan dan lulus sebelum setiap PR ke main:
 
 ```bash
-npm run lint          # ESLint  → LULUS (0 error, 7 warning)
-npm run type-check    # tsc --noEmit → LULUS
-npm run test          # Vitest → MASIH GAGAL (jsdom belum ada, 0 test file)
-npm run build         # next build → LULUS
+npm run lint          # ESLint  → LULUS (0 error)
+npm run type-check    # tsc --noEmit → LULUS (0 error)
+npm run test          # Vitest → LULUS (26 test files, 104 tests)
+npm run build         # next build → LULUS (26 routes)
 ```
 
 ---
 
 ## Continuous Integration (CI)
 
-Target: GitHub Actions menjalankan otomatis saat PR ke main:
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan otomatis saat push/PR ke `main`:
 1. `npm ci`
 2. `npm run lint`
 3. `npm run type-check`
 4. `npm run test`
 5. `npm run build`
 
-Status: **Belum dikonfigurasi.** Folder `.github/` belum ada sama sekali
-(workflow CI, PR template, issue template) — target Tahap 9.
+Status: **AKTIF & TERKONFIGURASI** (termasuk template PR dan issue di `.github/`).
 
 ---
 
