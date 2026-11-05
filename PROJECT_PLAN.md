@@ -69,7 +69,7 @@ Tagline: *"Belajar kode, langsung terasa."*
 jchrimba/
 ├── .github/                  ← Workflow CI (.github/workflows/ci.yml) + PR & Issue templates
 ├── content/
-│   └── courses/              ← Sumber konten JSON (4 kursus, 11 modul, 23 pelajaran, 23 latihan, 64 tes, 18 kuis)
+│   └── courses/              ← Sumber konten JSON (4 kursus, 11 modul, 23 pelajaran, 23 latihan, 64 tes, 46 kuis)
 ├── prisma/
 │   ├── schema.prisma
 │   ├── seed.ts               ← Membaca content/courses/ via src/lib/content-loader.ts (upsert idempotent)
@@ -83,6 +83,7 @@ jchrimba/
 │   │   ├── dashboard/        ← /dashboard, /dashboard/profile, /dashboard/submissions
 │   │   ├── exercise/[id]/    ← Workbench latihan interaktif (/exercise/[id])
 │   │   └── api/              ← /api/auth/*, /api/account, /api/courses, /api/courses/[slug],
+│   │                            /api/lessons/[slug], /api/exercises/[id], /api/dashboard,
 │   │                            /api/exercise/[id]/submit, /api/progress, /api/search, /api/submissions
 │   ├── components/
 │   │   ├── certificate/      ← CertificateActions.tsx
@@ -91,7 +92,7 @@ jchrimba/
 │   │   ├── dashboard/        ← ProfileSettingsForm.tsx, SavedNotesPanel.tsx, SubmissionsLedger.tsx
 │   │   ├── editor/           ← CodeEditor.tsx, SandboxEditor.tsx (+ test), PreviewPane.tsx (+ test), ConsolePanel.tsx (+ test)
 │   │   ├── exercise/         ← ExercisePlayer.tsx (+ test)
-│   │   ├── layout/           ← Navbar.tsx, NavbarClient.tsx, CommandPalette.tsx, Footer.tsx
+│   │   ├── layout/           ← Navbar.tsx, NavbarClient.tsx, CommandPalette.tsx, ThemeToggle.tsx (+ test), Footer.tsx
 │   │   ├── lesson/           ← ConceptQuiz.tsx (+ test), LessonStudyNotes.tsx, MarkLessonDone.tsx
 │   │   ├── playground/       ← PlaygroundStudio.tsx
 │   │   └── ui/               ← Badge, Button (+ test), Card, Icons, ProgressBar

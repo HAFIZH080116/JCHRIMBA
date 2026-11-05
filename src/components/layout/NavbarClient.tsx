@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { IconMenu, IconClose } from "@/components/ui/Icons";
 import { CommandPalette } from "./CommandPalette";
+import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarClientProps {
   userName: string | null;
@@ -20,6 +21,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
     <>
       <div className="navbar-auth">
         <CommandPalette />
+        <ThemeToggle />
 
         {userName ? (
           <div style={{ position: "relative" }}>

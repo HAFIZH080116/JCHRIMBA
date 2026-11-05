@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { IconSearch } from "@/components/ui/Icons";
+import { IconDownload, IconSearch } from "@/components/ui/Icons";
+import { buildStandaloneHtmlExport } from "@/lib/html-exporter";
 
 export interface SubmissionArchiveItem {
   id: string;
@@ -61,6 +62,45 @@ export function SubmissionsLedger({ submissions }: SubmissionsLedgerProps) {
       );
     });
   }, [submissions, statusFilter, courseFilter, query]);
+
+  const handleExportPortfolioJson = () => {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      platform: "JCHRIMBA Studio",
+      totalSubmissions: filtered.length,
+      passedSubmissions: filtered.filter((s) => s.passed).length,
+      items: filtered,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jchrimba-portofolio-submissions.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadStandaloneHtml = (sub: SubmissionArchiveItem) => {
+    const doc = buildStandaloneHtmlExport({
+      title: `${sub.exerciseTitle} — ${sub.courseTitle}`,
+      html: sub.codeHtml,
+      css: sub.codeCss,
+      js: sub.codeJs,
+    });
+    const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${sub.lessonSlug}-submission.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   if (submissions.length === 0) {
     return (
@@ -136,6 +176,17 @@ export function SubmissionsLedger({ submissions }: SubmissionsLedgerProps) {
               className="cheatsheet-search-input"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={handleExportPortfolioJson}
+            className="btn btn-secondary btn-sm"
+            style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
+            title="Unduh arsip portofolio submission dalam format JSON"
+          >
+            <IconDownload size={13} />
+            <span>Unduh Portofolio (.json)</span>
+          </button>
         </div>
       </div>
 
@@ -242,13 +293,23 @@ export function SubmissionsLedger({ submissions }: SubmissionsLedgerProps) {
 
                   <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
                     {hasCode && (
-                      <button
-                        type="button"
-                        onClick={() => setExpandedId(isExpanded ? null : sub.id)}
-                        className="sandbox-action-btn"
-                      >
-                        {isExpanded ? "Tutup Kode" : "Lihat Kode"}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedId(isExpanded ? null : sub.id)}
+                          className="sandbox-action-btn"
+                        >
+                          {isExpanded ? "Tutup Kode" : "Lihat Kode"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadStandaloneHtml(sub)}
+                          className="sandbox-action-btn"
+                          title="Unduh salinan jawaban sebagai berkas HTML mandiri"
+                        >
+                          Unduh .html
+                        </button>
+                      </>
                     )}
                     <Link
                       href={`/exercise/${sub.exerciseId}`}

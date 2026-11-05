@@ -64,13 +64,13 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | POST | `/api/exercise/[id]/submit` | Required | **AKTIF (Server-Otoritatif)** | 7 |
 | GET | `/api/courses` | Public | **AKTIF** | 9/10 |
 | GET | `/api/courses/[slug]` | Public | **AKTIF** | 9/10 |
-| GET | `/api/lessons/[slug]` | Public | Digantikan halaman `/learn/[courseSlug]/[lessonSlug]` | — |
-| GET | `/api/exercises/[id]` | Required | Digantikan halaman `/exercise/[id]` | — |
+| GET | `/api/lessons/[slug]` | Public | **AKTIF** (tanpa `ExerciseTest` / SEC-08) | 10+ |
+| GET | `/api/exercises/[id]` | Required | **AKTIF** (deskripsi tes publik, tanpa `checkConfig` / SEC-08) | 10+ |
 | POST | `/api/submissions` | Required | Digantikan `/api/exercise/[id]/submit` | — |
 | GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
 | GET | `/api/search?q=` | Public | **AKTIF** (Command Palette `Ctrl+K`) | 10+ |
 | PATCH | `/api/account` | Required | **AKTIF** (nama tampilan & rotasi password) | 10+ |
-| GET | `/api/dashboard` | Required | Digantikan halaman `/dashboard` | — |
+| GET | `/api/dashboard` | Required | **AKTIF** (telemetri progres & sertifikat user) | 10+ |
 | \* | `/api/admin/*` | ADMIN | Digantikan Server Component `/admin` (RBAC) | 10+ |
 
 ---
@@ -384,6 +384,21 @@ Mengembalikan daftar seluruh kursus `published: true` beserta outline modul, pel
 
 Mengembalikan detail kursus terpublikasi berdasarkan `slug` (divalidasi Zod `^[a-z0-9-]+$`), termasuk daftar modul, pelajaran, dan metadata latihan (`id`, `slug`, `title`, `type`, `order`). Aturan `ExerciseTest` (`checkConfig`) **tidak pernah** disertakan dalam respons ini (menegakkan SEC-08).
 
+### GET /api/lessons/[slug]
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
+
+Mengembalikan detail pelajaran terpublikasi berdasarkan `slug` (`^[a-z0-9-]+$`), termasuk konten Markdown, contoh kode, informasi modul/kursus induk, dan daftar metadata latihan tanpa menyertakan `ExerciseTest` (`checkConfig`) (SEC-08).
+
+### GET /api/exercises/[id]
+**Status: AKTIF** · **Auth:** Required · **Rate limit: 60 request/menit per user+IP**
+
+Mengembalikan detail latihan berdasarkan `id` untuk pengguna yang sudah login, termasuk `instructions`, `starterCode`, `type`, `maxCodeBytes`, dan deskripsi publik tes (`id`, `slug`, `description`, `order`). Field rahasia `checkType` dan `checkConfig` **tidak pernah** disertakan (menegakkan SEC-08).
+
+### GET /api/dashboard
+**Status: AKTIF** · **Auth:** Required
+
+Mengembalikan ringkasan statistik belajar (`stats`: `enrolledCourses`, `completedLessons`, `passedExercises`, `earnedCertificates`), progres tiap kursus beserta kode seri sertifikat (`enrollments`), dan 10 riwayat submission terbaru (`recentSubmissions`) yang diisolasi ketat berdasarkan `session.user.id` (OWASP A01).
+
 ---
 
 ## CHANGELOG API
@@ -395,5 +410,6 @@ Mengembalikan detail kursus terpublikasi berdasarkan `slug` (divalidasi Zod `^[a
 | 2026-10-30 | 0.2.0 | Menambahkan `GET /api/search?q=` (rate-limited 60 req/menit/IP, tervalidasi Zod, untuk Global Command Palette `Ctrl+K`) serta field telemetri `hintsUsed` dan validasi kecocokan `exerciseId` pada `POST /api/exercise/[id]/submit`. | Orang 1 |
 | 2026-10-31 | 0.3.0 | Menambahkan `PATCH /api/account` (pembaruan nama tampilan & rotasi password bcrypt), sinkronisasi kelulusan kursus otomatis (`courseCompleted`, `certificateId`), sertifikat verifikasi publik `/certificates/[id]`, dan panel RBAC `/admin`. | Orang 1 |
 | 2026-11-05 | 0.4.0 | Menambahkan `GET /api/courses` dan `GET /api/courses/[slug]` (kurikulum publik aman tanpa `ExerciseTest`), serta suite pengujian integrasi penuh untuk `/api/exercise/[id]/submit`, `/api/progress`, `/api/courses`, dan `src/proxy.ts`. | Orang 1 |
+| 2026-11-06 | 0.5.0 | Mengaktifkan `GET /api/lessons/[slug]`, `GET /api/exercises/[id]` (SEC-08 safe), dan `GET /api/dashboard` (OWASP A01 user-isolated) beserta unit/integration test-nya. | Orang 1 |
 
 *Setiap perubahan yang breaking harus diberitahukan ke Orang 2 sebelum di-merge.*
