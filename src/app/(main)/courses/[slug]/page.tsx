@@ -40,7 +40,17 @@ export default async function CourseDetailPage({ params }: Props) {
           lessons: {
             where: { published: true },
             orderBy: { order: "asc" },
-            select: { id: true, slug: true, title: true, order: true },
+            select: {
+              id: true,
+              slug: true,
+              title: true,
+              objective: true,
+              order: true,
+              exercises: {
+                orderBy: { order: "asc" },
+                select: { id: true, title: true, type: true },
+              },
+            },
           },
         },
       },
@@ -51,22 +61,36 @@ export default async function CourseDetailPage({ params }: Props) {
 
   const allLessons = course.modules.flatMap((m) => m.lessons);
   const totalLessons = allLessons.length;
+  const totalExercises = allLessons.reduce((acc, l) => acc + l.exercises.length, 0);
 
   const session = await auth();
   const completedLessonIds = new Set<string>();
+  const passedExerciseIds = new Set<string>();
   let certificateId: string | null = null;
   let certificateCode: string | null = null;
 
   if (session?.user?.id && totalLessons > 0) {
-    const completed = await db.lessonProgress.findMany({
-      where: {
-        userId: session.user.id,
-        completed: true,
-        lesson: { module: { courseId: course.id } },
-      },
-      select: { lessonId: true },
-    });
+    const [completed, passedSubs] = await Promise.all([
+      db.lessonProgress.findMany({
+        where: {
+          userId: session.user.id,
+          completed: true,
+          lesson: { module: { courseId: course.id } },
+        },
+        select: { lessonId: true },
+      }),
+      db.exerciseSubmission.findMany({
+        where: {
+          userId: session.user.id,
+          passed: true,
+          exercise: { lesson: { module: { courseId: course.id } } },
+        },
+        distinct: ["exerciseId"],
+        select: { exerciseId: true },
+      }),
+    ]);
     completed.forEach((p) => completedLessonIds.add(p.lessonId));
+    passedSubs.forEach((s) => passedExerciseIds.add(s.exerciseId));
 
     if (completedLessonIds.size >= totalLessons) {
       const status = await syncCourseCompletion(session.user.id, course.id);
@@ -140,6 +164,7 @@ export default async function CourseDetailPage({ params }: Props) {
               <Badge variant="purple">{levelLabel[course.level] ?? course.level}</Badge>
               <Badge variant="muted">{course.modules.length} MODUL</Badge>
               <Badge variant="muted">{totalLessons} PELAJARAN</Badge>
+              <Badge variant="muted">{totalExercises} TANTANGAN PRAKTIK</Badge>
             </div>
           </div>
 
@@ -238,22 +263,40 @@ export default async function CourseDetailPage({ params }: Props) {
               <ul style={{ listStyle: "none", padding: "0.35rem 0", margin: 0 }}>
                 {mod.lessons.map((lesson, idx) => {
                   const isDone = completedLessonIds.has(lesson.id);
+                  const primaryEx = lesson.exercises[0];
+                  const isExPassed = primaryEx ? passedExerciseIds.has(primaryEx.id) : false;
+
                   return (
-                    <li key={lesson.id}>
+                    <li
+                      key={lesson.id}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: "0.85rem",
+                        padding: "0.8rem 1.5rem",
+                        borderBottom:
+                          idx < mod.lessons.length - 1
+                            ? "1px solid var(--color-surface-800)"
+                            : "none",
+                        flexWrap: "wrap",
+                      }}
+                      className="lesson-nav-item"
+                    >
                       <Link
                         href={`/learn/${course.slug}/${lesson.slug}`}
                         style={{
                           display: "flex",
-                          alignItems: "center",
+                          alignItems: "flex-start",
                           gap: "0.85rem",
-                          padding: "0.75rem 1.5rem",
                           color: isDone
                             ? "var(--color-text-primary)"
                             : "var(--color-text-secondary)",
                           textDecoration: "none",
                           fontSize: "0.925rem",
+                          flex: "1 1 260px",
+                          minWidth: 0,
                         }}
-                        className="lesson-nav-item"
                       >
                         <span
                           style={{
@@ -273,22 +316,73 @@ export default async function CourseDetailPage({ params }: Props) {
                             fontSize: "0.7rem",
                             fontWeight: 700,
                             flexShrink: 0,
+                            marginTop: "0.1rem",
                             color: isDone ? "#34d399" : "var(--color-text-muted)",
                           }}
                         >
                           {isDone ? "✓" : `0${idx + 1}`}
                         </span>
-                        <span style={{ flex: 1 }}>{lesson.title}</span>
-                        <span
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
+                            {lesson.title}
+                          </div>
+                          {lesson.objective && (
+                            <div
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "var(--color-text-muted)",
+                                marginTop: "0.15rem",
+                              }}
+                            >
+                              {lesson.objective}
+                            </div>
+                          )}
+                        </div>
+                      </Link>
+
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.65rem",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {primaryEx && (
+                          <Link
+                            href={`/exercise/${primaryEx.id}`}
+                            className="sandbox-action-btn"
+                            style={{
+                              padding: "0.28rem 0.6rem",
+                              fontSize: "0.7rem",
+                              textDecoration: "none",
+                              borderColor: isExPassed
+                                ? "rgba(16, 185, 129, 0.45)"
+                                : undefined,
+                              color: isExPassed ? "var(--color-jade)" : undefined,
+                            }}
+                            title={`Tantangan praktik: ${primaryEx.title}`}
+                          >
+                            <span>
+                              {isExPassed
+                                ? `LATIHAN ${primaryEx.type} ✓`
+                                : `LATIHAN ${primaryEx.type}`}
+                            </span>
+                          </Link>
+                        )}
+
+                        <Link
+                          href={`/learn/${course.slug}/${lesson.slug}`}
                           style={{
                             fontFamily: "var(--font-mono)",
                             fontSize: "0.72rem",
-                            color: isDone ? "var(--color-jade)" : "var(--color-text-muted)",
+                            color: isDone ? "var(--color-jade)" : "var(--color-accent)",
+                            textDecoration: "none",
                           }}
                         >
-                          {isDone ? "SELESAI" : "BUKA →"}
-                        </span>
-                      </Link>
+                          {isDone ? "SELESAI →" : "BUKA MATERI →"}
+                        </Link>
+                      </div>
                     </li>
                   );
                 })}

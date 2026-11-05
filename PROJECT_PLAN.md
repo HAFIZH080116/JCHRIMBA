@@ -63,94 +63,44 @@ Tagline: *"Belajar kode, langsung terasa."*
 
 ## Struktur Folder
 
-### Struktur Aktual (per 2026-10-21, hasil Tahap 1-7)
+### Struktur Aktual (per 2026-11-06, hasil Tahap 1-10 + Ekspansi Studio)
 
 ```
 jchrimba/
-├── .env.example              ← nama variabel env saja (tanpa nilai)
-├── .gitattributes
-├── .gitignore
-├── AGENTS.md
-├── API-CONTRACT.md
-├── CONTENT-GUIDE.md
-├── DATABASE-DESIGN.md
-├── DECISIONS.md              ← keputusan teknis terkonfirmasi + yang masih menunggu
-├── PROJECT_PLAN.md
-├── README.md
-├── SECURITY.md
-├── TESTING.md
-├── eslint.config.mjs
-├── next-env.d.ts             ← generated Next.js (jangan diedit manual)
-├── next.config.ts            ← security headers + CSP
-├── package.json
-├── package-lock.json         ← WAJIB di-commit
-├── postcss.config.mjs
-├── prisma.config.ts          ← konfigurasi Prisma 7 (datasource + seed)
-├── tsconfig.json
-├── vitest.config.ts
+├── .github/                  ← Workflow CI (.github/workflows/ci.yml) + PR & Issue templates
+├── content/
+│   └── courses/              ← Sumber konten JSON (4 kursus, 11 modul, 23 pelajaran, 23 latihan, 64 tes, 18 kuis)
 ├── prisma/
 │   ├── schema.prisma
-│   ├── seed.ts               ← 964 baris, konten masih hardcode di dalam file
+│   ├── seed.ts               ← Membaca content/courses/ via src/lib/content-loader.ts (upsert idempotent)
 │   └── migrations/
-│       ├── 20261020055938_init/
-│       ├── 20261020094028_add_password_hash/
-│       └── 20261020103120_add_tests_total_passed/
 ├── src/
-│   ├── proxy.ts              ← Next 16: pengganti middleware.ts (proteksi route)
+│   ├── proxy.ts              ← Next.js 16 route protection proxy (+ src/proxy.test.ts)
 │   ├── app/
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   ├── not-found.tsx
-│   │   ├── (auth)/
-│   │   │   ├── layout.tsx
-│   │   │   ├── login/page.tsx
-│   │   │   └── register/page.tsx
-│   │   ├── (main)/
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx                       ← landing page
-│   │   │   ├── courses/page.tsx               ← katalog
-│   │   │   ├── courses/[slug]/page.tsx        ← detail kursus
-│   │   │   └── learn/[courseSlug]/[lessonSlug]/page.tsx  ← halaman pelajaran
-│   │   ├── dashboard/page.tsx                 ← dashboard pengguna
-│   │   ├── exercise/[id]/page.tsx             ← halaman latihan
-│   │   └── api/
-│   │       ├── auth/[...nextauth]/route.ts
-│   │       ├── auth/register/route.ts
-│   │       ├── exercise/[id]/submit/route.ts
-│   │       └── progress/route.ts
+│   │   ├── (auth)/           ← /login (+ Server Action rate-limited), /register
+│   │   ├── (main)/           ← /, /courses, /courses/[slug], /learn/[courseSlug]/[lessonSlug],
+│   │   │                        /playground, /cheatsheet, /panduan, /verify, /certificates/[id], /admin
+│   │   ├── dashboard/        ← /dashboard, /dashboard/profile, /dashboard/submissions
+│   │   ├── exercise/[id]/    ← Workbench latihan interaktif (/exercise/[id])
+│   │   └── api/              ← /api/auth/*, /api/account, /api/courses, /api/courses/[slug],
+│   │                            /api/exercise/[id]/submit, /api/progress, /api/search, /api/submissions
 │   ├── components/
-│   │   ├── editor/
-│   │   │   ├── CodeEditor.tsx
-│   │   │   ├── PreviewPane.tsx                ← iframe sandbox
-│   │   │   └── SandboxEditor.tsx               ← tab HTML/CSS/JS + layout switch
-│   │   ├── exercise/ExercisePlayer.tsx
-│   │   ├── layout/{Footer,Navbar,NavbarClient}.tsx
-│   │   ├── lesson/MarkLessonDone.tsx
-│   │   └── ui/{Badge,Button,Card,ProgressBar,index}.tsx
-│   ├── lib/
-│   │   ├── auth.ts
-│   │   ├── db.ts
-│   │   └── exercise-runner.ts                 ← runner CLIENT-side (belum server-side)
-│   └── tests/setup.ts                         ← konfigurasi Vitest (belum ada test file)
-└── node_modules/  .next/                      ← tidak di-commit
+│   │   ├── certificate/      ← CertificateActions.tsx
+│   │   ├── cheatsheet/       ← CheatsheetBrowser.tsx
+│   │   ├── courses/          ← CoursesCatalogExplorer.tsx (+ test)
+│   │   ├── dashboard/        ← ProfileSettingsForm.tsx, SavedNotesPanel.tsx, SubmissionsLedger.tsx
+│   │   ├── editor/           ← CodeEditor.tsx, SandboxEditor.tsx (+ test), PreviewPane.tsx (+ test), ConsolePanel.tsx (+ test)
+│   │   ├── exercise/         ← ExercisePlayer.tsx (+ test)
+│   │   ├── layout/           ← Navbar.tsx, NavbarClient.tsx, CommandPalette.tsx, Footer.tsx
+│   │   ├── lesson/           ← ConceptQuiz.tsx (+ test), LessonStudyNotes.tsx, MarkLessonDone.tsx
+│   │   ├── playground/       ← PlaygroundStudio.tsx
+│   │   └── ui/               ← Badge, Button (+ test), Card, Icons, ProgressBar
+│   ├── lib/                  ← auth.ts, db.ts, server-grader.ts, exercise-runner.ts, content-loader.ts,
+│   │                            course-completion.ts, rate-limit.ts, safe-redirect.ts, logger.ts,
+│   │                            markdown.ts, playground-codec.ts, html-exporter.ts, cheatsheet-data.ts, study-notes.ts
+│   └── tests/setup.ts
+└── node_modules/  .next/     ← tidak di-commit
 ```
-
-### Struktur yang MASIH DIRENCANAKAN (belum ada)
-
-| Path | Rencana | Tahap |
-|---|---|---|
-| `content/courses/<slug>/…` | Sumber konten JSON (dibaca `prisma/seed.ts`) | 5 (ulang) |
-| `src/lib/grader/` | Grader Tier-1 sisi server: `html-grader.ts`, `css-grader.ts`, `js-grader.ts` | 7 (perbaikan) |
-| `src/lib/validations/` | Skema Zod per domain (`submission.ts`, `auth.ts`) | 7/9 |
-| `src/lib/sandbox/` | Validator `postMessage` + heartbeat preview | 4 (perbaikan) |
-| `src/services/` | Lapisan data/service (ownership check terpusat) | 7/8 |
-| `src/types/` | Tipe bersama (`api.ts`, `content.ts`) | 2/3 |
-| `tests/unit|integration|security/` | Test Vitest | 9 |
-| `.github/` | Workflow CI, PR/issue template | 9/10 |
-
-> Catatan: pipeline konten berbasis file **belum ada**. `prisma/seed.ts` masih memuat konten
-> hardcode, sehingga alur kerja Orang 2 di `CONTENT-GUIDE.md` (menambah file di `content/`)
-> belum bisa dijalankan. Lihat keputusan D-02 di `DECISIONS.md`.
 
 ---
 

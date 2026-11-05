@@ -1,46 +1,109 @@
-import Link from "next/link";
 import { db } from "@/lib/db";
-import { Badge } from "@/components/ui/Badge";
-import { CourseTechGlyph } from "@/components/ui/Icons";
+import { auth } from "@/lib/auth";
+import {
+  CoursesCatalogExplorer,
+  type CatalogCourseItem,
+} from "@/components/courses/CoursesCatalogExplorer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Kurikulum & Katalog Kursus",
   description:
-    "Jelajahi kurikulum HTML, CSS, dan JavaScript terstruktur untuk pemula di Studio JCHRIMBA.",
-};
-
-const levelLabel: Record<string, string> = {
-  BEGINNER: "Pemula",
-  INTERMEDIATE: "Menengah",
-  ADVANCED: "Lanjut",
+    "Jelajahi kurikulum HTML, CSS, JavaScript, dan Proyek Akhir Web terstruktur di Studio JCHRIMBA.",
 };
 
 export default async function CoursesPage() {
-  const courses = await db.course.findMany({
-    where: { published: true },
-    orderBy: { order: "asc" },
-    include: {
-      _count: {
-        select: { modules: true },
-      },
-      modules: {
-        include: {
-          _count: {
-            select: { lessons: true },
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+
+  const [courses, completedProgressRows, userEnrollments] = await Promise.all([
+    db.course.findMany({
+      where: { published: true },
+      orderBy: { order: "asc" },
+      include: {
+        modules: {
+          orderBy: { order: "asc" },
+          include: {
+            lessons: {
+              where: { published: true },
+              orderBy: { order: "asc" },
+              select: {
+                id: true,
+                slug: true,
+                title: true,
+                objective: true,
+                order: true,
+                _count: { select: { exercises: true } },
+              },
+            },
           },
         },
       },
-    },
+    }),
+    userId
+      ? db.lessonProgress.findMany({
+          where: { userId, completed: true },
+          select: { lessonId: true },
+        })
+      : Promise.resolve([]),
+    userId
+      ? db.enrollment.findMany({
+          where: { userId },
+          select: { id: true, courseId: true, completedAt: true },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  const completedLessonIds = new Set(completedProgressRows.map((r) => r.lessonId));
+  const enrollmentByCourseId = new Map(
+    userEnrollments.map((e) => [e.courseId, e])
+  );
+
+  const catalogItems: CatalogCourseItem[] = courses.map((course) => {
+    const modules = course.modules.map((mod) => ({
+      id: mod.id,
+      slug: mod.slug,
+      title: mod.title,
+      order: mod.order,
+      lessons: mod.lessons.map((les) => ({
+        id: les.id,
+        slug: les.slug,
+        title: les.title,
+        objective: les.objective,
+        order: les.order,
+        exerciseCount: les._count.exercises,
+        completed: completedLessonIds.has(les.id),
+      })),
+    }));
+
+    const flatLessons = modules.flatMap((m) => m.lessons);
+    const lessonCount = flatLessons.length;
+    const exerciseCount = flatLessons.reduce((sum, l) => sum + l.exerciseCount, 0);
+    const completedLessonCount = flatLessons.filter((l) => l.completed).length;
+    const nextLesson = flatLessons.find((l) => !l.completed) ?? null;
+    const enrollment = enrollmentByCourseId.get(course.id);
+    const isCourseDone = lessonCount > 0 && completedLessonCount >= lessonCount;
+
+    return {
+      id: course.id,
+      slug: course.slug,
+      title: course.title,
+      description: course.description,
+      level: course.level,
+      order: course.order,
+      moduleCount: modules.length,
+      lessonCount,
+      exerciseCount,
+      completedLessonCount,
+      certificateId: isCourseDone && enrollment ? enrollment.id : null,
+      nextLessonSlug: nextLesson?.slug ?? null,
+      nextLessonTitle: nextLesson?.title ?? null,
+      modules,
+    };
   });
 
-  const coursesWithLessonCount = courses.map((course) => ({
-    ...course,
-    lessonCount: course.modules.reduce(
-      (sum, mod) => sum + mod._count.lessons,
-      0
-    ),
-  }));
+  const totalLessonsAcrossCatalog = catalogItems.reduce((acc, c) => acc + c.lessonCount, 0);
+  const totalExercisesAcrossCatalog = catalogItems.reduce((acc, c) => acc + c.exerciseCount, 0);
 
   return (
     <div className="catalog blueprint-surface">
@@ -51,49 +114,23 @@ export default async function CoursesPage() {
             Katalog Disiplin <span className="editorial-serif">Rekayasa Web</span>
           </h1>
           <p>
-            {courses.length} jalur kurikulum aktif — dilengkapi laboratorium kode interaktif dan
-            verifikasi latihan otomatis.
+            {catalogItems.length} jalur kurikulum aktif ({totalLessonsAcrossCatalog} pelajaran &amp;{" "}
+            {totalExercisesAcrossCatalog} tantangan praktik) — dilengkapi filter topik, pratinjau
+            silabus, dan verifikasi server otomatis.
           </p>
         </div>
 
-        {courses.length === 0 ? (
+        {catalogItems.length === 0 ? (
           <div className="card" style={{ textAlign: "center", padding: "4rem 2rem" }}>
             <p style={{ color: "var(--color-text-muted)" }}>
               Belum ada kursus yang dipublikasikan. Jalankan seed database terlebih dahulu.
             </p>
           </div>
         ) : (
-          <div className="courses-grid">
-            {coursesWithLessonCount.map((course, idx) => (
-              <Link
-                key={course.id}
-                href={`/courses/${course.slug}`}
-                className="course-card animate-fade-in"
-              >
-                <div className="course-card-head">
-                  <span className="track-index">
-                    {`JALUR 0${idx + 1} // ${course.slug.toUpperCase()}`}
-                  </span>
-                  <div className="course-card-glyph">
-                    <CourseTechGlyph slug={course.slug} size={20} />
-                  </div>
-                </div>
-
-                <h2 className="course-card-title">{course.title}</h2>
-                <p className="course-card-desc">{course.description}</p>
-
-                <div className="course-card-meta">
-                  <Badge variant="purple">
-                    {levelLabel[course.level] ?? course.level}
-                  </Badge>
-                  <span>·</span>
-                  <span>{course._count.modules} MODUL</span>
-                  <span>·</span>
-                  <span>{course.lessonCount} PELAJARAN</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <CoursesCatalogExplorer
+            courses={catalogItems}
+            isAuthenticated={Boolean(userId)}
+          />
         )}
       </div>
     </div>
