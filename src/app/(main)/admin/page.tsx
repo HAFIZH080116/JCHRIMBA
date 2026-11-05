@@ -69,12 +69,16 @@ export default async function AdminInspectionPage() {
   let fsLessons = 0;
   let fsExercises = 0;
   let fsTests = 0;
+  let fsQuizQuestions = 0;
+  let fsReferences = 0;
   for (const c of fsCourses) {
     fsModules += c.modules.length;
     for (const m of c.modules) {
       fsLessons += m.lessons.length;
       for (const l of m.lessons) {
         fsExercises += l.exercises.length;
+        fsQuizQuestions += (l.quiz ?? []).length;
+        fsReferences += (l.references ?? []).length;
         for (const ex of l.exercises) {
           fsTests += ex.tests.length;
         }
@@ -248,7 +252,7 @@ export default async function AdminInspectionPage() {
             <div>
               <span className="studio-eyebrow">INTEGRITAS PIPELINE KONTEN</span>
               <h2 style={{ fontSize: "1.15rem", marginTop: "0.25rem" }}>
-                Sinkronisasi <code>content/courses/</code> vs PostgreSQL
+                Sinkronisasi <code>content/courses/</code> vs PostgreSQL ({fsQuizQuestions} Soal Kuis &amp; {fsReferences} Referensi MDN)
               </h2>
             </div>
             <Badge variant={isAllSynced ? "success" : "warning"}>

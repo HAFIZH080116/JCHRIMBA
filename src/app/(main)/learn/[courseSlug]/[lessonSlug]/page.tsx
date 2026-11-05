@@ -6,7 +6,9 @@ import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
 import { LessonNotebook } from "@/components/lesson/LessonNotebook";
 import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
-import { IconExternal } from "@/components/ui/Icons";
+import { Badge } from "@/components/ui/Badge";
+import { ProgressBar } from "@/components/ui/ProgressBar";
+import { IconCheckCircle, IconExternal } from "@/components/ui/Icons";
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
 import type { Metadata } from "next";
@@ -83,25 +85,72 @@ export default async function LessonPage({ params }: Props) {
 
   const session = await auth();
   let isLessonCompleted = false;
+  let isExercisePassed = false;
   const completedLessonIds = new Set<string>();
+  const primaryExercise = lesson.exercises[0] ?? null;
+
   if (session?.user?.id) {
-    const allProgress = await db.lessonProgress.findMany({
-      where: {
-        userId: session.user.id,
-        completed: true,
-        lesson: { module: { courseId: mod.courseId } },
-      },
-      select: { lessonId: true },
-    });
+    const [allProgress, passedSubmission] = await Promise.all([
+      db.lessonProgress.findMany({
+        where: {
+          userId: session.user.id,
+          completed: true,
+          lesson: { module: { courseId: mod.courseId } },
+        },
+        select: { lessonId: true },
+      }),
+      primaryExercise
+        ? db.exerciseSubmission.findFirst({
+            where: {
+              userId: session.user.id,
+              exerciseId: primaryExercise.id,
+              passed: true,
+            },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+    ]);
     allProgress.forEach((p) => completedLessonIds.add(p.lessonId));
     isLessonCompleted = completedLessonIds.has(lesson.id);
+    isExercisePassed = Boolean(passedSubmission);
   }
+
+  const courseTotalLessons = flatLessons.length;
+  const courseDoneCount = flatLessons.filter((l) => completedLessonIds.has(l.id)).length;
+  const coursePct =
+    courseTotalLessons > 0 ? Math.round((courseDoneCount / courseTotalLessons) * 100) : 0;
+  const wordCount = lesson.content.trim().split(/\s+/).length;
+  const estimatedMinutes = Math.max(5, Math.ceil(wordCount / 90) + 4);
 
   return (
     <div className="lesson-layout">
       {/* ── SIDEBAR SILABUS ─────────────────────────────────────── */}
       <aside className="lesson-sidebar" aria-label="Navigasi pelajaran">
-        <div className="lesson-sidebar-title">{mod.course.title}</div>
+        <div style={{ padding: "0 0.75rem 0.9rem", borderBottom: "1px solid var(--color-surface-800)", marginBottom: "0.65rem" }}>
+          <Link
+            href={`/courses/${courseSlug}`}
+            className="lesson-sidebar-title"
+            style={{ display: "block", textDecoration: "none", padding: 0, marginBottom: "0.45rem" }}
+          >
+            {mod.course.title}
+          </Link>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.68rem",
+              color: "var(--color-text-muted)",
+              marginBottom: "0.35rem",
+            }}
+          >
+            <span>PROGRES JALUR</span>
+            <strong style={{ color: coursePct === 100 ? "var(--color-jade)" : "var(--color-text-primary)" }}>
+              {courseDoneCount}/{courseTotalLessons} ({coursePct}%)
+            </strong>
+          </div>
+          <ProgressBar value={coursePct} />
+        </div>
         {allModules.map((m) => (
           <div key={m.id}>
             <div className="lesson-module-heading">{m.title}</div>
@@ -175,6 +224,29 @@ export default async function LessonPage({ params }: Props) {
         </nav>
 
         <h1 className="lesson-title">{lesson.title}</h1>
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: "0.55rem",
+            flexWrap: "wrap",
+            marginBottom: "1.15rem",
+          }}
+        >
+          <Badge variant="muted">{`~${estimatedMinutes} MENIT STUDI & LAB`}</Badge>
+          {quizQuestions.length > 0 && (
+            <Badge variant="purple">{`${quizQuestions.length} KUIS KONSEP`}</Badge>
+          )}
+          {primaryExercise && (
+            <Badge variant={isExercisePassed ? "success" : "muted"}>
+              {isExercisePassed
+                ? `LATIHAN ${primaryExercise.type} LULUS ✓`
+                : `TANTANGAN ${primaryExercise.type}`}
+            </Badge>
+          )}
+          {isLessonCompleted && <Badge variant="success">MATERI SELESAI ✓</Badge>}
+        </div>
 
         <div className="lesson-objective">
           <span
@@ -272,24 +344,44 @@ export default async function LessonPage({ params }: Props) {
         />
 
         {/* Exercise Challenge Banner */}
-        {lesson.exercises[0] && (
+        {primaryExercise && (
           <div className="lesson-challenge-cta">
             <div>
-              <span className="studio-eyebrow">
-                TANTANGAN PRAKTIK // MODE {lesson.exercises[0].type}
-              </span>
+              <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
+                <span className="studio-eyebrow">
+                  TANTANGAN PRAKTIK // MODE {primaryExercise.type}
+                </span>
+                {isExercisePassed && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.25rem",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.68rem",
+                      fontWeight: 700,
+                      color: "var(--color-jade)",
+                    }}
+                  >
+                    <IconCheckCircle size={12} />
+                    <span>TERVERIFIKASI LULUS</span>
+                  </span>
+                )}
+              </div>
               <h3 style={{ margin: "0.35rem 0 0.25rem", fontSize: "1.1rem" }}>
-                {lesson.exercises[0].title}
+                {primaryExercise.title}
               </h3>
               <p style={{ margin: 0, fontSize: "0.875rem" }}>
-                Uji pemahamanmu di workbench dengan penilaian server otomatis.
+                {isExercisePassed
+                  ? "Kamu sudah lulus verifikasi server pada tantangan ini. Buka kembali untuk meninjau atau menyempurnakan kodemu."
+                  : "Uji pemahamanmu di workbench dengan penilaian server otomatis."}
               </p>
             </div>
             <Link
-              href={`/exercise/${lesson.exercises[0].id}`}
+              href={`/exercise/${primaryExercise.id}`}
               className="btn btn-primary btn-md"
             >
-              Buka Tantangan →
+              {isExercisePassed ? "Inspeksi Jawaban →" : "Buka Tantangan →"}
             </Link>
           </div>
         )}
