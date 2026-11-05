@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 2,
-  "references": []
+  "references": [
+    {
+      "title": "Anatomy of an HTML document - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax"
+    },
+    {
+      "title": "<head>: The Document Metadata element - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/head"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-struk-q1",
+      "question": "Di bagian manakah elemen <title> dan <meta charset=\"UTF-8\"> harus diletakkan dalam dokumen HTML?",
+      "options": [
+        "Di dalam elemen <body>",
+        "Di dalam elemen <head>",
+        "Di luar elemen <html>",
+        "Di dalam elemen <footer>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <head> menampung metadata dokumen seperti encoding karakter (<meta charset=\"UTF-8\">) dan judul tab browser (<title>) yang tidak dirender langsung sebagai isi halaman."
+    },
+    {
+      "id": "html-struk-q2",
+      "question": "Apa fungsi deklarasi <!DOCTYPE html> pada baris paling pertama berkas HTML?",
+      "options": [
+        "Menghubungkan dokumen HTML dengan berkas CSS",
+        "Memberi tahu browser bahwa dokumen mengikuti standar spesifikasi HTML5",
+        "Membuat judul utama di halaman web",
+        "Menyembunyikan halaman dari mesin pencari"
+      ],
+      "answerIndex": 1,
+      "explanation": "<!DOCTYPE html> menginstruksikan browser untuk merender halaman dalam mode standar HTML5 (standards mode), bukan quirks mode."
+    }
+  ]
 }

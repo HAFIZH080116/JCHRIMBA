@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 2,
-  "references": []
+  "references": [
+    {
+      "title": "<p>: The Paragraph element - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/p"
+    },
+    {
+      "title": "<strong>: The Strong Importance element - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/strong"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-para-q1",
+      "question": "Apa keunggulan menggunakan elemen <strong> dibandingkan <b> untuk menebalkan kata penting?",
+      "options": [
+        "<strong> membuat ukuran huruf menjadi dua kali lipat",
+        "<strong> memberi makna semantik bahwa teks tersebut memiliki tingkat kepentingan tinggi bagi pembaca layar",
+        "<b> sudah tidak bisa dirender oleh browser modern",
+        "<strong> otomatis membuat baris baru seperti <p>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <strong> membawa makna semantik 'penting' (strong importance), sedangkan <b> hanya mengubah tampilan visual menjadi tebal tanpa arti khusus."
+    },
+    {
+      "id": "html-para-q2",
+      "question": "Elemen HTML manakah yang tepat untuk memberi penekanan intonasi (teks miring bermakna) di dalam sebuah kalimat?",
+      "options": [
+        "<em>",
+        "<mark>",
+        "<br>",
+        "<hr>"
+      ],
+      "answerIndex": 0,
+      "explanation": "Tag <em> (emphasis) menandai kata atau frasa yang diberi penekanan makna dan ditampilkan miring secara bawaan."
+    }
+  ]
 }

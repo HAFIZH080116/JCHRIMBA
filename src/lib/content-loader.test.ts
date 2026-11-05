@@ -71,11 +71,13 @@ describe("loadContentFromFs", () => {
           lessonSlugs.add(lesson.slug);
 
           expect(lesson.exercises.length).toBeGreaterThanOrEqual(1);
+          expect((lesson.references ?? []).length).toBeGreaterThanOrEqual(1);
           for (const ref of lesson.references ?? []) {
             expect(ref.url.startsWith("https://")).toBe(true);
             expect(ref.title.length).toBeGreaterThan(0);
           }
 
+          expect((lesson.quiz ?? []).length).toBeGreaterThanOrEqual(2);
           for (const q of lesson.quiz ?? []) {
             totalQuizQuestions++;
             expect(quizIds.has(q.id)).toBe(false);
@@ -99,7 +101,7 @@ describe("loadContentFromFs", () => {
 
     expect(totalLessons).toBeGreaterThanOrEqual(23);
     expect(totalExercises).toBeGreaterThanOrEqual(23);
-    expect(totalQuizQuestions).toBeGreaterThanOrEqual(18);
+    expect(totalQuizQuestions).toBeGreaterThanOrEqual(46);
 
     const tabelLesson = getLessonContentBySlug("tabel-html-dasar");
     expect(tabelLesson?.title).toContain("Tabel");

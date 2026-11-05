@@ -17,5 +17,31 @@
       "title": "<li>: The List Item element - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/li"
     }
+  ],
+  "quiz": [
+    {
+      "id": "html-list-q1",
+      "question": "Kapan kita sebaiknya menggunakan elemen <ul> dibandingkan <ol>?",
+      "options": [
+        "Saat urutan item sangat menentukan langkah pengerjaan",
+        "Saat mengelompokkan daftar item yang urutannya tidak berpengaruh (daftar poin/bullet)",
+        "Saat membuat baris di dalam tabel",
+        "Saat membuat menu dropdown di dalam <form>"
+      ],
+      "answerIndex": 1,
+      "explanation": "<ul> (unordered list) digunakan untuk daftar yang tidak bergantung pada urutan nomor, sedangkan <ol> (ordered list) digunakan untuk langkah berurutan."
+    },
+    {
+      "id": "html-list-q2",
+      "question": "Elemen apa yang wajib menjadi anak langsung dari <ul> maupun <ol> untuk membungkus setiap butir daftar?",
+      "options": [
+        "<item>",
+        "<li>",
+        "<dt>",
+        "<span>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Setiap butir di dalam <ul> atau <ol> wajib dibungkus menggunakan elemen <li> (list item)."
+    }
   ]
 }

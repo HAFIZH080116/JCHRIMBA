@@ -17,5 +17,31 @@
       "title": "<th>: The Table Header element - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/th"
     }
+  ],
+  "quiz": [
+    {
+      "id": "html-tbl-q1",
+      "question": "Apa perbedaan peran semantik antara elemen <th> dan <td> di dalam baris tabel (<tr>)?",
+      "options": [
+        "<th> digunakan untuk sel judul kolom/baris, sedangkan <td> untuk sel nilai data",
+        "<td> digunakan untuk judul tabel, sedangkan <th> untuk catatan kaki",
+        "<th> hanya boleh berisi angka, sedangkan <td> hanya boleh berisi teks",
+        "Tidak ada perbedaan sama sekali"
+      ],
+      "answerIndex": 0,
+      "explanation": "<th> (table header) menandai sel sebagai kepala kolom atau baris bagi pembaca layar, sedangkan <td> (table data) menampung isi data."
+    },
+    {
+      "id": "html-tbl-q2",
+      "question": "Mengapa elemen <table> tidak boleh disalahgunakan untuk mengatur tata letak (layout) keseluruhan halaman web?",
+      "options": [
+        "Karena <table> hanya bisa menampilkan maksimal dua kolom",
+        "Karena <table> secara semantik dirancang khusus untuk data tabular dan merusak aksesibilitas pembaca layar jika dipakai untuk layout",
+        "Karena CSS tidak bisa diterapkan pada elemen <table>",
+        "Karena <table> tidak didukung di ponsel"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <table> memberi sinyal kepada pembaca layar bahwa isinya adalah data baris-kolom; untuk tata letak halaman gunakan CSS Flexbox atau Grid."
+    }
   ]
 }

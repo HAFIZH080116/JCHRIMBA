@@ -17,5 +17,31 @@
       "title": "for...of - JavaScript - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of"
     }
+  ],
+  "quiz": [
+    {
+      "id": "js-arr-q1",
+      "question": "Pada const bahasa = [\"HTML\", \"CSS\", \"JS\"], ekspresi manakah yang mengambil elemen pertama (\"HTML\")?",
+      "options": [
+        "bahasa[1]",
+        "bahasa[0]",
+        "bahasa.first()",
+        "bahasa[-1]"
+      ],
+      "answerIndex": 1,
+      "explanation": "Array di JavaScript menggunakan indeks berbasis nol (zero-based index), sehingga elemen pertama selalu berada pada indeks 0."
+    },
+    {
+      "id": "js-arr-q2",
+      "question": "Metode Array manakah yang menghasilkan Array baru berisi hanya elemen-elemen yang lolos uji kondisi (bernilai true)?",
+      "options": [
+        ".map()",
+        ".filter()",
+        ".push()",
+        ".forEach()"
+      ],
+      "answerIndex": 1,
+      "explanation": "Metode .filter() menyaring elemen berdasarkan fungsi predikat dan mengembalikan Array baru tanpa mengubah Array asli."
+    }
   ]
 }

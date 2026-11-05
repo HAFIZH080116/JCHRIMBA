@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 2,
-  "references": []
+  "references": [
+    {
+      "title": "CSS selectors - MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_selectors"
+    },
+    {
+      "title": "Specificity - CSS: Cascading Style Sheets - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Specificity"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "css-sel-q1",
+      "question": "Simbol awalan apa yang digunakan di CSS untuk memilih elemen berdasarkan atribut class?",
+      "options": [
+        "Tanda pagar (#)",
+        "Tanda titik (.)",
+        "Tanda bintang (*)",
+        "Tanda titik dua (:)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Selector class selalu diawali tanda titik (misalnya .kartu-utama), sedangkan tanda pagar (#) digunakan khusus untuk selector ID."
+    },
+    {
+      "id": "css-sel-q2",
+      "question": "Manakah urutan prioritas (specificity) selector CSS dari yang paling kuat ke yang paling lemah?",
+      "options": [
+        "Elemen > Class > ID",
+        "Class > ID > Elemen",
+        "ID > Class > Elemen",
+        "Semua selector memiliki prioritas yang sama"
+      ],
+      "answerIndex": 2,
+      "explanation": "Selector ID (#id) memiliki bobot spesifisitas lebih tinggi dibanding selector class (.class), dan class lebih spesifik dibanding selector tag elemen (seperti p atau h1)."
+    }
+  ]
 }

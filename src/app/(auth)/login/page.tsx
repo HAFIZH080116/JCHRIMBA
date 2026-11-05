@@ -3,15 +3,19 @@
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { IconBrandMark, IconShieldLock } from "@/components/ui/Icons";
+import { IconBrandMark, IconShieldLock, IconTerminal } from "@/components/ui/Icons";
 import { sanitizeCallbackUrl } from "@/lib/safe-redirect";
 import { loginAction, type LoginState } from "./actions";
+
+const IS_DEV = process.env.NODE_ENV !== "production";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState<LoginState, FormData>(
     loginAction,
     {}
   );
+  const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
 
   const [callbackUrl] = useState<string>(() => {
     if (typeof window === "undefined") return "/dashboard";
@@ -109,6 +113,40 @@ export default function LoginPage() {
           <form action={formAction} method="POST" className="auth-form" noValidate>
             <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
+            {IS_DEV && (
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.6rem",
+                  flexWrap: "wrap",
+                  padding: "0.65rem 0.85rem",
+                  borderRadius: "6px",
+                  background: "var(--color-surface-950)",
+                  border: "1px dashed var(--color-surface-700)",
+                  marginBottom: "0.25rem",
+                }}
+              >
+                <div style={{ fontSize: "0.76rem", color: "var(--color-text-secondary)" }}>
+                  <strong style={{ color: "var(--color-text-primary)" }}>Mode Dev Lokal:</strong>{" "}
+                  <code>lead@jchrimba.dev</code>
+                </div>
+                <button
+                  type="button"
+                  className="sandbox-action-btn"
+                  style={{ fontSize: "0.72rem", padding: "0.28rem 0.6rem" }}
+                  onClick={() => {
+                    setEmailInput("lead@jchrimba.dev");
+                    setPasswordInput("Password123!");
+                  }}
+                >
+                  <IconTerminal size={12} />
+                  <span>Isi Akun Demo</span>
+                </button>
+              </div>
+            )}
+
             <div className="form-group">
               <label htmlFor="login-email" className="form-label">
                 Alamat Email
@@ -119,6 +157,8 @@ export default function LoginPage() {
                 type="email"
                 autoComplete="email"
                 required
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
                 className="form-input"
                 placeholder="nama@domain.com"
                 disabled={isPending}
@@ -136,6 +176,8 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 required
                 minLength={8}
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
                 className="form-input"
                 placeholder="Minimal 8 karakter"
                 disabled={isPending}

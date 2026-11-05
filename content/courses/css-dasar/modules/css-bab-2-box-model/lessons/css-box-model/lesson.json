@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "The box model - Learn web development - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model"
+    },
+    {
+      "title": "box-sizing - CSS: Cascading Style Sheets - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/box-sizing"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "css-box-q1",
+      "question": "Properti CSS manakah yang mengatur ruang di dalam elemen, yaitu jarak antara konten teks dan garis tepi (border)?",
+      "options": [
+        "margin",
+        "padding",
+        "border-spacing",
+        "outline"
+      ],
+      "answerIndex": 1,
+      "explanation": "Padding memberi ruang di bagian dalam antara konten dan border, sedangkan margin memberi jarak luar terhadap elemen tetangga."
+    },
+    {
+      "id": "css-box-q2",
+      "question": "Mengapa deklarasi box-sizing: border-box sangat direkomendasikan dalam rekayasa antarmuka modern?",
+      "options": [
+        "Agar elemen otomatis berada di tengah halaman",
+        "Agar nilai width sudah mencakup ketebalan padding dan border sehingga ukuran kotak tidak membengkak",
+        "Agar semua elemen memiliki garis tepi otomatis",
+        "Agar margin antar elemen menghilang"
+      ],
+      "answerIndex": 1,
+      "explanation": "Dengan box-sizing: border-box, lebar total elemen tetap sesuai nilai width yang ditentukan karena padding dan border dihitung ke dalam ukuran tersebut."
+    }
+  ]
 }

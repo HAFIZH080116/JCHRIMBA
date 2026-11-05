@@ -17,5 +17,31 @@
       "title": "Introduction to events - Learn web development - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events"
     }
+  ],
+  "quiz": [
+    {
+      "id": "js-ev-q1",
+      "question": "Mengapa kita perlu memanggil event.preventDefault() di dalam penangan event 'submit' pada elemen <form>?",
+      "options": [
+        "Untuk menghapus seluruh teks di dalam input",
+        "Untuk mencegah perilaku bawaan browser memuat ulang (reload) halaman saat formulir dikirim",
+        "Untuk menutup tab browser secara otomatis",
+        "Untuk menonaktifkan validasi HTML"
+      ],
+      "answerIndex": 1,
+      "explanation": "Secara bawaan, submit formulir memicu navigasi/reload halaman; event.preventDefault() menahan aksi tersebut agar data dapat diproses oleh JavaScript."
+    },
+    {
+      "id": "js-ev-q2",
+      "question": "Jenis event manakah pada addEventListener yang terpanggil seketika setiap kali pengguna mengetik atau menghapus satu karakter di <input>?",
+      "options": [
+        "submit",
+        "input",
+        "blur",
+        "load"
+      ],
+      "answerIndex": 1,
+      "explanation": "Event 'input' dipicu secara sinkron setiap kali nilai elemen <input>, <select>, atau <textarea> berubah."
+    }
   ]
 }

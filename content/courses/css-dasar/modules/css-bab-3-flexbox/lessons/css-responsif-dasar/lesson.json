@@ -17,5 +17,31 @@
       "title": "flex-wrap - CSS: Cascading Style Sheets - MDN",
       "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/flex-wrap"
     }
+  ],
+  "quiz": [
+    {
+      "id": "css-resp-q1",
+      "question": "Nilai properti Flexbox manakah yang mengizinkan kartu-kartu anak turun otomatis ke baris baru ketika ruang layar menyempit?",
+      "options": [
+        "flex-direction: column",
+        "flex-wrap: wrap",
+        "justify-content: space-between",
+        "overflow: hidden"
+      ],
+      "answerIndex": 1,
+      "explanation": "Secara bawaan flex-wrap bernilai nowrap; mengubahnya menjadi flex-wrap: wrap membuat elemen anak otomatis berpindah ke baris berikutnya saat lebar kontainer tidak mencukupi."
+    },
+    {
+      "id": "css-resp-q2",
+      "question": "Aturan CSS manakah yang tepat untuk menerapkan gaya khusus ketika lebar layar maksimal 640px?",
+      "options": [
+        "@screen (width <= 640px)",
+        "@media (max-width: 640px)",
+        "@viewport (min-width: 640px)",
+        "@responsive (640px)"
+      ],
+      "answerIndex": 1,
+      "explanation": "@media (max-width: 640px) mengevaluasi lebar viewport dan mengaktifkan blok deklarasi CSS di dalamnya saat layar berukuran 640 piksel atau lebih kecil."
+    }
   ]
 }

@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
+import bcrypt from "bcryptjs";
 import * as dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -170,6 +171,21 @@ async function main() {
   console.log(`- Lessons:   ${totalLessons}`);
   console.log(`- Exercises: ${totalExercises}`);
   console.log(`- Tests:     ${totalTests}\n`);
+
+  if (process.env.NODE_ENV !== "production") {
+    const devPasswordHash = await bcrypt.hash("Password123!", 12);
+    await db.user.upsert({
+      where: { email: "lead@jchrimba.dev" },
+      update: { role: "ADMIN" },
+      create: {
+        name: "Lead Developer Studio",
+        email: "lead@jchrimba.dev",
+        passwordHash: devPasswordHash,
+        role: "ADMIN",
+      },
+    });
+    console.log("🔑 Local dev admin ready: lead@jchrimba.dev (Password123!)");
+  }
 }
 
 main()

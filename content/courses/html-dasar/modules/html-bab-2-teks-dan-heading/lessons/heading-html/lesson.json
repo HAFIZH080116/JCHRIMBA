@@ -8,5 +8,36 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "<h1>–<h6>: The HTML Section Heading elements - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/Heading_Elements"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-head-q1",
+      "question": "Berapa jumlah elemen <h1> yang direkomendasikan pada satu halaman web agar struktur semantiknya baik?",
+      "options": [
+        "Sebanyak mungkin agar semua teks terlihat besar",
+        "Hanya satu <h1> sebagai judul utama halaman",
+        "Tidak boleh menggunakan <h1> sama sekali",
+        "Wajib tepat enam <h1> di setiap halaman"
+      ],
+      "answerIndex": 1,
+      "explanation": "Satu halaman sebaiknya memiliki tepat satu <h1> yang mewakili topik utama dokumen, diikuti <h2> untuk sub-bagian dan <h3> untuk rincian di bawahnya."
+    },
+    {
+      "id": "html-head-q2",
+      "question": "Mengapa kita tidak boleh memilih tag heading hanya berdasarkan ukuran hurufnya saja?",
+      "options": [
+        "Karena ukuran huruf tidak bisa diubah dengan CSS",
+        "Karena pembaca layar (screen reader) dan mesin pencari menggunakan urutan h1–h6 sebagai peta kerangka dokumen",
+        "Karena tag <h4> sampai <h6> tidak valid di HTML5",
+        "Karena heading hanya berfungsi di dalam tabel"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hierarki heading membentuk pohon kerangka (document outline) yang membantu pengguna screen reader bernavigasi antarbagian halaman."
+    }
+  ]
 }

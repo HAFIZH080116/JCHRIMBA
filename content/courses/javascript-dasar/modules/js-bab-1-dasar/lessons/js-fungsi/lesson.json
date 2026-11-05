@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 2,
-  "references": []
+  "references": [
+    {
+      "title": "Functions - JavaScript Guide - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions"
+    },
+    {
+      "title": "Arrow function expressions - JavaScript - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-fn-q1",
+      "question": "Kata kunci apa yang digunakan di dalam fungsi JavaScript untuk mengembalikan hasil perhitungan ke pemanggil fungsi?",
+      "options": [
+        "console.log",
+        "return",
+        "yield",
+        "export"
+      ],
+      "answerIndex": 1,
+      "explanation": "Pernyataan return menghentikan eksekusi fungsi dan mengirimkan nilai balik kepada kode yang memanggil fungsi tersebut."
+    },
+    {
+      "id": "js-fn-q2",
+      "question": "Apa yang dikembalikan oleh sebuah fungsi JavaScript jika tidak memiliki pernyataan return?",
+      "options": [
+        "0",
+        "null",
+        "undefined",
+        "String kosong (\"\")"
+      ],
+      "answerIndex": 2,
+      "explanation": "Di JavaScript, fungsi yang selesai berjalan tanpa mengeksekusi return secara otomatis mengembalikan nilai undefined."
+    }
+  ]
 }

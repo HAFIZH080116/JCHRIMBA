@@ -8,5 +8,40 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "if...else - JavaScript - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else"
+    },
+    {
+      "title": "Strict equality (===) - JavaScript - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Strict_equality"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-if-q1",
+      "question": "Mengapa operator perbandingan ketat (===) jauh lebih aman dibanding (==) di JavaScript?",
+      "options": [
+        "Karena === otomatis mengubah string menjadi angka",
+        "Karena === memeriksa kesamaan nilai sekaligus tipe datanya tanpa konversi tipe terselubung",
+        "Karena == hanya bisa digunakan untuk tipe boolean",
+        "Karena === berjalan hanya di dalam perulangan"
+      ],
+      "answerIndex": 1,
+      "explanation": "Operator === (strict equality) memastikan baik nilai maupun tipe data identik (misalnya 5 === \"5\" menghasilkan false), menghindari bug konversi otomatis."
+    },
+    {
+      "id": "js-if-q2",
+      "question": "Apa nilai dari variabel status pada ekspresi: const skor = 85; const status = skor >= 75 ? \"Lulus\" : \"Remedial\"; ?",
+      "options": [
+        "true",
+        "\"Lulus\"",
+        "\"Remedial\"",
+        "85"
+      ],
+      "answerIndex": 1,
+      "explanation": "Karena kondisi skor >= 75 bernilai true (85 >= 75), operator ternary memilih ekspresi di sebelah kiri tanda titik dua yaitu \"Lulus\"."
+    }
+  ]
 }

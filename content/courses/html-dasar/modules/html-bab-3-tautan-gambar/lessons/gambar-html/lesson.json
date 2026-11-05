@@ -8,5 +8,36 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 2,
-  "references": []
+  "references": [
+    {
+      "title": "<img>: The Image Embed element - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-img-q1",
+      "question": "Pasangan atribut manakah yang wajib ada pada elemen <img> agar gambar dapat dimuat sekaligus ramah aksesibilitas?",
+      "options": [
+        "href dan title",
+        "src dan alt",
+        "url dan description",
+        "link dan caption"
+      ],
+      "answerIndex": 1,
+      "explanation": "Atribut src menentukan alamat sumber berkas gambar, sedangkan alt menyediakan teks alternatif bagi pembaca layar dan saat gambar gagal dimuat."
+    },
+    {
+      "id": "html-img-q2",
+      "question": "Bagaimana sifat penulisan tag <img> di dalam HTML?",
+      "options": [
+        "Wajib memiliki tag penutup </img>",
+        "Merupakan void / self-closing element yang tidak memiliki tag penutup </img>",
+        "Hanya boleh diletakkan di dalam elemen <head>",
+        "Wajib dibungkus di dalam tag <a href>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <img> adalah void element (elemen kosong) sehingga tidak memiliki konten anak maupun tag penutup </img>."
+    }
+  ]
 }

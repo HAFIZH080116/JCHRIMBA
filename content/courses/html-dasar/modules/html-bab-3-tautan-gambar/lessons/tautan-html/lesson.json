@@ -8,5 +8,36 @@
   "youtubeId": null,
   "version": "1.0.0",
   "order": 1,
-  "references": []
+  "references": [
+    {
+      "title": "<a>: The Anchor element - MDN",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/a"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-link-q1",
+      "question": "Atribut manakah pada elemen <a> yang menentukan alamat URL tujuan ketika tautan diklik?",
+      "options": [
+        "src",
+        "href",
+        "action",
+        "target"
+      ],
+      "answerIndex": 1,
+      "explanation": "Atribut href (hypertext reference) menyimpan URL atau ID bagian halaman yang menjadi tujuan navigasi elemen <a>."
+    },
+    {
+      "id": "html-link-q2",
+      "question": "Mengapa atribut rel=\"noopener\" penting disertakan saat membuka tautan eksternal dengan target=\"_blank\"?",
+      "options": [
+        "Agar warna tautan berubah menjadi merah",
+        "Untuk mencegah tab baru memanipulasi halaman asal melalui objek window.opener (keamanan tabnabbing)",
+        "Agar tautan otomatis mengunduh berkas",
+        "Agar tautan tidak memerlukan atribut href"
+      ],
+      "answerIndex": 1,
+      "explanation": "rel=\"noopener\" memutus akses window.opener dari halaman eksternal sehingga tab baru tidak dapat mengarahkan ulang halaman utama."
+    }
+  ]
 }
