@@ -86,6 +86,7 @@ jchrimba/
 │   │                            /api/lessons/[slug], /api/exercises/[id], /api/dashboard,
 │   │                            /api/exercise/[id]/submit, /api/progress, /api/search, /api/submissions
 │   ├── components/
+│   │   ├── admin/            ← AdminContentDraftBuilder.tsx (+ test)
 │   │   ├── certificate/      ← CertificateActions.tsx
 │   │   ├── cheatsheet/       ← CheatsheetBrowser.tsx
 │   │   ├── courses/          ← CoursesCatalogExplorer.tsx (+ test)
@@ -97,8 +98,8 @@ jchrimba/
 │   │   ├── playground/       ← PlaygroundStudio.tsx
 │   │   └── ui/               ← Badge, Button (+ test), Card, Icons, ProgressBar
 │   ├── lib/                  ← auth.ts, db.ts, server-grader.ts, exercise-runner.ts, content-loader.ts,
-│   │                            course-completion.ts, rate-limit.ts, safe-redirect.ts, logger.ts,
-│   │                            markdown.ts, playground-codec.ts, html-exporter.ts, cheatsheet-data.ts, study-notes.ts
+│   │                            course-completion.ts, gamification.ts (+ test), rate-limit.ts, safe-redirect.ts,
+│   │                            logger.ts, markdown.ts, playground-codec.ts, html-exporter.ts, cheatsheet-data.ts, study-notes.ts
 │   └── tests/setup.ts
 └── node_modules/  .next/     ← tidak di-commit
 ```

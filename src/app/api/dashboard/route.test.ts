@@ -99,3 +99,4 @@ describe("GET /api/dashboard (OWASP A01 User-Isolated Telemetry API)", () => {
     expect(json.recentSubmissions).toHaveLength(1);
   });
 });
+

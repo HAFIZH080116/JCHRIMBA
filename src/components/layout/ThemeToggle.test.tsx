@@ -36,3 +36,4 @@ describe("ThemeToggle (Atelier Dark <-> Blueprint Paper Light Mode)", () => {
     ).toContain("KERTAS");
   });
 });
+

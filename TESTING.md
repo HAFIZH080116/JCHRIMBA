@@ -16,8 +16,8 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 31 test files, 117/117 tests lulus hijau 100% |
-| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx` |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 33 test files, 122/122 tests lulus hijau 100% |
+| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
 | **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error, 0 warning) |
 | **TypeScript** | `tsc --noEmit` | **LULUS** ✅ — 0 type errors |
@@ -45,7 +45,8 @@
 | CodeMirror 6 Mount, Tab MULTI, & Next.js CSP Hydration Guard | `src/components/editor/SandboxEditor.test.tsx` | **LULUS (3 tests)** ✅ |
 | Virtual Console Panel & Anti-XSS Text Rendering | `src/components/editor/ConsolePanel.test.tsx` | **LULUS (4 tests)** ✅ |
 | Evaluasi Kuis Konsep Formatif | `src/components/lesson/ConceptQuiz.test.tsx` | **LULUS (2 tests)** ✅ |
-| Penjelajah Katalog Kursus & Sakelar Tema Studio | `src/components/courses/CoursesCatalogExplorer.test.tsx`, `src/components/layout/ThemeToggle.test.tsx` | **LULUS (5 tests)** ✅ |
+| Penjelajah Katalog Kursus, Sakelar Tema, & Generator Konten Admin | `src/components/courses/CoursesCatalogExplorer.test.tsx`, `src/components/layout/ThemeToggle.test.tsx`, `src/components/admin/AdminContentDraftBuilder.test.tsx` | **LULUS (7 tests)** ✅ |
+| Sistem Gamifikasi XP, Pangkat Studio, & Lencana Pencapaian | `src/lib/gamification.test.ts` | **LULUS (3 tests)** ✅ |
 | Sinkronisasi Kelulusan Kursus & Verifikasi Kode Seri Sertifikat | `src/lib/course-completion.test.ts` | **LULUS (5 tests)** ✅ |
 | Rate Limiter Sliding-Window & IP Extraction | `src/lib/rate-limit.test.ts` | **LULUS (8 tests)** ✅ |
 | Proteksi Open Redirect (`callbackUrl`) | `src/lib/safe-redirect.test.ts` | **LULUS (5 tests)** ✅ |

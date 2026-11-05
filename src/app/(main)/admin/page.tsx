@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { loadContentFromFs } from "@/lib/content-loader";
 import { logSecurityEvent } from "@/lib/logger";
 import { Badge } from "@/components/ui/Badge";
+import { AdminContentDraftBuilder } from "@/components/admin/AdminContentDraftBuilder";
 import {
   IconAward,
   IconBookBlueprint,
@@ -361,6 +362,9 @@ export default async function AdminInspectionPage() {
             </table>
           </div>
         </section>
+
+        {/* ── INTERACTIVE CONTENT AUTHORING & VALIDATOR STUDIO ─────── */}
+        <AdminContentDraftBuilder />
       </div>
     </div>
   );

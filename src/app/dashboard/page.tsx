@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SavedNotesPanel } from "@/components/dashboard/SavedNotesPanel";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
+import { calculateGamificationSummary } from "@/lib/gamification";
 import {
   CourseTechGlyph,
   IconAward,
@@ -59,7 +60,7 @@ export default async function DashboardPage() {
     dbUser,
     enrollments,
     lessonProgressRows,
-    passedExercisesCount,
+    passedExerciseRows,
     allCourses,
     recentSubmissions,
     weekSubmissions,
@@ -111,13 +112,11 @@ export default async function DashboardPage() {
         },
       },
     }),
-    db.exerciseSubmission
-      .findMany({
-        where: { userId, passed: true },
-        distinct: ["exerciseId"],
-        select: { exerciseId: true },
-      })
-      .then((res) => res.length),
+    db.exerciseSubmission.findMany({
+      where: { userId, passed: true },
+      distinct: ["exerciseId"],
+      select: { exerciseId: true, hintsUsed: true },
+    }),
     db.course.findMany({
       where: { published: true },
       orderBy: { order: "asc" },
@@ -171,6 +170,8 @@ export default async function DashboardPage() {
   const completedLessonIds = new Set(
     lessonProgressRows.filter((p) => p.completed).map((p) => p.lessonId)
   );
+  const passedExercisesCount = passedExerciseRows.length;
+  const zeroHintPassesCount = passedExerciseRows.filter((r) => r.hintsUsed === 0).length;
   const enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
 
   // Build per-enrollment computed state (next uncompleted lesson, completion %, certificate readiness)
@@ -238,6 +239,14 @@ export default async function DashboardPage() {
     };
   });
   const activeDaysInWeek = last7Days.filter((d) => d.count > 0).length;
+
+  const gamification = calculateGamificationSummary({
+    completedLessonsCount: completedLessonIds.size,
+    passedExercisesCount,
+    zeroHintPassesCount,
+    earnedCertificatesCount,
+    activeDaysInWeek,
+  });
 
   const displayName =
     dbUser?.name?.split(" ")[0] ?? session.user.name?.split(" ")[0] ?? "Pelajar";
@@ -416,6 +425,104 @@ export default async function DashboardPage() {
               </div>
             ))}
           </div>
+
+          {/* ── GAMIFICATION XP RANK & ACHIEVEMENT BADGES ──────────── */}
+          <section className="card" style={{ padding: "1.5rem", marginBottom: "2.5rem" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                flexWrap: "wrap",
+                marginBottom: "1rem",
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                  <span className="studio-eyebrow">{gamification.rankCode}</span>
+                  <Badge variant="purple">{`${gamification.totalXp} XP`}</Badge>
+                </div>
+                <h2 style={{ fontSize: "1.2rem", marginTop: "0.3rem" }}>
+                  Pangkat Studio: <span className="editorial-serif">{gamification.rankTitle}</span>
+                </h2>
+              </div>
+
+              <div
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.75rem",
+                  color: "var(--color-text-secondary)",
+                }}
+              >
+                {gamification.nextLevelXp
+                  ? `${gamification.totalXp} / ${gamification.nextLevelXp} XP MENUJU LEVEL BERIKUTNYA (${gamification.progressToNextLevel}%)`
+                  : "LEVEL TERTINGGI TERCAPAI (MAESTRO)"}
+                {" · "}
+                <strong style={{ color: "var(--color-jade)" }}>
+                  {gamification.unlockedBadgesCount}/{gamification.totalBadgesCount} LENCANA
+                </strong>
+              </div>
+            </div>
+
+            <div style={{ marginBottom: "1.25rem" }}>
+              <ProgressBar value={gamification.progressToNextLevel} />
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "0.75rem",
+              }}
+            >
+              {gamification.badges.map((badge) => (
+                <div
+                  key={badge.id}
+                  style={{
+                    padding: "0.85rem 1rem",
+                    borderRadius: "var(--radius-md)",
+                    border: badge.unlocked
+                      ? "1px solid rgba(16, 185, 129, 0.45)"
+                      : "1px solid var(--color-surface-700)",
+                    background: badge.unlocked
+                      ? "rgba(16, 185, 129, 0.06)"
+                      : "var(--color-surface-950)",
+                    opacity: badge.unlocked ? 1 : 0.65,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.3rem",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "0.5rem",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.68rem",
+                        color: badge.unlocked ? "var(--color-jade)" : "var(--color-text-muted)",
+                      }}
+                    >
+                      {badge.code}
+                    </span>
+                    <Badge variant={badge.unlocked ? "success" : "muted"}>
+                      {badge.unlocked ? "TERBUKA ✓" : badge.progressLabel}
+                    </Badge>
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--color-text-primary)" }}>
+                    {badge.title}
+                  </div>
+                  <p style={{ fontSize: "0.78rem", lineHeight: 1.45 }}>{badge.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
           {/* ── ACTIVE COURSES & DIRECTORY ─────────────────────────── */}
           <div

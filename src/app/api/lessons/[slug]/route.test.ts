@@ -77,3 +77,4 @@ describe("GET /api/lessons/[slug] (SEC-08 Safe Public Lesson API)", () => {
     expect(json.lesson.exercises[0].tests).toBeUndefined();
   });
 });
+

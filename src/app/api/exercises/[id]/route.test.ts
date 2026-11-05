@@ -86,3 +86,4 @@ describe("GET /api/exercises/[id] (Auth & SEC-08 Safe Exercise Detail API)", () 
     expect(json.exercise.tests[0].checkConfig).toBeUndefined();
   });
 });
+
