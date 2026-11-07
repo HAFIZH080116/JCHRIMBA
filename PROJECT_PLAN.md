@@ -94,11 +94,11 @@ jchrimba/
 │   │   ├── editor/           ← CodeEditor.tsx, SandboxEditor.tsx (+ test), PreviewPane.tsx (+ test), ConsolePanel.tsx (+ test)
 │   │   ├── exercise/         ← ExercisePlayer.tsx (+ test)
 │   │   ├── layout/           ← Navbar.tsx, NavbarClient.tsx, CommandPalette.tsx, ThemeToggle.tsx (+ test), Footer.tsx
-│   │   ├── lesson/           ← ConceptQuiz.tsx (+ test), LessonStudyNotes.tsx, MarkLessonDone.tsx
+│   │   ├── lesson/           ← LessonAiVideoPlayer.tsx (+ test), ConceptQuiz.tsx (+ test), LessonNotebook.tsx, MarkLessonDone.tsx
 │   │   ├── playground/       ← PlaygroundStudio.tsx
 │   │   └── ui/               ← Badge, Button (+ test), Card, Icons, ProgressBar
 │   ├── lib/                  ← auth.ts, db.ts, server-grader.ts, exercise-runner.ts, content-loader.ts,
-│   │                            course-completion.ts, gamification.ts (+ test), rate-limit.ts, safe-redirect.ts,
+│   │                            course-completion.ts, gamification.ts (+ test), lesson-video-script.ts (+ test), rate-limit.ts, safe-redirect.ts,
 │   │                            logger.ts, markdown.ts, playground-codec.ts, html-exporter.ts, cheatsheet-data.ts, study-notes.ts
 │   └── tests/setup.ts
 └── node_modules/  .next/     ← tidak di-commit
@@ -161,7 +161,7 @@ Seluruh 10 tahapan rencana kerja MVP JCHRIMBA telah selesai diimplementasikan da
 ### Asumsi
 
 1. Database di Neon (PostgreSQL serverless, free tier untuk dev).
-2. Video pelajaran menggunakan embed YouTube resmi dari youtube-nocookie.com.
+2. Video pelajaran disintesis otomatis oleh Studio AI JCHRIMBA (`LessonAiVideoPlayer` berbasis HTML5 Canvas HD + narasi suara `id-ID` + ekspor `.webm`), dilengkapi dukungan dual-tab embed YouTube resmi dari `youtube-nocookie.com`.
 3. Tidak ada pembayaran/monetisasi di MVP.
 4. Bahasa antarmuka Indonesia.
 5. Satu deployment environment (production) cukup untuk MVP; staging menyusul.

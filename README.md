@@ -83,7 +83,7 @@ npm run build        # Production build
 npm run start        # Production server
 npm run lint         # ESLint (`eslint .` — 0 error, 0 warning)
 npm run type-check   # TypeScript type check (tsc --noEmit)
-npm run test         # Vitest (38 berkas tes, 133 pengujian otomatis)
+npm run test         # Vitest (40 berkas tes, 137 pengujian otomatis)
 npm run test:watch   # Test dalam mode watch
 npm run db:generate  # Generate Prisma Client
 npm run db:migrate   # Buat & jalankan migrasi baru (dev)
@@ -98,7 +98,7 @@ npm run db:studio    # Database GUI (Prisma Studio)
 |---|---|---|
 | `npm run lint` | ✅ **LULUS** | 0 error, 0 warning |
 | `npm run type-check` | ✅ **LULUS** | `tsc --noEmit` bersih tanpa error |
-| `npm run test` | ✅ **LULUS** | 133 tests passed (38 test files) via Vitest & jsdom |
+| `npm run test` | ✅ **LULUS** | 137 tests passed (40 test files) via Vitest & jsdom |
 | `npm run build` | ✅ **LULUS** | Build produksi sukses (32 rute) dengan Next.js 16 (Turbopack) |
 
 > `next lint` **dihapus di Next.js 16**. Script `lint` sudah diubah menjadi `eslint .`

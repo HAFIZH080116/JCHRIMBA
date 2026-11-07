@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
 import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
+import { LessonAiVideoPlayer } from "@/components/lesson/LessonAiVideoPlayer";
 import { LessonNotebook } from "@/components/lesson/LessonNotebook";
 import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
 import { Badge } from "@/components/ui/Badge";
@@ -235,6 +236,7 @@ export default async function LessonPage({ params }: Props) {
           }}
         >
           <Badge variant="muted">{`~${estimatedMinutes} MENIT STUDI & LAB`}</Badge>
+          <Badge variant="cyan">VIDEO AI STUDIO</Badge>
           {quizQuestions.length > 0 && (
             <Badge variant="purple">{`${quizQuestions.length} KUIS KONSEP`}</Badge>
           )}
@@ -265,29 +267,20 @@ export default async function LessonPage({ params }: Props) {
           {lesson.objective}
         </div>
 
-        {/* Video embed (YouTube nocookie) */}
-        {lesson.youtubeId && (
-          <div
-            style={{
-              margin: "1.75rem 0",
-              borderRadius: "var(--radius-lg)",
-              border: "1px solid var(--color-surface-700)",
-              overflow: "hidden",
-              aspectRatio: "16/9",
-            }}
-          >
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${lesson.youtubeId}`}
-              title={`Video: ${lesson.title}`}
-              width="100%"
-              height="100%"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              style={{ border: "none" }}
-              sandbox="allow-scripts allow-same-origin allow-presentation"
-            />
-          </div>
-        )}
+        {/* AI Studio Video Synthesis + Optional YouTube nocookie Dual Player */}
+        <LessonAiVideoPlayer
+          key={lesson.slug}
+          lessonSlug={lesson.slug}
+          lessonTitle={lesson.title}
+          objective={lesson.objective}
+          markdownContent={lesson.content}
+          codeExample={lesson.codeExample}
+          courseSlug={courseSlug}
+          courseTitle={mod.course.title}
+          moduleTitle={mod.title}
+          lessonIndex={currentIdx >= 0 ? currentIdx : 0}
+          youtubeId={lesson.youtubeId}
+        />
 
         {/* Trusted Markdown Lesson Content */}
         <div

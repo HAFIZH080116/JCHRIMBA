@@ -16,8 +16,8 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 38 test files, 133/133 tests lulus hijau 100% |
-| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx`, `CertificateActions.test.tsx`, `login/page.test.tsx` |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 40 test files, 137/137 tests lulus hijau 100% |
+| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `LessonAiVideoPlayer.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx`, `CertificateActions.test.tsx`, `login/page.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
 | **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error, 0 warning) |
 | **TypeScript** | `tsc --noEmit` | **LULUS** ✅ — 0 type errors |
@@ -44,7 +44,7 @@
 | Preview Sandbox CSP, Tag Escape, & Atribut `sandbox` | `src/components/editor/PreviewPane.test.tsx` | **LULUS (3 tests)** ✅ |
 | CodeMirror 6 Mount, Tab MULTI, & Next.js CSP Hydration Guard | `src/components/editor/SandboxEditor.test.tsx` | **LULUS (3 tests)** ✅ |
 | Virtual Console Panel & Anti-XSS Text Rendering | `src/components/editor/ConsolePanel.test.tsx` | **LULUS (4 tests)** ✅ |
-| Evaluasi Kuis Konsep Formatif | `src/components/lesson/ConceptQuiz.test.tsx` | **LULUS (2 tests)** ✅ |
+| Evaluasi Kuis Konsep Formatif & Studio Video AI Materi | `src/components/lesson/ConceptQuiz.test.tsx`, `src/components/lesson/LessonAiVideoPlayer.test.tsx`, `src/lib/lesson-video-script.test.ts` | **LULUS (6 tests)** ✅ |
 | Penjelajah Katalog Kursus, Sakelar Tema, & Generator Konten Admin | `src/components/courses/CoursesCatalogExplorer.test.tsx`, `src/components/layout/ThemeToggle.test.tsx`, `src/components/admin/AdminContentDraftBuilder.test.tsx` | **LULUS (7 tests)** ✅ |
 | Sistem Gamifikasi XP, Pangkat Studio, & Lencana Pencapaian | `src/lib/gamification.test.ts` | **LULUS (3 tests)** ✅ |
 | Sinkronisasi Kelulusan Kursus & Verifikasi Kode Seri Sertifikat | `src/lib/course-completion.test.ts` | **LULUS (5 tests)** ✅ |
