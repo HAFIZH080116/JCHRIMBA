@@ -45,3 +45,4 @@ describe("GET /api/health (Operational Health Probe & Safe Error Handling)", () 
     spyErr.mockRestore();
   });
 });
+

@@ -109,3 +109,4 @@ describe("GET /api/account/export (OWASP A01/A02 Account Data Portability)", () 
     expect(json.gamification.totalXp).toBeGreaterThan(0);
   });
 });
+
