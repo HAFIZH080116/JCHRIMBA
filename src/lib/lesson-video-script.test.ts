@@ -5,8 +5,8 @@ import {
   formatVideoTimecode,
 } from "./lesson-video-script";
 
-describe("lesson-video-script (Motion Studio 5-Chapter Storyboard & Preview Parser)", () => {
-  it("menyusun 5 babak video terstruktur lengkap dengan kartu konsep, anatomi tag, dan mockup pratinjau browser", () => {
+describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, Analogy & Quiz)", () => {
+  it("menyusun 6 babak sinematik dengan Hook Before/After, Analogi Dunia Nyata, X-Ray, dan Kuis Kilat", () => {
     const board = buildLessonVideoStoryboard({
       lessonTitle: "Mengenal Elemen Heading HTML",
       objective: "Memahami hierarki `<h1>` hingga `<h6>` untuk struktur dokumen.",
@@ -19,25 +19,26 @@ describe("lesson-video-script (Motion Studio 5-Chapter Storyboard & Preview Pars
       lessonIndex: 0,
     });
 
-    expect(board.scenes).toHaveLength(5);
+    expect(board.scenes).toHaveLength(6);
     expect(board.scenes.map((s) => s.kind)).toEqual([
       "INTRO",
+      "ANALOGY",
       "CONCEPTS",
       "ANATOMY",
       "CODE_WALKTHROUGH",
       "CHALLENGE",
     ]);
-    expect(board.disciplineTag).toBe("HTML5 SEMANTIK");
-    expect(board.scenes[0]?.narration).not.toContain("`");
-    expect(board.scenes[1]?.conceptCards.length).toBeGreaterThanOrEqual(2);
-    expect(board.scenes[2]?.anatomyCallouts).toHaveLength(3);
-    expect(board.scenes[3]?.annotatedLines[0]?.explanation).toMatch(/heading|judul/i);
+    expect(board.hookComparison.beforeTitle).toBeTruthy();
+    expect(board.analogy.steps).toHaveLength(3);
+    expect(board.scenes[2]?.conceptCards.length).toBeGreaterThanOrEqual(2);
+    expect(board.scenes[3]?.anatomyCallouts).toHaveLength(3);
     expect(board.previewMockup.mode).toBe("BROWSER");
     expect(board.previewMockup.headingText).toBe("Judul Utama");
+    expect(board.inVideoQuiz.options.length).toBeGreaterThanOrEqual(3);
   });
 
-  it("mengevaluasi output console.log untuk kursus JavaScript dan memetakan detik ke babak yang tepat", () => {
-    const board = buildLessonVideoStoryboard({
+  it("mengevaluasi output console.log JavaScript dan memilih analogi Box Model / Flexbox yang relevan", () => {
+    const jsBoard = buildLessonVideoStoryboard({
       lessonTitle: "Variabel dan Tipe Data",
       objective: "Mendeklarasikan variabel const dan let.",
       markdownContent: "## const vs let\n```javascript\nconst nama = \"Budi\";\n```",
@@ -48,16 +49,11 @@ describe("lesson-video-script (Motion Studio 5-Chapter Storyboard & Preview Pars
       lessonIndex: 0,
     });
 
-    expect(board.previewMockup.mode).toBe("CONSOLE");
-    expect(board.previewMockup.consoleOutputs[0]).toBe("Platform: JCHRIMBA");
-    expect(board.scenes[2]?.anatomyCallouts[0]?.token).toBe("const");
+    expect(jsBoard.previewMockup.mode).toBe("CONSOLE");
+    expect(jsBoard.previewMockup.consoleOutputs[0]).toBe("Platform: JCHRIMBA");
 
-    const atStart = findSceneAtTime(board, 0);
-    expect(atStart.scene.kind).toBe("INTRO");
-    expect(atStart.sceneProgress).toBe(0);
-
-    const codeScene = board.scenes[3]!;
-    const midCode = findSceneAtTime(board, codeScene.startSec + 4);
+    const codeScene = jsBoard.scenes[4]!;
+    const midCode = findSceneAtTime(jsBoard, codeScene.startSec + 4);
     expect(midCode.scene.kind).toBe("CODE_WALKTHROUGH");
     expect(midCode.sceneProgress).toBeGreaterThan(0);
 

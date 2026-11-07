@@ -280,6 +280,7 @@ export default async function LessonPage({ params }: Props) {
           moduleTitle={mod.title}
           lessonIndex={currentIdx >= 0 ? currentIdx : 0}
           youtubeId={lesson.youtubeId}
+          quizQuestion={quizQuestions[0] ?? null}
         />
 
         {/* Trusted Markdown Lesson Content */}

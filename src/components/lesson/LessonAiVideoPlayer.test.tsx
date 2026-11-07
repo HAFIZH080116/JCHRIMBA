@@ -2,30 +2,17 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LessonAiVideoPlayer } from "./LessonAiVideoPlayer";
 
-describe("LessonAiVideoPlayer (Motion Studio 5-Chapter AI Video & Indonesian Presenter)", () => {
+describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Scrimba Live Edit & In-Video Quiz)", () => {
   beforeEach(() => {
     const gradientStub = { addColorStop: vi.fn() };
     const ctxStub = {
       fillStyle: "",
       strokeStyle: "",
       lineWidth: 1,
-      globalAlpha: 1,
       font: "",
-      save: vi.fn(),
-      restore: vi.fn(),
-      translate: vi.fn(),
       fillRect: vi.fn(),
       strokeRect: vi.fn(),
       fillText: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      quadraticCurveTo: vi.fn(),
-      closePath: vi.fn(),
-      stroke: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      measureText: (text: string) => ({ width: text.length * 9 }),
       createRadialGradient: () => gradientStub,
       createLinearGradient: () => gradientStub,
     } as unknown as CanvasRenderingContext2D;
@@ -35,7 +22,7 @@ describe("LessonAiVideoPlayer (Motion Studio 5-Chapter AI Video & Indonesian Pre
     );
   });
 
-  it("merender pemutar video AI 5 babak, menggambar kanvas tiap babak, serta mengontrol suara, musik, & kecepatan", () => {
+  it("merender 6 babak sinematik, mendukung Edit Kode Langsung di Video (Scrimba Mode), dan Kuis Kilat interaktif", () => {
     render(
       <LessonAiVideoPlayer
         lessonSlug="apa-itu-html"
@@ -47,33 +34,51 @@ describe("LessonAiVideoPlayer (Motion Studio 5-Chapter AI Video & Indonesian Pre
         courseTitle="HTML Dasar"
         moduleTitle="Pengenalan HTML"
         lessonIndex={0}
+        quizQuestion={{
+          question: "Tag manakah yang menampilkan judul utama halaman?",
+          options: ["<meta>", "<h1>", "<style>"],
+          answerIndex: 1,
+          explanation: "Benar! Elemen <h1> menampilkan judul utama halaman.",
+        }}
       />
     );
 
     expect(
       screen.getByRole("region", { name: /Video Penjelasan AI: Apa Itu HTML\?/i })
     ).toBeDefined();
-    expect(screen.getByText(/Selamat datang di Studio JCHRIMBA/i)).toBeDefined();
 
-    // Jump across chapters 02, 03, 04, and 05 to verify all 5 motion scenes render cleanly
-    fireEvent.click(screen.getByRole("button", { name: /02 Konsep Inti/i }));
-    fireEvent.click(screen.getByRole("button", { name: /03 Anatomi/i }));
-    expect(screen.getByText(/Mari kita amati anatomi elemen HTML ini/i)).toBeDefined();
+    // Switch AI Mentor Persona (Alya -> Raka)
+    fireEvent.click(screen.getByRole("button", { name: /Mentor: Alya/i }));
+    expect(screen.getByRole("button", { name: /Mentor: Raka/i })).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: /04 Bedah Kode/i }));
-    expect(
-      screen.getByText(/Sekarang perhatikan demonstrasi penulisan kode berikut/i)
-    ).toBeDefined();
+    // Jump to Act 2 (Analogi) & Act 4 (X-Ray Kode)
+    fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));
+    expect(screen.getByText(/Analogi Cetak Biru & Kerangka Arsitektur/i)).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: /05 Praktik/i }));
-    expect(screen.getByText(/Setelah menonton penjelasan ini/i)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "04 X-Ray Kode" }));
+    expect(screen.getByText(/1\. TAG PEMBUKA/i)).toBeDefined();
 
-    // Toggle AI Voice, Studio Music, and Speed
+    // Jump to Act 5 (Live Coding) & test Scrimba-style In-Video Live Code Editing!
+    fireEvent.click(screen.getByRole("button", { name: "05 Live Coding" }));
+    fireEvent.click(screen.getByRole("button", { name: /Edit Kode di Video/i }));
+
+    const liveEditor = screen.getByLabelText("Editor kode interaktif di dalam video");
+    fireEvent.change(liveEditor, {
+      target: { value: "<h1>Judul Eksperimen Baru!</h1>\n<p>Berubah langsung di dalam video.</p>" },
+    });
+    expect(screen.getByText("Judul Eksperimen Baru!")).toBeDefined();
+
+    // Jump to Act 6 (Kuis Kilat) & answer right inside the video screen!
+    fireEvent.click(screen.getByRole("button", { name: "06 Kuis Kilat" }));
+    fireEvent.click(screen.getByRole("button", { name: /<h1>/i }));
+    expect(screen.getByText(/TEPAT SEKALI! SIAP PRAKTIK!/i)).toBeDefined();
+
+    // Toggle Voice, Lo-Fi Music, and Speed
     fireEvent.click(screen.getByRole("button", { name: /Suara AI: ON/i }));
     expect(screen.getByRole("button", { name: /Suara AI: OFF/i })).toBeDefined();
 
-    fireEvent.click(screen.getByRole("button", { name: /Musik: ON/i }));
-    expect(screen.getByRole("button", { name: /Musik: OFF/i })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Lo-Fi: ON/i }));
+    expect(screen.getByRole("button", { name: /Lo-Fi: OFF/i })).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "1x" }));
     expect(screen.getByRole("button", { name: "1.25x" })).toBeDefined();
@@ -95,9 +100,7 @@ describe("LessonAiVideoPlayer (Motion Studio 5-Chapter AI Video & Indonesian Pre
       />
     );
 
-    const ytTabBtn = screen.getByRole("button", { name: "YouTube" });
-    fireEvent.click(ytTabBtn);
-
+    fireEvent.click(screen.getByRole("button", { name: "YouTube" }));
     const iframe = screen.getByTitle("Video YouTube: Flexbox Dasar");
     expect(iframe.getAttribute("src")).toBe(
       "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"
