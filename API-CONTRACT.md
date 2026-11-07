@@ -72,6 +72,7 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | PATCH | `/api/account` | Required | **AKTIF** (nama tampilan & rotasi password) | 10+ |
 | GET | `/api/account/export` | Required | **AKTIF** (unduhan JSON arsip data akun & progres) | 10+ |
 | GET | `/api/dashboard` | Required | **AKTIF** (telemetri progres & sertifikat user) | 10+ |
+| GET | `/api/verify?code=` | Public | **AKTIF** (verifikasi publik keaslian kode sertifikat `JCH-...`) | 10+ |
 | GET | `/api/health` | Public | **AKTIF** (probe status operasional & konektivitas DB) | 10+ |
 | \* | `/api/admin/*` | ADMIN | Digantikan Server Component `/admin` (RBAC) | 10+ |
 
@@ -405,6 +406,11 @@ Mengembalikan ringkasan statistik belajar (`stats`: `enrolledCourses`, `complete
 **Status: AKTIF** · **Auth:** Required · **Rate limit: 10 request/menit per user+IP**
 
 Mengunduh arsip portabilitas data akun pengguna (`jchrimba-akun-data.json`) berisi profil akun (tanpa `passwordHash`), pangkat & lencana gamifikasi, daftar sertifikat, progres pelajaran, dan riwayat submission milik `session.user.id` (OWASP A01 & A02).
+
+### GET /api/verify?code=[code]
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
+
+Memverifikasi keaslian Nomor Registrasi Seri sertifikat (`JCH-...`) atau tautan sertifikat secara publik. Mengembalikan HTTP `200` (`{ "valid": true, "certificate": { ... } }`) tanpa mengekspos alamat email penerima, atau HTTP `404` (`{ "valid": false }`) bila tidak ditemukan.
 
 ### GET /api/health
 **Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**

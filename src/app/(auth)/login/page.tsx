@@ -130,7 +130,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          <form action={formAction} method="POST" className="auth-form" noValidate>
+          <form action={formAction} className="auth-form" noValidate>
             <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
             {IS_DEV && (

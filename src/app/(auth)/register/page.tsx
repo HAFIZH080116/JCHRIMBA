@@ -13,6 +13,28 @@ interface FormState {
 export default function RegisterPage() {
   const [isPending, startTransition] = useTransition();
   const [state, setState] = useState<FormState>({});
+  const [passwordValue, setPasswordValue] = useState("");
+  const [confirmValue, setConfirmValue] = useState("");
+
+  const passwordChecks = {
+    minLength: passwordValue.length >= 8,
+    hasMixedCase: /[a-z]/.test(passwordValue) && /[A-Z]/.test(passwordValue),
+    hasDigitOrSymbol: /[\d\W_]/.test(passwordValue),
+  };
+  const strengthScore =
+    Number(passwordChecks.minLength) +
+    Number(passwordChecks.hasMixedCase) +
+    Number(passwordChecks.hasDigitOrSymbol);
+  const strengthLabel =
+    passwordValue.length === 0
+      ? null
+      : !passwordChecks.minLength
+        ? "Terlalu pendek (< 8 karakter)"
+        : strengthScore === 3
+          ? "Kuat ✓"
+          : strengthScore === 2
+            ? "Cukup baik"
+            : "Dasar (tambahkan huruf besar/angka)";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -125,7 +147,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} method="POST" className="auth-form" noValidate>
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
             <div className="form-group">
               <label htmlFor="register-name" className="form-label">
                 Nama Lengkap
@@ -159,9 +181,27 @@ export default function RegisterPage() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="register-password" className="form-label">
-                Kata Sandi
-              </label>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label htmlFor="register-password" className="form-label">
+                  Kata Sandi
+                </label>
+                {strengthLabel && (
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.68rem",
+                      color:
+                        strengthScore === 3
+                          ? "var(--color-jade)"
+                          : passwordChecks.minLength
+                            ? "var(--color-amber)"
+                            : "var(--color-error)",
+                    }}
+                  >
+                    {strengthLabel}
+                  </span>
+                )}
+              </div>
               <input
                 id="register-password"
                 name="password"
@@ -170,15 +210,33 @@ export default function RegisterPage() {
                 required
                 minLength={8}
                 maxLength={72}
+                value={passwordValue}
+                onChange={(e) => setPasswordValue(e.target.value)}
                 className="form-input"
                 placeholder="Minimal 8 karakter"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="register-confirm" className="form-label">
-                Konfirmasi Kata Sandi
-              </label>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <label htmlFor="register-confirm" className="form-label">
+                  Konfirmasi Kata Sandi
+                </label>
+                {confirmValue.length > 0 && (
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.68rem",
+                      color:
+                        confirmValue === passwordValue
+                          ? "var(--color-jade)"
+                          : "var(--color-error)",
+                    }}
+                  >
+                    {confirmValue === passwordValue ? "Cocok ✓" : "Belum cocok"}
+                  </span>
+                )}
+              </div>
               <input
                 id="register-confirm"
                 name="confirm"
@@ -186,6 +244,8 @@ export default function RegisterPage() {
                 autoComplete="new-password"
                 required
                 minLength={8}
+                value={confirmValue}
+                onChange={(e) => setConfirmValue(e.target.value)}
                 className="form-input"
                 placeholder="Ketik ulang kata sandi"
               />

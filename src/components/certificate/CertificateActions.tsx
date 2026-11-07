@@ -4,26 +4,136 @@ import { useState } from "react";
 import Link from "next/link";
 import { IconCheckCircle, IconCopy, IconDownload } from "@/components/ui/Icons";
 
-interface CertificateActionsProps {
-  certificateCode: string;
+export interface CertificateCredentialMetadata {
+  recipientName: string;
+  courseTitle: string;
+  courseSlug: string;
+  levelLabel: string;
+  issuedAtIso: string;
+  completedLessons: number;
+  totalLessons: number;
+  passedExercisesCount: number;
+  modules: string[];
 }
 
-export function CertificateActions({ certificateCode }: CertificateActionsProps) {
-  const [copied, setCopied] = useState(false);
+interface CertificateActionsProps {
+  certificateCode: string;
+  credential?: CertificateCredentialMetadata;
+}
+
+export function buildLinkedInCertificationUrl(
+  certificateCode: string,
+  credential?: CertificateCredentialMetadata,
+  certUrl?: string
+): string {
+  const issuedDate = credential?.issuedAtIso ? new Date(credential.issuedAtIso) : new Date();
+  const issueYear = String(issuedDate.getUTCFullYear());
+  const issueMonth = String(issuedDate.getUTCMonth() + 1);
+  const certName = credential
+    ? `${credential.courseTitle} — JCHRIMBA Studio`
+    : `Sertifikat Kurikulum (${certificateCode})`;
+
+  const params = new URLSearchParams({
+    startTask: "CERTIFICATION_NAME",
+    name: certName,
+    organizationName: "JCHRIMBA Studio",
+    issueYear,
+    issueMonth,
+    certId: certificateCode,
+  });
+
+  if (certUrl) {
+    params.set("certUrl", certUrl);
+  }
+
+  return `https://www.linkedin.com/profile/add?${params.toString()}`;
+}
+
+export function CertificateActions({
+  certificateCode,
+  credential,
+}: CertificateActionsProps) {
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   async function handleCopyVerificationUrl() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      setCopiedUrl(true);
+      setTimeout(() => setCopiedUrl(false), 2200);
     } catch {
       // Clipboard API unavailable
     }
   }
 
+  async function handleCopySerialCode() {
+    try {
+      await navigator.clipboard.writeText(certificateCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2200);
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
+  function handleDownloadCredentialJson() {
+    const verificationUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/verify?code=${encodeURIComponent(certificateCode)}`
+        : `/verify?code=${encodeURIComponent(certificateCode)}`;
+
+    const payload = {
+      "@context": "https://w3id.org/openbadges/v2",
+      type: "Assertion",
+      id: certificateCode,
+      issuer: {
+        name: "JCHRIMBA Studio",
+        verificationPortal: verificationUrl,
+      },
+      recipient: {
+        name: credential?.recipientName ?? "Pelajar JCHRIMBA",
+      },
+      badge: {
+        name: credential?.courseTitle ?? "Kurikulum JCHRIMBA",
+        slug: credential?.courseSlug ?? null,
+        level: credential?.levelLabel ?? null,
+        modules: credential?.modules ?? [],
+      },
+      telemetry: {
+        completedLessons: credential?.completedLessons ?? null,
+        totalLessons: credential?.totalLessons ?? null,
+        passedExercisesCount: credential?.passedExercisesCount ?? null,
+      },
+      issuedOn: credential?.issuedAtIso ?? new Date().toISOString(),
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sertifikat-${certificateCode.toLowerCase()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   function handlePrintPdf() {
     window.print();
   }
+
+  const currentOriginVerifyUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/verify?code=${encodeURIComponent(certificateCode)}`
+      : undefined;
+
+  const linkedInUrl = buildLinkedInCertificationUrl(
+    certificateCode,
+    credential,
+    currentOriginVerifyUrl
+  );
 
   return (
     <div className="cert-toolbar cert-no-print">
@@ -37,12 +147,42 @@ export function CertificateActions({ certificateCode }: CertificateActionsProps)
       <div className="cert-toolbar-actions">
         <button
           type="button"
+          onClick={handleCopySerialCode}
+          className="btn btn-secondary btn-sm"
+          title="Salin nomor registrasi seri sertifikat"
+        >
+          <IconCopy size={14} />
+          <span>{copiedCode ? "Kode Tersalin!" : "Salin Kode Seri"}</span>
+        </button>
+
+        <button
+          type="button"
           onClick={handleCopyVerificationUrl}
           className="btn btn-secondary btn-sm"
         >
           <IconCopy size={14} />
-          <span>{copied ? "Tautan Tersalin!" : "Salin Tautan Verifikasi"}</span>
+          <span>{copiedUrl ? "Tautan Tersalin!" : "Salin Tautan"}</span>
         </button>
+
+        <button
+          type="button"
+          onClick={handleDownloadCredentialJson}
+          className="btn btn-secondary btn-sm"
+          title="Unduh metadata kredensial digital berformat JSON (Open Badges)"
+        >
+          <IconDownload size={14} />
+          <span>Bukti .json</span>
+        </button>
+
+        <a
+          href={linkedInUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-secondary btn-sm"
+          title="Tambahkan sertifikat ini langsung ke bagian Lisensi & Sertifikasi profil LinkedIn"
+        >
+          <span>+ LinkedIn</span>
+        </a>
 
         <button
           type="button"

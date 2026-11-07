@@ -124,7 +124,20 @@ export default async function CertificatePage({ params }: CertificatePageProps) 
   return (
     <div className="blueprint-surface cert-page-shell">
       <div className="container" style={{ maxWidth: "980px" }}>
-        <CertificateActions certificateCode={certificateCode} />
+        <CertificateActions
+          certificateCode={certificateCode}
+          credential={{
+            recipientName,
+            courseTitle: enrollment.course.title,
+            courseSlug: enrollment.course.slug,
+            levelLabel,
+            issuedAtIso: issuedDate.toISOString(),
+            completedLessons: completion.completedLessons,
+            totalLessons: completion.totalLessons,
+            passedExercisesCount: passedExercises.length,
+            modules: enrollment.course.modules.map((m) => m.title),
+          }}
+        />
 
         {/* ── ARCHIVAL BLUEPRINT CERTIFICATE SHEET ─────────────── */}
           <article
