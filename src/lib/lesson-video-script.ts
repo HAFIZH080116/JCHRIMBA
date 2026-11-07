@@ -74,6 +74,19 @@ export interface LivePreviewMockup {
   consoleOutputs: string[];
 }
 
+export const TARGET_EPISODE_DURATION_SEC = 180;
+
+export interface VideoNarrationCue {
+  id: string;
+  sceneId: string;
+  startSec: number;
+  endSec: number;
+  durationSec: number;
+  visualFocus: number;
+  captionText: string;
+  spokenText: string;
+}
+
 export interface LessonVideoScene {
   id: string;
   kind: VideoSceneKind;
@@ -87,6 +100,7 @@ export interface LessonVideoScene {
   codeLines: string[];
   annotatedLines: AnnotatedCodeLine[];
   narration: string;
+  cues: VideoNarrationCue[];
   durationSec: number;
   startSec: number;
   endSec: number;
@@ -107,6 +121,7 @@ export interface LessonVideoStoryboard {
   inVideoQuiz: InVideoQuizData;
   totalDurationSec: number;
   scenes: LessonVideoScene[];
+  cues: VideoNarrationCue[];
 }
 
 export interface BuildStoryboardInput {
@@ -913,6 +928,22 @@ function extractConceptCards(
     });
   }
 
+  if (cards.length === 1) {
+    cards.push({
+      badge: "POIN 02",
+      title: "Struktur & Praktik Rapi",
+      detail: fallbackObjective,
+    });
+  }
+
+  if (cards.length === 2) {
+    cards.push({
+      badge: "POIN 03",
+      title: "Kesiapan Eksperimen Live",
+      detail: "Uji langsung perubahan sintaks pada pratinjau sandbox agar pemahaman melekat kuat.",
+    });
+  }
+
   const bullets = cards.map((c) => `${c.title}: ${c.detail}`);
   return { bullets, cards: cards.slice(0, 3) };
 }
@@ -1388,9 +1419,154 @@ function getDisciplineLabel(courseSlug: string): string {
   return "HTML5 SEMANTIK";
 }
 
-function estimateNarrationDuration(narration: string, minSec: number): number {
-  const wordCount = narration.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(minSec, Math.min(20, Math.ceil(wordCount / 2.2) + 2));
+function summarizePhrase(raw: string, maxWords: number): string {
+  const cleaned = raw
+    .replace(/\s+/g, " ")
+    .replace(/\.\.\.+$/g, "")
+    .trim();
+  if (!cleaned) return "";
+
+  // Prefer the first complete sentence if multiple sentences exist
+  const firstSentence = cleaned.split(/(?<=[.!?])\s+/)[0] ?? cleaned;
+  const words = firstSentence.split(" ").filter(Boolean);
+  if (words.length <= maxWords) {
+    return firstSentence.replace(/[,:;—–-]+$/, "");
+  }
+
+  // If sentence has a natural clause boundary (", " or " — " or "; ") within range, stop cleanly there
+  const clauseParts = firstSentence.split(/\s*(?:,|;|—|–|\()\s*/).filter(Boolean);
+  if (clauseParts.length > 1) {
+    let acc = "";
+    for (const part of clauseParts) {
+      const candidate = acc ? `${acc}, ${part}` : part;
+      const count = candidate.split(/\s+/).length;
+      if (count <= maxWords) {
+        acc = candidate;
+      } else {
+        break;
+      }
+    }
+    const accWords = acc.split(/\s+/).filter(Boolean);
+    if (
+      accWords.length >= 5 &&
+      !/^(sebelum|ketika|saat|jika|apabila|meskipun|walaupun|tanpa)\b/i.test(acc)
+    ) {
+      return acc.replace(/[,:;—–-]+$/, "");
+    }
+  }
+
+  let sliced = words.slice(0, maxWords);
+  const dangling = new Set([
+    "yang",
+    "dan",
+    "atau",
+    "di",
+    "ke",
+    "dari",
+    "untuk",
+    "dengan",
+    "pada",
+    "dalam",
+    "agar",
+    "sebagai",
+    "oleh",
+    "saat",
+    "tanpa",
+    "secara",
+    "dipasangi",
+    "memiliki",
+    "menjadi",
+    "adalah",
+    "merupakan",
+  ]);
+  while (
+    sliced.length > 5 &&
+    dangling.has(sliced[sliced.length - 1]!.toLowerCase().replace(/[^a-z]/g, ""))
+  ) {
+    sliced = sliced.slice(0, -1);
+  }
+  return sliced.join(" ").replace(/[,:;—–-]+$/, "");
+}
+
+function cleanRoleLabel(role: string): string {
+  return role.replace(/^\d+\.\s*/, "").trim();
+}
+
+/**
+ * Converts readable Indonesian technical subtitles into phonetic-friendly speech
+ * for `id-ID` SpeechSynthesis so TTS never stumbles on `<tags>`, `===`, `=>`, or emojis.
+ */
+export function toIndonesianSpokenText(raw: string): string {
+  return raw
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+    .replace(/<!doctype[^>]*>/gi, " deklarasi doctype HTML lima ")
+    .replace(/<\/h([1-6])>/gi, " tag penutup H $1 ")
+    .replace(/<h([1-6])(?:\s[^>]*)?>/gi, " tag H $1 ")
+    .replace(/<\/([a-zA-Z0-9-]+)>/g, " tag penutup $1 ")
+    .replace(/<img(?:\s[^>]*)?\/?>/gi, " tag gambar img ")
+    .replace(/<a(?:\s[^>]*)?>/gi, " tag tautan A ")
+    .replace(/<p(?:\s[^>]*)?>/gi, " tag paragraf P ")
+    .replace(/<([a-zA-Z0-9-]+)(?:\s[^>]*)?\/?>/g, " elemen $1 ")
+    .replace(/===/g, " tiga sama dengan ")
+    .replace(/!==/g, " tidak identik ")
+    .replace(/=>/g, " operator panah ")
+    .replace(/<=/g, " kurang dari sama dengan ")
+    .replace(/>=/g, " lebih dari sama dengan ")
+    .replace(/console\.log\s*\(\s*\)/gi, " konsol titik log ")
+    .replace(/console\.log/gi, " konsol titik log ")
+    .replace(/addEventListener/g, " add event listener ")
+    .replace(/querySelector/g, " query selector ")
+    .replace(/preventDefault\s*\(\s*\)/g, " prevent default ")
+    .replace(/preventDefault/g, " prevent default ")
+    .replace(/textContent/g, " text content ")
+    .replace(/innerHTML/g, " inner HTML ")
+    .replace(/\bHTML5\b/gi, "HTML lima")
+    .replace(/\bCSS3\b/gi, "CSS tiga")
+    .replace(/\bUTF-8\b/gi, "U T F delapan")
+    .replace(/\b1D\b/g, "satu dimensi")
+    .replace(/\b2D\b/g, "dua dimensi")
+    .replace(/(\d+)px\b/gi, "$1 piksel")
+    .replace(/(\d+)rem\b/gi, "$1 rem")
+    .replace(/cm²/g, "sentimeter persegi")
+    .replace(/[`"“”'‘’{}[\]]/g, " ")
+    .replace(/\s*\/\s*/g, " atau ")
+    .replace(/[•—–]/g, ", ")
+    .replace(/[<>]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function buildTimedCue(params: {
+  id: string;
+  sceneId: string;
+  startSec: number;
+  durationSec: number;
+  visualFocus: number;
+  rawText: string;
+}): VideoNarrationCue {
+  const maxWords = Math.max(8, Math.floor((params.durationSec - 0.7) * 2.05));
+  let caption = summarizePhrase(params.rawText, maxWords);
+  if (caption && !/[.!?]$/.test(caption)) {
+    caption = `${caption}.`;
+  }
+
+  let spoken = toIndonesianSpokenText(caption);
+  const maxSpokenWords = Math.max(9, Math.floor((params.durationSec - 0.45) * 2.25));
+  const spokenWords = spoken.split(/\s+/).filter(Boolean);
+  if (spokenWords.length > maxSpokenWords) {
+    spoken = `${summarizePhrase(spokenWords.join(" "), maxSpokenWords)}.`;
+  }
+
+  return {
+    id: params.id,
+    sceneId: params.sceneId,
+    startSec: params.startSec,
+    endSec: params.startSec + params.durationSec,
+    durationSec: params.durationSec,
+    visualFocus: params.visualFocus,
+    captionText: caption,
+    spokenText: spoken,
+  };
 }
 
 export function buildLessonVideoStoryboard(
@@ -1400,7 +1576,7 @@ export function buildLessonVideoStoryboard(
   const slugKey = input.lessonSlug ?? input.lessonTitle.toLowerCase().replace(/\s+/g, "-");
   const palette = getCinemaPalette(input.courseSlug);
 
-  const { hook, analogy, introNarration, analogyNarration } = buildHookAndAnalogy(
+  const { hook, analogy } = buildHookAndAnalogy(
     slugKey,
     input.lessonTitle,
     input.courseSlug,
@@ -1440,17 +1616,242 @@ export function buildLessonVideoStoryboard(
       }
     : buildFallbackQuiz(input.courseSlug, anatomy.callouts);
 
-  const conceptsNarration = `Sekarang catat ${conceptCards.length} poin emas ini! ${conceptCards
-    .map((c, idx) => `${idx === 0 ? "Pertama" : idx === 1 ? "Kedua" : "Ketiga"}, ${c.title}: ${c.detail}`)
-    .join(" ")}`;
+  // Extract 3 distinct code stage explanations for Act 5 Live Coding
+  const nonTrivialAnnotations = annotatedLines.filter(
+    (item) =>
+      item.text.trim().length > 1 &&
+      !item.explanation.startsWith("Baris pemisah") &&
+      !item.explanation.startsWith("Catatan komentar")
+  );
+  const stagePool = nonTrivialAnnotations.length > 0 ? nonTrivialAnnotations : annotatedLines;
+  const stage1Explain =
+    stagePool[0]?.explanation ?? "Menyiapkan kerangka awal kode contoh materi";
+  const stage2Explain =
+    stagePool[Math.floor(stagePool.length / 2)]?.explanation ??
+    "Menuliskan bagian utama sesuai aturan sintaks materi";
+  const stage3Explain =
+    stagePool[stagePool.length - 1]?.explanation ??
+    "Menuntaskan penulisan struktur kode hingga siap dijalankan";
 
-  const codeNarration =
-    "Sekarang perhatikan demonstrasi penulisan kode berikut! Di sebelah kiri kode diketik baris demi baris, dan di sebelah kanan hasil aslinya langsung dirender! Kamu juga bisa menekan tombol Edit Kode di dalam video ini untuk bereksperimen sendiri!";
+  // ── EXACT 180-SECOND (03:00) CUE-SYNCHRONIZED BROADCAST TIMELINE ──
+  // Act 1: 00:00 - 00:28 (28s)
+  const introCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "intro-0",
+      sceneId: "intro",
+      startSec: 0,
+      durationSec: 9,
+      visualFocus: 0,
+      rawText: `Selamat datang di ${lessonNumberLabel}! ${summarizePhrase(hook.hookQuestion, 14)}`,
+    }),
+    buildTimedCue({
+      id: "intro-1",
+      sceneId: "intro",
+      startSec: 9,
+      durationSec: 9,
+      visualFocus: 1,
+      rawText: `Lihat kartu merah di kanan atas: ${summarizePhrase(hook.beforeTitle, 6)}, hasilnya masih mentah dan kaku.`,
+    }),
+    buildTimedCue({
+      id: "intro-2",
+      sceneId: "intro",
+      startSec: 18,
+      durationSec: 10,
+      visualFocus: 2,
+      rawText: `Bandingkan dengan hasil sesudah di bawahnya! Target kita: ${summarizePhrase(cleanObjective, 13)}`,
+    }),
+  ];
 
-  const challengeNarration =
-    "Sebelum lanjut ke editor utama di bawah, yuk uji fokusmu lewat Tantangan Kilat langsung di layar video ini! Klik jawaban yang paling tepat ya!";
+  // Act 2: 00:28 - 00:58 (30s)
+  const step0 = analogy.steps[0] ?? { label: "Pondasi", desc: "Menyiapkan dasar struktur" };
+  const step1 = analogy.steps[1] ?? { label: "Aturan", desc: "Menerapkan sintaks yang tepat" };
+  const step2 = analogy.steps[2] ?? { label: "Hasil", desc: "Menghasilkan tampilan rapi" };
 
-  const rawScenes: Array<Omit<LessonVideoScene, "startSec" | "endSec">> = [
+  const analogyCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "analogy-0",
+      sceneId: "analogy",
+      startSec: 28,
+      durationSec: 9,
+      visualFocus: 0,
+      rawText: `Mari pahami konsep ini lewat ${summarizePhrase(analogy.metaphorTitle, 7)} pada kartu kiri beserta tiga tahapannya.`,
+    }),
+    buildTimedCue({
+      id: "analogy-1",
+      sceneId: "analogy",
+      startSec: 37,
+      durationSec: 7,
+      visualFocus: 1,
+      rawText: `Tahap pertama di sebelah kanan, ${summarizePhrase(step0.label, 3)}: ${summarizePhrase(step0.desc, 8)}`,
+    }),
+    buildTimedCue({
+      id: "analogy-2",
+      sceneId: "analogy",
+      startSec: 44,
+      durationSec: 7,
+      visualFocus: 2,
+      rawText: `Tahap kedua, ${summarizePhrase(step1.label, 3)}: ${summarizePhrase(step1.desc, 9)}`,
+    }),
+    buildTimedCue({
+      id: "analogy-3",
+      sceneId: "analogy",
+      startSec: 51,
+      durationSec: 7,
+      visualFocus: 3,
+      rawText: `Tahap ketiga, ${summarizePhrase(step2.label, 3)}: ${summarizePhrase(step2.desc, 9)}`,
+    }),
+  ];
+
+  // Act 3: 00:58 - 01:32 (34s)
+  const card0 = conceptCards[0]!;
+  const card1 = conceptCards[1] ?? card0;
+  const card2 = conceptCards[2] ?? card1;
+
+  const conceptsCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "concepts-0",
+      sceneId: "concepts",
+      startSec: 58,
+      durationSec: 7,
+      visualFocus: -1,
+      rawText: `Sekarang kita masuk ke tiga konsep inti dari materi ${summarizePhrase(input.lessonTitle, 5)}.`,
+    }),
+    buildTimedCue({
+      id: "concepts-1",
+      sceneId: "concepts",
+      startSec: 65,
+      durationSec: 9,
+      visualFocus: 0,
+      rawText: `Poin pertama pada kartu kiri, ${summarizePhrase(card0.title, 4)}: ${summarizePhrase(card0.detail, 10)}`,
+    }),
+    buildTimedCue({
+      id: "concepts-2",
+      sceneId: "concepts",
+      startSec: 74,
+      durationSec: 9,
+      visualFocus: 1,
+      rawText: `Poin kedua pada kartu tengah, ${summarizePhrase(card1.title, 4)}: ${summarizePhrase(card1.detail, 10)}`,
+    }),
+    buildTimedCue({
+      id: "concepts-3",
+      sceneId: "concepts",
+      startSec: 83,
+      durationSec: 9,
+      visualFocus: 2,
+      rawText: `Poin ketiga pada kartu kanan, ${summarizePhrase(card2.title, 4)}: ${summarizePhrase(card2.detail, 10)}`,
+    }),
+  ];
+
+  // Act 4: 01:32 - 02:02 (30s)
+  const cal0 = anatomy.callouts[0]!;
+  const cal1 = anatomy.callouts[1] ?? cal0;
+  const cal2 = anatomy.callouts[2] ?? cal1;
+
+  const anatomyCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "anatomy-0",
+      sceneId: "anatomy",
+      startSec: 92,
+      durationSec: 7,
+      visualFocus: -1,
+      rawText: `Perhatikan kotak pemindai X-Ray di atas untuk membedah anatomi sintaks secara presisi.`,
+    }),
+    buildTimedCue({
+      id: "anatomy-1",
+      sceneId: "anatomy",
+      startSec: 99,
+      durationSec: 7,
+      visualFocus: 0,
+      rawText: `Sorotan pertama, ${cleanRoleLabel(cal0.role)}: ${summarizePhrase(cal0.desc, 9)}`,
+    }),
+    buildTimedCue({
+      id: "anatomy-2",
+      sceneId: "anatomy",
+      startSec: 106,
+      durationSec: 8,
+      visualFocus: 1,
+      rawText: `Sorotan kedua, ${cleanRoleLabel(cal1.role)}: ${summarizePhrase(cal1.desc, 10)}`,
+    }),
+    buildTimedCue({
+      id: "anatomy-3",
+      sceneId: "anatomy",
+      startSec: 114,
+      durationSec: 8,
+      visualFocus: 2,
+      rawText: `Sorotan ketiga, ${cleanRoleLabel(cal2.role)}: ${summarizePhrase(cal2.desc, 10)}`,
+    }),
+  ];
+
+  // Act 5: 02:02 - 02:40 (38s)
+  const previewResultNote =
+    previewMockup.mode === "CONSOLE"
+      ? `Lihat terminal kanan: hasil eksekusi konsol langsung muncul! Klik Edit Kode di Video untuk mencoba.`
+      : `Lihat pratinjau kanan: tampilan ${summarizePhrase(previewMockup.headingText, 4)} langsung aktif! Klik Edit Kode di Video untuk mencoba.`;
+
+  const codeCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "code-0",
+      sceneId: "code",
+      startSec: 122,
+      durationSec: 9,
+      visualFocus: 0,
+      rawText: `Perhatikan editor kiri saat kode mulai diketik: kita awali dengan ${summarizePhrase(stage1Explain.toLowerCase(), 9)}.`,
+    }),
+    buildTimedCue({
+      id: "code-1",
+      sceneId: "code",
+      startSec: 131,
+      durationSec: 10,
+      visualFocus: 1,
+      rawText: `Berikutnya pada bagian tengah kode, fokusnya adalah ${summarizePhrase(stage2Explain.toLowerCase(), 11)}.`,
+    }),
+    buildTimedCue({
+      id: "code-2",
+      sceneId: "code",
+      startSec: 141,
+      durationSec: 10,
+      visualFocus: 2,
+      rawText: `Terakhir kita lengkapi baris penutup untuk ${summarizePhrase(stage3Explain.toLowerCase(), 11)}.`,
+    }),
+    buildTimedCue({
+      id: "code-3",
+      sceneId: "code",
+      startSec: 151,
+      durationSec: 9,
+      visualFocus: 3,
+      rawText: previewResultNote,
+    }),
+  ];
+
+  // Act 6: 02:40 - 03:00 (20s)
+  const challengeCues: VideoNarrationCue[] = [
+    buildTimedCue({
+      id: "challenge-0",
+      sceneId: "challenge",
+      startSec: 160,
+      durationSec: 9,
+      visualFocus: 0,
+      rawText: `Kuis kilat: ${summarizePhrase(inVideoQuiz.question, 16)}`,
+    }),
+    buildTimedCue({
+      id: "challenge-1",
+      sceneId: "challenge",
+      startSec: 169,
+      durationSec: 6,
+      visualFocus: 1,
+      rawText: `Amati pilihan jawaban pada layar sesuai konsep yang baru dipelajari.`,
+    }),
+    buildTimedCue({
+      id: "challenge-2",
+      sceneId: "challenge",
+      startSec: 175,
+      durationSec: 5,
+      visualFocus: 2,
+      rawText: `Klik jawabanmu di layar video, lalu lanjut praktik di bawah!`,
+    }),
+  ];
+
+  const scenes: LessonVideoScene[] = [
     {
       id: "intro",
       kind: "INTRO",
@@ -1463,8 +1864,11 @@ export function buildLessonVideoStoryboard(
       anatomyCallouts: [],
       codeLines: [],
       annotatedLines: [],
-      narration: introNarration,
-      durationSec: estimateNarrationDuration(introNarration, 10),
+      narration: introCues.map((c) => c.captionText).join(" "),
+      cues: introCues,
+      durationSec: 28,
+      startSec: 0,
+      endSec: 28,
     },
     {
       id: "analogy",
@@ -1478,8 +1882,11 @@ export function buildLessonVideoStoryboard(
       anatomyCallouts: [],
       codeLines: [],
       annotatedLines: [],
-      narration: analogyNarration,
-      durationSec: estimateNarrationDuration(analogyNarration, 10),
+      narration: analogyCues.map((c) => c.captionText).join(" "),
+      cues: analogyCues,
+      durationSec: 30,
+      startSec: 28,
+      endSec: 58,
     },
     {
       id: "concepts",
@@ -1493,8 +1900,11 @@ export function buildLessonVideoStoryboard(
       anatomyCallouts: [],
       codeLines: [],
       annotatedLines: [],
-      narration: conceptsNarration,
-      durationSec: estimateNarrationDuration(conceptsNarration, 13),
+      narration: conceptsCues.map((c) => c.captionText).join(" "),
+      cues: conceptsCues,
+      durationSec: 34,
+      startSec: 58,
+      endSec: 92,
     },
     {
       id: "anatomy",
@@ -1508,8 +1918,11 @@ export function buildLessonVideoStoryboard(
       anatomyCallouts: anatomy.callouts,
       codeLines: [],
       annotatedLines: [],
-      narration: anatomy.narration,
-      durationSec: estimateNarrationDuration(anatomy.narration, 11),
+      narration: anatomyCues.map((c) => c.captionText).join(" "),
+      cues: anatomyCues,
+      durationSec: 30,
+      startSec: 92,
+      endSec: 122,
     },
     {
       id: "code",
@@ -1517,14 +1930,17 @@ export function buildLessonVideoStoryboard(
       chapterLabel: "05 Live Coding",
       emotionEmoji: "🚀",
       headline: "Live Coding & Pratinjau Nyata di Dalam Video",
-      bullets: [codeNarration],
+      bullets: codeCues.map((c) => c.captionText),
       conceptCards: [],
       featuredSnippet: "",
       anatomyCallouts: [],
       codeLines,
       annotatedLines,
-      narration: codeNarration,
-      durationSec: Math.max(16, estimateNarrationDuration(codeNarration, 16)),
+      narration: codeCues.map((c) => c.captionText).join(" "),
+      cues: codeCues,
+      durationSec: 38,
+      startSec: 122,
+      endSec: 160,
     },
     {
       id: "challenge",
@@ -1538,22 +1954,15 @@ export function buildLessonVideoStoryboard(
       anatomyCallouts: [],
       codeLines: [],
       annotatedLines: [],
-      narration: challengeNarration,
-      durationSec: estimateNarrationDuration(challengeNarration, 10),
+      narration: challengeCues.map((c) => c.captionText).join(" "),
+      cues: challengeCues,
+      durationSec: 20,
+      startSec: 160,
+      endSec: TARGET_EPISODE_DURATION_SEC,
     },
   ];
 
-  let cursor = 0;
-  const scenes: LessonVideoScene[] = rawScenes.map((s) => {
-    const startSec = cursor;
-    const endSec = cursor + s.durationSec;
-    cursor = endSec;
-    return {
-      ...s,
-      startSec,
-      endSec,
-    };
-  });
+  const allCues = scenes.flatMap((sc) => sc.cues);
 
   return {
     lessonTitle: input.lessonTitle,
@@ -1568,8 +1977,9 @@ export function buildLessonVideoStoryboard(
     previewMockup,
     defaultEditableCode,
     inVideoQuiz,
-    totalDurationSec: cursor,
+    totalDurationSec: TARGET_EPISODE_DURATION_SEC,
     scenes,
+    cues: allCues,
   };
 }
 
@@ -1591,6 +2001,42 @@ export function findSceneAtTime(
 
   const fallback = storyboard.scenes[0]!;
   return { scene: fallback, sceneIndex: 0, sceneProgress: 0 };
+}
+
+export function findSceneAndCueAtTime(
+  storyboard: LessonVideoStoryboard,
+  currentTimeSec: number
+): {
+  scene: LessonVideoScene;
+  sceneIndex: number;
+  sceneProgress: number;
+  cue: VideoNarrationCue;
+  cueIndex: number;
+  cueProgress: number;
+} {
+  const { scene, sceneIndex, sceneProgress } = findSceneAtTime(storyboard, currentTimeSec);
+  const clamped = Math.max(0, Math.min(storyboard.totalDurationSec, currentTimeSec));
+
+  for (let i = 0; i < storyboard.cues.length; i++) {
+    const cue = storyboard.cues[i];
+    if (!cue) continue;
+    const isLast = i === storyboard.cues.length - 1;
+    if (clamped < cue.endSec || isLast) {
+      const span = Math.max(0.1, cue.endSec - cue.startSec);
+      const cueProgress = Math.max(0, Math.min(1, (clamped - cue.startSec) / span));
+      return { scene, sceneIndex, sceneProgress, cue, cueIndex: i, cueProgress };
+    }
+  }
+
+  const fallbackCue = scene.cues[0] ?? storyboard.cues[0]!;
+  return {
+    scene,
+    sceneIndex,
+    sceneProgress,
+    cue: fallbackCue,
+    cueIndex: 0,
+    cueProgress: 0,
+  };
 }
 
 export function formatVideoTimecode(seconds: number): string {

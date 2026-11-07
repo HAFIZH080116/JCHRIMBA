@@ -4,9 +4,10 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import {
   buildLessonVideoStoryboard,
   extractPreviewMockup,
-  findSceneAtTime,
+  findSceneAndCueAtTime,
   formatVideoTimecode,
   type LessonVideoStoryboard,
+  type VideoNarrationCue,
 } from "@/lib/lesson-video-script";
 import { splitCodeIntoTabs } from "@/lib/playground-codec";
 import { IconDownload, IconMaximize, IconPlay } from "@/components/ui/Icons";
@@ -298,7 +299,7 @@ function createStudioAudioRig(): StudioAudioRig | null {
 
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.value = 620;
+    filter.frequency.value = 580;
 
     const padGain = ctx.createGain();
     padGain.gain.value = 0.0;
@@ -335,9 +336,9 @@ function updateLoFiBeatAndChord(rig: StudioAudioRig | null, enabled: boolean, be
       const kick = rig.ctx.createOscillator();
       const kGain = rig.ctx.createGain();
       kick.type = "sine";
-      kick.frequency.setValueAtTime(115, now);
+      kick.frequency.setValueAtTime(110, now);
       kick.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-      kGain.gain.setValueAtTime(0.032, now);
+      kGain.gain.setValueAtTime(0.022, now);
       kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
       kick.connect(kGain);
       kGain.connect(rig.masterGain);
@@ -360,12 +361,12 @@ function triggerWhooshChime(rig: StudioAudioRig | null, enabled: boolean) {
       osc.type = "sine";
       osc.frequency.setValueAtTime(freq, now + i * 0.055);
       gain.gain.setValueAtTime(0.0001, now + i * 0.055);
-      gain.gain.exponentialRampToValueAtTime(0.032, now + i * 0.055 + 0.025);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.36);
+      gain.gain.exponentialRampToValueAtTime(0.026, now + i * 0.055 + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 0.34);
       osc.connect(gain);
       gain.connect(rig.masterGain);
       osc.start(now + i * 0.055);
-      osc.stop(now + i * 0.055 + 0.38);
+      osc.stop(now + i * 0.055 + 0.36);
     });
   } catch {
     // ignore
@@ -379,8 +380,8 @@ function triggerKeyTick(rig: StudioAudioRig | null, enabled: boolean) {
     const osc = rig.ctx.createOscillator();
     const gain = rig.ctx.createGain();
     osc.type = "triangle";
-    osc.frequency.setValueAtTime(820 + Math.random() * 200, now);
-    gain.gain.setValueAtTime(0.013, now);
+    osc.frequency.setValueAtTime(820 + Math.random() * 180, now);
+    gain.gain.setValueAtTime(0.01, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
     osc.connect(gain);
     gain.connect(rig.masterGain);
@@ -401,7 +402,7 @@ function triggerCelebrationArpeggio(rig: StudioAudioRig | null, enabled: boolean
       osc.type = "triangle";
       osc.frequency.setValueAtTime(freq, now + idx * 0.07);
       gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
-      gain.gain.exponentialRampToValueAtTime(0.05, now + idx * 0.07 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.07 + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.45);
       osc.connect(gain);
       gain.connect(rig.masterGain);
@@ -424,7 +425,7 @@ function renderExportCanvasFrame(
 ) {
   const W = 1280;
   const H = 720;
-  const { scene, sceneProgress } = findSceneAtTime(storyboard, currentTimeSec);
+  const { scene, cue } = findSceneAndCueAtTime(storyboard, currentTimeSec);
   const { palette } = storyboard;
 
   ctx.fillStyle = "#090b10";
@@ -442,40 +443,50 @@ function renderExportCanvasFrame(
   ctx.fillRect(48, 22, 16, 16);
   ctx.fillStyle = "#f4f1ea";
   ctx.font = "700 16px monospace";
-  ctx.fillText(`JCHRIMBA CINEMA // ${palette.themeBadge} // ${storyboard.lessonNumberLabel}`, 76, 36);
+  ctx.fillText(
+    `JCHRIMBA CINEMA // ${palette.themeBadge} // ${storyboard.lessonNumberLabel} (${formatVideoTimecode(currentTimeSec)} / 03:00)`,
+    76,
+    36
+  );
 
   ctx.fillStyle = palette.primary;
   ctx.font = "700 16px monospace";
-  ctx.fillText(`${scene.emotionEmoji} ${scene.chapterLabel.toUpperCase()}`, 68, 128);
+  ctx.fillText(`${scene.emotionEmoji} ${scene.chapterLabel.toUpperCase()}`, 68, 122);
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 42px sans-serif";
-  ctx.fillText(scene.headline.slice(0, 46), 68, 186);
+  ctx.font = "800 40px sans-serif";
+  ctx.fillText(scene.headline.slice(0, 48), 68, 176);
 
   if (scene.kind === "CODE_WALKTHROUGH") {
     ctx.fillStyle = "#11151e";
-    ctx.fillRect(68, 224, 1144, 410);
+    ctx.fillRect(68, 212, 1144, 392);
     ctx.font = "500 19px monospace";
-    const visibleCount = Math.max(
-      1,
-      Math.ceil(scene.codeLines.length * clamp(sceneProgress * 1.15, 0, 1))
-    );
-    scene.codeLines.slice(0, Math.min(12, visibleCount)).forEach((ln, idx) => {
+    const typingProgress = clamp((currentTimeSec - scene.startSec) / 29, 0.08, 1);
+    const visibleCount = Math.max(1, Math.ceil(scene.codeLines.length * typingProgress));
+    scene.codeLines.slice(0, Math.min(11, visibleCount)).forEach((ln, idx) => {
       ctx.fillStyle = "#6ee7b7";
-      ctx.fillText(ln.slice(0, 82), 96, 266 + idx * 30);
+      ctx.fillText(ln.slice(0, 82), 96, 254 + idx * 30);
     });
   } else {
     scene.bullets.slice(0, 3).forEach((b, idx) => {
-      ctx.fillStyle = "#151a26";
-      ctx.fillRect(68, 232 + idx * 116, 1144, 92);
-      ctx.strokeStyle = isPlaying ? palette.primary : "#2d3648";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(68, 232 + idx * 116, 1144, 92);
+      const isFocused = cue.visualFocus === idx || (scene.kind === "ANALOGY" && cue.visualFocus === idx + 1);
+      ctx.fillStyle = isFocused ? "#1b2334" : "#151a26";
+      ctx.fillRect(68, 216 + idx * 116, 1144, 92);
+      ctx.strokeStyle = isFocused || isPlaying ? palette.primary : "#2d3648";
+      ctx.lineWidth = isFocused ? 3 : 1.5;
+      ctx.strokeRect(68, 216 + idx * 116, 1144, 92);
       ctx.fillStyle = "#f4f1ea";
-      ctx.font = "600 22px sans-serif";
-      ctx.fillText(b.slice(0, 76), 96, 286 + idx * 116);
+      ctx.font = "600 21px sans-serif";
+      ctx.fillText(b.slice(0, 76), 96, 270 + idx * 116);
     });
   }
+
+  // Synchronized Subtitle Bar on Exported WebM Frame
+  ctx.fillStyle = "#0d111a";
+  ctx.fillRect(68, 628, 1144, 58);
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "600 19px sans-serif";
+  ctx.fillText(cue.captionText.slice(0, 96), 92, 664);
 
   const pct = clamp(currentTimeSec / storyboard.totalDurationSec, 0, 1);
   ctx.fillStyle = palette.primary;
@@ -522,7 +533,7 @@ function AiPresenterAvatar({
         boxShadow: isSpeaking
           ? `0 12px 32px ${accentPrimary}40`
           : "0 8px 24px rgba(0, 0, 0, 0.45)",
-        transition: "border-color 320ms ease, box-shadow 320ms ease",
+        transition: "border-color 280ms ease, box-shadow 280ms ease",
       }}
     >
       <div style={{ position: "relative", width: "58px", height: "58px", flexShrink: 0 }}>
@@ -737,13 +748,15 @@ export function LessonAiVideoPlayer({
   const [persona, setPersona] = useState<MentorPersona>("alya");
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [seekRevision, setSeekRevision] = useState(0);
   const [pulseTick, setPulseTick] = useState(0);
   const [stageScale, setStageScale] = useState(1);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
-  const [spokenCharIdx, setSpokenCharIdx] = useState<number | null>(null);
+  const [isVoiceSpeaking, setIsVoiceSpeaking] = useState(false);
+  const [spokenFraction, setSpokenFraction] = useState<number | null>(null);
   const [isRecordingWebm, setIsRecordingWebm] = useState(false);
 
   // Scrimba-style Interactive In-Video Code Editing & In-Video Quiz States
@@ -759,7 +772,7 @@ export function LessonAiVideoPlayer({
   const timeRef = useRef(0);
   const speechActiveRef = useRef(false);
   const speechStartedAtMsRef = useRef(0);
-  const lastSpokenSceneRef = useRef<string | null>(null);
+  const lastSpokenCueKeyRef = useRef<string | null>(null);
   const lastChimeSceneIdxRef = useRef<number>(-1);
   const lastBeatIdxRef = useRef<number>(-1);
   const lastKeyTickMsRef = useRef(0);
@@ -767,10 +780,20 @@ export function LessonAiVideoPlayer({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
 
-  const { scene: activeScene, sceneIndex, sceneProgress } = useMemo(
-    () => findSceneAtTime(storyboard, currentTime),
+  const {
+    scene: activeScene,
+    sceneIndex,
+    cue: activeCue,
+    cueProgress,
+  } = useMemo(
+    () => findSceneAndCueAtTime(storyboard, currentTime),
     [storyboard, currentTime]
   );
+
+  const sceneCueOrdinal = useMemo(() => {
+    const idx = activeScene.cues.findIndex((c) => c.id === activeCue.id);
+    return `${Math.max(1, idx + 1)}/${activeScene.cues.length}`;
+  }, [activeScene.cues, activeCue.id]);
 
   const livePreviewMockup = useMemo(
     () =>
@@ -788,6 +811,16 @@ export function LessonAiVideoPlayer({
     () => buildVideoPreviewSrcDoc(activePreviewCode, courseSlug, videoChannelId),
     [activePreviewCode, courseSlug, videoChannelId]
   );
+
+  // Warm up browser Indonesian TTS voice catalog on mount so 00:00 starts with zero lag
+  useEffect(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.getVoices?.();
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // Listen for sandboxed iframe console outputs during Live Coding
   useEffect(() => {
@@ -850,16 +883,22 @@ export function LessonAiVideoPlayer({
         // ignore speech cancel errors
       }
     }
-    lastSpokenSceneRef.current = null;
+    lastSpokenCueKeyRef.current = null;
   }, []);
 
   const stopSpeech = useCallback(() => {
     cancelBrowserSpeech();
-    setSpokenCharIdx(null);
+    setIsVoiceSpeaking(false);
+    setSpokenFraction(null);
   }, [cancelBrowserSpeech]);
 
-  const speakSceneNarration = useCallback(
-    (narrationText: string, sceneKey: string) => {
+  /**
+   * Cue-locked Indonesian TTS speaker:
+   * - Slices to the exact word offset if resumed/scrubbed mid-cue (zero audio lag or repetition!)
+   * - Calibrates speech rate dynamically so every cue finishes ~0.45s before `cue.endSec`
+   */
+  const speakCueNarration = useCallback(
+    (cue: VideoNarrationCue, speechKey: string, atTimeSec: number) => {
       if (
         !voiceEnabled ||
         typeof window === "undefined" ||
@@ -872,10 +911,41 @@ export function LessonAiVideoPlayer({
 
       try {
         window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(narrationText);
+        lastSpokenCueKeyRef.current = speechKey;
+
+        const elapsedInCue = clamp(atTimeSec - cue.startSec, 0, cue.durationSec);
+        const cueFrac = elapsedInCue / Math.max(0.1, cue.durationSec);
+
+        // If scrubbed right to the tail breathing pause of a cue, wait cleanly for the next cue
+        if (cueFrac >= 0.84) {
+          speechActiveRef.current = false;
+          return;
+        }
+
+        const allWords = cue.spokenText.split(/\s+/).filter(Boolean);
+        if (allWords.length === 0) {
+          speechActiveRef.current = false;
+          return;
+        }
+
+        const startWordIdx =
+          cueFrac >= 0.16
+            ? Math.min(allWords.length - 1, Math.floor(cueFrac * allWords.length))
+            : 0;
+        const startFrac = startWordIdx / allWords.length;
+        const textToSpeak =
+          startWordIdx > 0 ? allWords.slice(startWordIdx).join(" ") : cue.spokenText;
+        const wordsRemaining = Math.max(1, allWords.length - startWordIdx);
+
+        const remainingSlotSec = Math.max(1.2, (cue.endSec - atTimeSec) / playbackRate);
+        const targetSpeakWindow = Math.max(0.95, remainingSlotSec - 0.45);
+        const estNaturalSec = Math.max(wordsRemaining / 2.1, textToSpeak.length / 13.8);
+        const calibratedBaseRate = clamp(estNaturalSec / targetSpeakWindow, 0.96, 1.28);
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = "id-ID";
-        utterance.rate = Math.min(1.4, playbackRate * 1.05);
-        utterance.pitch = persona === "alya" ? 1.08 : 0.92;
+        utterance.rate = clamp(calibratedBaseRate * playbackRate, 0.92, 1.65);
+        utterance.pitch = persona === "alya" ? 1.06 : 0.93;
 
         const voices = window.speechSynthesis.getVoices?.() ?? [];
         const idVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("id"));
@@ -890,22 +960,25 @@ export function LessonAiVideoPlayer({
         utterance.onstart = () => {
           speechActiveRef.current = true;
           speechStartedAtMsRef.current = performance.now();
-          setSpokenCharIdx(0);
+          setIsVoiceSpeaking(true);
+          setSpokenFraction(startFrac);
         };
         utterance.onboundary = (ev) => {
           if (typeof ev.charIndex === "number") {
-            setSpokenCharIdx(ev.charIndex);
+            const subFrac = clamp(ev.charIndex / Math.max(1, textToSpeak.length), 0, 1);
+            setSpokenFraction(startFrac + subFrac * (1 - startFrac));
           }
         };
         utterance.onend = () => {
           speechActiveRef.current = false;
-          setSpokenCharIdx(narrationText.length);
+          setIsVoiceSpeaking(false);
+          setSpokenFraction(1);
         };
         utterance.onerror = () => {
           speechActiveRef.current = false;
+          setIsVoiceSpeaking(false);
         };
 
-        lastSpokenSceneRef.current = sceneKey;
         speechActiveRef.current = true;
         speechStartedAtMsRef.current = performance.now();
         window.speechSynthesis.speak(utterance);
@@ -916,18 +989,19 @@ export function LessonAiVideoPlayer({
     [voiceEnabled, playbackRate, persona]
   );
 
-  // Sync Lo-Fi ambient chord pad gain
+  // Duck Lo-Fi ambient chord pad softly when voice is active so narration is crystal-clear
   useEffect(() => {
     const rig = audioRigRef.current;
     if (!rig) return;
     try {
       const now = rig.ctx.currentTime;
-      const targetGain = isPlaying && musicEnabled && activeTab === "ai" ? 0.025 : 0.0;
+      const baseGain = voiceEnabled ? 0.016 : 0.026;
+      const targetGain = isPlaying && musicEnabled && activeTab === "ai" ? baseGain : 0.0;
       rig.padGain.gain.setTargetAtTime(targetGain, now, 0.16);
     } catch {
       // ignore
     }
-  }, [isPlaying, musicEnabled, activeTab]);
+  }, [isPlaying, musicEnabled, voiceEnabled, activeTab]);
 
   // Keep export <canvas> synced when paused/scrubbed
   useEffect(() => {
@@ -944,7 +1018,7 @@ export function LessonAiVideoPlayer({
     }
   }, [storyboard, currentTime, isPlaying]);
 
-  // Smooth Cinema Playback Loop + Lo-Fi Beat Scheduler
+  // Smooth 180-Second Cue-Locked Cinema Playback Loop + Lo-Fi Beat Scheduler
   useEffect(() => {
     if (!isPlaying || activeTab !== "ai") return;
 
@@ -957,22 +1031,25 @@ export function LessonAiVideoPlayer({
       lastTs = now;
       const wallSec = now / 1000;
 
-      const curInfo = findSceneAtTime(storyboard, timeRef.current);
-      const speechElapsedSec = (now - speechStartedAtMsRef.current) / 1000;
-      const shouldHoldForVoice =
+      const curInfo = findSceneAndCueAtTime(storyboard, timeRef.current);
+      const cueSpeechElapsedSec = (now - speechStartedAtMsRef.current) / 1000;
+
+      // Micro-hold at cue boundary (max +1.2s) if OS TTS is finishing its final syllable
+      const shouldHoldAtCueEnd =
         voiceEnabled &&
         speechActiveRef.current &&
-        speechElapsedSec < 18 &&
-        timeRef.current + dt >= curInfo.scene.endSec - 0.12;
+        cueSpeechElapsedSec < curInfo.cue.durationSec + 1.2 &&
+        timeRef.current + dt >= curInfo.cue.endSec - 0.04;
 
-      const nextTime = shouldHoldForVoice
-        ? Math.max(timeRef.current, curInfo.scene.endSec - 0.12)
+      const nextTime = shouldHoldAtCueEnd
+        ? Math.max(timeRef.current, curInfo.cue.endSec - 0.04)
         : timeRef.current + dt;
 
       if (nextTime >= storyboard.totalDurationSec) {
         timeRef.current = storyboard.totalDurationSec;
         setCurrentTime(storyboard.totalDurationSec);
         setIsPlaying(false);
+        setIsVoiceSpeaking(false);
         if (mediaRecorderRef.current?.state === "recording") {
           mediaRecorderRef.current.stop();
         }
@@ -980,7 +1057,7 @@ export function LessonAiVideoPlayer({
       }
 
       timeRef.current = nextTime;
-      const nextInfo = findSceneAtTime(storyboard, nextTime);
+      const nextInfo = findSceneAndCueAtTime(storyboard, nextTime);
 
       const beatIdx = Math.floor(wallSec / 0.73);
       if (beatIdx !== lastBeatIdxRef.current) {
@@ -993,10 +1070,11 @@ export function LessonAiVideoPlayer({
         triggerWhooshChime(audioRigRef.current, musicEnabled);
       }
 
+      // Play subtle keyboard ticks ONLY while code characters are actively typing (cues 0..2 of Act 5)
       if (
         nextInfo.scene.kind === "CODE_WALKTHROUGH" &&
-        nextInfo.sceneProgress < 0.88 &&
-        now - lastKeyTickMsRef.current > 95
+        nextInfo.cue.visualFocus < 3 &&
+        now - lastKeyTickMsRef.current > 105
       ) {
         lastKeyTickMsRef.current = now;
         triggerKeyTick(audioRigRef.current, musicEnabled);
@@ -1014,7 +1092,11 @@ export function LessonAiVideoPlayer({
         }
       }
 
-      if (now - lastUiSyncTs >= 50 || nextInfo.sceneIndex !== curInfo.sceneIndex) {
+      if (
+        now - lastUiSyncTs >= 50 ||
+        nextInfo.sceneIndex !== curInfo.sceneIndex ||
+        nextInfo.cue.id !== curInfo.cue.id
+      ) {
         lastUiSyncTs = now;
         setCurrentTime(nextTime);
         setPulseTick(wallSec);
@@ -1027,16 +1109,16 @@ export function LessonAiVideoPlayer({
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying, activeTab, playbackRate, storyboard, voiceEnabled, musicEnabled]);
 
-  // Synchronize Indonesian AI voiceover with active scene & persona
+  // Synchronize Indonesian AI voiceover tightly with active cue, seek offset, speed & persona
   useEffect(() => {
     if (!isPlaying || !voiceEnabled || activeTab !== "ai") {
       cancelBrowserSpeech();
       return;
     }
 
-    const sceneKey = `${lessonSlug}:${persona}:${activeScene.id}`;
-    if (lastSpokenSceneRef.current !== sceneKey) {
-      speakSceneNarration(activeScene.narration, sceneKey);
+    const speechKey = `${lessonSlug}:${persona}:${playbackRate}:${seekRevision}:${activeCue.id}`;
+    if (lastSpokenCueKeyRef.current !== speechKey) {
+      speakCueNarration(activeCue, speechKey, timeRef.current);
     }
   }, [
     isPlaying,
@@ -1044,9 +1126,10 @@ export function LessonAiVideoPlayer({
     activeTab,
     lessonSlug,
     persona,
-    activeScene.id,
-    activeScene.narration,
-    speakSceneNarration,
+    playbackRate,
+    seekRevision,
+    activeCue,
+    speakCueNarration,
     cancelBrowserSpeech,
   ]);
 
@@ -1085,7 +1168,8 @@ export function LessonAiVideoPlayer({
       setCurrentTime(0);
       lastChimeSceneIdxRef.current = -1;
     }
-    lastSpokenSceneRef.current = null;
+    setSpokenFraction(null);
+    setSeekRevision((n) => n + 1);
     setIsPlaying(true);
   };
 
@@ -1093,14 +1177,16 @@ export function LessonAiVideoPlayer({
     const clamped = clamp(nextSec, 0, storyboard.totalDurationSec);
     setIsInteractiveCodeMode(false);
     setFocusedAnatomyIdx(null);
-    lastSpokenSceneRef.current = null;
     stopSpeech();
     timeRef.current = clamped;
     setCurrentTime(clamped);
+    setSeekRevision((n) => n + 1);
   };
 
   const handleCycleSpeed = () => {
+    stopSpeech();
     setPlaybackRate((prev) => (prev === 1 ? 1.25 : prev === 1.25 ? 1.5 : 1));
+    setSeekRevision((n) => n + 1);
   };
 
   const handleFullscreen = () => {
@@ -1165,10 +1251,11 @@ export function LessonAiVideoPlayer({
       };
 
       mediaRecorderRef.current = recorder;
+      stopSpeech();
       timeRef.current = 0;
       setCurrentTime(0);
-      lastSpokenSceneRef.current = null;
       lastChimeSceneIdxRef.current = -1;
+      setSeekRevision((n) => n + 1);
       setIsRecordingWebm(true);
       recorder.start();
       setIsPlaying(true);
@@ -1177,47 +1264,30 @@ export function LessonAiVideoPlayer({
     }
   };
 
-  // Karaoke word highlight computation
-  const captionWords = useMemo(() => {
-    const words = activeScene.narration.split(/\s+/).filter(Boolean);
-    const items: Array<{ word: string; start: number }> = [];
-    let offset = 0;
-    for (const word of words) {
-      items.push({ word, start: offset });
-      offset += word.length + 1;
-    }
-    return items;
-  }, [activeScene.narration]);
+  // Karaoke word highlight locked to activeCue.captionText
+  const captionWords = useMemo(
+    () => activeCue.captionText.split(/\s+/).filter(Boolean),
+    [activeCue.captionText]
+  );
 
   const highlightedWordIdx = useMemo(() => {
-    if (!isPlaying) return -1;
-    if (spokenCharIdx !== null && spokenCharIdx > 0) {
-      let idx = 0;
-      for (let i = 0; i < captionWords.length; i++) {
-        if ((captionWords[i]?.start ?? 0) <= spokenCharIdx) {
-          idx = i;
-        } else {
-          break;
-        }
-      }
-      return idx;
-    }
-    return Math.min(
-      captionWords.length - 1,
-      Math.floor(clamp(sceneProgress * 1.08, 0, 0.999) * captionWords.length)
-    );
-  }, [isPlaying, spokenCharIdx, captionWords, sceneProgress]);
+    if (!isPlaying || captionWords.length === 0) return -1;
+    const effectiveFrac =
+      spokenFraction !== null ? spokenFraction : clamp(cueProgress * 1.12, 0, 0.999);
+    return Math.min(captionWords.length - 1, Math.floor(effectiveFrac * captionWords.length));
+  }, [isPlaying, captionWords, spokenFraction, cueProgress]);
 
-  // Typewriter budget & smooth camera auto-scroll for Act 5 (Live Coding)
+  // Typewriter budget locked to Cues 0..2 (first 29s of Act 5) -> 100% complete during Cue 3!
   const codeWalkthroughTyping = useMemo(() => {
     if (activeScene.kind !== "CODE_WALKTHROUGH") {
       return { visibleLines: [], activeLineIdx: 0, activeExplain: "", scrollOffsetPx: 0 };
     }
     const fullText = activeScene.codeLines.join("\n");
     const totalChars = Math.max(1, fullText.length);
+    const typingWindowProgress = clamp((currentTime - activeScene.startSec) / 29, 0.08, 1);
     const budget = isInteractiveCodeMode
       ? totalChars
-      : Math.min(totalChars, Math.floor(totalChars * clamp(sceneProgress * 1.18, 0.1, 1)));
+      : Math.min(totalChars, Math.floor(totalChars * typingWindowProgress));
 
     let rem = budget;
     let activeIdx = 0;
@@ -1236,12 +1306,14 @@ export function LessonAiVideoPlayer({
     }
 
     const activeExplain =
-      activeScene.annotatedLines[activeIdx]?.explanation ??
-      "Mengetik struktur kode baris demi baris...";
+      activeCue.visualFocus === 3
+        ? "Kode selesai diketik! Amati hasil pratinjau live di sebelah kanan atau klik Edit Kode di Video."
+        : activeScene.annotatedLines[activeIdx]?.explanation ??
+          "Mengetik struktur kode baris demi baris...";
     const scrollOffsetPx = Math.max(0, activeIdx - 10) * 26;
 
     return { visibleLines, activeLineIdx: activeIdx, activeExplain, scrollOffsetPx };
-  }, [activeScene, sceneProgress, isInteractiveCodeMode]);
+  }, [activeScene, currentTime, isInteractiveCodeMode, activeCue.visualFocus]);
 
   const displayedConsoleLines = useMemo(() => {
     const baseLines =
@@ -1249,20 +1321,26 @@ export function LessonAiVideoPlayer({
         ? runtimeConsoleLines
         : livePreviewMockup.consoleOutputs;
 
-    if (isInteractiveCodeMode) {
+    if (isInteractiveCodeMode || activeCue.visualFocus === 3) {
       return baseLines;
     }
-    const count = Math.max(
-      1,
-      Math.ceil(baseLines.length * clamp((sceneProgress - 0.08) * 1.35, 0.25, 1))
-    );
+    const typingWindowProgress = clamp((currentTime - activeScene.startSec) / 29, 0.25, 1);
+    const count = Math.max(1, Math.ceil(baseLines.length * typingWindowProgress));
     return baseLines.slice(0, count);
   }, [
     runtimeConsoleLines,
     livePreviewMockup.consoleOutputs,
     isInteractiveCodeMode,
-    sceneProgress,
+    activeCue.visualFocus,
+    currentTime,
+    activeScene.startSec,
   ]);
+
+  const avatarIsSpeaking =
+    isPlaying &&
+    voiceEnabled &&
+    (isVoiceSpeaking ||
+      (typeof window !== "undefined" && !("speechSynthesis" in window) && cueProgress < 0.86));
 
   const isEnded = currentTime >= storyboard.totalDurationSec && !isPlaying;
   const overallPct = clamp((currentTime / storyboard.totalDurationSec) * 100, 0, 100);
@@ -1324,7 +1402,7 @@ export function LessonAiVideoPlayer({
               color: "#f4f1ea",
             }}
           >
-            JCHRIMBA INTERACTIVE CINEMA // {storyboard.lessonNumberLabel}
+            JCHRIMBA INTERACTIVE CINEMA // {storyboard.lessonNumberLabel} · 03:00
           </span>
           <span
             style={{
@@ -1348,8 +1426,9 @@ export function LessonAiVideoPlayer({
             <button
               type="button"
               onClick={() => {
+                stopSpeech();
                 setPersona((p) => (p === "alya" ? "raka" : "alya"));
-                lastSpokenSceneRef.current = null;
+                setSeekRevision((n) => n + 1);
               }}
               className="sandbox-action-btn"
               style={{ fontSize: "0.7rem", padding: "0.24rem 0.6rem" }}
@@ -1394,7 +1473,7 @@ export function LessonAiVideoPlayer({
                 padding: "0.24rem 0.6rem",
                 color: isRecordingWebm ? "#ef4444" : undefined,
               }}
-              title="Rekam & unduh video beserta musik Lo-Fi sebagai berkas .webm"
+              title="Rekam animasi episode 03:00 beserta musik Lo-Fi sebagai berkas .webm"
             >
               <IconDownload size={12} />
               <span>{isRecordingWebm ? "Simpan .webm" : "Unduh .webm"}</span>
@@ -1481,7 +1560,7 @@ export function LessonAiVideoPlayer({
                 }}
               />
 
-              {/* Top Cinema HUD Bar: Chapter Pills + Animated AI Mentor */}
+              {/* Top Cinema HUD Bar: Chapter Pills + Lip-Synced AI Mentor */}
               <div
                 style={{
                   position: "relative",
@@ -1533,7 +1612,7 @@ export function LessonAiVideoPlayer({
 
                 <AiPresenterAvatar
                   persona={persona}
-                  isSpeaking={isPlaying && voiceEnabled}
+                  isSpeaking={avatarIsSpeaking}
                   emotionEmoji={activeScene.emotionEmoji}
                   pulsePhase={pulseTick}
                   accentPrimary={palette.primary}
@@ -1541,7 +1620,7 @@ export function LessonAiVideoPlayer({
                 />
               </div>
 
-              {/* ── SCENE STAGE BODY (6 CINEMATIC ACTS — FULL UNOBSTRUCTED 610px) ── */}
+              {/* ── SCENE STAGE BODY (6 CINEMATIC ACTS LOCKED TO CUE FOCUS) ── */}
               <div
                 key={activeScene.id}
                 className="jch-cinema-scene-enter"
@@ -1605,9 +1684,20 @@ export function LessonAiVideoPlayer({
                         style={{
                           fontSize: "21px",
                           lineHeight: 1.48,
-                          color: "#d6dde8",
+                          color: activeCue.visualFocus === 0 ? "#ffffff" : "#cbd5e1",
                           margin: "0 0 22px",
                           fontWeight: 500,
+                          padding: "12px 16px",
+                          borderRadius: "14px",
+                          background:
+                            activeCue.visualFocus === 0
+                              ? "rgba(255, 255, 255, 0.06)"
+                              : "transparent",
+                          border:
+                            activeCue.visualFocus === 0
+                              ? `1px solid ${palette.primary}77`
+                              : "1px solid transparent",
+                          transition: "all 280ms ease",
                         }}
                       >
                         “{storyboard.hookComparison.hookQuestion}”
@@ -1636,7 +1726,7 @@ export function LessonAiVideoPlayer({
                       </div>
                     </div>
 
-                    {/* Right: Dramatic Before vs After 3D Stack */}
+                    {/* Right: Dramatic Before vs After Stack Locked to Cues 1 & 2 */}
                     <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
                       <div
                         className="jch-cinema-card-stagger"
@@ -1644,10 +1734,22 @@ export function LessonAiVideoPlayer({
                           animationDelay: "60ms",
                           padding: "18px 22px",
                           borderRadius: "18px",
-                          background: "rgba(35, 20, 24, 0.8)",
-                          border: "1px dashed rgba(239, 68, 68, 0.55)",
-                          opacity: sceneProgress > 0.35 ? 0.76 : 1,
-                          transition: "opacity 320ms ease",
+                          background:
+                            activeCue.visualFocus === 1
+                              ? "rgba(52, 22, 28, 0.94)"
+                              : "rgba(35, 20, 24, 0.78)",
+                          border:
+                            activeCue.visualFocus === 1
+                              ? "2px solid #f87171"
+                              : "1px dashed rgba(239, 68, 68, 0.5)",
+                          boxShadow:
+                            activeCue.visualFocus === 1
+                              ? "0 18px 40px rgba(239, 68, 68, 0.24)"
+                              : "none",
+                          opacity: activeCue.visualFocus === 2 ? 0.68 : 1,
+                          transform:
+                            activeCue.visualFocus === 1 ? "scale(1.02)" : "scale(0.99)",
+                          transition: "all 300ms cubic-bezier(0.22, 1, 0.36, 1)",
                         }}
                       >
                         <div
@@ -1681,10 +1783,18 @@ export function LessonAiVideoPlayer({
                           borderRadius: "22px",
                           background:
                             "linear-gradient(145deg, rgba(22, 31, 44, 0.96) 0%, rgba(16, 42, 37, 0.92) 100%)",
-                          border: `2px solid ${palette.secondary}`,
-                          boxShadow: `0 22px 48px ${palette.glowSecondary}`,
-                          transform: `scale(${0.97 + clamp(sceneProgress, 0, 1) * 0.03})`,
-                          transition: "transform 220ms ease",
+                          border:
+                            activeCue.visualFocus === 2
+                              ? `2.5px solid ${palette.secondary}`
+                              : "1.5px solid rgba(16, 185, 129, 0.55)",
+                          boxShadow:
+                            activeCue.visualFocus === 2
+                              ? `0 24px 52px ${palette.glowSecondary}`
+                              : "0 12px 28px rgba(0,0,0,0.3)",
+                          opacity: activeCue.visualFocus === 1 ? 0.8 : 1,
+                          transform:
+                            activeCue.visualFocus === 2 ? "scale(1.02)" : "scale(0.985)",
+                          transition: "all 300ms cubic-bezier(0.22, 1, 0.36, 1)",
                         }}
                       >
                         <div
@@ -1737,7 +1847,7 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 2: REAL-WORLD VISUAL ANALOGY & 3-PILLAR STACK */}
+                {/* ACT 2: REAL-WORLD VISUAL ANALOGY & 3-PILLAR STACK LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "ANALOGY" && (
                   <div
                     style={{
@@ -1753,8 +1863,15 @@ export function LessonAiVideoPlayer({
                         padding: "32px",
                         borderRadius: "24px",
                         background: "rgba(20, 24, 34, 0.92)",
-                        border: `1.5px solid ${palette.primary}88`,
-                        boxShadow: "0 24px 50px rgba(0, 0, 0, 0.4)",
+                        border:
+                          activeCue.visualFocus === 0
+                            ? `2px solid ${palette.primary}`
+                            : `1.5px solid ${palette.primary}66`,
+                        boxShadow:
+                          activeCue.visualFocus === 0
+                            ? `0 24px 52px ${palette.glowPrimary}`
+                            : "0 20px 44px rgba(0, 0, 0, 0.38)",
+                        transition: "all 300ms ease",
                       }}
                     >
                       <div style={{ fontSize: "52px", marginBottom: "12px" }}>
@@ -1797,7 +1914,9 @@ export function LessonAiVideoPlayer({
 
                     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                       {storyboard.analogy.steps.map((st, idx) => {
-                        const isLit = sceneProgress >= idx * 0.25;
+                        const stepFocusIdx = idx + 1;
+                        const isCurrentStep = activeCue.visualFocus === stepFocusIdx;
+                        const isRevealed = activeCue.visualFocus >= stepFocusIdx;
                         return (
                           <div
                             key={st.label}
@@ -1809,13 +1928,20 @@ export function LessonAiVideoPlayer({
                               gap: "18px",
                               padding: "20px 22px",
                               borderRadius: "18px",
-                              background: isLit
-                                ? "rgba(23, 30, 44, 0.96)"
-                                : "rgba(16, 19, 27, 0.72)",
-                              border: isLit
-                                ? `1.5px solid ${palette.secondary}`
-                                : "1px solid rgba(255,255,255,0.08)",
-                              boxShadow: isLit ? `0 12px 28px ${palette.glowSecondary}` : "none",
+                              background: isCurrentStep
+                                ? "rgba(25, 35, 52, 0.98)"
+                                : isRevealed
+                                  ? "rgba(21, 27, 40, 0.92)"
+                                  : "rgba(16, 19, 27, 0.68)",
+                              border: isCurrentStep
+                                ? `2px solid ${palette.secondary}`
+                                : isRevealed
+                                  ? `1px solid ${palette.secondary}88`
+                                  : "1px solid rgba(255,255,255,0.08)",
+                              boxShadow: isCurrentStep
+                                ? `0 16px 34px ${palette.glowSecondary}`
+                                : "none",
+                              transform: isCurrentStep ? "translateX(-4px) scale(1.015)" : "none",
                               transition: "all 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                             }}
                           >
@@ -1858,7 +1984,7 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 3: 3D BENTO GRID KEY CONCEPTS */}
+                {/* ACT 3: 3D BENTO GRID KEY CONCEPTS LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "CONCEPTS" && (
                   <div>
                     <div style={{ marginBottom: "24px" }}>
@@ -1894,12 +2020,7 @@ export function LessonAiVideoPlayer({
                       }}
                     >
                       {activeScene.conceptCards.map((card, idx) => {
-                        const total = activeScene.conceptCards.length;
-                        const activeCardIdx = Math.min(
-                          total - 1,
-                          Math.floor(sceneProgress * total)
-                        );
-                        const isSpotlit = idx === activeCardIdx;
+                        const isSpotlit = activeCue.visualFocus === idx;
                         return (
                           <div
                             key={card.badge}
@@ -1963,7 +2084,7 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 4: INTERACTIVE X-RAY SYNTAX SCANNER */}
+                {/* ACT 4: INTERACTIVE X-RAY SYNTAX SCANNER LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "ANATOMY" && (
                   <div>
                     <div
@@ -2000,10 +2121,14 @@ export function LessonAiVideoPlayer({
                         maxHeight: "220px",
                         borderRadius: "20px",
                         background: "#0d111a",
-                        border: `2px solid ${palette.secondary}`,
+                        border:
+                          activeCue.visualFocus === -1
+                            ? `2.5px solid ${palette.primary}`
+                            : `2px solid ${palette.secondary}`,
                         boxShadow: `0 18px 44px ${palette.glowSecondary}`,
                         overflow: "hidden",
                         marginBottom: "20px",
+                        transition: "border-color 260ms ease",
                       }}
                     >
                       <div
@@ -2012,7 +2137,7 @@ export function LessonAiVideoPlayer({
                           position: "absolute",
                           top: 0,
                           bottom: 0,
-                          left: `${(sceneProgress * 140) % 100}%`,
+                          left: `${(cueProgress * 100) % 100}%`,
                           width: "120px",
                           background: `linear-gradient(90deg, transparent, ${palette.glowSecondary}, transparent)`,
                           pointerEvents: "none",
@@ -2052,8 +2177,7 @@ export function LessonAiVideoPlayer({
                       }}
                     >
                       {activeScene.anatomyCallouts.map((cal, idx) => {
-                        const autoIdx = Math.min(2, Math.floor(sceneProgress * 3));
-                        const isSelected = (focusedAnatomyIdx ?? autoIdx) === idx;
+                        const isSelected = (focusedAnatomyIdx ?? activeCue.visualFocus) === idx;
                         return (
                           <button
                             key={cal.role}
@@ -2121,7 +2245,7 @@ export function LessonAiVideoPlayer({
                       height: "548px",
                     }}
                   >
-                    {/* Left: Studio IDE (Smooth Auto-Scroll Typewriter OR Live Editable Scrimba Mode!) */}
+                    {/* Left: Studio IDE (Cue-Synced Typewriter OR Live Editable Scrimba Mode!) */}
                     <div
                       onClick={(e) => {
                         if (isInteractiveCodeMode) e.stopPropagation();
@@ -2133,9 +2257,12 @@ export function LessonAiVideoPlayer({
                         background: "#0e121b",
                         border: isInteractiveCodeMode
                           ? `2px solid ${palette.primary}`
-                          : "1.5px solid #2b3448",
+                          : activeCue.visualFocus < 3
+                            ? `1.5px solid ${palette.primary}99`
+                            : "1.5px solid #2b3448",
                         overflow: "hidden",
                         boxShadow: "0 20px 44px rgba(0,0,0,0.45)",
+                        transition: "border-color 280ms ease",
                       }}
                     >
                       <div
@@ -2223,6 +2350,7 @@ export function LessonAiVideoPlayer({
                                 setIsInteractiveCodeMode(true);
                               } else {
                                 setIsInteractiveCodeMode(false);
+                                setSeekRevision((n) => n + 1);
                                 setIsPlaying(true);
                               }
                             }}
@@ -2287,7 +2415,9 @@ export function LessonAiVideoPlayer({
                           >
                             {codeWalkthroughTyping.visibleLines.map((ln, idx) => {
                               if (!ln.visible) return null;
-                              const isCurrent = idx === codeWalkthroughTyping.activeLineIdx;
+                              const isCurrent =
+                                activeCue.visualFocus < 3 &&
+                                idx === codeWalkthroughTyping.activeLineIdx;
                               return (
                                 <div
                                   key={idx}
@@ -2353,7 +2483,7 @@ export function LessonAiVideoPlayer({
                       </div>
                     </div>
 
-                    {/* Right: Real Sandboxed Browser Iframe OR Live JS Console */}
+                    {/* Right: Real Sandboxed Browser Iframe OR Live JS Console (Spotlit on Cue 3) */}
                     <div
                       onClick={(e) => e.stopPropagation()}
                       style={{
@@ -2362,12 +2492,18 @@ export function LessonAiVideoPlayer({
                         borderRadius: "18px",
                         overflow: "hidden",
                         border:
-                          livePreviewMockup.mode === "CONSOLE"
-                            ? "1.5px solid #10b981"
-                            : "1.5px solid #475569",
+                          activeCue.visualFocus === 3 || isInteractiveCodeMode
+                            ? `2.5px solid #10b981`
+                            : livePreviewMockup.mode === "CONSOLE"
+                              ? "1.5px solid #10b981"
+                              : "1.5px solid #475569",
                         background:
                           livePreviewMockup.mode === "CONSOLE" ? "#0b0f17" : "#ffffff",
-                        boxShadow: "0 20px 44px rgba(0,0,0,0.42)",
+                        boxShadow:
+                          activeCue.visualFocus === 3
+                            ? "0 22px 50px rgba(16, 185, 129, 0.28)"
+                            : "0 20px 44px rgba(0,0,0,0.42)",
+                        transition: "all 280ms ease",
                       }}
                     >
                       <div
@@ -2431,7 +2567,6 @@ export function LessonAiVideoPlayer({
                             overflowY: "auto",
                           }}
                         >
-                          {/* Hidden isolated JS runner iframe so live code edits execute real JS safely */}
                           <iframe
                             sandbox="allow-scripts"
                             title={`Runner Konsol Video: ${lessonTitle}`}
@@ -2542,6 +2677,7 @@ export function LessonAiVideoPlayer({
                         fontWeight: 800,
                         margin: "0 0 18px",
                         lineHeight: 1.35,
+                        color: activeCue.visualFocus === 0 ? "#ffffff" : "#f1f5f9",
                       }}
                     >
                       {storyboard.inVideoQuiz.question}
@@ -2553,6 +2689,8 @@ export function LessonAiVideoPlayer({
                         const isCorrect = idx === storyboard.inVideoQuiz.answerIndex;
                         const showSuccess = isPicked && isCorrect;
                         const showWrong = isPicked && !isCorrect;
+                        const pulseOptionBorder =
+                          selectedQuizOption === null && activeCue.visualFocus >= 1;
 
                         return (
                           <button
@@ -2577,7 +2715,9 @@ export function LessonAiVideoPlayer({
                                 ? "2px solid #10b981"
                                 : showWrong
                                   ? "2px solid #ef4444"
-                                  : "1px solid rgba(255,255,255,0.14)",
+                                  : pulseOptionBorder
+                                    ? `1.5px solid ${palette.secondary}88`
+                                    : "1px solid rgba(255,255,255,0.14)",
                               background: showSuccess
                                 ? "rgba(16, 185, 129, 0.2)"
                                 : showWrong
@@ -2695,7 +2835,7 @@ export function LessonAiVideoPlayer({
             )}
           </div>
 
-          {/* ── DEDICATED NON-OVERLAPPING CINEMA TELEPROMPTER SUBTITLE BAR (CC) ── */}
+          {/* ── DEDICATED CUE-SYNCHRONIZED TELEPROMPTER SUBTITLE BAR (CC) ── */}
           {captionsEnabled && (
             <div
               aria-live="polite"
@@ -2707,6 +2847,7 @@ export function LessonAiVideoPlayer({
                 display: "flex",
                 alignItems: "center",
                 gap: "0.75rem",
+                minHeight: "3rem",
               }}
             >
               <span
@@ -2723,24 +2864,24 @@ export function LessonAiVideoPlayer({
                   flexShrink: 0,
                 }}
               >
-                {persona === "alya" ? "🎙️ ALYA" : "🎙️ RAKA"}
+                {persona === "alya" ? "🎙️ ALYA" : "🎙️ RAKA"} · {sceneCueOrdinal}
               </span>
               <p
                 style={{
                   flex: 1,
                   color: "#d6dbe4",
-                  fontSize: "0.84rem",
+                  fontSize: "0.85rem",
                   lineHeight: 1.5,
                   margin: 0,
                 }}
               >
                 {isPlaying
-                  ? captionWords.map((item, idx) => {
+                  ? captionWords.map((word, idx) => {
                       const isCurrent = idx === highlightedWordIdx;
                       const isSpoken = idx < highlightedWordIdx;
                       return (
                         <span
-                          key={`${item.start}-${idx}`}
+                          key={`${activeCue.id}-${idx}`}
                           style={{
                             color: isCurrent
                               ? palette.primary
@@ -2750,11 +2891,11 @@ export function LessonAiVideoPlayer({
                             fontWeight: isCurrent ? 800 : 500,
                           }}
                         >
-                          {idx > 0 ? ` ${item.word}` : item.word}
+                          {idx > 0 ? ` ${word}` : word}
                         </span>
                       );
                     })
-                  : activeScene.narration}
+                  : activeCue.captionText}
               </p>
             </div>
           )}
@@ -2852,7 +2993,11 @@ export function LessonAiVideoPlayer({
                   onClick={() => {
                     const next = !voiceEnabled;
                     setVoiceEnabled(next);
-                    if (!next) stopSpeech();
+                    if (!next) {
+                      stopSpeech();
+                    } else {
+                      setSeekRevision((n) => n + 1);
+                    }
                   }}
                   className={`sandbox-action-btn${voiceEnabled ? " active" : ""}`}
                   style={{ fontSize: "0.7rem", padding: "0.24rem 0.55rem" }}

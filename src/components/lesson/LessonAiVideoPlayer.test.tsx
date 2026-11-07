@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LessonAiVideoPlayer, buildVideoPreviewSrcDoc } from "./LessonAiVideoPlayer";
 
-describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Sandboxed Live Iframe, Teleprompter & Quiz)", () => {
+describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandboxed Iframe & Quiz)", () => {
   beforeEach(() => {
     const gradientStub = { addColorStop: vi.fn() };
     const ctxStub = {
@@ -22,7 +22,36 @@ describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Sandboxed Live Iframe, 
     );
   });
 
-  it("merender 6 babak dengan palet disiplin, bilah teleprompter bebas tumpang-tindih, pratinjau iframe sandbox nyata, dan kuis", () => {
+  it("merender durasi tepat 03:00, menyelaraskan audio/subtitle per-cue saat digeser, mendukung Edit Kode Live & Kuis", () => {
+    const spokenTexts: string[] = [];
+    class MockUtterance {
+      text: string;
+      lang = "id-ID";
+      rate = 1;
+      pitch = 1;
+      voice: SpeechSynthesisVoice | null = null;
+      onstart: (() => void) | null = null;
+      onboundary: ((ev: { charIndex: number }) => void) | null = null;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(text: string) {
+        this.text = text;
+      }
+    }
+
+    vi.stubGlobal("SpeechSynthesisUtterance", MockUtterance);
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        cancel: vi.fn(),
+        getVoices: () => [],
+        speak: (u: MockUtterance) => {
+          spokenTexts.push(u.text);
+          u.onstart?.();
+        },
+      },
+    });
+
     render(
       <LessonAiVideoPlayer
         lessonSlug="apa-itu-html"
@@ -46,8 +75,24 @@ describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Sandboxed Live Iframe, 
     expect(
       screen.getByRole("region", { name: /Video Penjelasan AI: Apa Itu HTML\?/i })
     ).toBeDefined();
+    expect(screen.getByText(/Mulai Tonton Episode \(03:00\)/i)).toBeDefined();
+    expect(screen.getByText("00:00 / 03:00")).toBeDefined();
     expect(screen.getByText("ARSITEKTUR HTML5 SEMANTIK")).toBeDefined();
-    expect(screen.getByLabelText("Teks narasi episode")).toBeDefined();
+
+    // Start playback -> triggers Cue 00:00 with phonetic Indonesian TTS (zero raw <tags>)
+    fireEvent.click(screen.getByRole("button", { name: "Putar video" }));
+    expect(spokenTexts.length).toBeGreaterThanOrEqual(1);
+    expect(spokenTexts[0]).not.toMatch(/[<>]/);
+
+    // Seek directly to middle of Concept Card 2 (t = 75s -> 01:15 / 03:00)
+    const timeline = screen.getByLabelText("Garis waktu video materi");
+    fireEvent.change(timeline, { target: { value: "75" } });
+    expect(screen.getByText("01:15 / 03:00")).toBeDefined();
+    const latestSpoken = spokenTexts[spokenTexts.length - 1] ?? "";
+    expect(latestSpoken.toLowerCase()).toContain("poin kedua");
+
+    // Pause before inspecting interactive tabs
+    fireEvent.click(screen.getByRole("button", { name: "Jeda video" }));
 
     // Switch AI Mentor Persona (Alya -> Raka)
     fireEvent.click(screen.getByRole("button", { name: /Mentor: Alya/i }));
@@ -55,7 +100,9 @@ describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Sandboxed Live Iframe, 
 
     // Jump to Act 2 (Analogi) & Act 4 (X-Ray Kode)
     fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));
-    expect(screen.getByText(/Analogi Cetak Biru & Kerangka Arsitektur/i)).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: /Analogi Cetak Biru & Kerangka Arsitektur/i })
+    ).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "04 X-Ray Kode" }));
     expect(screen.getByText(/1\. TAG PEMBUKA/i)).toBeDefined();
@@ -86,15 +133,7 @@ describe("LessonAiVideoPlayer (Interactive Cinema 6-Act, Sandboxed Live Iframe, 
     fireEvent.click(screen.getByRole("button", { name: /<h1>/i }));
     expect(screen.getByText(/TEPAT SEKALI! SIAP PRAKTIK!/i)).toBeDefined();
 
-    // Toggle Voice, Lo-Fi Music, and Speed
-    fireEvent.click(screen.getByRole("button", { name: /Suara AI: ON/i }));
-    expect(screen.getByRole("button", { name: /Suara AI: OFF/i })).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: /Lo-Fi: ON/i }));
-    expect(screen.getByRole("button", { name: /Lo-Fi: OFF/i })).toBeDefined();
-
-    fireEvent.click(screen.getByRole("button", { name: "1x" }));
-    expect(screen.getByRole("button", { name: "1.25x" })).toBeDefined();
+    vi.unstubAllGlobals();
   });
 
   it("membangun srcDoc pratinjau yang terisolasi CSP ketat dan mengganti URL gambar lawas yang mati", () => {

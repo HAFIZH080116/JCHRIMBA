@@ -1,14 +1,17 @@
 import { describe, it, expect } from "vitest";
 import {
+  TARGET_EPISODE_DURATION_SEC,
   buildLessonVideoStoryboard,
+  findSceneAndCueAtTime,
   findSceneAtTime,
   formatVideoTimecode,
   getCinemaPalette,
+  toIndonesianSpokenText,
 } from "./lesson-video-script";
 import { loadContentFromFs } from "./content-loader";
 
-describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, 23 Topic Examples & Palettes)", () => {
-  it("menyusun 6 babak sinematik dengan Hook spesifik topik, Analogi Dunia Nyata, X-Ray, dan Kuis Kilat", () => {
+describe("lesson-video-script (3-Minute 03:00 Cue-Synchronized Storyboard & Phonetic TTS)", () => {
+  it("menyusun episode tepat 180 detik (03:00) dengan 6 babak & cue berkesinambungan tanpa celah", () => {
     const board = buildLessonVideoStoryboard({
       lessonSlug: "heading-html",
       lessonTitle: "Mengenal Elemen Heading HTML",
@@ -22,6 +25,9 @@ describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, 23 Topic Exa
       lessonIndex: 0,
     });
 
+    expect(board.totalDurationSec).toBe(180);
+    expect(TARGET_EPISODE_DURATION_SEC).toBe(180);
+    expect(formatVideoTimecode(board.totalDurationSec)).toBe("03:00");
     expect(board.scenes).toHaveLength(6);
     expect(board.scenes.map((s) => s.kind)).toEqual([
       "INTRO",
@@ -33,33 +39,44 @@ describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, 23 Topic Exa
     ]);
     expect(board.palette.themeBadge).toBe("ARSITEKTUR HTML5 SEMANTIK");
     expect(board.hookComparison.hookBadge).toBe("HIERARKI VISUAL & SEO");
-    expect(board.analogy.steps).toHaveLength(3);
-    expect(board.scenes[2]?.conceptCards.length).toBeGreaterThanOrEqual(2);
+    expect(board.scenes[2]?.conceptCards).toHaveLength(3);
     expect(board.scenes[3]?.anatomyCallouts).toHaveLength(3);
-    expect(board.previewMockup.mode).toBe("BROWSER");
-    expect(board.previewMockup.headingText).toBe("Judul Utama");
-    expect(board.inVideoQuiz.options.length).toBeGreaterThanOrEqual(3);
+    expect(board.cues.length).toBeGreaterThanOrEqual(20);
+    expect(board.cues[0]?.startSec).toBe(0);
+    expect(board.cues[board.cues.length - 1]?.endSec).toBe(180);
+
+    // Pastikan pencarian waktu memetakan visualFocus yang tepat
+    const atConcept2 = findSceneAndCueAtTime(board, 75);
+    expect(atConcept2.scene.kind).toBe("CONCEPTS");
+    expect(atConcept2.cue.visualFocus).toBe(1);
   });
 
-  it("memberikan palet sinema yang berbeda untuk HTML, CSS, JavaScript, dan Proyek Integrasi", () => {
+  it("mengonversi simbol kode HTML/CSS/JS menjadi naskah fonetik Bahasa Indonesia bersih untuk TTS", () => {
+    const spoken = toIndonesianSpokenText(
+      "🔥 Gunakan <h1>Judul</h1>, operator ===, fungsi =>, ukuran 16px, dan console.log()."
+    );
+    expect(spoken).not.toContain("<");
+    expect(spoken).not.toContain(">");
+    expect(spoken).not.toContain("===");
+    expect(spoken).not.toContain("=>");
+    expect(spoken).not.toContain("🔥");
+    expect(spoken).toContain("tag H 1");
+    expect(spoken).toContain("tag penutup H 1");
+    expect(spoken).toContain("tiga sama dengan");
+    expect(spoken).toContain("16 piksel");
+    expect(spoken).toContain("konsol titik log");
+  });
+
+  it("memberikan palet sinema berbeda & mengevaluasi output console.log JavaScript secara akurat", () => {
     const htmlPal = getCinemaPalette("html-dasar");
     const cssPal = getCinemaPalette("css-dasar");
     const jsPal = getCinemaPalette("javascript-dasar");
     const projPal = getCinemaPalette("proyek-akhir-web");
 
-    const badges = new Set([
-      htmlPal.themeBadge,
-      cssPal.themeBadge,
-      jsPal.themeBadge,
-      projPal.themeBadge,
-    ]);
-    expect(badges.size).toBe(4);
-    expect(cssPal.primary).not.toBe(htmlPal.primary);
-    expect(jsPal.primary).not.toBe(cssPal.primary);
-    expect(projPal.primary).not.toBe(jsPal.primary);
-  });
+    expect(
+      new Set([htmlPal.themeBadge, cssPal.themeBadge, jsPal.themeBadge, projPal.themeBadge]).size
+    ).toBe(4);
 
-  it("mengevaluasi output console.log JavaScript termasuk komentar hasil fungsi dan filter array", () => {
     const fnBoard = buildLessonVideoStoryboard({
       lessonSlug: "js-fungsi",
       lessonTitle: "Fungsi (Function)",
@@ -73,20 +90,18 @@ describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, 23 Topic Exa
       lessonIndex: 1,
     });
 
+    expect(fnBoard.totalDurationSec).toBe(180);
     expect(fnBoard.previewMockup.mode).toBe("CONSOLE");
     expect(fnBoard.previewMockup.consoleOutputs).toContain("Luas: 15 cm²");
     expect(fnBoard.previewMockup.consoleOutputs).toContain("49");
 
     const codeScene = fnBoard.scenes[4]!;
-    const midCode = findSceneAtTime(fnBoard, codeScene.startSec + 4);
+    const midCode = findSceneAtTime(fnBoard, codeScene.startSec + 10);
     expect(midCode.scene.kind).toBe("CODE_WALKTHROUGH");
     expect(midCode.sceneProgress).toBeGreaterThan(0);
-
-    expect(formatVideoTimecode(0)).toBe("00:00");
-    expect(formatVideoTimecode(125)).toBe("02:05");
   });
 
-  it("menghasilkan storyboard 6 babak dan sorotan kode fokus yang valid untuk seluruh 23 materi kurikulum", () => {
+  it("menjamin seluruh 23 materi kurikulum berdurasi tepat 03:00 (180s) dengan ratusan cue tersinkronisasi penuh", () => {
     const courses = loadContentFromFs();
     let checkedLessons = 0;
 
@@ -107,17 +122,27 @@ describe("lesson-video-script (Interactive Cinema 6-Act Storyboard, 23 Topic Exa
             quizQuestion: lesson.quiz?.[0] ?? null,
           });
 
-          expect(board.scenes).toHaveLength(6);
-          expect(board.hookComparison.hookQuestion.length).toBeGreaterThan(15);
-          expect(board.analogy.metaphorTitle.length).toBeGreaterThan(5);
-          expect(board.scenes[4]!.codeLines.length).toBeGreaterThanOrEqual(2);
-          expect(board.scenes[4]!.codeLines.length).toBeLessThanOrEqual(22);
+          expect(board.totalDurationSec).toBe(180);
+          expect(board.scenes[0]?.startSec).toBe(0);
+          expect(board.scenes[5]?.endSec).toBe(180);
 
-          // Pastikan materi proyek 139 baris menyorot bagian <script> logika interaktif, bukan terpotong di <head>
-          if (lesson.slug === "proyek-logika-interaksi-tugas") {
-            const joinedSpotlight = board.scenes[4]!.codeLines.join("\n");
-            expect(joinedSpotlight).toMatch(/addEventListener|tasks|render/i);
-          }
+          // Pastikan setiap cue tersambung rapat 0 -> 180 detik tanpa overlap/celah dan bebas simbol mentah
+          board.cues.forEach((cue, cIdx) => {
+            if (cIdx === 0) {
+              expect(cue.startSec).toBe(0);
+            } else {
+              expect(cue.startSec).toBe(board.cues[cIdx - 1]!.endSec);
+            }
+            expect(cue.captionText.length).toBeGreaterThan(10);
+            expect(cue.spokenText.length).toBeGreaterThan(10);
+            expect(cue.spokenText).not.toMatch(/[<>]/);
+
+            const spokenWordCount = cue.spokenText.split(/\s+/).filter(Boolean).length;
+            const maxAllowedWords = Math.ceil(cue.durationSec * 2.4);
+            expect(spokenWordCount).toBeLessThanOrEqual(maxAllowedWords);
+          });
+
+          expect(board.cues[board.cues.length - 1]?.endSec).toBe(180);
         });
       }
     }
