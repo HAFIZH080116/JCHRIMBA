@@ -16,8 +16,8 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 40 test files, 137/137 tests lulus hijau 100% |
-| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `LessonAiVideoPlayer.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx`, `CertificateActions.test.tsx`, `login/page.test.tsx` |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 41 test files, 138/138 tests lulus hijau 100% |
+| **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `LessonAiVideoPlayer.test.tsx`, `learn/[courseSlug]/[lessonSlug]/page.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx`, `CertificateActions.test.tsx`, `login/page.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
 | **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error, 0 warning) |
 | **TypeScript** | `tsc --noEmit` | **LULUS** ✅ — 0 type errors |

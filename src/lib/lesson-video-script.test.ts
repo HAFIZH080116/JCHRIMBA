@@ -5,54 +5,63 @@ import {
   formatVideoTimecode,
 } from "./lesson-video-script";
 
-describe("lesson-video-script (AI Lesson Storyboard & Narration Synthesizer)", () => {
-  it("menyusun 4 babak video terstruktur dengan narasi Bahasa Indonesia bersih dari Markdown", () => {
+describe("lesson-video-script (Motion Studio 5-Chapter Storyboard & Preview Parser)", () => {
+  it("menyusun 5 babak video terstruktur lengkap dengan kartu konsep, anatomi tag, dan mockup pratinjau browser", () => {
     const board = buildLessonVideoStoryboard({
       lessonTitle: "Mengenal Elemen Heading HTML",
       objective: "Memahami hierarki `<h1>` hingga `<h6>` untuk struktur dokumen.",
       markdownContent:
-        "## Mengapa Heading Penting?\n- Membantu pembaca memindai halaman.\n- Meningkatkan aksesibilitas pembaca layar.\n\n```html\n<h1>Judul</h1>\n```",
-      codeExample: "<h1>Judul Utama</h1>\n<h2>Subjudul Bagian</h2>",
+        "## Mengapa Heading Penting?\n- `<h1>`: judul utama halaman.\n- `<h2>`: subjudul bagian utama.\n\n```html\n<h1>Judul Utama</h1>\n```",
+      codeExample: "<h1>Judul Utama</h1>\n<p>Paragraf pembuka halaman.</p>",
       courseSlug: "html-dasar",
       courseTitle: "HTML Dasar",
       moduleTitle: "Pengenalan HTML",
       lessonIndex: 0,
     });
 
-    expect(board.scenes).toHaveLength(4);
-    expect(board.totalDurationSec).toBe(44);
+    expect(board.scenes).toHaveLength(5);
+    expect(board.scenes.map((s) => s.kind)).toEqual([
+      "INTRO",
+      "CONCEPTS",
+      "ANATOMY",
+      "CODE_WALKTHROUGH",
+      "CHALLENGE",
+    ]);
     expect(board.disciplineTag).toBe("HTML5 SEMANTIK");
     expect(board.scenes[0]?.narration).not.toContain("`");
-    expect(board.scenes[1]?.bullets.length).toBeGreaterThanOrEqual(2);
-    expect(board.scenes[2]?.codeLines).toEqual([
-      "<h1>Judul Utama</h1>",
-      "<h2>Subjudul Bagian</h2>",
-    ]);
+    expect(board.scenes[1]?.conceptCards.length).toBeGreaterThanOrEqual(2);
+    expect(board.scenes[2]?.anatomyCallouts).toHaveLength(3);
+    expect(board.scenes[3]?.annotatedLines[0]?.explanation).toMatch(/heading|judul/i);
+    expect(board.previewMockup.mode).toBe("BROWSER");
+    expect(board.previewMockup.headingText).toBe("Judul Utama");
   });
 
-  it("menemukan babak aktif dan progres lokal berdasarkan detik pemutaran serta memformat timecode", () => {
+  it("mengevaluasi output console.log untuk kursus JavaScript dan memetakan detik ke babak yang tepat", () => {
     const board = buildLessonVideoStoryboard({
-      lessonTitle: "Flexbox Dasar",
-      objective: "Mengatur tata letak baris dan kolom fleksibel.",
-      markdownContent: "## Konsep Flex Container\nGunakan display flex pada elemen induk.",
-      codeExample: ".baris { display: flex; gap: 1rem; }",
-      courseSlug: "css-dasar",
-      courseTitle: "CSS Dasar",
-      moduleTitle: "Layout Modern",
-      lessonIndex: 3,
+      lessonTitle: "Variabel dan Tipe Data",
+      objective: "Mendeklarasikan variabel const dan let.",
+      markdownContent: "## const vs let\n```javascript\nconst nama = \"Budi\";\n```",
+      codeExample: 'const nama = "JCHRIMBA";\nconsole.log(`Platform: ${nama}`);',
+      courseSlug: "javascript-dasar",
+      courseTitle: "JavaScript Dasar",
+      moduleTitle: "Dasar JS",
+      lessonIndex: 0,
     });
+
+    expect(board.previewMockup.mode).toBe("CONSOLE");
+    expect(board.previewMockup.consoleOutputs[0]).toBe("Platform: JCHRIMBA");
+    expect(board.scenes[2]?.anatomyCallouts[0]?.token).toBe("const");
 
     const atStart = findSceneAtTime(board, 0);
     expect(atStart.scene.kind).toBe("INTRO");
     expect(atStart.sceneProgress).toBe(0);
 
-    const atCode = findSceneAtTime(board, 25);
-    expect(atCode.scene.kind).toBe("CODE_WALKTHROUGH");
-    expect(atCode.sceneProgress).toBeGreaterThan(0);
+    const codeScene = board.scenes[3]!;
+    const midCode = findSceneAtTime(board, codeScene.startSec + 4);
+    expect(midCode.scene.kind).toBe("CODE_WALKTHROUGH");
+    expect(midCode.sceneProgress).toBeGreaterThan(0);
 
     expect(formatVideoTimecode(0)).toBe("00:00");
-    expect(formatVideoTimecode(44)).toBe("00:44");
     expect(formatVideoTimecode(125)).toBe("02:05");
   });
 });
-

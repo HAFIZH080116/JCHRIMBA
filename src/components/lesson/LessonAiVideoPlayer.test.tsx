@@ -2,20 +2,26 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LessonAiVideoPlayer } from "./LessonAiVideoPlayer";
 
-describe("LessonAiVideoPlayer (Interactive Studio AI Video & Indonesian Narration)", () => {
+describe("LessonAiVideoPlayer (Motion Studio 5-Chapter AI Video & Indonesian Presenter)", () => {
   beforeEach(() => {
     const gradientStub = { addColorStop: vi.fn() };
     const ctxStub = {
       fillStyle: "",
       strokeStyle: "",
       lineWidth: 1,
+      globalAlpha: 1,
       font: "",
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
       fillRect: vi.fn(),
       strokeRect: vi.fn(),
       fillText: vi.fn(),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
+      quadraticCurveTo: vi.fn(),
+      closePath: vi.fn(),
       stroke: vi.fn(),
       arc: vi.fn(),
       fill: vi.fn(),
@@ -29,14 +35,14 @@ describe("LessonAiVideoPlayer (Interactive Studio AI Video & Indonesian Narratio
     );
   });
 
-  it("merender pemutar video AI 4 babak, menggambar kanvas tiap babak, serta mengontrol suara & kecepatan", () => {
+  it("merender pemutar video AI 5 babak, menggambar kanvas tiap babak, serta mengontrol suara, musik, & kecepatan", () => {
     render(
       <LessonAiVideoPlayer
         lessonSlug="apa-itu-html"
         lessonTitle="Apa Itu HTML?"
         objective="Memahami fungsi HTML sebagai kerangka dasar halaman web."
-        markdownContent="## Pengertian HTML\nHTML menyusun struktur teks, gambar, dan tautan di browser."
-        codeExample="<h1>Halo Dunia</h1>"
+        markdownContent={`## Pengertian HTML\n- \`<body>\`: berisi konten utama.\n\n\`\`\`html\n<h1>Halo Dunia</h1>\n\`\`\``}
+        codeExample={`<h1>Halo Dunia</h1>\n<p>Selamat belajar web.</p>`}
         courseSlug="html-dasar"
         courseTitle="HTML Dasar"
         moduleTitle="Pengenalan HTML"
@@ -49,22 +55,27 @@ describe("LessonAiVideoPlayer (Interactive Studio AI Video & Indonesian Narratio
     ).toBeDefined();
     expect(screen.getByText(/Selamat datang di Studio JCHRIMBA/i)).toBeDefined();
 
-    // Jump across chapters 02, 03, and 04 to verify canvas rendering & narration switching
+    // Jump across chapters 02, 03, 04, and 05 to verify all 5 motion scenes render cleanly
     fireEvent.click(screen.getByRole("button", { name: /02 Konsep Inti/i }));
-    fireEvent.click(screen.getByRole("button", { name: /03 Bedah Kode/i }));
+    fireEvent.click(screen.getByRole("button", { name: /03 Anatomi/i }));
+    expect(screen.getByText(/Mari kita amati anatomi elemen HTML ini/i)).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: /04 Bedah Kode/i }));
     expect(
       screen.getByText(/Sekarang perhatikan demonstrasi penulisan kode berikut/i)
     ).toBeDefined();
-    fireEvent.click(screen.getByRole("button", { name: /04 Praktik/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /05 Praktik/i }));
     expect(screen.getByText(/Setelah menonton penjelasan ini/i)).toBeDefined();
 
-    // Toggle AI Voice and Speed
-    const voiceBtn = screen.getByRole("button", { name: /Suara AI: ON/i });
-    fireEvent.click(voiceBtn);
+    // Toggle AI Voice, Studio Music, and Speed
+    fireEvent.click(screen.getByRole("button", { name: /Suara AI: ON/i }));
     expect(screen.getByRole("button", { name: /Suara AI: OFF/i })).toBeDefined();
 
-    const speedBtn = screen.getByRole("button", { name: "1x" });
-    fireEvent.click(speedBtn);
+    fireEvent.click(screen.getByRole("button", { name: /Musik: ON/i }));
+    expect(screen.getByRole("button", { name: /Musik: OFF/i })).toBeDefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "1x" }));
     expect(screen.getByRole("button", { name: "1.25x" })).toBeDefined();
   });
 

@@ -269,7 +269,7 @@ export default async function LessonPage({ params }: Props) {
 
         {/* AI Studio Video Synthesis + Optional YouTube nocookie Dual Player */}
         <LessonAiVideoPlayer
-          key={lesson.slug}
+          key={`video-${lesson.slug}`}
           lessonSlug={lesson.slug}
           lessonTitle={lesson.title}
           objective={lesson.objective}
@@ -291,6 +291,7 @@ export default async function LessonPage({ params }: Props) {
         {/* Interactive Code Playground */}
         {lesson.codeExample && (
           <LessonPlayground
+            key={`playground-${lesson.slug}`}
             codeExample={lesson.codeExample}
             courseSlug={courseSlug}
             lessonTitle={lesson.title}
@@ -322,7 +323,7 @@ export default async function LessonPage({ params }: Props) {
         {/* Interactive Formative Concept Quiz */}
         {quizQuestions.length > 0 && (
           <ConceptQuiz
-            key={lesson.slug}
+            key={`quiz-${lesson.slug}`}
             lessonSlug={lesson.slug}
             questions={quizQuestions}
           />
@@ -330,6 +331,7 @@ export default async function LessonPage({ params }: Props) {
 
         {/* Personal Bookmark & Study Notes */}
         <LessonNotebook
+          key={`notebook-${lesson.slug}`}
           lessonSlug={lesson.slug}
           courseSlug={courseSlug}
           lessonTitle={lesson.title}
