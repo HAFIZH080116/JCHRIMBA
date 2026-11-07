@@ -282,6 +282,9 @@ export default async function LessonPage({ params }: Props) {
           lessonIndex={currentIdx >= 0 ? currentIdx : 0}
           youtubeId={lesson.youtubeId}
           quizQuestion={quizQuestions[0] ?? null}
+          nextLessonHref={nextLesson ? `/learn/${courseSlug}/${nextLesson.slug}` : null}
+          nextLessonTitle={nextLesson?.title ?? null}
+          exerciseHref={primaryExercise ? `/exercise/${primaryExercise.id}` : null}
         />
 
         {/* Trusted Markdown Lesson Content */}

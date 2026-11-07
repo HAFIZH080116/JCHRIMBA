@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { SandboxEditor, type SandboxMode } from "@/components/editor/SandboxEditor";
 import { IconPlay, IconCopy, IconExternal, IconTerminal } from "@/components/ui/Icons";
@@ -64,16 +64,37 @@ export function LessonPlayground({
   courseSlug,
   lessonTitle,
 }: LessonPlaygroundProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [isLive, setIsLive] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [syncedCode, setSyncedCode] = useState<string | null>(null);
+  const [editorSyncKey, setEditorSyncKey] = useState(0);
+
+  const activeCode = syncedCode ?? codeExample;
+
+  useEffect(() => {
+    const handleOpenFromVideo = (ev: Event) => {
+      const custom = ev as CustomEvent<{ code?: unknown }>;
+      const incoming = custom.detail?.code;
+      if (typeof incoming === "string" && incoming.trim().length > 0 && incoming.length <= 24000) {
+        setSyncedCode(incoming);
+        setEditorSyncKey((k) => k + 1);
+      }
+      setIsLive(true);
+      sectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    };
+
+    window.addEventListener("jchrimba:open-lesson-playground", handleOpenFromVideo);
+    return () => window.removeEventListener("jchrimba:open-lesson-playground", handleOpenFromVideo);
+  }, []);
 
   const parsed = useMemo(
-    () => parseCodeForPlayground(codeExample, courseSlug),
-    [codeExample, courseSlug]
+    () => parseCodeForPlayground(activeCode, courseSlug),
+    [activeCode, courseSlug]
   );
 
   const forkHref = useMemo(() => {
-    const split = splitCodeIntoTabs(codeExample, courseSlug);
+    const split = splitCodeIntoTabs(activeCode, courseSlug);
     const token = encodePlaygroundSnippet({
       title: lessonTitle ? `Lab: ${lessonTitle}` : "Contoh Pelajaran",
       html: split.html,
@@ -81,11 +102,11 @@ export function LessonPlayground({
       js: split.js,
     });
     return token ? `/playground?s=${token}` : "/playground";
-  }, [codeExample, courseSlug, lessonTitle]);
+  }, [activeCode, courseSlug, lessonTitle]);
 
   async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(codeExample);
+      await navigator.clipboard.writeText(activeCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -94,7 +115,11 @@ export function LessonPlayground({
   }
 
   return (
-    <section className="lesson-playground" aria-label="Contoh kode dan studio eksperimen">
+    <section
+      ref={sectionRef}
+      className="lesson-playground"
+      aria-label="Contoh kode dan studio eksperimen"
+    >
       <div className="lesson-playground-header">
         <div className="lesson-playground-title">
           <IconTerminal size={16} />
@@ -134,6 +159,7 @@ export function LessonPlayground({
       {isLive ? (
         <div className="lesson-playground-live">
           <SandboxEditor
+            key={`sync-${editorSyncKey}`}
             initialHtml={parsed.html}
             initialCss={parsed.css}
             initialJs={parsed.js}
@@ -143,7 +169,7 @@ export function LessonPlayground({
         </div>
       ) : (
         <pre className="lesson-playground-pre">
-          <code>{codeExample}</code>
+          <code>{activeCode}</code>
         </pre>
       )}
     </section>

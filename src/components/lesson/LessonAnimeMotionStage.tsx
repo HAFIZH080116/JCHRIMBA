@@ -657,6 +657,7 @@ export function MovingPerumpamaanStage({
   palette,
   currentTime,
   visualFocus,
+  onInteractSfx,
 }: {
   lessonSlug: string;
   courseSlug: string;
@@ -665,10 +666,29 @@ export function MovingPerumpamaanStage({
   palette: CinemaPalette;
   currentTime: number;
   visualFocus: number;
+  onInteractSfx?: () => void;
 }) {
   const defaultKind = resolvePerumpamaanKind(lessonSlug, courseSlug);
   const [forceHouse3Pillar, setForceHouse3Pillar] = useState(false);
   const [manualStage, setManualStage] = useState<number | null>(null);
+
+  // Hands-on interactive lab states inside the video stage
+  const [houseHtmlOn, setHouseHtmlOn] = useState(true);
+  const [houseCssOn, setHouseCssOn] = useState(true);
+  const [houseJsOn, setHouseJsOn] = useState(true);
+  const [bellCount, setBellCount] = useState(0);
+  const [boxPreset, setBoxPreset] = useState<"auto" | "tight" | "medium" | "spacious">("auto");
+  const [flexMode, setFlexMode] = useState<
+    "auto" | "flex-start" | "center" | "space-between" | "space-around"
+  >("auto");
+  const [viewportPreset, setViewportPreset] = useState<"auto" | "desktop" | "tablet" | "mobile">(
+    "auto"
+  );
+  const [smartClicks, setSmartClicks] = useState(0);
+
+  const fireSfx = () => {
+    onInteractSfx?.();
+  };
 
   const activeKind: PerumpamaanKind = forceHouse3Pillar ? "HOUSE_3_PILLARS" : defaultKind;
   // Stage 1..3 driven by narrator cue (or manual click override)
@@ -800,117 +820,151 @@ export function MovingPerumpamaanStage({
         ))}
 
         {/* 1. PERUMPAMAAN RUMAH DIGITAL 3 PILAR (HTML Rangka + CSS Cat + JS Listrik) */}
-        {activeKind === "HOUSE_3_PILLARS" && (
-          <g>
-            {/* Ground Plot */}
-            <rect x="40" y="192" width="480" height="12" rx="6" fill="#1e293b" />
-            {/* Foundation Slab (Always Built in Stage >= 1) */}
-            <rect
-              x="145"
-              y="176"
-              width="270"
-              height="16"
-              rx="4"
-              fill="#f97316"
-              stroke="#fed7aa"
-              strokeWidth="1.5"
-            />
-            <text x="280" y="188" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="800" fontFamily="monospace">
-              PONDASI &lt;html&gt;
-            </text>
+        {activeKind === "HOUSE_3_PILLARS" && (() => {
+          const showCss = houseCssOn && stageNum >= 2;
+          const showJs = houseJsOn && stageNum >= 3;
+          return (
+            <g>
+              {/* Ground Plot */}
+              <rect x="40" y="192" width="480" height="12" rx="6" fill="#1e293b" />
+              {/* Foundation Slab */}
+              <rect
+                x="145"
+                y="176"
+                width="270"
+                height="16"
+                rx="4"
+                fill={houseHtmlOn ? "#f97316" : "#334155"}
+                stroke="#fed7aa"
+                strokeWidth="1.5"
+              />
+              <text x="280" y="188" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="800" fontFamily="monospace">
+                PONDASI &lt;html&gt;
+              </text>
 
-            {/* Walls & Structural Pillars (<main> & <section>) */}
-            <rect
-              x="162"
-              y="92"
-              width="236"
-              height="84"
-              rx="6"
-              fill={stageNum >= 2 ? "#312e81" : "#1f2937"}
-              stroke={stageNum >= 2 ? "#c084fc" : "#fb923c"}
-              strokeWidth="2.5"
-            />
+              {houseHtmlOn ? (
+                <>
+                  {/* Walls & Structural Pillars (<main> & <section>) */}
+                  <rect
+                    x="162"
+                    y="92"
+                    width="236"
+                    height="84"
+                    rx="6"
+                    fill={showCss ? "#312e81" : "#1f2937"}
+                    stroke={showCss ? "#c084fc" : "#fb923c"}
+                    strokeWidth="2.5"
+                  />
 
-            {/* Roof (<header>) */}
-            <polygon
-              points={`142,94 280,${(34 + (stageNum === 1 ? wave * 2 : 0)).toFixed(1)} 418,94`}
-              fill={stageNum >= 2 ? "#7c3aed" : "#9a3412"}
-              stroke="#fde68a"
-              strokeWidth="2"
-            />
-            <text x="280" y="80" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" fontFamily="monospace">
-              ATAP &lt;header&gt;
-            </text>
+                  {/* Roof (<header>) */}
+                  <polygon
+                    points={`142,94 280,${(34 + (stageNum === 1 ? wave * 2 : 0)).toFixed(1)} 418,94`}
+                    fill={showCss ? "#7c3aed" : "#9a3412"}
+                    stroke="#fde68a"
+                    strokeWidth="2"
+                  />
+                  <text x="280" y="80" textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="800" fontFamily="monospace">
+                    ATAP &lt;header&gt;
+                  </text>
 
-            {/* Windows & Smart Door */}
-            <rect
-              x="184"
-              y="112"
-              width="48"
-              height="36"
-              rx="5"
-              fill={stageNum >= 3 ? "#fde047" : stageNum === 2 ? "#38bdf8" : "#0f172a"}
-              stroke="#e2e8f0"
-              strokeWidth="1.8"
-            />
-            <rect
-              x="328"
-              y="112"
-              width="48"
-              height="36"
-              rx="5"
-              fill={stageNum >= 3 ? "#fde047" : stageNum === 2 ? "#38bdf8" : "#0f172a"}
-              stroke="#e2e8f0"
-              strokeWidth="1.8"
-            />
-            {/* Sliding Smart Door (<nav> / JS Action) */}
-            <rect x="256" y="116" width="48" height="60" rx="4" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.5" />
-            <rect
-              x={stageNum >= 3 ? 256 + wave01 * 20 : 256}
-              y="116"
-              width="28"
-              height="60"
-              rx="3"
-              fill={stageNum >= 2 ? "#ec4899" : "#fb923c"}
-            />
+                  {/* Windows & Smart Door */}
+                  <rect
+                    x="184"
+                    y="112"
+                    width="48"
+                    height="36"
+                    rx="5"
+                    fill={showJs ? "#fde047" : showCss ? "#38bdf8" : "#0f172a"}
+                    stroke="#e2e8f0"
+                    strokeWidth="1.8"
+                  />
+                  <rect
+                    x="328"
+                    y="112"
+                    width="48"
+                    height="36"
+                    rx="5"
+                    fill={showJs ? "#fde047" : showCss ? "#38bdf8" : "#0f172a"}
+                    stroke="#e2e8f0"
+                    strokeWidth="1.8"
+                  />
+                  {/* Sliding Smart Door (<nav> / JS Action) */}
+                  <rect x="256" y="116" width="48" height="60" rx="4" fill="#0f172a" stroke="#94a3b8" strokeWidth="1.5" />
+                  <rect
+                    x={showJs ? 256 + (bellCount % 2 === 1 ? 20 : wave01 * 20) : 256}
+                    y="116"
+                    width="28"
+                    height="60"
+                    rx="3"
+                    fill={showCss ? "#ec4899" : "#fb923c"}
+                  />
+                </>
+              ) : (
+                <g>
+                  <rect
+                    x="162"
+                    y="92"
+                    width="236"
+                    height="84"
+                    rx="6"
+                    fill="none"
+                    stroke="#ef4444"
+                    strokeWidth="2"
+                    strokeDasharray="6 5"
+                  />
+                  <text x="280" y="134" textAnchor="middle" fill="#fca5a5" fontSize="12" fontWeight="900" fontFamily="monospace">
+                    ⚠️ TANPA HTML: RUANGAN RUNTUH!
+                  </text>
+                </g>
+              )}
 
-            {/* Stage 2: Moving CSS Paint Brush */}
-            {stageNum === 2 && (
-              <g transform={`translate(${(190 + wave01 * 170).toFixed(1)}, 66) rotate(-22)`}>
-                <rect x="0" y="0" width="34" height="10" rx="3" fill="#38bdf8" />
-                <rect x="-12" y="-3" width="14" height="16" rx="3" fill="#f472b6" />
-              </g>
-            )}
+              {/* Stage 2: Moving CSS Paint Brush */}
+              {showCss && stageNum === 2 && houseHtmlOn && (
+                <g transform={`translate(${(190 + wave01 * 170).toFixed(1)}, 66) rotate(-22)`}>
+                  <rect x="0" y="0" width="34" height="10" rx="3" fill="#38bdf8" />
+                  <rect x="-12" y="-3" width="14" height="16" rx="3" fill="#f472b6" />
+                </g>
+              )}
 
-            {/* Stage 3: Moving JS Electricity Wire & Lightning Sparks */}
-            {stageNum >= 3 && (
-              <g>
-                <path
-                  d="M52 152 L162 152"
-                  stroke="#facc15"
-                  strokeWidth="3"
-                  className="jch-energy-dash"
-                />
-                <circle cx={60 + cycle01 * 98} cy="152" r="6" fill="#fde047" />
-                <rect x="34" y="132" width="54" height="36" rx="8" fill="#1e293b" stroke="#facc15" strokeWidth="2" />
-                <text x="61" y="154" textAnchor="middle" fill="#fde047" fontSize="10" fontWeight="800" fontFamily="monospace">
-                  JS KLIK!
-                </text>
-              </g>
-            )}
+              {/* Stage 3: Moving JS Electricity Wire & Lightning Sparks */}
+              {showJs && houseHtmlOn && (
+                <g
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    setBellCount((c) => c + 1);
+                    fireSfx();
+                  }}
+                >
+                  <path
+                    d="M52 152 L162 152"
+                    stroke="#facc15"
+                    strokeWidth="3"
+                    className="jch-energy-dash"
+                  />
+                  <circle cx={60 + cycle01 * 98} cy="152" r="6" fill="#fde047" />
+                  <rect x="30" y="130" width="64" height="40" rx="8" fill="#1e293b" stroke="#facc15" strokeWidth="2" />
+                  <text x="62" y="149" textAnchor="middle" fill="#fde047" fontSize="9.5" fontWeight="800" fontFamily="monospace">
+                    🔔 BEL JS
+                  </text>
+                  <text x="62" y="162" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="800" fontFamily="monospace">
+                    {bellCount > 0 ? `Klik #${bellCount}` : "KLIK!"}
+                  </text>
+                </g>
+              )}
 
-            {/* Pillar Legend Badges */}
-            <text x="478" y="64" textAnchor="middle" fill="#fb923c" fontSize="11" fontWeight="800" fontFamily="monospace">
-              1. HTML = Rangka
-            </text>
-            <text x="478" y="86" textAnchor="middle" fill={stageNum >= 2 ? "#c084fc" : "#64748b"} fontSize="11" fontWeight="800" fontFamily="monospace">
-              2. CSS = Cat/Gaya
-            </text>
-            <text x="478" y="108" textAnchor="middle" fill={stageNum >= 3 ? "#facc15" : "#64748b"} fontSize="11" fontWeight="800" fontFamily="monospace">
-              3. JS = Listrik
-            </text>
-          </g>
-        )}
+              {/* Pillar Legend Badges */}
+              <text x="478" y="64" textAnchor="middle" fill={houseHtmlOn ? "#fb923c" : "#64748b"} fontSize="11" fontWeight="800" fontFamily="monospace">
+                1. HTML = Rangka
+              </text>
+              <text x="478" y="86" textAnchor="middle" fill={showCss ? "#c084fc" : "#64748b"} fontSize="11" fontWeight="800" fontFamily="monospace">
+                2. CSS = Cat/Gaya
+              </text>
+              <text x="478" y="108" textAnchor="middle" fill={showJs ? "#facc15" : "#64748b"} fontSize="11" fontWeight="800" fontFamily="monospace">
+                3. JS = Listrik
+              </text>
+            </g>
+          );
+        })()}
 
         {/* 2. STRUKTUR DASAR HTML (<head> Menara Kontrol vs <body> Ruang Tamu) */}
         {activeKind === "HEAD_VS_BODY" && (
@@ -1331,81 +1385,106 @@ export function MovingPerumpamaanStage({
         )}
 
         {/* 12. DENAH RUANGAN BOX MODEL 4 LAPIS MENGEMBANG LIVE */}
-        {activeKind === "BOX_MODEL_ROOM" && (
-          <g>
-            {/* Neighbor Blocks Pushed Outward by Margin */}
-            <rect x={36 - wave01 * 18} y="76" width="44" height="76" rx="6" fill="#334155" />
-            <rect x={480 + wave01 * 18} y="76" width="44" height="76" rx="6" fill="#334155" />
+        {activeKind === "BOX_MODEL_ROOM" && (() => {
+          const factor =
+            boxPreset === "tight"
+              ? 0.08
+              : boxPreset === "medium"
+                ? 0.52
+                : boxPreset === "spacious"
+                  ? 1
+                  : wave01;
+          return (
+            <g>
+              {/* Neighbor Blocks Pushed Outward by Margin */}
+              <rect x={36 - factor * 18} y="76" width="44" height="76" rx="6" fill="#334155" />
+              <rect x={480 + factor * 18} y="76" width="44" height="76" rx="6" fill="#334155" />
 
-            {/* Margin Layer */}
-            <rect
-              x={118 - wave01 * 22}
-              y={24 - wave01 * 8}
-              width={324 + wave01 * 44}
-              height={176 + wave01 * 16}
-              rx="14"
-              fill="rgba(249, 115, 22, 0.14)"
-              stroke="#f97316"
-              strokeWidth="2"
-              strokeDasharray="6 4"
-            />
-            <text x="280" y="42" textAnchor="middle" fill="#fdba74" fontSize="11" fontWeight="800" fontFamily="monospace">
-              MARGIN (Jarak Luar Antar Rumah)
-            </text>
+              {/* Margin Layer */}
+              <rect
+                x={118 - factor * 22}
+                y={24 - factor * 8}
+                width={324 + factor * 44}
+                height={176 + factor * 16}
+                rx="14"
+                fill="rgba(249, 115, 22, 0.14)"
+                stroke="#f97316"
+                strokeWidth="2"
+                strokeDasharray="6 4"
+              />
+              <text x="280" y="42" textAnchor="middle" fill="#fdba74" fontSize="11" fontWeight="800" fontFamily="monospace">
+                {`MARGIN: ${Math.round(8 + factor * 24)}px (Jarak Luar Antar Rumah)`}
+              </text>
 
-            {/* Border + Padding Layer */}
-            <rect
-              x={156 - wave01 * 12}
-              y={52 - wave01 * 5}
-              width={248 + wave01 * 24}
-              height={122 + wave01 * 10}
-              rx="10"
-              fill="rgba(16, 185, 129, 0.2)"
-              stroke="#38bdf8"
-              strokeWidth="4"
-            />
-            <text x="280" y="72" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="800" fontFamily="monospace">
-              BORDER + PADDING (Ruang Napas Dalam)
-            </text>
+              {/* Border + Padding Layer */}
+              <rect
+                x={156 - factor * 12}
+                y={52 - factor * 5}
+                width={248 + factor * 24}
+                height={122 + factor * 10}
+                rx="10"
+                fill="rgba(16, 185, 129, 0.2)"
+                stroke="#38bdf8"
+                strokeWidth="4"
+              />
+              <text x="280" y="72" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="800" fontFamily="monospace">
+                {`PADDING: ${Math.round(6 + factor * 22)}px (Ruang Napas Dalam)`}
+              </text>
 
-            {/* Content Core */}
-            <rect x="212" y="88" width="136" height="54" rx="8" fill="#312e81" stroke="#c084fc" strokeWidth="2" />
-            <text x="280" y="120" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="900" fontFamily="monospace">
-              ISI CONTENT
-            </text>
-          </g>
-        )}
+              {/* Content Core */}
+              <rect x="212" y="88" width="136" height="54" rx="8" fill="#312e81" stroke="#c084fc" strokeWidth="2" />
+              <text x="280" y="120" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="900" fontFamily="monospace">
+                ISI CONTENT
+              </text>
+            </g>
+          );
+        })()}
 
-        {/* 13. REL MAGNETIS FLEXBOX (display: flex + space-between) */}
-        {activeKind === "FLEXBOX_RAIL" && (
-          <g>
-            <rect x="54" y="48" width="452" height="132" rx="14" fill="#1e1b4b" stroke="#8b5cf6" strokeWidth="2.5" />
-            <line x1="74" y1="114" x2="486" y2="114" stroke="#38bdf8" strokeWidth="3" className="jch-energy-dash" />
+        {/* 13. REL MAGNETIS FLEXBOX (display: flex + justify-content) */}
+        {activeKind === "FLEXBOX_RAIL" && (() => {
+          const getItemX = (idx: number): number => {
+            if (flexMode === "flex-start") return 74 + idx * 96;
+            if (flexMode === "center") return 140 + idx * 98;
+            if (flexMode === "space-between") return 74 + idx * 162;
+            if (flexMode === "space-around") return 98 + idx * 138;
+            const compactX = 82 + idx * 96;
+            const spreadX = 82 + idx * 154;
+            return compactX + (spreadX - compactX) * wave01;
+          };
+          const activeLabel = flexMode === "auto" ? "space-between" : flexMode;
+          return (
+            <g>
+              <rect x="54" y="48" width="452" height="132" rx="14" fill="#1e1b4b" stroke="#8b5cf6" strokeWidth="2.5" />
+              <line x1="74" y1="114" x2="486" y2="114" stroke="#38bdf8" strokeWidth="3" className="jch-energy-dash" />
 
-            {[0, 1, 2].map((idx) => {
-              const compactX = 82 + idx * 96;
-              const spreadX = 82 + idx * 154;
-              const curX = compactX + (spreadX - compactX) * wave01;
-              return (
-                <g key={idx} transform={`translate(${curX.toFixed(1)}, 78)`}>
+              {[0, 1, 2].map((idx) => (
+                <g key={idx} transform={`translate(${getItemX(idx).toFixed(1)}, 78)`}>
                   <rect width="88" height="72" rx="10" fill="#6d28d9" stroke="#bae6fd" strokeWidth="2" />
                   <text x="44" y="41" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="900" fontFamily="monospace">
                     {`Item ${idx + 1}`}
                   </text>
                 </g>
-              );
-            })}
-            <text x="280" y="204" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="800" fontFamily="monospace">
-              🧲 display: flex; justify-content: space-between;
-            </text>
-          </g>
-        )}
+              ))}
+              <text x="280" y="204" textAnchor="middle" fill="#bae6fd" fontSize="11.5" fontWeight="800" fontFamily="monospace">
+                {`🧲 display: flex; justify-content: ${activeLabel};`}
+              </text>
+            </g>
+          );
+        })()}
 
-        {/* 14. LAYAR MORPHING RESPONSIF (Desktop 3 Kolom <-> HP 1 Kolom) */}
+        {/* 14. LAYAR MORPHING RESPONSIF (Desktop 3 Kolom <-> Tablet 2 Kolom <-> HP 1 Kolom) */}
         {activeKind === "RESPONSIVE_VIEWPORT" && (() => {
-          const frameW = 180 + wave01 * 250; // smoothly morphs 180px (Phone) <-> 430px (Desktop)
+          const frameW =
+            viewportPreset === "desktop"
+              ? 430
+              : viewportPreset === "tablet"
+                ? 304
+                : viewportPreset === "mobile"
+                  ? 184
+                  : 180 + wave01 * 250;
           const frameX = 280 - frameW / 2;
-          const isMobile = frameW < 285;
+          const isMobile = frameW < 245;
+          const isTablet = frameW >= 245 && frameW < 355;
           return (
             <g>
               <rect
@@ -1415,18 +1494,33 @@ export function MovingPerumpamaanStage({
                 height="174"
                 rx="14"
                 fill="#0f172a"
-                stroke={isMobile ? "#34d399" : "#38bdf8"}
+                stroke={isMobile ? "#34d399" : isTablet ? "#facc15" : "#38bdf8"}
                 strokeWidth="3"
               />
-              <text x="280" y="46" textAnchor="middle" fill="#fde68a" fontSize="11.5" fontWeight="900" fontFamily="monospace">
-                {isMobile ? "📱 LAYAR HP (@media <= 768px: 1 Kolom)" : "🖥️ LAYAR DESKTOP (3 Kolom Sejajar)"}
+              <text x="280" y="46" textAnchor="middle" fill="#fde68a" fontSize="11" fontWeight="900" fontFamily="monospace">
+                {isMobile
+                  ? "📱 LAYAR HP (@media <= 768px: 1 Kolom)"
+                  : isTablet
+                    ? "📟 TABLET (2 Kolom + Wrap)"
+                    : "🖥️ LAYAR DESKTOP (3 Kolom Sejajar)"}
               </text>
 
               {[0, 1, 2].map((idx) => {
-                const cardW = isMobile ? frameW - 32 : (frameW - 48) / 3;
-                const cardH = isMobile ? 34 : 112;
-                const cardX = isMobile ? frameX + 16 : frameX + 12 + idx * (cardW + 12);
-                const cardY = isMobile ? 58 + idx * 42 : 62;
+                let cardW = (frameW - 48) / 3;
+                let cardH = 112;
+                let cardX = frameX + 12 + idx * (cardW + 12);
+                let cardY = 62;
+                if (isMobile) {
+                  cardW = frameW - 32;
+                  cardH = 34;
+                  cardX = frameX + 16;
+                  cardY = 58 + idx * 42;
+                } else if (isTablet) {
+                  cardW = idx < 2 ? (frameW - 36) / 2 : frameW - 24;
+                  cardH = 54;
+                  cardX = idx < 2 ? frameX + 12 + idx * (cardW + 12) : frameX + 12;
+                  cardY = idx < 2 ? 60 : 126;
+                }
                 return (
                   <rect
                     key={idx}
@@ -1574,25 +1668,33 @@ export function MovingPerumpamaanStage({
 
         {/* 19. RUMAH PINTAR INTERAKTIF DOM & EVENT (js-dom, js-event, proyek-logika) */}
         {activeKind === "JS_SMART_HOUSE" && (() => {
-          const lightsOn = wave01 > 0.35;
+          const lightsOn = smartClicks > 0 ? smartClicks % 2 === 1 : wave01 > 0.35;
           return (
             <g>
               {/* Left: Interactive Trigger Button / Remote */}
-              <rect x="46" y="72" width="136" height="92" rx="14" fill="#1e293b" stroke="#facc15" strokeWidth="2.5" />
-              <text x="114" y="98" textAnchor="middle" fill="#fde047" fontSize="11" fontWeight="800" fontFamily="monospace">
-                SAKELAR EVENT
-              </text>
-              <rect
-                x="68"
-                y={lightsOn ? 114 : 110}
-                width="92"
-                height="34"
-                rx="8"
-                fill={lightsOn ? "#10b981" : "#334155"}
-              />
-              <text x="114" y={lightsOn ? 135 : 131} textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="900" fontFamily="monospace">
-                {lightsOn ? "⚡ AKTIF!" : "KLIK TOMBOL"}
-              </text>
+              <g
+                style={{ cursor: "pointer" }}
+                onClick={() => {
+                  setSmartClicks((c) => c + 1);
+                  fireSfx();
+                }}
+              >
+                <rect x="46" y="72" width="136" height="92" rx="14" fill="#1e293b" stroke="#facc15" strokeWidth="2.5" />
+                <text x="114" y="98" textAnchor="middle" fill="#fde047" fontSize="11" fontWeight="800" fontFamily="monospace">
+                  SAKELAR EVENT
+                </text>
+                <rect
+                  x="68"
+                  y={lightsOn ? 114 : 110}
+                  width="92"
+                  height="34"
+                  rx="8"
+                  fill={lightsOn ? "#10b981" : "#334155"}
+                />
+                <text x="114" y={lightsOn ? 135 : 131} textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="900" fontFamily="monospace">
+                  {lightsOn ? "⚡ AKTIF!" : "KLIK TOMBOL"}
+                </text>
+              </g>
 
               {/* Wire Carrying Live Pulse to Smart House */}
               <path d="M182 122 L292 122" stroke="#facc15" strokeWidth="3.5" className="jch-energy-dash" />
@@ -1611,7 +1713,7 @@ export function MovingPerumpamaanStage({
               />
               <rect x="400" y="108" width="80" height="62" rx="6" fill="#0f172a" stroke="#38bdf8" strokeWidth="1.5" />
               <text x="440" y="132" textAnchor="middle" fill="#6ee7b7" fontSize="10.5" fontWeight="800" fontFamily="monospace">
-                {lightsOn ? "✓ Tugas Baru" : "• Siaga..."}
+                {smartClicks > 0 ? `✓ Klik #${smartClicks}` : lightsOn ? "✓ Tugas Baru" : "• Siaga..."}
               </text>
               <text x="440" y="152" textAnchor="middle" fill="#bae6fd" fontSize="10" fontFamily="monospace">
                 textContent
@@ -1621,25 +1723,199 @@ export function MovingPerumpamaanStage({
         })()}
       </svg>
 
-      {/* Bottom Live Phase Explanation Strip */}
+      {/* Interactive Hands-On Parameter Strip + Live Phase Explanation */}
       <div
         style={{
-          padding: "7px 14px",
-          background: "rgba(9, 13, 22, 0.92)",
+          padding: "7px 12px",
+          background: "rgba(9, 13, 22, 0.94)",
           borderTop: "1px solid rgba(148, 163, 184, 0.16)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          fontSize: "12px",
+          gap: "8px",
+          flexWrap: "wrap",
+          fontSize: "11.5px",
           color: "#cbd5e1",
         }}
       >
-        <span>
-          🎬{" "}
-          <strong style={{ color: "#fde68a" }}>
-            {forceHouse3Pillar ? "Perumpamaan Rumah 3 Pilar" : analogy.metaphorTitle}
-          </strong>
-        </span>
+        {activeKind === "HOUSE_3_PILLARS" ? (
+          <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setHouseHtmlOn((v) => !v);
+                fireSfx();
+              }}
+              style={{
+                padding: "2px 8px",
+                borderRadius: "999px",
+                border: houseHtmlOn ? "1px solid #f97316" : "1px solid #475569",
+                background: houseHtmlOn ? "rgba(249,115,22,0.22)" : "transparent",
+                color: houseHtmlOn ? "#fed7aa" : "#94a3b8",
+                fontFamily: "var(--font-mono)",
+                fontSize: "10.5px",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              🧱 Rangka HTML: {houseHtmlOn ? "ON" : "OFF"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHouseCssOn((v) => !v);
+                fireSfx();
+              }}
+              style={{
+                padding: "2px 8px",
+                borderRadius: "999px",
+                border: houseCssOn ? "1px solid #a855f7" : "1px solid #475569",
+                background: houseCssOn ? "rgba(168,85,247,0.22)" : "transparent",
+                color: houseCssOn ? "#e9d5ff" : "#94a3b8",
+                fontFamily: "var(--font-mono)",
+                fontSize: "10.5px",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              🎨 Cat CSS: {houseCssOn ? "ON" : "OFF"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHouseJsOn((v) => !v);
+                fireSfx();
+              }}
+              style={{
+                padding: "2px 8px",
+                borderRadius: "999px",
+                border: houseJsOn ? "1px solid #facc15" : "1px solid #475569",
+                background: houseJsOn ? "rgba(250,204,21,0.18)" : "transparent",
+                color: houseJsOn ? "#fef08a" : "#94a3b8",
+                fontFamily: "var(--font-mono)",
+                fontSize: "10.5px",
+                fontWeight: 800,
+                cursor: "pointer",
+              }}
+            >
+              ⚡ Listrik JS: {houseJsOn ? "ON" : "OFF"}
+            </button>
+          </div>
+        ) : activeKind === "FLEXBOX_RAIL" ? (
+          <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+            {(["auto", "flex-start", "center", "space-between", "space-around"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setFlexMode(m);
+                  fireSfx();
+                }}
+                style={{
+                  padding: "2px 7px",
+                  borderRadius: "999px",
+                  border: flexMode === m ? `1px solid ${palette.secondary}` : "1px solid #334155",
+                  background: flexMode === m ? "rgba(56,189,248,0.2)" : "transparent",
+                  color: flexMode === m ? "#ffffff" : "#94a3b8",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "10px",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                {m}
+              </button>
+            ))}
+          </div>
+        ) : activeKind === "BOX_MODEL_ROOM" ? (
+          <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+            {[
+              { id: "auto", label: "Auto" },
+              { id: "tight", label: "Sempit" },
+              { id: "medium", label: "Sedang" },
+              { id: "spacious", label: "Lega" },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                  setBoxPreset(p.id as typeof boxPreset);
+                  fireSfx();
+                }}
+                style={{
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  border: boxPreset === p.id ? `1px solid ${palette.primary}` : "1px solid #334155",
+                  background: boxPreset === p.id ? palette.surfaceTint : "transparent",
+                  color: boxPreset === p.id ? "#ffffff" : "#94a3b8",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "10.5px",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        ) : activeKind === "RESPONSIVE_VIEWPORT" ? (
+          <div style={{ display: "flex", gap: "4px", flexWrap: "wrap" }}>
+            {[
+              { id: "auto", label: "🔄 Auto" },
+              { id: "desktop", label: "🖥️ Desktop" },
+              { id: "tablet", label: "📟 Tablet" },
+              { id: "mobile", label: "📱 HP" },
+            ].map((vp) => (
+              <button
+                key={vp.id}
+                type="button"
+                onClick={() => {
+                  setViewportPreset(vp.id as typeof viewportPreset);
+                  fireSfx();
+                }}
+                style={{
+                  padding: "2px 8px",
+                  borderRadius: "999px",
+                  border: viewportPreset === vp.id ? `1px solid ${palette.secondary}` : "1px solid #334155",
+                  background: viewportPreset === vp.id ? "rgba(56,189,248,0.2)" : "transparent",
+                  color: viewportPreset === vp.id ? "#ffffff" : "#94a3b8",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "10.5px",
+                  fontWeight: 800,
+                  cursor: "pointer",
+                }}
+              >
+                {vp.label}
+              </button>
+            ))}
+          </div>
+        ) : activeKind === "JS_SMART_HOUSE" ? (
+          <button
+            type="button"
+            onClick={() => {
+              setSmartClicks((c) => c + 1);
+              fireSfx();
+            }}
+            style={{
+              padding: "2px 10px",
+              borderRadius: "999px",
+              border: "1px solid #facc15",
+              background: "rgba(250,204,21,0.18)",
+              color: "#fef08a",
+              fontFamily: "var(--font-mono)",
+              fontSize: "10.5px",
+              fontWeight: 800,
+              cursor: "pointer",
+            }}
+          >
+            ⚡ Uji Klik Sakelar Event ({smartClicks})
+          </button>
+        ) : (
+          <span>
+            🎬 <strong style={{ color: "#fde68a" }}>{analogy.metaphorTitle}</strong>
+          </span>
+        )}
+
         <span style={{ fontFamily: "var(--font-mono)", color: palette.secondary, fontWeight: 700 }}>
           {animeMeta.shortHeroCall} · Tahap {stageNum}/3
         </span>

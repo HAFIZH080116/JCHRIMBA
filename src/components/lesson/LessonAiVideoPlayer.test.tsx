@@ -70,6 +70,9 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
           answerIndex: 1,
           explanation: "Benar! Elemen <h1> menampilkan judul utama halaman.",
         }}
+        nextLessonHref="/learn/html-dasar/struktur-dasar-html"
+        nextLessonTitle="Struktur Dasar HTML"
+        exerciseHref="/exercise/ex-1"
       />
     );
 
@@ -107,7 +110,7 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     fireEvent.click(screen.getByRole("button", { name: /Mentor: Alya/i }));
     expect(screen.getByRole("button", { name: /Mentor: Raka/i })).toBeDefined();
 
-    // Jump to Act 2 (Analogi) & verify Moving Perumpamaan Rumah SVG Simulator
+    // Jump to Act 2 (Analogi) & verify Moving Perumpamaan Rumah SVG Simulator + Hands-On Layer Toggles
     fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));
     expect(
       screen.getByRole("heading", { name: /Analogi Cetak Biru & Kerangka Arsitektur/i })
@@ -116,6 +119,10 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
       screen.getByLabelText(/Simulasi visual bergerak: Analogi Cetak Biru & Kerangka Arsitektur/i)
     ).toBeDefined();
     expect(screen.getByText(/PONDASI <html>/i)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Rangka HTML: ON/i }));
+    expect(screen.getByText(/TANPA HTML: RUANGAN RUNTUH!/i)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Rangka HTML: OFF/i }));
+    expect(screen.getByText(/ATAP <header>/i)).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "04 X-Ray Kode" }));
     expect(screen.getByText(/1\. TAG PEMBUKA/i)).toBeDefined();
@@ -137,6 +144,16 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     expect(screen.getByText("Judul Eksperimen Baru!")).toBeDefined();
     expect(previewIframe.getAttribute("srcdoc")).toContain("Judul Eksperimen Baru!");
 
+    // Verify 1-click "Buka di Studio Bawah" dispatches CustomEvent with active edited code
+    let syncedPlaygroundCode = "";
+    const handleSync = (ev: Event) => {
+      syncedPlaygroundCode = (ev as CustomEvent<{ code: string }>).detail.code;
+    };
+    window.addEventListener("jchrimba:open-lesson-playground", handleSync);
+    fireEvent.click(screen.getByRole("button", { name: /Buka di Studio Bawah/i }));
+    window.removeEventListener("jchrimba:open-lesson-playground", handleSync);
+    expect(syncedPlaygroundCode).toContain("Judul Eksperimen Baru!");
+
     // Reset button restores original lesson codeExample
     fireEvent.click(screen.getByRole("button", { name: /Reset Contoh/i }));
     expect(previewIframe.getAttribute("srcdoc")).toContain("Halo Dunia");
@@ -146,6 +163,12 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     expect(screen.getByText(/CUPLIKAN SAGA BERIKUTNYA/i)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /<h1>/i }));
     expect(screen.getByText(/TEPAT SEKALI! SIAP PRAKTIK!/i)).toBeDefined();
+
+    // Seek to 180s (03:00) -> verify Episode Finale Action Ribbon with Next Lesson & Exercise links
+    fireEvent.change(timeline, { target: { value: "180" } });
+    expect(screen.getByText(/EPISODE 03:00 SELESAI/i)).toBeDefined();
+    expect(screen.getByRole("link", { name: /Lanjut: Struktur Dasar HTML/i })).toBeDefined();
+    expect(screen.getByRole("link", { name: /Tantangan Praktik/i })).toBeDefined();
 
     vi.unstubAllGlobals();
   });

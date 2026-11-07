@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
   buildLessonVideoStoryboard,
   extractPreviewMockup,
@@ -36,6 +37,9 @@ export interface LessonAiVideoPlayerProps {
     answerIndex: number;
     explanation: string;
   } | null;
+  nextLessonHref?: string | null;
+  nextLessonTitle?: string | null;
+  exerciseHref?: string | null;
 }
 
 type MentorPersona = "alya" | "raka";
@@ -417,6 +421,74 @@ function triggerCelebrationArpeggio(rig: StudioAudioRig | null, enabled: boolean
       osc.start(now + idx * 0.07);
       osc.stop(now + idx * 0.07 + 0.48);
     });
+  } catch {
+    // ignore
+  }
+}
+
+function triggerHeroSignatureSfx(
+  rig: StudioAudioRig | null,
+  enabled: boolean,
+  heroId: AnimeEpisodeMeta["heroId"]
+) {
+  if (!rig || !enabled) return;
+  try {
+    const now = rig.ctx.currentTime;
+    if (heroId === "html-architect") {
+      // Anvil Foundation Impact + Blueprint Harmonic Ping
+      const punch = rig.ctx.createOscillator();
+      const punchGain = rig.ctx.createGain();
+      punch.type = "triangle";
+      punch.frequency.setValueAtTime(140, now);
+      punch.frequency.exponentialRampToValueAtTime(52, now + 0.16);
+      punchGain.gain.setValueAtTime(0.038, now);
+      punchGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.2);
+      punch.connect(punchGain);
+      punchGain.connect(rig.masterGain);
+      punch.start(now);
+      punch.stop(now + 0.22);
+    } else if (heroId === "css-stylist") {
+      // Crystal Prism Brush Shimmer
+      [587.33, 783.99, 987.77].forEach((freq, idx) => {
+        const osc = rig.ctx.createOscillator();
+        const gain = rig.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.022, now + idx * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 0.22);
+        osc.connect(gain);
+        gain.connect(rig.masterGain);
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 0.24);
+      });
+    } else if (heroId === "js-spark") {
+      // Kinetic Lightning Zap Chirp
+      const zap = rig.ctx.createOscillator();
+      const zapGain = rig.ctx.createGain();
+      zap.type = "sawtooth";
+      zap.frequency.setValueAtTime(660, now);
+      zap.frequency.exponentialRampToValueAtTime(1480, now + 0.09);
+      zapGain.gain.setValueAtTime(0.016, now);
+      zapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+      zap.connect(zapGain);
+      zapGain.connect(rig.masterGain);
+      zap.start(now);
+      zap.stop(now + 0.14);
+    } else {
+      // Web Trio Tri-Force Harmonic Chord
+      [392.0, 493.88, 587.33].forEach((freq) => {
+        const osc = rig.ctx.createOscillator();
+        const gain = rig.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(rig.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      });
+    }
   } catch {
     // ignore
   }
@@ -825,6 +897,9 @@ export function LessonAiVideoPlayer({
   lessonIndex,
   youtubeId,
   quizQuestion,
+  nextLessonHref,
+  nextLessonTitle,
+  exerciseHref,
 }: LessonAiVideoPlayerProps) {
   const videoChannelId = useId();
 
@@ -1203,6 +1278,9 @@ export function LessonAiVideoPlayer({
       if (nextInfo.sceneIndex !== lastChimeSceneIdxRef.current) {
         lastChimeSceneIdxRef.current = nextInfo.sceneIndex;
         triggerWhooshChime(audioRigRef.current, musicEnabled);
+        if (visualStyle === "anime") {
+          triggerHeroSignatureSfx(audioRigRef.current, musicEnabled, storyboard.animeMeta.heroId);
+        }
       }
 
       // Play subtle keyboard ticks ONLY while code characters are actively typing (cues 0..2 of Act 5)
@@ -1510,9 +1588,48 @@ export function LessonAiVideoPlayer({
   const isEnded = currentTime >= storyboard.totalDurationSec && !isPlaying;
   const overallPct = clamp((currentTime / storyboard.totalDurationSec) * 100, 0, 100);
 
+  const handleInteractSfx = useCallback(() => {
+    const rig = ensureAudioRig();
+    triggerHeroSignatureSfx(rig, musicEnabled, animeMeta.heroId);
+  }, [ensureAudioRig, musicEnabled, animeMeta.heroId]);
+
+  const handleSendCodeToPlayground = useCallback(() => {
+    if (typeof window === "undefined") return;
+    window.dispatchEvent(
+      new CustomEvent("jchrimba:open-lesson-playground", {
+        detail: { code: activePreviewCode },
+      })
+    );
+  }, [activePreviewCode]);
+
+  const handlePlayerKeyDown = (ev: React.KeyboardEvent<HTMLElement>) => {
+    if (activeTab !== "ai") return;
+    const tag = (ev.target as HTMLElement | null)?.tagName?.toLowerCase();
+    if (tag === "textarea" || tag === "input") return;
+
+    if (ev.key === " " || ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      handleTogglePlay();
+    } else if (ev.key === "ArrowLeft" || ev.key.toLowerCase() === "j") {
+      ev.preventDefault();
+      handleSeek(currentTime - 5);
+    } else if (ev.key === "ArrowRight" || ev.key.toLowerCase() === "l") {
+      ev.preventDefault();
+      handleSeek(currentTime + 5);
+    } else if (ev.key.toLowerCase() === "m") {
+      ev.preventDefault();
+      const next = !voiceEnabled;
+      setVoiceEnabled(next);
+      if (!next) stopSpeech();
+      else setSeekRevision((n) => n + 1);
+    }
+  };
+
   return (
     <section
       ref={containerRef}
+      tabIndex={0}
+      onKeyDown={handlePlayerKeyDown}
       aria-label={`Video Penjelasan AI: ${lessonTitle}`}
       className="card"
       style={{
@@ -2184,6 +2301,7 @@ export function LessonAiVideoPlayer({
                         palette={palette}
                         currentTime={motionClock}
                         visualFocus={activeCue.visualFocus}
+                        onInteractSfx={handleInteractSfx}
                       />
                       <div
                         style={{
@@ -2721,6 +2839,30 @@ export function LessonAiVideoPlayer({
                               ↺ Reset Contoh
                             </button>
                           )}
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setIsPlaying(false);
+                              stopSpeech();
+                              handleSendCodeToPlayground();
+                            }}
+                            style={{
+                              padding: "5px 11px",
+                              borderRadius: "999px",
+                              border: `1px solid ${palette.secondary}88`,
+                              background: "rgba(56, 189, 248, 0.16)",
+                              color: "#bae6fd",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11.5px",
+                              fontWeight: 800,
+                              cursor: "pointer",
+                            }}
+                            title="Kirim kode contoh atau hasil edit ini langsung ke Studio Live di bawah halaman"
+                          >
+                            🚀 Buka di Studio Bawah
+                          </button>
 
                           <button
                             type="button"
@@ -3353,6 +3495,83 @@ export function LessonAiVideoPlayer({
                     })
                   : activeCue.captionText}
               </p>
+            </div>
+          )}
+
+          {/* ── EPISODE FINALE ACTION RIBBON (WHEN 03:00 FINISHES) ── */}
+          {isEnded && (
+            <div
+              role="region"
+              aria-label="Langkah selanjutnya setelah episode selesai"
+              style={{
+                padding: "0.7rem 1.1rem",
+                background:
+                  "linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(15, 23, 42, 0.96) 65%)",
+                borderTop: "1px solid rgba(16, 185, 129, 0.42)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.75rem",
+                flexWrap: "wrap",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.55rem" }}>
+                <span
+                  style={{
+                    padding: "0.2rem 0.55rem",
+                    borderRadius: "999px",
+                    background: "rgba(16, 185, 129, 0.22)",
+                    color: "#6ee7b7",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.68rem",
+                    fontWeight: 800,
+                  }}
+                >
+                  🎬 EPISODE 03:00 SELESAI
+                </span>
+                <span style={{ fontSize: "0.82rem", color: "#e2e8f0", fontWeight: 600 }}>
+                  Siap langsung praktikkan materi ini?
+                </span>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={handleSendCodeToPlayground}
+                  className="sandbox-action-btn active"
+                  style={{ fontSize: "0.72rem", padding: "0.28rem 0.65rem" }}
+                >
+                  🚀 Buka di Studio Bawah
+                </button>
+                {exerciseHref && (
+                  <Link
+                    href={exerciseHref}
+                    className="sandbox-action-btn"
+                    style={{
+                      fontSize: "0.72rem",
+                      padding: "0.28rem 0.65rem",
+                      textDecoration: "none",
+                    }}
+                  >
+                    ⚔️ Tantangan Praktik
+                  </Link>
+                )}
+                {nextLessonHref && (
+                  <Link
+                    href={nextLessonHref}
+                    className="btn btn-primary btn-sm"
+                    style={{
+                      fontSize: "0.72rem",
+                      padding: "0.28rem 0.75rem",
+                      background: palette.primary,
+                      borderColor: palette.primary,
+                      textDecoration: "none",
+                    }}
+                  >
+                    ⏭️ {nextLessonTitle ? `Lanjut: ${nextLessonTitle}` : "Episode Berikutnya"}
+                  </Link>
+                )}
+              </div>
             </div>
           )}
 
