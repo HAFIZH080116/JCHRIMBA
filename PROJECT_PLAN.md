@@ -82,8 +82,8 @@ jchrimba/
 │   │   │                        /playground, /cheatsheet, /panduan, /verify, /certificates/[id], /admin
 │   │   ├── dashboard/        ← /dashboard, /dashboard/profile, /dashboard/submissions
 │   │   ├── exercise/[id]/    ← Workbench latihan interaktif (/exercise/[id])
-│   │   └── api/              ← /api/auth/*, /api/account, /api/courses, /api/courses/[slug],
-│   │                            /api/lessons/[slug], /api/exercises/[id], /api/dashboard,
+│   │   └── api/              ← /api/auth/*, /api/account, /api/account/export, /api/courses, /api/courses/[slug],
+│   │                            /api/lessons/[slug], /api/exercises/[id], /api/dashboard, /api/health,
 │   │                            /api/exercise/[id]/submit, /api/progress, /api/search, /api/submissions
 │   ├── components/
 │   │   ├── admin/            ← AdminContentDraftBuilder.tsx (+ test)

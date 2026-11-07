@@ -50,3 +50,4 @@ describe("calculateGamificationSummary (Studio XP, Rank & Achievement Badges)", 
     expect(res.unlockedBadgesCount).toBe(6);
   });
 });
+

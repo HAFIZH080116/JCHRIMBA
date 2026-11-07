@@ -6,9 +6,11 @@ import { db } from "@/lib/db";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/Badge";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ProfileForms } from "@/components/profile/ProfileForms";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
-import { CourseTechGlyph, IconAward } from "@/components/ui/Icons";
+import { calculateGamificationSummary } from "@/lib/gamification";
+import { CourseTechGlyph, IconAward, IconDownload } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
   title: "Pengaturan Profil & Sertifikat",
@@ -61,6 +63,35 @@ export default async function ProfileSettingsPage() {
 
   const earnedCertificates = completionChecks.filter((c) => c.courseCompleted);
 
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
+  const [completedLessonsCount, passedRows, weekSubs] = await Promise.all([
+    db.lessonProgress.count({ where: { userId: user.id, completed: true } }),
+    db.exerciseSubmission.findMany({
+      where: { userId: user.id, passed: true },
+      distinct: ["exerciseId"],
+      select: { exerciseId: true, hintsUsed: true },
+    }),
+    db.exerciseSubmission.findMany({
+      where: { userId: user.id, submittedAt: { gte: sevenDaysAgo } },
+      select: { submittedAt: true },
+    }),
+  ]);
+
+  const activeDayKeys = new Set(
+    weekSubs.map((s) => s.submittedAt.toISOString().slice(0, 10))
+  );
+
+  const gamification = calculateGamificationSummary({
+    completedLessonsCount,
+    passedExercisesCount: passedRows.length,
+    zeroHintPassesCount: passedRows.filter((r) => r.hintsUsed === 0).length,
+    earnedCertificatesCount: earnedCertificates.length,
+    activeDaysInWeek: activeDayKeys.size,
+  });
+
   return (
     <>
       <Navbar />
@@ -95,10 +126,65 @@ export default async function ProfileSettingsPage() {
               </p>
             </div>
 
-            <Link href="/dashboard" className="btn btn-secondary btn-sm">
-              ← Kembali ke Dashboard
-            </Link>
+            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+              <a
+                href="/api/account/export"
+                className="btn btn-secondary btn-sm"
+                title="Unduh seluruh data profil, progres pelajaran, sertifikat, dan riwayat submission"
+              >
+                <IconDownload size={14} />
+                <span>Unduh Data Akun (.json)</span>
+              </a>
+              <Link href="/dashboard" className="btn btn-secondary btn-sm">
+                ← Kembali ke Dashboard
+              </Link>
+            </div>
           </div>
+
+          {/* ── STUDIO RANK & BADGES SUMMARY ───────────────────────── */}
+          <section className="card" style={{ padding: "1.4rem 1.5rem", marginBottom: "2.25rem" }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                flexWrap: "wrap",
+                marginBottom: "0.9rem",
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                  <span className="studio-eyebrow">{gamification.rankCode}</span>
+                  <Badge variant="purple">{`${gamification.totalXp} XP`}</Badge>
+                </div>
+                <h2 style={{ fontSize: "1.15rem", marginTop: "0.25rem" }}>
+                  Identitas Pangkat: <span className="editorial-serif">{gamification.rankTitle}</span>
+                </h2>
+              </div>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.75rem",
+                  color: "var(--color-jade)",
+                }}
+              >
+                {gamification.unlockedBadgesCount}/{gamification.totalBadgesCount} LENCANA TERBUKA
+              </span>
+            </div>
+
+            <div style={{ marginBottom: "1rem" }}>
+              <ProgressBar value={gamification.progressToNextLevel} />
+            </div>
+
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              {gamification.badges.map((b) => (
+                <Badge key={b.id} variant={b.unlocked ? "success" : "muted"}>
+                  {b.unlocked ? `✓ ${b.title}` : `${b.title} (${b.progressLabel})`}
+                </Badge>
+              ))}
+            </div>
+          </section>
 
           {/* ── PROFILE & PASSWORD FORMS ───────────────────────────── */}
           <ProfileForms initialName={user.name ?? ""} email={user.email} />

@@ -12,7 +12,7 @@
 |---|---|---|---|
 | K1 | Autentikasi | Auth.js v5 (next-auth@beta) + Prisma Adapter | 2026-10-19 |
 | K2 | Editor Kode | CodeMirror 6 | 2026-10-19 |
-| K3 | Identitas Visual | Dark mode, ungu-cyan elektrik, Space Grotesk | 2026-10-19 |
+| K3 | Identitas Visual | Atelier Kode & Blueprint Editorial (Dark default + Light Paper toggle) | 2026-10-30 |
 | K4 | Database Development | Neon PostgreSQL (serverless) | 2026-10-19 |
 | K5 | Branching Git | main only — semua PR langsung ke main | 2026-10-19 |
 
@@ -31,13 +31,11 @@
 - Alasan: lebih ringan dari Monaco, cocok laptop terbatas
 - Diimplementasikan via dynamic import (`ssr: false`) di `src/components/editor/SandboxEditor.tsx`.
 
-### K3 — Identitas Visual
-- Mode: Dark default
-- Warna primer: ungu (HSL 265 90% 65%) + cyan (HSL 185 90% 55%)
-- Tipografi: Space Grotesk (Google Fonts)
-- Tone: developer modern, accessible untuk pemula
-- Token warna diimplementasikan sebagai CSS custom properties di `src/app/globals.css`
-  (mis. `var(--color-purple-500)`, `var(--color-success)`).
+### K3 — Identitas Visual (Atelier Kode & Blueprint Editorial)
+- Mode: Dark Atelier (`#0b0c0e`) default + sakelar Light Blueprint Kertas (`#f6f3ec`) di `ThemeToggle.tsx`
+- Warna aksen: Signal Vermilion (`#f25c2a`), Phosphor Jade (`#10b981`), Warm Ivory (`#f4f1ea`)
+- Tipografi: Plus Jakarta Sans + Instrument Serif + JetBrains Mono
+- Token warna diimplementasikan sebagai CSS custom properties di `src/app/globals.css` dengan override `html[data-theme="light"]`.
 
 ### K4 — Neon PostgreSQL
 - URL format: `postgresql://user:pass@host/db?sslmode=require`
@@ -69,5 +67,5 @@
 ### D-04 — Rate limiting: di mana dan dengan apa — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-23)
 **Keputusan:** Menggunakan `RateLimiter` sliding-window in-memory di `src/lib/rate-limit.ts` untuk register (`5/mnt`), login Server Action (`10/mnt`), update akun (`10/mnt`), submit latihan (`30/mnt`), dan pencarian/kurikulum (`60/mnt`), dilengkapi header standar `Retry-After` dan `X-RateLimit-*` (menutup SEC-03).
 
-### D-05 — Infrastruktur test — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-24)
-**Keputusan:** Menggunakan Vitest 5 + `@testing-library/react` + `jsdom` (26 berkas tes, 104 pengujian otomatis lulus) dengan CI otomatis di `.github/workflows/ci.yml`.
+### D-05 — Infrastruktur test — DISETUJUI & DIIMPLEMENTASIKAN (2026-10-24, diperbarui 2026-11-07)
+**Keputusan:** Menggunakan Vitest 5 + `@testing-library/react` + `jsdom` (35 berkas tes, 126 pengujian otomatis lulus) dengan CI otomatis di `.github/workflows/ci.yml` dan pembaruan dependensi mingguan di `.github/dependabot.yml`.

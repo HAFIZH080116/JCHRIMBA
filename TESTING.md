@@ -16,7 +16,7 @@
 
 | Alat | Kegunaan | Status |
 |---|---|---|
-| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 33 test files, 122/122 tests lulus hijau 100% |
+| **Vitest 5** | Unit test dan integration test (kompatibel Next.js) | **LULUS** ✅ — 35 test files, 126/126 tests lulus hijau 100% |
 | **@testing-library/react** | Test komponen React | **LULUS** ✅ — diuji di `Button.test.tsx`, `ConsolePanel.test.tsx`, `PreviewPane.test.tsx`, `SandboxEditor.test.tsx`, `ConceptQuiz.test.tsx`, `CoursesCatalogExplorer.test.tsx`, `ThemeToggle.test.tsx`, `AdminContentDraftBuilder.test.tsx` |
 | **jsdom** | Environment DOM untuk Vitest | **SUDAH TERPASANG** ✅ (`jsdom@^27.x` di devDependencies) |
 | **ESLint 9** | Linting | **LULUS** ✅ — flat config native, `npm run lint` hijau (0 error, 0 warning) |
@@ -65,6 +65,8 @@
 | GET riwayat submission terisolasi per pemilik akun | `src/app/api/submissions/route.test.ts` | **LULUS (4 tests)** ✅ |
 | POST registrasi akun + timing protection (SEC-11) + rate limit 429 | `src/app/api/auth/register/route.test.ts` | **LULUS (4 tests)** ✅ |
 | PATCH nama tampilan & rotasi password terverifikasi | `src/app/api/account/route.test.ts` | **LULUS (3 tests)** ✅ |
+| GET ekspor arsip data akun terisolasi tanpa `passwordHash` | `src/app/api/account/export/route.test.ts` | **LULUS (2 tests)** ✅ |
+| GET healthcheck operasional & penanganan kegagalan DB aman (`503`) | `src/app/api/health/route.test.ts` | **LULUS (2 tests)** ✅ |
 | GET pencarian kurikulum (`Ctrl+K`) & validasi panjang query | `src/app/api/search/route.test.ts` | **LULUS (2 tests)** ✅ |
 
 ### Level 3 & 4 — Test Otorisasi Rute & Pemisahan Data Antar Pengguna

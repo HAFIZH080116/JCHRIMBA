@@ -70,7 +70,9 @@ Tidak ada stack trace, query SQL, atau detail internal di response.
 | GET | `/api/submissions?exerciseId=` | Required | **AKTIF** (riwayat submission) | 8 |
 | GET | `/api/search?q=` | Public | **AKTIF** (Command Palette `Ctrl+K`) | 10+ |
 | PATCH | `/api/account` | Required | **AKTIF** (nama tampilan & rotasi password) | 10+ |
+| GET | `/api/account/export` | Required | **AKTIF** (unduhan JSON arsip data akun & progres) | 10+ |
 | GET | `/api/dashboard` | Required | **AKTIF** (telemetri progres & sertifikat user) | 10+ |
+| GET | `/api/health` | Public | **AKTIF** (probe status operasional & konektivitas DB) | 10+ |
 | \* | `/api/admin/*` | ADMIN | Digantikan Server Component `/admin` (RBAC) | 10+ |
 
 ---
@@ -399,6 +401,16 @@ Mengembalikan detail latihan berdasarkan `id` untuk pengguna yang sudah login, t
 
 Mengembalikan ringkasan statistik belajar (`stats`: `enrolledCourses`, `completedLessons`, `passedExercises`, `earnedCertificates`), progres tiap kursus beserta kode seri sertifikat (`enrollments`), dan 10 riwayat submission terbaru (`recentSubmissions`) yang diisolasi ketat berdasarkan `session.user.id` (OWASP A01).
 
+### GET /api/account/export
+**Status: AKTIF** · **Auth:** Required · **Rate limit: 10 request/menit per user+IP**
+
+Mengunduh arsip portabilitas data akun pengguna (`jchrimba-akun-data.json`) berisi profil akun (tanpa `passwordHash`), pangkat & lencana gamifikasi, daftar sertifikat, progres pelajaran, dan riwayat submission milik `session.user.id` (OWASP A01 & A02).
+
+### GET /api/health
+**Status: AKTIF** · **Auth:** Public · **Rate limit: 60 request/menit per IP**
+
+Memeriksa kesiapan aplikasi dan konektivitas PostgreSQL (`SELECT 1`). Mengembalikan HTTP `200` (`{ "status": "ok", "database": "connected" }`) saat sehat, atau HTTP `503` (`{ "status": "degraded", "database": "unreachable" }`) tanpa membocorkan detail kredensial/host internal.
+
 ---
 
 ## CHANGELOG API
@@ -411,5 +423,6 @@ Mengembalikan ringkasan statistik belajar (`stats`: `enrolledCourses`, `complete
 | 2026-10-31 | 0.3.0 | Menambahkan `PATCH /api/account` (pembaruan nama tampilan & rotasi password bcrypt), sinkronisasi kelulusan kursus otomatis (`courseCompleted`, `certificateId`), sertifikat verifikasi publik `/certificates/[id]`, dan panel RBAC `/admin`. | Orang 1 |
 | 2026-11-05 | 0.4.0 | Menambahkan `GET /api/courses` dan `GET /api/courses/[slug]` (kurikulum publik aman tanpa `ExerciseTest`), serta suite pengujian integrasi penuh untuk `/api/exercise/[id]/submit`, `/api/progress`, `/api/courses`, dan `src/proxy.ts`. | Orang 1 |
 | 2026-11-06 | 0.5.0 | Mengaktifkan `GET /api/lessons/[slug]`, `GET /api/exercises/[id]` (SEC-08 safe), dan `GET /api/dashboard` (OWASP A01 user-isolated) beserta unit/integration test-nya. | Orang 1 |
+| 2026-11-07 | 0.6.0 | Menambahkan `GET /api/account/export` (portabilitas data akun terisolasi) dan `GET /api/health` (probe konektivitas database produksi). | Orang 1 |
 
 *Setiap perubahan yang breaking harus diberitahukan ke Orang 2 sebelum di-merge.*

@@ -23,7 +23,7 @@
 | Preview dari origin `null` (`srcdoc`), bukan subdomain terpisah | Sedang | Risiko tersisa yang diterima MVP — SEC-01 (dimitigasi dengan `sandbox="allow-scripts"` tanpa `allow-same-origin` + validasi `event.origin === "null"`) |
 | Auth.js v5 (`5.0.0-beta.32`) masih berlabel beta | Sedang | Risiko tersisa — SEC-05 (`npm audit --omit=dev`: 0 kerentanan) |
 
-**Kesimpulan:** seluruh prasyarat keamanan MVP (SEC-02 s/d SEC-15 beserta proteksi Open Redirect, Login Rate Limit, dan penguatan Loop Guard pada `<script>` HTML) telah aktif dan teruji otomatis (61 unit/integration tests lulus).
+**Kesimpulan:** seluruh prasyarat keamanan MVP dan pasca-MVP (SEC-03, SEC-06 s/d SEC-13, SEC-15 beserta proteksi Open Redirect, Login Rate Limit, penguatan Loop Guard pada `<script>` HTML, dan ekspor akun terisolasi) telah aktif dan teruji otomatis (35 berkas tes, 126 unit/integration tests lulus).
 
 ---
 
@@ -68,25 +68,21 @@
    CSP dokumen preview: script-src 'unsafe-inline'; connect-src 'none'
 ```
 
-### Status Implementasi per Item (verifikasi kode 2026-10-21)
+### Status Implementasi per Item (terverifikasi kode & tes 2026-11-07)
 
 | Item desain | File | Status |
 |---|---|---|
-| `sandbox="allow-scripts"` | `src/components/editor/PreviewPane.tsx:83` | **TERPASANG** |
-| Tidak ada `allow-same-origin` | idem | **TERPASANG** (hanya `allow-scripts`) |
-| Preview via `srcdoc` | `src/components/editor/PreviewPane.tsx:75` | **TERPASANG** |
-| Sanitasi `</script>` pada JS pengguna | `src/components/editor/PreviewPane.tsx:21` | **TERPASANG** |
-| Penangkapan `console.log`/`console.error`/`window.onerror` | `src/components/editor/PreviewPane.tsx:38-52` | **TERPASANG di dalam iframe** |
-| Panel console di halaman utama (listener `message`) | — | **BELUM ADA** — preview mengirim ke `'*'` tetapi tidak ada listener di parent → output hilang |
-| Validasi `event.source` + `event.origin` + skema pesan | — | **BELUM ADA** (tidak ada listener) |
-| CSP pada dokumen preview (`connect-src 'none'`) | — | **BELUM ADA** — `buildSrcDoc()` tidak menyertakan `<meta http-equiv="Content-Security-Policy">` |
-| Heartbeat 500ms + timeout 3s + reset iframe | — | **BELUM ADA** — loop tak terbatas **tidak** terdeteksi |
-| Batas ukuran kode (server) | — | **BELUM ADA** — `MAX_CODE_BYTES` hanya ada di `.env.example` |
-| Pesan error ramah pemula | `src/lib/exercise-runner.ts` | **TERPASANG** (level klien) |
-
-> **Penting:** mitigasi `connect-src 'none'` dan proteksi infinite-loop yang tertulis di
-> dokumen ini **saat ini hanya desain, belum ada di kode**. Jangan menyebutkannya sebagai
-> perlindungan yang sudah aktif.
+| `sandbox="allow-scripts"` | `src/components/editor/PreviewPane.tsx` | **TERPASANG & TERUJI** ✅ |
+| Tidak ada `allow-same-origin` | `src/components/editor/PreviewPane.tsx` | **TERPASANG & TERUJI** ✅ (hanya `allow-scripts`) |
+| Preview via `srcdoc` | `src/components/editor/PreviewPane.tsx` | **TERPASANG & TERUJI** ✅ |
+| Sanitasi `</style>` & `</script>` pada CSS/JS pengguna | `src/components/editor/PreviewPane.tsx` | **TERPASANG & TERUJI** ✅ |
+| Penangkapan `console.log`/`console.warn`/`console.error`/`window.onerror` | `src/components/editor/PreviewPane.tsx` | **TERPASANG di dalam iframe** ✅ |
+| Panel console di halaman utama (`ConsolePanel.tsx`) | `src/components/editor/ConsolePanel.tsx` | **TERPASANG & TERUJI (`ConsolePanel.test.tsx`)** ✅ |
+| Validasi `event.source` + `event.origin === "null"` + batas 50 KB | `src/components/editor/PreviewPane.tsx` | **TERPASANG (SEC-13)** ✅ |
+| CSP pada dokumen preview (`connect-src 'none'`, `form-action 'none'`) | `src/components/editor/PreviewPane.tsx` | **TERPASANG & TERUJI (SEC-10)** ✅ |
+| Heartbeat 500ms + timeout 3.5s + tombol Hentikan & Reset Preview | `src/components/editor/PreviewPane.tsx` | **TERPASANG (SEC-09)** ✅ |
+| Batas ukuran kode di server (`maxCodeBytes` / 50 KB → HTTP 413) | `src/app/api/exercise/[id]/submit/route.ts` | **TERPASANG & TERUJI (SEC-12)** ✅ |
+| Pesan error ramah pemula | `src/lib/exercise-runner.ts` | **TERPASANG** ✅ |
 
 ### Atribut sandbox yang DIIZINKAN di MVP
 
@@ -139,77 +135,73 @@
 
 ## 3. Checklist OWASP Top 10:2025
 
-> Legenda: ✅ terpasang & terverifikasi di kode · ⚠️ terpasang sebagian · ❌ belum ada.
-> Verifikasi dilakukan dengan membaca kode pada 2026-10-21.
+> Legenda: ✅ terpasang & terverifikasi di kode · ⚠️ terpasang sebagian / catatan operasional.
+> Diperbarui pada 2026-11-07 sesuai kode dan pengujian aktual.
 
 ### A01 — Broken Access Control
-- ✅ Setiap endpoint memverifikasi sesi pengguna (`/api/progress`, `/api/exercise/[id]/submit`)
-- ✅ Setiap endpoint memverifikasi kepemilikan resource (`WHERE userId = session.user.id` di `/api/progress`)
-- ❌ ExerciseTest tidak pernah dikirim ke klien — **PELANGGARAN**, dikirim dari `src/app/exercise/[id]/page.tsx` (SEC-08)
-- ✅ Endpoint admin tidak accessible oleh role USER — belum ada endpoint admin sama sekali
-- ✅ Tidak ada IDOR yang terlihat — lookup submission/progres selalu dibatasi `userId` sesi
+- ✅ Setiap endpoint privat memverifikasi sesi pengguna (`/api/progress`, `/api/exercise/[id]/submit`, `/api/exercises/[id]`, `/api/submissions`, `/api/dashboard`, `/api/account`, `/api/account/export`)
+- ✅ Setiap endpoint memverifikasi kepemilikan resource (`WHERE userId = session.user.id`)
+- ✅ `ExerciseTest` (`checkConfig`) tidak pernah dikirim ke klien baik di halaman `/exercise/[id]` maupun di API `/api/courses`, `/api/lessons/[slug]`, dan `/api/exercises/[id]` (SEC-08 selesai & teruji)
+- ✅ Halaman `/admin` memverifikasi `role === "ADMIN"` secara otoritatif langsung ke PostgreSQL dan mencatat `ADMIN_ACCESS_DENIED` jika ditolak
+- ✅ Tidak ada IDOR — lookup submission/progres/dashboard/ekspor selalu dibatasi `session.user.id`
 
 ### A02 — Cryptographic Failures
-- ✅ Password di-hash dengan bcrypt cost factor 12 (`src/lib/auth.ts:47`, `src/app/api/auth/register/route.ts:42`)
-- ✅ Tidak ada password teks biasa di database
-- ✅ Password tidak di-log; log 500 hanya menulis pesan generik
-- ⚠️ Cookie sesi: Auth.js v5 default (`HttpOnly`, `SameSite=Lax`, `Secure` di production) — `secure` belum di-set eksplisit di config
+- ✅ Password di-hash dengan bcrypt cost factor 12 (`src/lib/auth.ts`, `src/app/api/auth/register/route.ts`, `src/app/api/account/route.ts`)
+- ✅ Tidak ada password teks biasa di database maupun di respons ekspor akun (`/api/account/export`)
+- ✅ Password tidak pernah di-log (`src/lib/logger.ts` meredaksi otomatis kunci sensitif)
+- ✅ Cookie sesi dikelola Auth.js v5 (`HttpOnly`, `SameSite=Lax`, `Secure` otomatis pada protokol HTTPS produksi)
 - ✅ HTTPS di production (Vercel)
 - ✅ Secret hanya via environment variables (`AUTH_SECRET`, `DATABASE_URL`)
 
 ### A03 — Injection
-- ✅ Semua query database via Prisma (parameterized)
-- ✅ Input pengguna tidak pernah di-concat ke query
-- ✅ Tidak ada `eval()` / `new Function()` di kode aplikasi (diverifikasi via grep)
-- ✅ Output ke HTML di-escape: `renderContent()` dan `renderInstructions()` meng-escape `& < >` **sebelum** menyisipkan tag (`<strong>`, `<code>`, `<h2>`, `<pre>`) — urutan escaping aman
-- ⚠️ `dangerouslySetInnerHTML` dipakai di 2 tempat, keduanya dengan konten yang sudah di-escape
-  (`src/app/(main)/learn/[courseSlug]/[lessonSlug]/page.tsx:226`,
-- ✅ Kode pengguna di-parse secara aman di server via Tier-1 grader terisolasi (JSDOM tanpa runScripts) — SEC-07 terselesaikan
+- ✅ Semua query database via Prisma (parameterized, termasuk tagged template ``db.$queryRaw`SELECT 1` `` pada `/api/health`)
+- ✅ Input pengguna tidak pernah di-concat ke query SQL
+- ✅ Tidak ada `eval()` / `new Function()` di kode aplikasi utama
+- ✅ Output Markdown ke HTML di-escape melalui `src/lib/markdown.ts` (`& < > " '` di-escape sebelum penyisipan tag format terbatas, skema URL dibatasi `https://`, `http://`, `/`, `#`)
+- ✅ Output konsol pengguna dirender sebagai teks React murni di `ConsolePanel.tsx` (diuji anti-XSS di `ConsolePanel.test.tsx`)
+- ✅ Kode pengguna di-parse secara aman di server via Tier-1 grader terisolasi (JSDOM tanpa `runScripts`) — SEC-07 selesai
 
 ### A04 — Insecure Design
-- ✅ Arsitektur preview sandbox didokumentasikan sebelum implementasi (dokumen ini)
-- ✅ Skor latihan dihitung server secara otoritatif di `/api/exercise/[id]/submit` — SEC-07 terselesaikan
+- ✅ Arsitektur preview sandbox didokumentasikan dan diuji (`PreviewPane.test.tsx`, `SandboxEditor.test.tsx`)
+- ✅ Skor latihan dihitung server secara otoritatif di `/api/exercise/[id]/submit` — SEC-07 selesai
 - ✅ Model ancaman didokumentasikan (bagian 1)
-- ✅ Model data tiga tingkat (§7) dirancang di `DATABASE-DESIGN.md` dan `API-CONTRACT.md` v1.1
+- ✅ Model data tiga tingkat dirancang di `DATABASE-DESIGN.md` dan `API-CONTRACT.md`
 
 ### A05 — Security Misconfiguration
 - ✅ `.env` dan `.env.local` ada di `.gitignore`; tidak ada secret di diff
-- ✅ `.env.example` hanya berisi nama variabel
+- ✅ `.env.example` hanya berisi nama variabel contoh
 - ✅ Header keamanan di `next.config.ts`: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-DNS-Prefetch-Control`
-- ✅ CSP aplikasi dikonfigurasi: `frame-src 'self' https://www.youtube-nocookie.com`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `worker-src 'none'`
-- ⚠️ CSP aplikasi tidak punya `script-src` eksplisit → default `'self'`; `unsafe-eval` **tidak** dipakai (bagus)
-- ❌ CSP dokumen preview (`connect-src 'none'`) belum ada — SEC-10
+- ✅ CSP aplikasi dikonfigurasi eksplisit termasuk `script-src 'self' 'unsafe-inline'` (tanpa `'unsafe-eval'` di production — diuji di `SandboxEditor.test.tsx`)
+- ✅ CSP dokumen preview (`connect-src 'none'`, `form-action 'none'`, `frame-src 'none'`) aktif di `buildSrcDoc()` — SEC-10 selesai
+- ✅ Endpoint `/api/health` mengembalikan status `503` generik saat gangguan database tanpa membocorkan kredensial/host
 
 ### A06 — Vulnerable and Outdated Components
-- ✅ `npm audit` dijalankan (hasil 2026-10-21: **5 vulnerability high** — transitif dari `braces` → `micromatch` → `fast-glob` → `@next/eslint-plugin-next`)
-- ⚠️ Perbaikan `npm audit fix --force` akan menurunkan `eslint-config-next` ke 14.2.35 (breaking, tidak cocok Next 16) — **jangan** applied paksa; tunggu rilis patch upstream
-- ✅ `package-lock.json` di-commit
-- ⚠️ Dependabot belum diaktifkan di GitHub (perlu setting repository)
-- ✅ Tidak ada package yang abandoned
+- ✅ `npm audit --omit=dev` bersih (0 kerentanan pada dependensi runtime produksi)
+- ⚠️ Dev tooling memiliki advisory transitif pada rantai glob lama ESLint; terisolasi pada waktu build/lint
+- ✅ `package-lock.json` dikunci di Git
+- ✅ Konfigurasi Dependabot mingguan tersedia di `.github/dependabot.yml` (`npm` & `github-actions`)
+- ✅ Tidak ada package runtime yang ditinggalkan (abandoned)
 
 ### A07 — Identification and Authentication Failures
-- ✅ Pesan login generik (`authorize` mengembalikan `null` → pesan "Invalid credentials")
-- ✅ Password minimum 8 karakter, maksimum 72 (batas bcrypt)
-- ✅ Rate limiting pada register (5 req/m) dan submit (30 req/m) aktif via `RateLimiter` sliding-window (SEC-03)
-- ✅ Proteksi timing pada registrasi: constant-time bcrypt hashing dijalankan saat email terduplikasi untuk mencegah user enumeration (SEC-11)
-- ✅ Sesi di-invalidate saat logout (Auth.js menghapus cookie)
-- ⚠️ "Token di-rotate setelah login" — Auth.js v5 memutar cookie session token secara default; perlu diverifikasi manual
+- ✅ Pesan login generik (`Email atau password tidak sesuai.`)
+- ✅ Password minimum 8 karakter, maksimum 72 (batas efektif bcrypt)
+- ✅ Rate limiting aktif pada register (`5/mnt`), login Server Action (`10/mnt`), akun & ekspor (`10/mnt`), submit (`30/mnt`), dan pencarian/kurikulum (`60/mnt`) (SEC-03)
+- ✅ Proteksi timing pada registrasi dengan constant-time dummy bcrypt hashing saat email sudah terdaftar (SEC-11)
+- ✅ Sesi dihapus saat logout dan kredensial dicegah bocor ke query string URL GET
 
 ### A08 — Software and Data Integrity Failures
-- ⚠️ Seed konten **belum** dari file yang dikontrol Git — masih hardcode di `prisma/seed.ts` (D-02)
+- ✅ Konten kurikulum dikelola via berkas JSON terstruktur di `content/courses/` dan divalidasi skema otomatis oleh `src/lib/content-loader.test.ts` (D-02 selesai)
 - ✅ Tidak ada `eval()` di kode aplikasi utama
-- ✅ Input divalidasi dengan Zod di setiap endpoint yang menerima body
-- ❌ SRI untuk CDN eksternal — tidak dipakai; font dimuat dari `fonts.googleapis.com` (catatan: `next/font` akan menghapus kebutuhan ini)
+- ✅ Seluruh endpoint memvalidasi input menggunakan Zod
 
 ### A09 — Security Logging and Monitoring Failures
-- ⚠️ Log event penting: baru `console.error("[register] Error:", err)` — **belum** ada log untuk login gagal / submission / access denied
-- ✅ Log tidak mengandung password atau token
-- ❌ Alerting belum ada (Vercel log belum diaktifkan di production)
+- ✅ Modul audit terstruktur `src/lib/logger.ts` (`logSecurityEvent`) mencatat registrasi, kegagalan/rate-limit login, perubahan password, akses `/admin` ditolak, ekspor data akun, dan rate-limit submission dengan redaksi otomatis field sensitif (SEC-15 selesai)
+- ✅ Endpoint `/api/health` tersedia untuk pemantauan uptime produksi
 
 ### A10 — Server-Side Request Forgery (SSRF)
-- ✅ Tidak ada fitur yang mengikuti URL dari input pengguna ke server
-- ✅ Fetch dari server hanya ke database (Prisma) dan Auth.js
-- ✅ Preview tidak melakukan fetch ke origin aplikasi (iframe `sandbox="allow-scripts"` tanpa `allow-same-origin` → opaque origin)
+- ✅ Tidak ada fitur server yang melakukan HTTP fetch ke URL dari input pengguna
+- ✅ Koneksi keluar dari server hanya menuju PostgreSQL (Prisma)
+- ✅ Preview kode pengguna diblokir dari jaringan oleh `connect-src 'none'` dan opaque origin `null`
 
 ---
 

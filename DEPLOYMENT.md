@@ -61,6 +61,8 @@ Konfigurasikan variabel environment berikut di dashboard Vercel (**Project Setti
 
 Setelah proses deployment selesai di Vercel, lakukan verifikasi berikut pada URL produksi:
 
+0. **Healthcheck Endpoint**:
+   - Buka `/api/health` dan pastikan respons HTTP `200` mengembalikan `{"status":"ok","database":"connected"}`.
 1. **Landing Page**:
    - Buka `/` dan pastikan tampilan hero, fitur, dan katalog kursus termuat dengan baik.
 2. **Katalog & Materi**:
