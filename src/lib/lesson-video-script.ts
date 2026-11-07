@@ -59,6 +59,21 @@ export interface InVideoQuizData {
   explanation: string;
 }
 
+export type WebTrioHeroId = "html-architect" | "css-stylist" | "js-spark" | "web-trio";
+
+export interface AnimeEpisodeMeta {
+  heroId: WebTrioHeroId;
+  heroBadge: string;
+  shortHeroCall: string;
+  heroRole: string;
+  heroArtworkUrl: string;
+  sagaArcTitle: string;
+  signatureMove: string;
+  spokenMoveLabel: string;
+  sceneActionBeat: string;
+  cliffhangerTeaser: string;
+}
+
 export interface LivePreviewMockup {
   mode: "BROWSER" | "CONSOLE";
   pageTitle: string;
@@ -113,6 +128,7 @@ export interface LessonVideoStoryboard {
   disciplineTag: string;
   lessonNumberLabel: string;
   palette: CinemaPalette;
+  animeMeta: AnimeEpisodeMeta;
   floatingTokens: string[];
   hookComparison: HookComparison;
   analogy: AnalogyData;
@@ -221,6 +237,349 @@ function extractInlineTokens(markdown: string, courseSlug: string): string[] {
   return ["<!DOCTYPE html>", "<html>", "<head>", "<body>", "<h1>"];
 }
 
+/* ── "The Web Trio: Origin of the Digital Realm" Anime Saga Metadata (All 23 Lessons) ── */
+
+export function buildAnimeEpisodeMeta(
+  lessonSlug: string,
+  lessonTitle: string,
+  courseSlug: string
+): AnimeEpisodeMeta {
+  const key = `${lessonSlug} ${courseSlug} ${lessonTitle}`.toLowerCase();
+
+  // ── PROYEK AKHIR WEB (THE WEB TRIO CO-OP FINALE — 3 LESSONS) ──
+  if (courseSlug.toLowerCase().includes("proyek") || key.includes("proyek")) {
+    const baseCoop = {
+      heroId: "web-trio" as const,
+      heroBadge: "THE WEB TRIO · MODE GABUNGAN",
+      shortHeroCall: "Trio Pahlawan Web",
+      heroRole: "HTML Arsitek × CSS Penyihir Gaya × JS Pengendali Petir",
+      heroArtworkUrl: "/images/anime-trio/web-trio-unite.jpg",
+    };
+
+    if (key.includes("struktur")) {
+      return {
+        ...baseCoop,
+        sagaArcTitle: "FINAL SAGA · BABAK 1: PONDASI PAPAN TUGAS",
+        signatureMove: "CO-OP STAGE 1: SEMANTIC BOARD BLUEPRINT",
+        spokenMoveLabel: "Cetak Biru Papan Tugas",
+        sceneActionBeat:
+          "Di jembatan langit benteng digital, Sang Arsitek memimpin peletakan kerangka <header>, <main>, <form>, dan wadah daftar <ul> aplikasi Papan Tugas.",
+        cliffhangerTeaser:
+          "Kerangka semantik Papan Tugas telah berdiri kokoh — berikutnya Sang Penyihir Gaya CSS siap membalutnya dengan tata letak Flexbox responsif!",
+      };
+    }
+
+    if (key.includes("desain") || key.includes("responsif")) {
+      return {
+        ...baseCoop,
+        sagaArcTitle: "FINAL SAGA · BABAK 2: ANTARMUKA KRISTAL",
+        signatureMove: "CO-OP STAGE 2: FLEX CARD & VIEWPORT SHIELD",
+        spokenMoveLabel: "Perisai Flexbox Responsif",
+        sceneActionBeat:
+          "Sang Penyihir Gaya menyelimuti kerangka Papan Tugas dengan pembatas max-width, baris input Flexbox, dan kartu tugas yang adaptif di segala layar.",
+        cliffhangerTeaser:
+          "Antarmuka Papan Tugas kini berkilau presisi — saatnya Sang Pengendali Petir JS menyalakan mesin State Array & render DOM anti-XSS!",
+      };
+    }
+
+    return {
+      ...baseCoop,
+      sagaArcTitle: "FINAL SAGA · PUNCAK: PENYATUAN TIGA PILAR",
+      signatureMove: "ULTIMATE TRI-FORCE: STATE → SAFE RENDER → EVENT",
+      spokenMoveLabel: "Jurus Pamungkas Tiga Pilar Web",
+      sceneActionBeat:
+        "Ketiga pahlawan menyatukan energi penuh: mencegah reload form dengan preventDefault(), mengelola State Array, dan merender DOM secara aman memakai textContent!",
+      cliffhangerTeaser:
+        "Benteng Aplikasi Papan Tugas resmi tuntas — kamu telah menguasai kolaborasi utuh HTML, CSS, dan JavaScript modern!",
+    };
+  }
+
+  // ── JAVASCRIPT DASAR (THE SPARK — 6 LESSONS) ──
+  if (courseSlug.toLowerCase().includes("javascript") || key.includes("js-")) {
+    const baseSpark = {
+      heroId: "js-spark" as const,
+      heroBadge: "JS · PENGENDALI PETIR",
+      shortHeroCall: "Sang Pengendali Petir JS",
+      heroRole: "The Spark — Penggerak Logika & Interaksi Kilat",
+      heroArtworkUrl: "/images/anime-trio/js-spark.jpg",
+    };
+
+    if (key.includes("fungsi") || key.includes("function")) {
+      return {
+        ...baseSpark,
+        sagaArcTitle: "SPARK ARC I · GULUNGAN JURUS PAKAI ULANG",
+        signatureMove: "KINETIC SCROLL: function(param) => return",
+        spokenMoveLabel: "Gulungan Fungsi Kilat",
+        sceneActionBeat:
+          "Sang Pengendali Petir menyegel rumus perhitungan ke dalam kapsul function berparameter yang siap ditembakkan kapan saja tanpa duplikasi kode.",
+        cliffhangerTeaser:
+          "Mesin fungsi siap dipanggil berulang kali — di misi berikutnya kita ajarkan percabangan keputusan cerdas if dan else!",
+      };
+    }
+
+    if (key.includes("kondisi")) {
+      return {
+        ...baseSpark,
+        sagaArcTitle: "SPARK ARC II · GERBANG KEPUTUSAN LOGIKA",
+        signatureMove: "LIGHTNING CROSSROADS: if (syarat === true)",
+        spokenMoveLabel: "Gerbang Keputusan Logika",
+        sceneActionBeat:
+          "Di persimpangan sirkuit benteng, Sang Pengendali Petir menguji syarat ketat === untuk membelokkan aliran aksi ke jalur yang paling tepat.",
+        cliffhangerTeaser:
+          "Satu syarat berhasil diputuskan — bagaimana jika ratusan data menyerbu bersamaan? Siapkan jurus Array dan Perulangan!",
+      };
+    }
+
+    if (key.includes("perulangan") || key.includes("array")) {
+      return {
+        ...baseSpark,
+        sagaArcTitle: "SPARK ARC III · SERIBU BAYANGAN DATA",
+        signatureMove: "TURBO BARRAGE: Array · for...of · .filter()",
+        spokenMoveLabel: "Sabuk Petir Array",
+        sceneActionBeat:
+          "Sang Pengendali Petir menyusun koleksi objek ke dalam rak Array berindeks nol lalu memproses seluruh isinya secepat kilat dengan for...of dan filter.",
+        cliffhangerTeaser:
+          "Ribuan data tuntas diolah di konsol — kini saatnya menghubungkan petir JavaScript langsung ke elemen layar lewat DOM!",
+      };
+    }
+
+    if (key.includes("event")) {
+      return {
+        ...baseSpark,
+        sagaArcTitle: "SPARK ARC IV · SENSOR REFLEKS INTERAKTIF",
+        signatureMove: "REACTIVE SPARK: addEventListener('click')",
+        spokenMoveLabel: "Sensor Klik Petir",
+        sceneActionBeat:
+          "Sang Pengendali Petir menanamkan segel sensor addEventListener pada tombol dan form sehingga antarmuka langsung merespons sentuhan pengguna tanpa reload!",
+        cliffhangerTeaser:
+          "Seluruh jurus JS Dasar telah bangkit — bersiaplah menyatukan HTML, CSS, dan JavaScript di Saga Proyek Akhir Web!",
+      };
+    }
+
+    if (key.includes("dom")) {
+      return {
+        ...baseSpark,
+        sagaArcTitle: "SPARK ARC IV · JEMBATAN SARAF POHON DOM",
+        signatureMove: "NEURAL BEAM: querySelector() · textContent",
+        spokenMoveLabel: "Sinar Kendali DOM",
+        sceneActionBeat:
+          "Sang Pengendali Petir membidik simpul elemen HTML menggunakan querySelector lalu menyuntikkan pembaruan teks aman melalui textContent.",
+        cliffhangerTeaser:
+          "Elemen halaman kini patuh pada perintah kode — satu langkah lagi untuk memasang pemicu klik interaktif addEventListener!",
+      };
+    }
+
+    return {
+      ...baseSpark,
+      sagaArcTitle: "SPARK ARC I · KAPSUL ENERGI MEMORI",
+      signatureMove: "CORE VESSEL BIND: const · let · Tipe Data",
+      spokenMoveLabel: "Kapsul Memori Variabel",
+      sceneActionBeat:
+        "Sang Pengendali Petir mengunci energi informasi ke dalam wadah tetap const dan papan skor dinamis let agar data siap diolah kapan pun.",
+      cliffhangerTeaser:
+        "Kapsul memori variabel sudah aktif — selanjutnya kita rakit mesin logika pakai-ulang dengan Function!",
+    };
+  }
+
+  // ── CSS DASAR (THE STYLIST — 5 LESSONS) ──
+  if (courseSlug.toLowerCase().includes("css") || key.includes("css")) {
+    const baseStylist = {
+      heroId: "css-stylist" as const,
+      heroBadge: "CSS · PENYIHIR GAYA",
+      shortHeroCall: "Sang Penyihir Gaya CSS",
+      heroRole: "The Stylist — Arsitek Spektrum Warna & Tata Ruang",
+      heroArtworkUrl: "/images/anime-trio/css-stylist.jpg",
+    };
+
+    if (key.includes("selector")) {
+      return {
+        ...baseStylist,
+        sagaArcTitle: "STYLIST ARC I · BIDIKAN RUNE PRESISI",
+        signatureMove: "ARCANE TARGET LOCK: elemen · .class · #id",
+        spokenMoveLabel: "Bidikan Selektor Presisi",
+        sceneActionBeat:
+          "Sang Penyihir Gaya mengayunkan kuas kristal untuk membidik komponen spesifik memakai kelompok .class dan segel unik #id tanpa salah sasaran.",
+        cliffhangerTeaser:
+          "Bidikan elemen sudah akurat — selanjutnya kita buka rahasia empat lapis pelindung ruang lewat CSS Box Model!",
+      };
+    }
+
+    if (key.includes("box-model") || key.includes("box model")) {
+      return {
+        ...baseStylist,
+        sagaArcTitle: "STYLIST ARC II · MEDAN EMPAT LAPIS RUANG",
+        signatureMove: "QUAD AURA BARRIER: padding · border · margin",
+        spokenMoveLabel: "Empat Lapis Box Model",
+        sceneActionBeat:
+          "Sang Penyihir Gaya membentangkan perisai padding, bingkai border, dan jarak luar margin agar setiap kartu memiliki ruang napas proporsional.",
+        cliffhangerTeaser:
+          "Setiap kotak elemen kini rapi dan lega — saatnya menerbangkan mereka ke barisan sejajar otomatis dengan Flexbox!",
+      };
+    }
+
+    if (key.includes("flexbox")) {
+      return {
+        ...baseStylist,
+        sagaArcTitle: "STYLIST ARC III · LEVITASI REL MAGNETIS",
+        signatureMove: "MAGNETIC RAIL SPELL: display: flex · gap",
+        spokenMoveLabel: "Formasi Magnetis Flexbox",
+        sceneActionBeat:
+          "Dengan satu jentikan kuas display: flex, Sang Penyihir Gaya menyusun kartu dan menu melayang sejajar sempurna di sumbu utama dan silang.",
+        cliffhangerTeaser:
+          "Barisan komponen tampil memukau di layar lebar — kini saatnya menaklukkan layar ponsel lewat Media Queries Responsif!",
+      };
+    }
+
+    if (key.includes("responsif")) {
+      return {
+        ...baseStylist,
+        sagaArcTitle: "STYLIST ARC IV · JUBAH ADAPTASI LAYAR",
+        signatureMove: "SHAPESHIFT @MEDIA: (max-width: 768px)",
+        spokenMoveLabel: "Mantra Adaptasi Responsif",
+        sceneActionBeat:
+          "Sang Penyihir Gaya merapalkan sensor @media sehingga istana web otomatis beradaptasi mulus dari tiga kolom desktop menjadi satu kolom ponsel.",
+        cliffhangerTeaser:
+          "Istana web telah indah dan responsif, namun masih membisu — Sang Pengendali Petir JavaScript siap menghidupkannya!",
+      };
+    }
+
+    return {
+      ...baseStylist,
+      sagaArcTitle: "STYLIST ARC I · KEBANGKITAN SPEKTRUM NEON",
+      signatureMove: "PRISM AWAKENING: selector { properti: nilai; }",
+      spokenMoveLabel: "Kuas Spektrum CSS",
+      sceneActionBeat:
+        "Sang Penyihir Gaya menyulap kerangka wireframe polos menjadi istana kristal berwarna dengan tipografi tajam dan palet modern.",
+      cliffhangerTeaser:
+        "Warna pertama telah menyala — di misi berikutnya kita pelajari jurus membidik elemen secara presisi dengan Selector CSS!",
+    };
+  }
+
+  // ── HTML DASAR (THE ARCHITECT — 9 LESSONS) ──
+  const baseArchitect = {
+    heroId: "html-architect" as const,
+    heroBadge: "HTML · SANG ARSITEK",
+    shortHeroCall: "Sang Arsitek HTML",
+    heroRole: "The Architect — Penempa Kerangka Dunia Digital",
+    heroArtworkUrl: "/images/anime-trio/html-architect.jpg",
+  };
+
+  if (key.includes("struktur-dasar")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC I · CETAK BIRU BENTENG RESMI",
+      signatureMove: "TRIPLE PILLAR SEAL: <!DOCTYPE> · <head> · <body>",
+      spokenMoveLabel: "Segel Tiga Pilar Dokumen",
+      sceneActionBeat:
+        "Sang Arsitek menancapkan segel standar <!DOCTYPE html>, ruang metadata <head>, dan panggung utama <body> agar struktur halaman berdiri sah.",
+      cliffhangerTeaser:
+        "Pondasi resmi dokumen telah terkunci — selanjutnya kita dirikan enam menara mahkota judul <h1> hingga <h6>!",
+    };
+  }
+
+  if (key.includes("heading")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC II · ENAM MENARA MAHKOTA JUDUL",
+      signatureMove: "CROWN PILLAR FORGE: HIERARKI <h1>–<h6>",
+      spokenMoveLabel: "Menara Hierarki Heading",
+      sceneActionBeat:
+        "Sang Arsitek menempa satu menara utama <h1> yang menjulang tegas diikuti menara sub-bab <h2> dan <h3> agar alur informasi langsung terbaca.",
+      cliffhangerTeaser:
+        "Menara judul sudah berdiri megah — kini kita pahat alinea cerita yang nyaman dibaca lewat Paragraf dan Format Teks!",
+    };
+  }
+
+  if (key.includes("paragraf")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC II · PRASASTI ALINEA & PENEKANAN",
+      signatureMove: "SEMANTIC ENGRAVE: <p> · <strong> · <em>",
+      spokenMoveLabel: "Prasasti Semantik Teks",
+      sceneActionBeat:
+        "Sang Arsitek membelah dinding kalimat rapat menjadi blok alinea <p> yang lega serta menyalakan kristal penekanan makna <strong> dan <em>.",
+      cliffhangerTeaser:
+        "Prasasti teks kini jernih bermakna — saatnya membuka gerbang teleportasi antar-halaman memakai Tautan Hyperlink!",
+    };
+  }
+
+  if (key.includes("tautan")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC III · PORTAL JARING ANTAR-HALAMAN",
+      signatureMove: 'DIMENSIONAL ANCHOR: <a href="..." rel="noopener">',
+      spokenMoveLabel: "Portal Jangkar Hyperlink",
+      sceneActionBeat:
+        "Sang Arsitek menembakkan jangkar cahaya <a href> yang menghubungkan satu halaman ke dimensi halaman lain dengan pengaman tab baru.",
+      cliffhangerTeaser:
+        "Jaringan portal navigasi telah aktif — berikutnya kita pasang bingkai proyeksi visual inklusif dengan elemen Gambar!",
+    };
+  }
+
+  if (key.includes("gambar")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC III · PROYEKSI KRISTAL VISUAL",
+      signatureMove: "VISION PRISM FRAME: <img src alt />",
+      spokenMoveLabel: "Bingkai Proyeksi Gambar",
+      sceneActionBeat:
+        "Sang Arsitek merakit bingkai mandiri <img> yang memancarkan visual lewat src sekaligus menyuarakan deskripsi inklusif lewat atribut alt.",
+      cliffhangerTeaser:
+        "Galeri visual benteng sudah menyala — mari kita tata deretan butir informasi menggunakan Daftar List HTML!",
+    };
+  }
+
+  if (key.includes("list")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC IV · FORMASI GULUNGAN DAFTAR",
+      signatureMove: "TACTICAL SCROLL: <ul> · <ol> · <li>",
+      spokenMoveLabel: "Formasi Daftar Semantik",
+      sceneActionBeat:
+        "Sang Arsitek menertibkan deretan item acak ke dalam formasi poin bebas <ul> dan urutan langkah presisi <ol> berlapis kapsul <li>.",
+      cliffhangerTeaser:
+        "Daftar satu dimensi sudah rapi — bagaimana jika datanya memiliki banyak baris dan kolom? Saatnya menempa Tabel HTML!",
+    };
+  }
+
+  if (key.includes("tabel")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC IV · MATRIKS DATA BARIS & KOLOM",
+      signatureMove: "GRID MATRIX ANVIL: <thead> · <tr> · <th> · <td>",
+      spokenMoveLabel: "Matriks Tabel Presisi",
+      sceneActionBeat:
+        "Sang Arsitek menempa kisi matriks jadwal dengan kepala kolom <th> dan sel nilai <td> agar perbandingan data terbaca seketika.",
+      cliffhangerTeaser:
+        "Matriks tabel sudah presisi — kini tinggal gerbang terakhir kerajaan HTML: merakit terminal input pengguna <form>!",
+    };
+  }
+
+  if (key.includes("formulir")) {
+    return {
+      ...baseArchitect,
+      sagaArcTitle: "ARCHITECT ARC V · GERBANG TERMINAL PETUALANG",
+      signatureMove: "GATEWAY TERMINAL: <form> · <label> · <input>",
+      spokenMoveLabel: "Gerbang Formulir Interaktif",
+      sceneActionBeat:
+        "Sang Arsitek membangun gerbang komunikasi dua arah lengkap dengan pasangan <label for>, kolom <input>, dan tombol pengiriman.",
+      cliffhangerTeaser:
+        "Kerangka megah HTML selesai ditempa, namun warnanya masih polos — nantikan kedatangan Sang Penyihir Gaya CSS!",
+    };
+  }
+
+  return {
+    ...baseArchitect,
+    sagaArcTitle: "ORIGIN OF THE DIGITAL REALM · EPISODE PEMBUKA",
+    signatureMove: "FOUNDATION HAMMER: WIREFRAME AWAKENING",
+    spokenMoveLabel: "Palu Fondasi HTML",
+    sceneActionBeat:
+      "Sang Arsitek menghantam lantai kehampaan digital dengan Palu Fondasi Oranye, membangkitkan pilar kerangka semantik HTML pertama!",
+    cliffhangerTeaser:
+      "Kerangka pertama telah bangkit di dunia digital — selanjutnya kita kunci cetak biru resmi <!DOCTYPE>, <head>, dan <body>!",
+  };
+}
+
 /* ── Topic-Specific Hooks, Examples & Real-World Analogies for All 23 Lessons ── */
 
 function buildHookAndAnalogy(
@@ -230,6 +589,97 @@ function buildHookAndAnalogy(
   cleanObjective: string
 ): { hook: HookComparison; analogy: AnalogyData; introNarration: string; analogyNarration: string } {
   const key = `${lessonSlug} ${courseSlug} ${lessonTitle}`.toLowerCase();
+
+  // 0. Proyek Akhir Web — 3 Materi Spesifik Sesuai Tahapan Aplikasi Papan Tugas
+  if (courseSlug.toLowerCase().includes("proyek") || lessonSlug.toLowerCase().startsWith("proyek-")) {
+    if (key.includes("struktur")) {
+      return {
+        hook: {
+          hookBadge: "KERANGKA APLIKASI PAPAN TUGAS",
+          hookQuestion: "Bagaimana merancang kerangka HTML aplikasi agar siap menerima tata letak CSS dan logika JS?",
+          beforeTitle: "DIV TANPA MAKNA SEMANTIK",
+          beforePreview: "Tumpukan <div> acak tanpa <label> dan tanpa ID pengait sehingga sulit dijangkau skrip.",
+          afterTitle: "ARSITEKTUR DOM SEMANTIK",
+          afterHeadline: "<header> + <main> + <form> + <ul>",
+          afterSubtext: "Formulir aksesibel berlabel jelas dan wadah daftar ber-ID siap dirender dinamis.",
+          afterPill: "<main> · <label for> · <ul id>",
+        },
+        analogy: {
+          emoji: "🏗️",
+          metaphorTitle: "Analogi Pondasi Gedung Pusat Komando",
+          metaphorBody:
+            "Sebelum memasang panel kontrol dan layar pintar, arsitek menyiapkan ruang lobi (<header>), ruang kerja utama (<main>), loket input (<form>), dan papan pengumuman (<ul>)!",
+          activePillar: "FULLSTACK",
+          steps: [
+            { icon: "🏛️", label: "Landmark Semantik", desc: "Memisahkan <header> dan <main> dengan jelas." },
+            { icon: "✍️", label: "Form Aksesibel", desc: "Menghubungkan <label for> ke <input id>." },
+            { icon: "📋", label: "Wadah Daftar <ul>", desc: "Menyiapkan kontainer target untuk item tugas." },
+          ],
+        },
+        introNarration: `Selamat datang di babak pembuka Proyek Akhir! Lewat ${lessonTitle}, kita rancang kerangka semantik aplikasi Papan Tugas!`,
+        analogyNarration:
+          "Bayangkan merancang ruang komando: header menjadi papan nama, form menjadi loket masukan, dan ul menjadi papan daftar tugasnya!",
+      };
+    }
+
+    if (key.includes("desain") || key.includes("responsif")) {
+      return {
+        hook: {
+          hookBadge: "TATA LETAK KARTU PAPAN TUGAS",
+          hookQuestion: "Bagaimana menata baris input dan kartu tugas agar rapi di monitor lebar sekaligus nyaman di ponsel?",
+          beforeTitle: "FORM & DAFTAR MELEBAR KAKU",
+          beforePreview: "Kotak input terlalu panjang di monitor besar dan tombol terpotong di layar ponsel.",
+          afterTitle: "MAX-WIDTH + FLEXBOX KARTU",
+          afterHeadline: "Kartu Tugas Proporsional & Responsif ✨",
+          afterSubtext: "Kontainer terpusat max-width dengan baris Flexbox yang luwes di segala ukuran layar.",
+          afterPill: "max-width · display: flex · @media",
+        },
+        analogy: {
+          emoji: "🎨",
+          metaphorTitle: "Analogi Meja Kerja Modular Ergonomis",
+          metaphorBody:
+            "Papan tugas yang nyaman membatasi lebar mejanya dengan max-width agar mata fokus di tengah, lalu menata kotak input dan tombol sejajar memakai rel Flexbox!",
+          activePillar: "FULLSTACK",
+          steps: [
+            { icon: "📐", label: "Pembatas max-width", desc: "Menjaga lebar aplikasi tetap fokus di tengah." },
+            { icon: "🧲", label: "Baris Flexbox", desc: "Menyejajarkan kolom input dengan tombol tambah." },
+            { icon: "📱", label: "Adaptasi Seluler", desc: "Menyesuaikan susunan kartu pada layar sempit." },
+          ],
+        },
+        introNarration: `Kerangka Papan Tugas sudah berdiri! Di materi ${lessonTitle}, Sang Penyihir Gaya CSS menata kartu tugas yang responsif!`,
+        analogyNarration:
+          "Layaknya meja kerja ergonomis, max-width menjaga fokus di tengah layar, sementara Flexbox merapikan baris input dan setiap kartu tugas!",
+      };
+    }
+
+    return {
+      hook: {
+        hookBadge: "INTEGRASI STATE & RENDER AMAN",
+        hookQuestion: "Bagaimana menghubungkan State Array JavaScript ke layar DOM tanpa reload dan bebas celah XSS?",
+        beforeTitle: "RELOAD PENUH & RAWAN XSS",
+        beforePreview: "Submit form me-refresh halaman sehingga data hilang, sementara innerHTML rawan injeksi skrip.",
+        afterTitle: "POLA STATE → RENDER → EVENT",
+        afterHeadline: "Aplikasi Papan Tugas Interaktif 🚀",
+        afterSubtext: "Cegah reload lewat preventDefault(), kelola Array, dan render aman dengan textContent.",
+        afterPill: "preventDefault() · createElement · textContent",
+      },
+      analogy: {
+        emoji: "⚡",
+        metaphorTitle: "Analogi Orkestra Tiga Instrumen Web",
+        metaphorBody:
+          "Di puncak proyek ini, tiga pilar berpadu serempak: kerangka HTML menangkap input, gaya CSS mempertegas status kartu, dan State JavaScript merender ulang daftar secara aman!",
+        activePillar: "FULLSTACK",
+        steps: [
+          { icon: "🛑", label: "preventDefault()", desc: "Menahan reload bawaan saat form dikirim." },
+          { icon: "📦", label: "State Array", desc: "Menyimpan koleksi objek tugas sebagai sumber data." },
+          { icon: "🛡️", label: "Safe DOM Render", desc: "Membangun elemen dengan createElement & textContent." },
+        ],
+      },
+      introNarration: `Inilah puncak kolaborasi The Web Trio! Lewat ${lessonTitle}, kita hidupkan aplikasi Papan Tugas utuh berstandar industri!`,
+      analogyNarration:
+        "Layaknya orkestra tiga instrumen, HTML, CSS, dan mesin State JavaScript bersatu menghidupkan aplikasi Papan Tugas yang aman!",
+    };
+  }
 
   // 1. HTML: Struktur Dasar Dokumen
   if (key.includes("struktur-dasar")) {
@@ -387,7 +837,7 @@ function buildHookAndAnalogy(
   }
 
   // 6. HTML: List
-  if (key.includes("list")) {
+  if (lessonSlug.toLowerCase().includes("list") || /\blist\b/.test(key)) {
     return {
       hook: {
         hookBadge: "ORGANISASI BUTIR DATA",
@@ -798,37 +1248,6 @@ function buildHookAndAnalogy(
     };
   }
 
-  // 19. Proyek Akhir Web (3 Materi)
-  if (key.includes("proyek")) {
-    return {
-      hook: {
-        hookBadge: "ARSITEKTUR APLIKASI NYATA",
-        hookQuestion: "Bagaimana menggabungkan HTML semantik, CSS Flexbox, dan State JavaScript menjadi satu aplikasi utuh?",
-        beforeTitle: "POTONGAN KODE TERPISAH",
-        beforePreview: "Tampilan bagus tapi form melakukan reload penuh dan rentan celah keamanan XSS.",
-        afterTitle: "POLA STATE → RENDER → EVENT",
-        afterHeadline: "Aplikasi Papan Tugas Utuh 🚀",
-        afterSubtext: "Antarmuka responsif, pencegahan reload preventDefault(), dan render aman textContent.",
-        afterPill: "HTML5 + CSS3 + Safe DOM JS",
-      },
-      analogy: {
-        emoji: "🏛️",
-        metaphorTitle: "Analogi Orkestra Tiga Instrumen Web",
-        metaphorBody:
-          "Di proyek puncak ini, tiga keahlianmu bermain serempak: HTML membangun panggung semantik, CSS menata kartu tugas responsif, dan JavaScript mengatur alur data secara aman!",
-        activePillar: "FULLSTACK",
-        steps: [
-          { icon: "🧱", label: "Struktur Semantik", desc: "Kerangka <main>, <header>, <form>, dan <ul>." },
-          { icon: "🎨", label: "UI Responsif", desc: "Kartu Flexbox bersih di desktop maupun ponsel." },
-          { icon: "🛡️", label: "State & Anti-XSS", desc: "Render dinamis memakai createElement & textContent." },
-        ],
-      },
-      introNarration: `Selamat datang di tahap puncak perjalananmu! Lewat ${lessonTitle}, kita satukan seluruh ilmu HTML, CSS, dan JavaScript menjadi aplikasi nyata berstandar industri!`,
-      analogyNarration:
-        "Layaknya sebuah orkestra, di proyek ini kerangka HTML, tata letak CSS, dan mesin State JavaScript berpadu harmonis membangun aplikasi utuh!",
-    };
-  }
-
   // 20. HTML: Apa Itu HTML (Default)
   return {
     hook: {
@@ -951,18 +1370,31 @@ function extractConceptCards(
 function extractAnatomyData(
   markdown: string,
   codeExample: string | null | undefined,
-  courseSlug: string
+  courseSlug: string,
+  lessonSlug = ""
 ): { snippet: string; callouts: AnatomyCallout[]; narration: string } {
   const fenceMatch = markdown.match(/```(?:html|css|javascript|js)?\s*([\s\S]*?)```/i);
-  const rawFence = fenceMatch?.[1]?.trim() ?? (codeExample ?? "").trim();
+  let rawFence = fenceMatch?.[1]?.trim() ?? (codeExample ?? "").trim();
+
+  const lowerSlug = courseSlug.toLowerCase();
+  const lowerLesson = lessonSlug.toLowerCase();
+  const isProyekCss = lowerSlug.includes("proyek") && lowerLesson.includes("desain");
+  const isProyekJs = lowerSlug.includes("proyek") && lowerLesson.includes("logika");
+
+  if (isProyekCss && codeExample) {
+    const styleMatch = codeExample.match(/<style>([\s\S]*?)<\/style>/i);
+    if (styleMatch?.[1]) rawFence = styleMatch[1].trim();
+  } else if (isProyekJs && codeExample) {
+    const scriptMatch = codeExample.match(/<script>([\s\S]*?)<\/script>/i);
+    if (scriptMatch?.[1]) rawFence = scriptMatch[1].trim();
+  }
+
   const nonEmptyLines = rawFence
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.length > 0 && !l.startsWith("//") && !l.startsWith("/*") && !l.startsWith("<!--"));
 
-  const lowerSlug = courseSlug.toLowerCase();
-
-  if (lowerSlug.includes("css")) {
+  if (lowerSlug.includes("css") || isProyekCss) {
     const ruleBlock = rawFence.match(/([.#a-zA-Z0-9_-]+)\s*\{\s*([a-zA-Z-]+)\s*:\s*([^;}\n]+);?/);
     const selector = ruleBlock?.[1] ?? "h1";
     const prop = ruleBlock?.[2] ?? "color";
@@ -994,7 +1426,7 @@ function extractAnatomyData(
     };
   }
 
-  if (lowerSlug.includes("javascript")) {
+  if (lowerSlug.includes("javascript") || isProyekJs) {
     const sampleLine =
       nonEmptyLines.find((l) => /^(const|let|function|if|for)\b/.test(l)) ??
       nonEmptyLines[0] ??
@@ -1575,6 +2007,7 @@ export function buildLessonVideoStoryboard(
   const cleanObjective = stripMarkdownInline(input.objective);
   const slugKey = input.lessonSlug ?? input.lessonTitle.toLowerCase().replace(/\s+/g, "-");
   const palette = getCinemaPalette(input.courseSlug);
+  const animeMeta = buildAnimeEpisodeMeta(slugKey, input.lessonTitle, input.courseSlug);
 
   const { hook, analogy } = buildHookAndAnalogy(
     slugKey,
@@ -1589,7 +2022,8 @@ export function buildLessonVideoStoryboard(
   const anatomy = extractAnatomyData(
     input.markdownContent,
     input.codeExample,
-    input.courseSlug
+    input.courseSlug,
+    slugKey
   );
   const annotatedLines = extractSpotlightCodeLines(
     input.codeExample,
@@ -1642,7 +2076,7 @@ export function buildLessonVideoStoryboard(
       startSec: 0,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Selamat datang di ${lessonNumberLabel}! ${summarizePhrase(hook.hookQuestion, 14)}`,
+      rawText: `Bersama ${animeMeta.shortHeroCall} di ${lessonNumberLabel}! ${summarizePhrase(hook.hookQuestion, 11)}`,
     }),
     buildTimedCue({
       id: "intro-1",
@@ -1650,7 +2084,7 @@ export function buildLessonVideoStoryboard(
       startSec: 9,
       durationSec: 9,
       visualFocus: 1,
-      rawText: `Lihat kartu merah di kanan atas: ${summarizePhrase(hook.beforeTitle, 6)}, hasilnya masih mentah dan kaku.`,
+      rawText: `Tanpa teknik ini, lihat kartu merah: ${summarizePhrase(hook.beforeTitle, 6)}, hasilnya masih kaku.`,
     }),
     buildTimedCue({
       id: "intro-2",
@@ -1658,7 +2092,7 @@ export function buildLessonVideoStoryboard(
       startSec: 18,
       durationSec: 10,
       visualFocus: 2,
-      rawText: `Bandingkan dengan hasil sesudah di bawahnya! Target kita: ${summarizePhrase(cleanObjective, 13)}`,
+      rawText: `Lewat jurus ${animeMeta.spokenMoveLabel}, target kita: ${summarizePhrase(cleanObjective, 11)}`,
     }),
   ];
 
@@ -1847,7 +2281,7 @@ export function buildLessonVideoStoryboard(
       startSec: 175,
       durationSec: 5,
       visualFocus: 2,
-      rawText: `Klik jawabanmu di layar video, lalu lanjut praktik di bawah!`,
+      rawText: `Klik jawabanmu di layar, lalu bersiap ke misi berikutnya!`,
     }),
   ];
 
@@ -1971,6 +2405,7 @@ export function buildLessonVideoStoryboard(
     disciplineTag,
     lessonNumberLabel,
     palette,
+    animeMeta,
     floatingTokens,
     hookComparison: hook,
     analogy,

@@ -78,6 +78,14 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     expect(screen.getByText(/Mulai Tonton Episode \(03:00\)/i)).toBeDefined();
     expect(screen.getByText("00:00 / 03:00")).toBeDefined();
     expect(screen.getByText("ARSITEKTUR HTML5 SEMANTIK")).toBeDefined();
+    expect(screen.getAllByText(/HTML · SANG ARSITEK/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/FOUNDATION HAMMER: WIREFRAME AWAKENING/i)).toBeDefined();
+
+    // Toggle visual style Anime Web Trio <-> Studio Klasik and back to Anime Web Trio
+    fireEvent.click(screen.getByRole("button", { name: /Mode: Anime Web Trio/i }));
+    expect(screen.getByRole("button", { name: /Mode: Studio Klasik/i })).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Mode: Studio Klasik/i }));
+    expect(screen.getByRole("button", { name: /Mode: Anime Web Trio/i })).toBeDefined();
 
     // Start playback -> triggers Cue 00:00 with phonetic Indonesian TTS (zero raw <tags>)
     fireEvent.click(screen.getByRole("button", { name: "Putar video" }));
@@ -128,8 +136,9 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     fireEvent.click(screen.getByRole("button", { name: /Reset Contoh/i }));
     expect(previewIframe.getAttribute("srcdoc")).toContain("Halo Dunia");
 
-    // Jump to Act 6 (Kuis Kilat) & answer right inside the video screen!
+    // Jump to Act 6 (Kuis Kilat) & answer right inside the video screen + verify Anime Cliffhanger Teaser!
     fireEvent.click(screen.getByRole("button", { name: "06 Kuis Kilat" }));
+    expect(screen.getByText(/CUPLIKAN SAGA BERIKUTNYA/i)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /<h1>/i }));
     expect(screen.getByText(/TEPAT SEKALI! SIAP PRAKTIK!/i)).toBeDefined();
 

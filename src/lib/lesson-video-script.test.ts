@@ -1,6 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   TARGET_EPISODE_DURATION_SEC,
+  buildAnimeEpisodeMeta,
   buildLessonVideoStoryboard,
   findSceneAndCueAtTime,
   findSceneAtTime,
@@ -101,9 +104,12 @@ describe("lesson-video-script (3-Minute 03:00 Cue-Synchronized Storyboard & Phon
     expect(midCode.sceneProgress).toBeGreaterThan(0);
   });
 
-  it("menjamin seluruh 23 materi kurikulum berdurasi tepat 03:00 (180s) dengan ratusan cue tersinkronisasi penuh", () => {
+  it("menjamin seluruh 23 materi kurikulum memiliki episode anime unik sesuai materi, aset gambar nyata, & durasi sinkron 03:00", () => {
     const courses = loadContentFromFs();
     let checkedLessons = 0;
+    const signatureMoves = new Set<string>();
+    const hookBadges = new Set<string>();
+    const heroIdsSeen = new Set<string>();
 
     for (const course of courses) {
       for (const mod of course.modules) {
@@ -126,6 +132,20 @@ describe("lesson-video-script (3-Minute 03:00 Cue-Synchronized Storyboard & Phon
           expect(board.scenes[0]?.startSec).toBe(0);
           expect(board.scenes[5]?.endSec).toBe(180);
 
+          // Pastikan metadata anime The Web Trio sesuai materi & berkas ilustrasi benar-benar ada di public/
+          signatureMoves.add(board.animeMeta.signatureMove);
+          hookBadges.add(board.hookComparison.hookBadge);
+          heroIdsSeen.add(board.animeMeta.heroId);
+          expect(board.animeMeta.sceneActionBeat.length).toBeGreaterThan(25);
+          expect(board.animeMeta.cliffhangerTeaser.length).toBeGreaterThan(25);
+
+          const assetDiskPath = path.join(
+            process.cwd(),
+            "public",
+            board.animeMeta.heroArtworkUrl.replace(/^\//, "")
+          );
+          expect(fs.existsSync(assetDiskPath)).toBe(true);
+
           // Pastikan setiap cue tersambung rapat 0 -> 180 detik tanpa overlap/celah dan bebas simbol mentah
           board.cues.forEach((cue, cIdx) => {
             if (cIdx === 0) {
@@ -147,6 +167,25 @@ describe("lesson-video-script (3-Minute 03:00 Cue-Synchronized Storyboard & Phon
       }
     }
 
-    expect(checkedLessons).toBeGreaterThanOrEqual(23);
+    expect(checkedLessons).toBe(23);
+    expect(signatureMoves.size).toBe(23);
+    expect(hookBadges.size).toBe(23);
+    expect(heroIdsSeen).toEqual(
+      new Set(["html-architect", "css-stylist", "js-spark", "web-trio"])
+    );
+
+    // Pastikan pemetaan protagonis per disiplin akurat
+    expect(buildAnimeEpisodeMeta("apa-itu-html", "Apa Itu HTML?", "html-dasar").heroId).toBe(
+      "html-architect"
+    );
+    expect(buildAnimeEpisodeMeta("css-flexbox-dasar", "Flexbox", "css-dasar").heroId).toBe(
+      "css-stylist"
+    );
+    expect(buildAnimeEpisodeMeta("js-event-interaktif", "Event", "javascript-dasar").heroId).toBe(
+      "js-spark"
+    );
+    expect(
+      buildAnimeEpisodeMeta("proyek-logika-interaksi-tugas", "Proyek", "proyek-akhir-web").heroId
+    ).toBe("web-trio");
   });
 });

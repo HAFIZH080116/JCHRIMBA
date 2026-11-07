@@ -6,6 +6,7 @@ import {
   extractPreviewMockup,
   findSceneAndCueAtTime,
   formatVideoTimecode,
+  type AnimeEpisodeMeta,
   type LessonVideoStoryboard,
   type VideoNarrationCue,
 } from "@/lib/lesson-video-script";
@@ -32,6 +33,14 @@ export interface LessonAiVideoPlayerProps {
 }
 
 type MentorPersona = "alya" | "raka";
+type VisualStyleMode = "anime" | "studio";
+
+function getHeroAvatarFocalPoint(heroId: AnimeEpisodeMeta["heroId"]): string {
+  if (heroId === "html-architect") return "58% 24%";
+  if (heroId === "css-stylist") return "42% 20%";
+  if (heroId === "js-spark") return "64% 24%";
+  return "50% 24%";
+}
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -421,15 +430,35 @@ function renderExportCanvasFrame(
   storyboard: LessonVideoStoryboard,
   currentTimeSec: number,
   wallSec: number,
-  isPlaying: boolean
+  isPlaying: boolean,
+  visualStyle: VisualStyleMode,
+  animeImg: HTMLImageElement | null
 ) {
   const W = 1280;
   const H = 720;
   const { scene, cue } = findSceneAndCueAtTime(storyboard, currentTimeSec);
-  const { palette } = storyboard;
+  const { palette, animeMeta } = storyboard;
 
   ctx.fillStyle = "#090b10";
   ctx.fillRect(0, 0, W, H);
+
+  const hasReadyAnimeImg =
+    visualStyle === "anime" &&
+    Boolean(animeImg && animeImg.complete && animeImg.naturalWidth > 0) &&
+    typeof ctx.drawImage === "function";
+
+  if (hasReadyAnimeImg && animeImg) {
+    const zoom = 1.04 + Math.sin(wallSec * 0.35) * 0.03;
+    const drawW = W * zoom;
+    const drawH = H * zoom;
+    const offsetX = -(drawW - W) * 0.5;
+    const offsetY = -(drawH - H) * 0.5;
+    if (typeof ctx.save === "function") ctx.save();
+    ctx.globalAlpha = scene.kind === "CODE_WALKTHROUGH" ? 0.14 : 0.24;
+    ctx.drawImage(animeImg, offsetX, offsetY, drawW, drawH);
+    if (typeof ctx.restore === "function") ctx.restore();
+    else ctx.globalAlpha = 1;
+  }
 
   const spot = ctx.createRadialGradient(W * 0.75, H * 0.25, 20, W * 0.75, H * 0.25, 500);
   spot.addColorStop(0, palette.glowPrimary);
@@ -442,42 +471,70 @@ function renderExportCanvasFrame(
   ctx.fillStyle = palette.primary;
   ctx.fillRect(48, 22, 16, 16);
   ctx.fillStyle = "#f4f1ea";
-  ctx.font = "700 16px monospace";
+  ctx.font = "700 15px monospace";
+  const modeTag = visualStyle === "anime" ? animeMeta.heroBadge : palette.themeBadge;
   ctx.fillText(
-    `JCHRIMBA CINEMA // ${palette.themeBadge} // ${storyboard.lessonNumberLabel} (${formatVideoTimecode(currentTimeSec)} / 03:00)`,
+    `JCHRIMBA // ${modeTag} // ${storyboard.lessonNumberLabel} (${formatVideoTimecode(currentTimeSec)} / 03:00)`,
     76,
     36
   );
 
   ctx.fillStyle = palette.primary;
-  ctx.font = "700 16px monospace";
-  ctx.fillText(`${scene.emotionEmoji} ${scene.chapterLabel.toUpperCase()}`, 68, 122);
+  ctx.font = "700 15px monospace";
+  ctx.fillText(
+    visualStyle === "anime"
+      ? `⚔️ ${animeMeta.sagaArcTitle} // ${scene.chapterLabel.toUpperCase()}`
+      : `${scene.emotionEmoji} ${scene.chapterLabel.toUpperCase()}`,
+    68,
+    114
+  );
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 40px sans-serif";
-  ctx.fillText(scene.headline.slice(0, 48), 68, 176);
+  ctx.font = "800 38px sans-serif";
+  ctx.fillText(scene.headline.slice(0, 44), 68, 164);
 
-  if (scene.kind === "CODE_WALKTHROUGH") {
+  if (scene.kind === "INTRO" && hasReadyAnimeImg && animeImg) {
+    // Left: Signature Move & Story Beat Card
+    ctx.fillStyle = "#151c2c";
+    ctx.fillRect(68, 204, 590, 178);
+    ctx.strokeStyle = palette.primary;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(68, 204, 590, 178);
+    ctx.fillStyle = palette.secondary;
+    ctx.font = "700 15px monospace";
+    ctx.fillText(`⚡ ${animeMeta.signatureMove.slice(0, 46)}`, 90, 240);
+    ctx.fillStyle = "#f4f1ea";
+    ctx.font = "600 19px sans-serif";
+    ctx.fillText(animeMeta.sceneActionBeat.slice(0, 56), 90, 282);
+    ctx.fillText(animeMeta.sceneActionBeat.slice(56, 112), 90, 312);
+
+    // Right: Crisp 16:9 Anime Keyframe Monitor
+    ctx.drawImage(animeImg, 684, 196, 528, 297);
+    ctx.strokeStyle = palette.primary;
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(684, 196, 528, 297);
+  } else if (scene.kind === "CODE_WALKTHROUGH") {
     ctx.fillStyle = "#11151e";
-    ctx.fillRect(68, 212, 1144, 392);
+    ctx.fillRect(68, 206, 1144, 398);
     ctx.font = "500 19px monospace";
     const typingProgress = clamp((currentTimeSec - scene.startSec) / 29, 0.08, 1);
     const visibleCount = Math.max(1, Math.ceil(scene.codeLines.length * typingProgress));
     scene.codeLines.slice(0, Math.min(11, visibleCount)).forEach((ln, idx) => {
       ctx.fillStyle = "#6ee7b7";
-      ctx.fillText(ln.slice(0, 82), 96, 254 + idx * 30);
+      ctx.fillText(ln.slice(0, 82), 96, 248 + idx * 30);
     });
   } else {
     scene.bullets.slice(0, 3).forEach((b, idx) => {
-      const isFocused = cue.visualFocus === idx || (scene.kind === "ANALOGY" && cue.visualFocus === idx + 1);
+      const isFocused =
+        cue.visualFocus === idx || (scene.kind === "ANALOGY" && cue.visualFocus === idx + 1);
       ctx.fillStyle = isFocused ? "#1b2334" : "#151a26";
-      ctx.fillRect(68, 216 + idx * 116, 1144, 92);
+      ctx.fillRect(68, 212 + idx * 116, 1144, 92);
       ctx.strokeStyle = isFocused || isPlaying ? palette.primary : "#2d3648";
       ctx.lineWidth = isFocused ? 3 : 1.5;
-      ctx.strokeRect(68, 216 + idx * 116, 1144, 92);
+      ctx.strokeRect(68, 212 + idx * 116, 1144, 92);
       ctx.fillStyle = "#f4f1ea";
       ctx.font = "600 21px sans-serif";
-      ctx.fillText(b.slice(0, 76), 96, 270 + idx * 116);
+      ctx.fillText(b.slice(0, 76), 96, 266 + idx * 116);
     });
   }
 
@@ -491,13 +548,14 @@ function renderExportCanvasFrame(
   const pct = clamp(currentTimeSec / storyboard.totalDurationSec, 0, 1);
   ctx.fillStyle = palette.primary;
   ctx.fillRect(0, H - 8, W * pct, 8);
-  void wallSec;
 }
 
-/* ── Expressive SVG AI Presenter Component ─────────────────────────── */
+/* ── Expressive Anime Protagonist & SVG Mentor Presenter HUD ───────── */
 
 function AiPresenterAvatar({
   persona,
+  visualStyle,
+  animeMeta,
   isSpeaking,
   emotionEmoji,
   pulsePhase,
@@ -505,6 +563,8 @@ function AiPresenterAvatar({
   accentSecondary,
 }: {
   persona: MentorPersona;
+  visualStyle: VisualStyleMode;
+  animeMeta: AnimeEpisodeMeta;
   isSpeaking: boolean;
   emotionEmoji: string;
   pulsePhase: number;
@@ -525,120 +585,147 @@ function AiPresenterAvatar({
         gap: "14px",
         padding: "8px 18px 8px 10px",
         borderRadius: "999px",
-        background: "rgba(17, 20, 28, 0.88)",
+        background: "rgba(14, 18, 27, 0.9)",
         backdropFilter: "blur(16px)",
         border: isSpeaking
           ? `1.5px solid ${accentPrimary}`
-          : "1.5px solid rgba(255, 255, 255, 0.14)",
+          : "1.5px solid rgba(255, 255, 255, 0.16)",
         boxShadow: isSpeaking
-          ? `0 12px 32px ${accentPrimary}40`
+          ? `0 12px 32px ${accentPrimary}44`
           : "0 8px 24px rgba(0, 0, 0, 0.45)",
         transition: "border-color 280ms ease, box-shadow 280ms ease",
       }}
     >
       <div style={{ position: "relative", width: "58px", height: "58px", flexShrink: 0 }}>
-        <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={accentPrimary} />
-              <stop offset="100%" stopColor={accentSecondary} />
-            </linearGradient>
-          </defs>
-          <circle
-            cx="32"
-            cy="32"
-            r="30"
-            fill="#181d29"
-            stroke={`url(#${gradId})`}
-            strokeWidth="2.5"
-          />
-          <path d="M12 58 C14 45, 50 45, 52 58" fill={isAlya ? accentPrimary : "#2563eb"} />
-          <g transform={`rotate(${headTilt} 32 30)`}>
-            <path
-              d="M15 30 A17 17 0 0 1 49 30"
-              fill="none"
-              stroke={isAlya ? "#ffb088" : "#38bdf8"}
-              strokeWidth="3.5"
-              strokeLinecap="round"
+        {visualStyle === "anime" ? (
+          <div
+            aria-hidden="true"
+            style={{
+              width: "58px",
+              height: "58px",
+              borderRadius: "999px",
+              padding: "2.5px",
+              background: `linear-gradient(135deg, ${accentPrimary} 0%, ${accentSecondary} 100%)`,
+              boxShadow: isSpeaking ? `0 0 18px ${accentPrimary}88` : "none",
+              transform: isSpeaking ? `scale(${1 + Math.abs(Math.sin(pulsePhase * 4.2)) * 0.04})` : "none",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                borderRadius: "999px",
+                backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
+                backgroundSize: "235%",
+                backgroundPosition: getHeroAvatarFocalPoint(animeMeta.heroId),
+                backgroundColor: "#141824",
+              }}
             />
-            <rect x="12" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
-            <rect x="47" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
-
-            {isAlya ? (
+          </div>
+        ) : (
+          <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor={accentPrimary} />
+                <stop offset="100%" stopColor={accentSecondary} />
+              </linearGradient>
+            </defs>
+            <circle
+              cx="32"
+              cy="32"
+              r="30"
+              fill="#181d29"
+              stroke={`url(#${gradId})`}
+              strokeWidth="2.5"
+            />
+            <path d="M12 58 C14 45, 50 45, 52 58" fill={isAlya ? accentPrimary : "#2563eb"} />
+            <g transform={`rotate(${headTilt} 32 30)`}>
               <path
-                d="M16 32 C15 16, 49 16, 48 32 C49 42, 45 45, 43 42 L21 42 C19 45, 15 42, 16 32 Z"
-                fill="#1e1b2e"
+                d="M15 30 A17 17 0 0 1 49 30"
+                fill="none"
+                stroke={isAlya ? "#ffb088" : "#38bdf8"}
+                strokeWidth="3.5"
+                strokeLinecap="round"
               />
-            ) : (
-              <path d="M17 27 C18 14, 46 14, 47 27 Z" fill="#18181b" />
-            )}
+              <rect x="12" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
+              <rect x="47" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
 
-            <circle cx="32" cy="31" r="13.5" fill={isAlya ? "#fbd3bd" : "#f1c2a5"} />
+              {isAlya ? (
+                <path
+                  d="M16 32 C15 16, 49 16, 48 32 C49 42, 45 45, 43 42 L21 42 C19 45, 15 42, 16 32 Z"
+                  fill="#1e1b2e"
+                />
+              ) : (
+                <path d="M17 27 C18 14, 46 14, 47 27 Z" fill="#18181b" />
+              )}
 
-            {isAlya ? (
+              <circle cx="32" cy="31" r="13.5" fill={isAlya ? "#fbd3bd" : "#f1c2a5"} />
+
+              {isAlya ? (
+                <path
+                  d="M18 27 Q26 18 35 23 Q42 19 46 27 Q39 21 31 23 Q23 21 18 27 Z"
+                  fill="#1e1b2e"
+                />
+              ) : (
+                <path d="M19 25 Q32 17 45 25 Q38 20 20 23 Z" fill="#18181b" />
+              )}
+
               <path
-                d="M18 27 Q26 18 35 23 Q42 19 46 27 Q39 21 31 23 Q23 21 18 27 Z"
-                fill="#1e1b2e"
+                d={isSpeaking ? "M24 25.5 Q26.5 24 29 25.5" : "M24 26.5 L29 26.5"}
+                stroke="#1e1b2e"
+                strokeWidth="1.6"
+                fill="none"
+                strokeLinecap="round"
               />
-            ) : (
-              <path d="M19 25 Q32 17 45 25 Q38 20 20 23 Z" fill="#18181b" />
-            )}
+              <path
+                d={isSpeaking ? "M35 25.5 Q37.5 24 40 25.5" : "M35 26.5 L40 26.5"}
+                stroke="#1e1b2e"
+                strokeWidth="1.6"
+                fill="none"
+                strokeLinecap="round"
+              />
 
-            <path
-              d={isSpeaking ? "M24 25.5 Q26.5 24 29 25.5" : "M24 26.5 L29 26.5"}
-              stroke="#1e1b2e"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinecap="round"
-            />
-            <path
-              d={isSpeaking ? "M35 25.5 Q37.5 24 40 25.5" : "M35 26.5 L40 26.5"}
-              stroke="#1e1b2e"
-              strokeWidth="1.6"
-              fill="none"
-              strokeLinecap="round"
-            />
+              {isBlinking ? (
+                <>
+                  <line
+                    x1="24.5"
+                    y1="29.5"
+                    x2="28.5"
+                    y2="29.5"
+                    stroke="#18181b"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="35.5"
+                    y1="29.5"
+                    x2="39.5"
+                    y2="29.5"
+                    stroke="#18181b"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </>
+              ) : (
+                <>
+                  <circle cx="26.5" cy="29.5" r="2.1" fill="#18181b" />
+                  <circle cx="27.2" cy="28.8" r="0.7" fill="#ffffff" />
+                  <circle cx="37.5" cy="29.5" r="2.1" fill="#18181b" />
+                  <circle cx="38.2" cy="28.8" r="0.7" fill="#ffffff" />
+                </>
+              )}
 
-            {isBlinking ? (
-              <>
-                <line
-                  x1="24.5"
-                  y1="29.5"
-                  x2="28.5"
-                  y2="29.5"
-                  stroke="#18181b"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-                <line
-                  x1="35.5"
-                  y1="29.5"
-                  x2="39.5"
-                  y2="29.5"
-                  stroke="#18181b"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </>
-            ) : (
-              <>
-                <circle cx="26.5" cy="29.5" r="2.1" fill="#18181b" />
-                <circle cx="27.2" cy="28.8" r="0.7" fill="#ffffff" />
-                <circle cx="37.5" cy="29.5" r="2.1" fill="#18181b" />
-                <circle cx="38.2" cy="28.8" r="0.7" fill="#ffffff" />
-              </>
-            )}
-
-            <rect
-              x="28.5"
-              y="35"
-              width="7"
-              height={mouthHeight}
-              rx="3"
-              fill={isSpeaking ? "#e11d48" : "#9f4236"}
-            />
-          </g>
-        </svg>
+              <rect
+                x="28.5"
+                y="35"
+                width="7"
+                height={mouthHeight}
+                rx="3"
+                fill={isSpeaking ? "#e11d48" : "#9f4236"}
+              />
+            </g>
+          </svg>
+        )}
 
         <span
           style={{
@@ -668,15 +755,33 @@ function AiPresenterAvatar({
             fontWeight: 800,
             letterSpacing: "0.08em",
             color: "#f4f1ea",
-            marginBottom: "5px",
+            marginBottom: "2px",
           }}
         >
-          {isAlya ? "ALYA · MENTOR KREATIF" : "RAKA · LEAD ENGINEER"}
+          {visualStyle === "anime"
+            ? animeMeta.heroBadge
+            : isAlya
+              ? "ALYA · MENTOR KREATIF"
+              : "RAKA · LEAD ENGINEER"}
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "15px" }}>
+        {visualStyle === "anime" && (
+          <div
+            style={{
+              fontFamily: "var(--font-mono)",
+              fontSize: "9.5px",
+              fontWeight: 700,
+              color: "#94a3b8",
+              letterSpacing: "0.06em",
+              marginBottom: "3px",
+            }}
+          >
+            {isAlya ? "SUARA: ALYA" : "SUARA: RAKA"}
+          </div>
+        )}
+        <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "14px" }}>
           {Array.from({ length: 12 }).map((_, idx) => {
             const h = isSpeaking
-              ? 4 + Math.abs(Math.sin(pulsePhase * 3.8 + idx * 0.65)) * 11
+              ? 4 + Math.abs(Math.sin(pulsePhase * 3.8 + idx * 0.65)) * 10
               : 3;
             return (
               <span
@@ -742,9 +847,10 @@ export function LessonAiVideoPlayer({
     ]
   );
 
-  const { palette } = storyboard;
+  const { palette, animeMeta } = storyboard;
 
   const [activeTab, setActiveTab] = useState<"ai" | "youtube">("ai");
+  const [visualStyle, setVisualStyle] = useState<VisualStyleMode>("anime");
   const [persona, setPersona] = useState<MentorPersona>("alya");
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -769,6 +875,7 @@ export function LessonAiVideoPlayer({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const stageViewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const animeImgRef = useRef<HTMLImageElement | null>(null);
   const timeRef = useRef(0);
   const speechActiveRef = useRef(false);
   const speechStartedAtMsRef = useRef(0);
@@ -812,15 +919,25 @@ export function LessonAiVideoPlayer({
     [activePreviewCode, courseSlug, videoChannelId]
   );
 
-  // Warm up browser Indonesian TTS voice catalog on mount so 00:00 starts with zero lag
+  // Warm up browser Indonesian TTS voice catalog & preload anime keyframe art for .webm canvas export
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.getVoices?.();
-    } catch {
-      // ignore
+    if (typeof window === "undefined") return;
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.getVoices?.();
+      } catch {
+        // ignore
+      }
     }
-  }, []);
+    try {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = animeMeta.heroArtworkUrl;
+      animeImgRef.current = img;
+    } catch {
+      // ignore in headless test environments
+    }
+  }, [animeMeta.heroArtworkUrl]);
 
   // Listen for sandboxed iframe console outputs during Live Coding
   useEffect(() => {
@@ -1011,12 +1128,20 @@ export function LessonAiVideoPlayer({
     try {
       const ctx = canvas.getContext("2d");
       if (ctx) {
-        renderExportCanvasFrame(ctx, storyboard, currentTime, currentTime, false);
+        renderExportCanvasFrame(
+          ctx,
+          storyboard,
+          currentTime,
+          currentTime,
+          false,
+          visualStyle,
+          animeImgRef.current
+        );
       }
     } catch {
       // ignore
     }
-  }, [storyboard, currentTime, isPlaying]);
+  }, [storyboard, currentTime, isPlaying, visualStyle]);
 
   // Smooth 180-Second Cue-Locked Cinema Playback Loop + Lo-Fi Beat Scheduler
   useEffect(() => {
@@ -1085,7 +1210,15 @@ export function LessonAiVideoPlayer({
         try {
           const ctx = canvas.getContext("2d");
           if (ctx) {
-            renderExportCanvasFrame(ctx, storyboard, nextTime, wallSec, true);
+            renderExportCanvasFrame(
+              ctx,
+              storyboard,
+              nextTime,
+              wallSec,
+              true,
+              visualStyle,
+              animeImgRef.current
+            );
           }
         } catch {
           // ignore
@@ -1107,7 +1240,7 @@ export function LessonAiVideoPlayer({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isPlaying, activeTab, playbackRate, storyboard, voiceEnabled, musicEnabled]);
+  }, [isPlaying, activeTab, playbackRate, storyboard, voiceEnabled, musicEnabled, visualStyle]);
 
   // Synchronize Indonesian AI voiceover tightly with active cue, seek offset, speed & persona
   useEffect(() => {
@@ -1425,6 +1558,18 @@ export function LessonAiVideoPlayer({
           {activeTab === "ai" && (
             <button
               type="button"
+              onClick={() => setVisualStyle((m) => (m === "anime" ? "studio" : "anime"))}
+              className={`sandbox-action-btn${visualStyle === "anime" ? " active" : ""}`}
+              style={{ fontSize: "0.7rem", padding: "0.24rem 0.6rem" }}
+              title="Alihkan gaya visual antara Mode Anime The Web Trio dan Mode Studio Klasik"
+            >
+              {visualStyle === "anime" ? "⚔️ Mode: Anime Web Trio" : "🎓 Mode: Studio Klasik"}
+            </button>
+          )}
+
+          {activeTab === "ai" && (
+            <button
+              type="button"
               onClick={() => {
                 stopSpeech();
                 setPersona((p) => (p === "alya" ? "raka" : "alya"));
@@ -1530,6 +1675,48 @@ export function LessonAiVideoPlayer({
                 fontFamily: "var(--font-sans, sans-serif)",
               }}
             >
+              {/* Full-Stage Dynamic Shonen Anime Keyframe Backdrop (Anime Saga Mode) */}
+              {visualStyle === "anime" && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="jch-anime-kenburns"
+                    style={{
+                      position: "absolute",
+                      inset: "-24px",
+                      backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
+                      backgroundSize: "cover",
+                      backgroundPosition:
+                        sceneIndex % 2 === 0 ? "center 28%" : "center 42%",
+                      opacity: activeScene.kind === "CODE_WALKTHROUGH" ? 0.14 : 0.24,
+                      filter: "saturate(1.18) contrast(1.06)",
+                      pointerEvents: "none",
+                      transition: "opacity 420ms ease, background-position 800ms ease",
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="jch-anime-speedlines"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      opacity: activeScene.kind === "CODE_WALKTHROUGH" ? 0.22 : 0.45,
+                      pointerEvents: "none",
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background:
+                        "linear-gradient(90deg, rgba(8,10,16,0.88) 0%, rgba(8,10,16,0.64) 52%, rgba(8,10,16,0.82) 100%)",
+                      pointerEvents: "none",
+                    }}
+                  />
+                </>
+              )}
+
               {/* Subtle Animated Blueprint Perspective Grid */}
               <div
                 aria-hidden="true"
@@ -1612,6 +1799,8 @@ export function LessonAiVideoPlayer({
 
                 <AiPresenterAvatar
                   persona={persona}
+                  visualStyle={visualStyle}
+                  animeMeta={animeMeta}
                   isSpeaking={avatarIsSpeaking}
                   emotionEmoji={activeScene.emotionEmoji}
                   pulsePhase={pulseTick}
@@ -1634,44 +1823,73 @@ export function LessonAiVideoPlayer({
                   justifyContent: "center",
                 }}
               >
-                {/* ACT 1: CURIOSITY HOOK & BEFORE-VS-AFTER VISUAL TRANSFORMATION */}
+                {/* ACT 1: ANIME ACTION SCENE MONITOR + CURIOSITY HOOK & BEFORE-VS-AFTER */}
                 {activeScene.kind === "INTRO" && (
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1.06fr 0.94fr",
-                      gap: "36px",
+                      gridTemplateColumns: "1.04fr 0.96fr",
+                      gap: "30px",
                       alignItems: "center",
                     }}
                   >
                     <div>
                       <div
                         style={{
-                          display: "inline-flex",
+                          display: "flex",
                           alignItems: "center",
                           gap: "8px",
-                          padding: "6px 14px",
-                          borderRadius: "999px",
-                          background: palette.surfaceTint,
-                          border: `1px solid ${palette.primary}88`,
-                          color: "#f8fafc",
-                          fontFamily: "var(--font-mono)",
-                          fontSize: "13px",
-                          fontWeight: 800,
-                          letterSpacing: "0.08em",
-                          marginBottom: "16px",
+                          flexWrap: "wrap",
+                          marginBottom: "12px",
                         }}
                       >
-                        🔥 {storyboard.hookComparison.hookBadge}
+                        {visualStyle === "anime" && (
+                          <span
+                            style={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "6px",
+                              padding: "5px 12px",
+                              borderRadius: "999px",
+                              background: "rgba(15, 23, 42, 0.88)",
+                              border: `1px solid ${palette.secondary}88`,
+                              color: "#bae6fd",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11.5px",
+                              fontWeight: 800,
+                              letterSpacing: "0.06em",
+                            }}
+                          >
+                            ⚔️ {animeMeta.sagaArcTitle}
+                          </span>
+                        )}
+                        <span
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            padding: "5px 13px",
+                            borderRadius: "999px",
+                            background: palette.surfaceTint,
+                            border: `1px solid ${palette.primary}88`,
+                            color: "#f8fafc",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                            letterSpacing: "0.07em",
+                          }}
+                        >
+                          🔥 {storyboard.hookComparison.hookBadge}
+                        </span>
                       </div>
 
                       <h2
                         style={{
-                          fontSize: "50px",
+                          fontSize: visualStyle === "anime" ? "44px" : "50px",
                           fontWeight: 900,
                           lineHeight: 1.08,
                           letterSpacing: "-0.02em",
-                          margin: "0 0 16px",
+                          margin: "0 0 12px",
                           background: `linear-gradient(135deg, #ffffff 0%, #f1f5f9 55%, ${palette.primary} 100%)`,
                           WebkitBackgroundClip: "text",
                           WebkitTextFillColor: "transparent",
@@ -1682,41 +1900,76 @@ export function LessonAiVideoPlayer({
 
                       <p
                         style={{
-                          fontSize: "21px",
-                          lineHeight: 1.48,
+                          fontSize: visualStyle === "anime" ? "18.5px" : "21px",
+                          lineHeight: 1.46,
                           color: activeCue.visualFocus === 0 ? "#ffffff" : "#cbd5e1",
-                          margin: "0 0 22px",
+                          margin: "0 0 14px",
                           fontWeight: 500,
-                          padding: "12px 16px",
+                          padding: "10px 14px",
                           borderRadius: "14px",
                           background:
                             activeCue.visualFocus === 0
-                              ? "rgba(255, 255, 255, 0.06)"
-                              : "transparent",
+                              ? "rgba(255, 255, 255, 0.07)"
+                              : "rgba(15, 19, 29, 0.45)",
                           border:
                             activeCue.visualFocus === 0
-                              ? `1px solid ${palette.primary}77`
-                              : "1px solid transparent",
+                              ? `1.5px solid ${palette.primary}88`
+                              : "1px solid rgba(255,255,255,0.06)",
                           transition: "all 280ms ease",
                         }}
                       >
                         “{storyboard.hookComparison.hookQuestion}”
                       </p>
 
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+                      {visualStyle === "anime" && (
+                        <div
+                          className="jch-cinema-card-stagger"
+                          style={{
+                            padding: "12px 16px",
+                            borderRadius: "16px",
+                            background: "rgba(16, 22, 35, 0.9)",
+                            border: `1.5px solid ${palette.secondary}66`,
+                            marginBottom: "14px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11.5px",
+                              fontWeight: 800,
+                              color: palette.secondary,
+                              letterSpacing: "0.06em",
+                              marginBottom: "4px",
+                            }}
+                          >
+                            ⚡ JURUS MATERI // {animeMeta.signatureMove}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "14.5px",
+                              lineHeight: 1.45,
+                              color: "#e2e8f0",
+                            }}
+                          >
+                            {animeMeta.sceneActionBeat}
+                          </div>
+                        </div>
+                      )}
+
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                         {storyboard.floatingTokens.slice(0, 4).map((tok, idx) => (
                           <span
                             key={tok}
                             className="jch-cinema-float"
                             style={{
                               animationDelay: `${idx * 320}ms`,
-                              padding: "7px 14px",
+                              padding: "6px 12px",
                               borderRadius: "10px",
                               background: "rgba(56, 189, 248, 0.12)",
                               border: `1px solid ${palette.secondary}66`,
                               color: "#bae6fd",
                               fontFamily: "var(--font-mono)",
-                              fontSize: "15px",
+                              fontSize: "14px",
                               fontWeight: 700,
                             }}
                           >
@@ -1726,49 +1979,146 @@ export function LessonAiVideoPlayer({
                       </div>
                     </div>
 
-                    {/* Right: Dramatic Before vs After Stack Locked to Cues 1 & 2 */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                    {/* Right: Live Cel-Shaded Anime Action Monitor + Before vs After Stack */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                      {visualStyle === "anime" && (
+                        <div
+                          className="jch-cinema-card-stagger"
+                          style={{
+                            position: "relative",
+                            height: "208px",
+                            borderRadius: "18px",
+                            overflow: "hidden",
+                            border: `2px solid ${palette.primary}`,
+                            boxShadow: `0 18px 42px ${palette.glowPrimary}`,
+                            background: "#0b0f19",
+                          }}
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="jch-anime-kenburns"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
+                              backgroundSize: "cover",
+                              backgroundPosition: "center 32%",
+                            }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="jch-anime-speedlines"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              opacity: 0.35,
+                              pointerEvents: "none",
+                            }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              background:
+                                "linear-gradient(180deg, rgba(9,11,18,0.45) 0%, rgba(9,11,18,0.05) 45%, rgba(9,11,18,0.88) 100%)",
+                            }}
+                          />
+                          <div
+                            style={{
+                              position: "absolute",
+                              top: "10px",
+                              left: "12px",
+                              padding: "4px 10px",
+                              borderRadius: "999px",
+                              background: "rgba(9, 12, 20, 0.82)",
+                              border: `1px solid ${palette.primary}99`,
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11px",
+                              fontWeight: 800,
+                              color: "#ffffff",
+                            }}
+                          >
+                            ● THE WEB TRIO // {storyboard.lessonNumberLabel}
+                          </div>
+                          <div
+                            style={{
+                              position: "absolute",
+                              left: "14px",
+                              right: "14px",
+                              bottom: "10px",
+                              display: "flex",
+                              alignItems: "flex-end",
+                              justifyContent: "space-between",
+                              gap: "8px",
+                            }}
+                          >
+                            <div>
+                              <div
+                                style={{
+                                  fontFamily: "var(--font-mono)",
+                                  fontSize: "12px",
+                                  fontWeight: 800,
+                                  color: "#fde68a",
+                                }}
+                              >
+                                {animeMeta.heroBadge}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "13px",
+                                  color: "#f1f5f9",
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {animeMeta.heroRole}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       <div
                         className="jch-cinema-card-stagger"
                         style={{
                           animationDelay: "60ms",
-                          padding: "18px 22px",
-                          borderRadius: "18px",
+                          padding: visualStyle === "anime" ? "13px 18px" : "18px 22px",
+                          borderRadius: "16px",
                           background:
                             activeCue.visualFocus === 1
                               ? "rgba(52, 22, 28, 0.94)"
-                              : "rgba(35, 20, 24, 0.78)",
+                              : "rgba(35, 20, 24, 0.82)",
                           border:
                             activeCue.visualFocus === 1
                               ? "2px solid #f87171"
                               : "1px dashed rgba(239, 68, 68, 0.5)",
                           boxShadow:
                             activeCue.visualFocus === 1
-                              ? "0 18px 40px rgba(239, 68, 68, 0.24)"
+                              ? "0 16px 36px rgba(239, 68, 68, 0.24)"
                               : "none",
-                          opacity: activeCue.visualFocus === 2 ? 0.68 : 1,
+                          opacity: activeCue.visualFocus === 2 ? 0.72 : 1,
                           transform:
-                            activeCue.visualFocus === 1 ? "scale(1.02)" : "scale(0.99)",
+                            activeCue.visualFocus === 1 ? "scale(1.015)" : "scale(0.99)",
                           transition: "all 300ms cubic-bezier(0.22, 1, 0.36, 1)",
                         }}
                       >
                         <div
                           style={{
                             fontFamily: "var(--font-mono)",
-                            fontSize: "12px",
+                            fontSize: "11.5px",
                             fontWeight: 800,
                             color: "#fca5a5",
-                            marginBottom: "6px",
+                            marginBottom: "4px",
                           }}
                         >
                           ❌ {storyboard.hookComparison.beforeTitle}
                         </div>
                         <div
                           style={{
-                            fontSize: "16px",
+                            fontSize: visualStyle === "anime" ? "14.5px" : "16px",
                             color: "#cbd5e1",
                             fontFamily: "var(--font-mono)",
-                            lineHeight: 1.45,
+                            lineHeight: 1.4,
                           }}
                         >
                           {storyboard.hookComparison.beforePreview}
@@ -1779,8 +2129,8 @@ export function LessonAiVideoPlayer({
                         className="jch-cinema-card-stagger"
                         style={{
                           animationDelay: "160ms",
-                          padding: "24px 26px",
-                          borderRadius: "22px",
+                          padding: visualStyle === "anime" ? "15px 18px" : "24px 26px",
+                          borderRadius: "18px",
                           background:
                             "linear-gradient(145deg, rgba(22, 31, 44, 0.96) 0%, rgba(16, 42, 37, 0.92) 100%)",
                           border:
@@ -1789,11 +2139,11 @@ export function LessonAiVideoPlayer({
                               : "1.5px solid rgba(16, 185, 129, 0.55)",
                           boxShadow:
                             activeCue.visualFocus === 2
-                              ? `0 24px 52px ${palette.glowSecondary}`
+                              ? `0 20px 44px ${palette.glowSecondary}`
                               : "0 12px 28px rgba(0,0,0,0.3)",
-                          opacity: activeCue.visualFocus === 1 ? 0.8 : 1,
+                          opacity: activeCue.visualFocus === 1 ? 0.82 : 1,
                           transform:
-                            activeCue.visualFocus === 2 ? "scale(1.02)" : "scale(0.985)",
+                            activeCue.visualFocus === 2 ? "scale(1.015)" : "scale(0.99)",
                           transition: "all 300ms cubic-bezier(0.22, 1, 0.36, 1)",
                         }}
                       >
@@ -1802,13 +2152,13 @@ export function LessonAiVideoPlayer({
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
-                            marginBottom: "10px",
+                            marginBottom: "6px",
                           }}
                         >
                           <span
                             style={{
                               fontFamily: "var(--font-mono)",
-                              fontSize: "12px",
+                              fontSize: "11.5px",
                               fontWeight: 800,
                               color: "#6ee7b7",
                             }}
@@ -1817,12 +2167,12 @@ export function LessonAiVideoPlayer({
                           </span>
                           <span
                             style={{
-                              padding: "4px 10px",
+                              padding: "3px 9px",
                               borderRadius: "999px",
                               background: palette.surfaceTint,
                               color: "#f8fafc",
                               fontFamily: "var(--font-mono)",
-                              fontSize: "12px",
+                              fontSize: "11.5px",
                               fontWeight: 700,
                             }}
                           >
@@ -1831,15 +2181,21 @@ export function LessonAiVideoPlayer({
                         </div>
                         <div
                           style={{
-                            fontSize: "26px",
+                            fontSize: visualStyle === "anime" ? "21px" : "26px",
                             fontWeight: 800,
                             color: "#ffffff",
-                            marginBottom: "6px",
+                            marginBottom: "4px",
                           }}
                         >
                           {storyboard.hookComparison.afterHeadline}
                         </div>
-                        <div style={{ fontSize: "16px", color: "#d1fae5", lineHeight: 1.45 }}>
+                        <div
+                          style={{
+                            fontSize: visualStyle === "anime" ? "14.5px" : "16px",
+                            color: "#d1fae5",
+                            lineHeight: 1.4,
+                          }}
+                        >
                           {storyboard.hookComparison.afterSubtext}
                         </div>
                       </div>
@@ -1847,7 +2203,7 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 2: REAL-WORLD VISUAL ANALOGY & 3-PILLAR STACK LOCKED TO CUES 0..3 */}
+                {/* ACT 2: REAL-WORLD VISUAL ANALOGY + WEB TRIO FORMATION LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "ANALOGY" && (
                   <div
                     style={{
@@ -1860,7 +2216,7 @@ export function LessonAiVideoPlayer({
                     <div
                       className="jch-cinema-card-stagger"
                       style={{
-                        padding: "32px",
+                        padding: visualStyle === "anime" ? "24px 28px" : "32px",
                         borderRadius: "24px",
                         background: "rgba(20, 24, 34, 0.92)",
                         border:
@@ -1874,9 +2230,91 @@ export function LessonAiVideoPlayer({
                         transition: "all 300ms ease",
                       }}
                     >
-                      <div style={{ fontSize: "52px", marginBottom: "12px" }}>
-                        {storyboard.analogy.emoji}
-                      </div>
+                      {visualStyle === "anime" ? (
+                        <div
+                          style={{
+                            position: "relative",
+                            height: "98px",
+                            borderRadius: "14px",
+                            overflow: "hidden",
+                            marginBottom: "14px",
+                            border: `1px solid ${palette.primary}66`,
+                          }}
+                        >
+                          <div
+                            aria-hidden="true"
+                            className="jch-anime-kenburns"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
+                              backgroundSize: "cover",
+                              backgroundPosition: "center 28%",
+                            }}
+                          />
+                          <div
+                            aria-hidden="true"
+                            style={{
+                              position: "absolute",
+                              inset: 0,
+                              background:
+                                "linear-gradient(90deg, rgba(11,15,25,0.86) 0%, rgba(11,15,25,0.35) 55%, rgba(11,15,25,0.82) 100%)",
+                            }}
+                          />
+                          <div
+                            style={{
+                              position: "relative",
+                              zIndex: 1,
+                              height: "100%",
+                              padding: "10px 14px",
+                              display: "flex",
+                              alignItems: "flex-end",
+                              justifyContent: "space-between",
+                              gap: "8px",
+                            }}
+                          >
+                            <span style={{ fontSize: "34px", lineHeight: 1 }}>
+                              {storyboard.analogy.emoji}
+                            </span>
+                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                              {[
+                                { id: "HTML", label: "🏗️ Arsitek HTML" },
+                                { id: "CSS", label: "🎨 Penyihir CSS" },
+                                { id: "JS", label: "⚡ Petir JS" },
+                              ].map((pillar) => {
+                                const isActivePillar =
+                                  storyboard.analogy.activePillar === "FULLSTACK" ||
+                                  storyboard.analogy.activePillar === pillar.id;
+                                return (
+                                  <span
+                                    key={pillar.id}
+                                    style={{
+                                      padding: "4px 9px",
+                                      borderRadius: "999px",
+                                      fontFamily: "var(--font-mono)",
+                                      fontSize: "10.5px",
+                                      fontWeight: 800,
+                                      background: isActivePillar
+                                        ? palette.primary
+                                        : "rgba(15, 23, 42, 0.78)",
+                                      color: isActivePillar ? "#ffffff" : "#94a3b8",
+                                      border: isActivePillar
+                                        ? "1px solid rgba(255,255,255,0.4)"
+                                        : "1px solid rgba(255,255,255,0.12)",
+                                    }}
+                                  >
+                                    {pillar.label}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: "52px", marginBottom: "12px" }}>
+                          {storyboard.analogy.emoji}
+                        </div>
+                      )}
                       <div
                         style={{
                           fontFamily: "var(--font-mono)",
@@ -1891,9 +2329,9 @@ export function LessonAiVideoPlayer({
                       </div>
                       <h3
                         style={{
-                          fontSize: "34px",
+                          fontSize: visualStyle === "anime" ? "30px" : "34px",
                           fontWeight: 800,
-                          margin: "0 0 14px",
+                          margin: "0 0 12px",
                           color: "#ffffff",
                           lineHeight: 1.2,
                         }}
@@ -1902,8 +2340,8 @@ export function LessonAiVideoPlayer({
                       </h3>
                       <p
                         style={{
-                          fontSize: "20px",
-                          lineHeight: 1.55,
+                          fontSize: visualStyle === "anime" ? "18.5px" : "20px",
+                          lineHeight: 1.52,
                           color: "#d6dde8",
                           margin: 0,
                         }}
@@ -1987,29 +2425,56 @@ export function LessonAiVideoPlayer({
                 {/* ACT 3: 3D BENTO GRID KEY CONCEPTS LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "CONCEPTS" && (
                   <div>
-                    <div style={{ marginBottom: "24px" }}>
-                      <div
-                        style={{
-                          fontFamily: "var(--font-mono)",
-                          fontSize: "13px",
-                          fontWeight: 800,
-                          color: palette.secondary,
-                          letterSpacing: "0.08em",
-                          marginBottom: "6px",
-                        }}
-                      >
-                        ⚡ INTISARI MATERI // BENTO KONSEP UTAMA
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-end",
+                        gap: "16px",
+                        marginBottom: "24px",
+                      }}
+                    >
+                      <div>
+                        <div
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "13px",
+                            fontWeight: 800,
+                            color: palette.secondary,
+                            letterSpacing: "0.08em",
+                            marginBottom: "6px",
+                          }}
+                        >
+                          ⚡ INTISARI MATERI // BENTO KONSEP UTAMA
+                        </div>
+                        <h3
+                          style={{
+                            fontSize: "38px",
+                            fontWeight: 900,
+                            margin: 0,
+                            color: "#ffffff",
+                          }}
+                        >
+                          {activeScene.headline}
+                        </h3>
                       </div>
-                      <h3
-                        style={{
-                          fontSize: "38px",
-                          fontWeight: 900,
-                          margin: 0,
-                          color: "#ffffff",
-                        }}
-                      >
-                        {activeScene.headline}
-                      </h3>
+                      {visualStyle === "anime" && (
+                        <span
+                          style={{
+                            padding: "6px 14px",
+                            borderRadius: "999px",
+                            background: "rgba(15, 23, 42, 0.88)",
+                            border: `1px solid ${palette.primary}88`,
+                            color: "#fde68a",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          ⚔️ {animeMeta.signatureMove}
+                        </span>
+                      )}
                     </div>
 
                     <div
@@ -2111,6 +2576,23 @@ export function LessonAiVideoPlayer({
                           {activeScene.headline}
                         </h3>
                       </div>
+                      {visualStyle === "anime" && (
+                        <span
+                          style={{
+                            padding: "6px 14px",
+                            borderRadius: "999px",
+                            background: "rgba(15, 23, 42, 0.88)",
+                            border: `1px solid ${palette.secondary}88`,
+                            color: "#bae6fd",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "12px",
+                            fontWeight: 800,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {`🔍 ${animeMeta.heroBadge} // X-RAY SCAN`}
+                        </span>
+                      )}
                     </div>
 
                     {/* Glowing X-Ray Code Chamber */}
@@ -2311,7 +2793,9 @@ export function LessonAiVideoPlayer({
                           >
                             {isInteractiveCodeMode
                               ? "✨ MODE SCRIMBA INTERAKTIF"
-                              : `sorotan-materi // ${lessonSlug}`}
+                              : visualStyle === "anime"
+                                ? `⚔️ ${animeMeta.heroBadge} // ${lessonSlug}`
+                                : `sorotan-materi // ${lessonSlug}`}
                           </span>
                         </div>
 
@@ -2617,7 +3101,7 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 6: INTERACTIVE IN-VIDEO POP QUIZ + CELEBRATION */}
+                {/* ACT 6: INTERACTIVE IN-VIDEO POP QUIZ + NEXT EPISODE CLIFFHANGER */}
                 {activeScene.kind === "CHALLENGE" && (
                   <div
                     onClick={(e) => e.stopPropagation()}
@@ -2625,152 +3109,214 @@ export function LessonAiVideoPlayer({
                       maxWidth: "1060px",
                       margin: "0 auto",
                       width: "100%",
-                      padding: "28px 34px",
-                      borderRadius: "24px",
-                      background: "rgba(18, 23, 34, 0.94)",
-                      border:
-                        selectedQuizOption === storyboard.inVideoQuiz.answerIndex
-                          ? "2px solid #10b981"
-                          : `1.5px solid ${palette.primary}99`,
-                      boxShadow: "0 24px 56px rgba(0,0,0,0.48)",
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "14px",
                     }}
                   >
                     <div
                       style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "12px",
+                        padding: visualStyle === "anime" ? "22px 28px" : "28px 34px",
+                        borderRadius: "24px",
+                        background: "rgba(18, 23, 34, 0.94)",
+                        border:
+                          selectedQuizOption === storyboard.inVideoQuiz.answerIndex
+                            ? "2px solid #10b981"
+                            : `1.5px solid ${palette.primary}99`,
+                        boxShadow: "0 24px 56px rgba(0,0,0,0.48)",
                       }}
                     >
-                      <span
+                      <div
                         style={{
-                          fontFamily: "var(--font-mono)",
-                          fontSize: "13px",
-                          fontWeight: 800,
-                          color: palette.primary,
-                          letterSpacing: "0.08em",
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: "10px",
                         }}
                       >
-                        🏆 TANTANGAN KILAT INTERAKTIF // KLIK JAWABANMU DI LAYAR VIDEO!
-                      </span>
-                      {selectedQuizOption === storyboard.inVideoQuiz.answerIndex && (
                         <span
                           style={{
-                            padding: "5px 14px",
-                            borderRadius: "999px",
-                            background: "rgba(16, 185, 129, 0.22)",
-                            color: "#6ee7b7",
                             fontFamily: "var(--font-mono)",
                             fontSize: "13px",
                             fontWeight: 800,
+                            color: palette.primary,
+                            letterSpacing: "0.08em",
                           }}
                         >
-                          🎉 TEPAT SEKALI! SIAP PRAKTIK!
+                          🏆 TANTANGAN KILAT INTERAKTIF // KLIK JAWABANMU DI LAYAR VIDEO!
                         </span>
+                        {selectedQuizOption === storyboard.inVideoQuiz.answerIndex && (
+                          <span
+                            style={{
+                              padding: "5px 14px",
+                              borderRadius: "999px",
+                              background: "rgba(16, 185, 129, 0.22)",
+                              color: "#6ee7b7",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "13px",
+                              fontWeight: 800,
+                            }}
+                          >
+                            🎉 TEPAT SEKALI! SIAP PRAKTIK!
+                          </span>
+                        )}
+                      </div>
+
+                      <h3
+                        style={{
+                          fontSize: visualStyle === "anime" ? "23px" : "26px",
+                          fontWeight: 800,
+                          margin: "0 0 14px",
+                          lineHeight: 1.35,
+                          color: activeCue.visualFocus === 0 ? "#ffffff" : "#f1f5f9",
+                        }}
+                      >
+                        {storyboard.inVideoQuiz.question}
+                      </h3>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "9px" }}>
+                        {storyboard.inVideoQuiz.options.map((opt, idx) => {
+                          const isPicked = selectedQuizOption === idx;
+                          const isCorrect = idx === storyboard.inVideoQuiz.answerIndex;
+                          const showSuccess = isPicked && isCorrect;
+                          const showWrong = isPicked && !isCorrect;
+                          const pulseOptionBorder =
+                            selectedQuizOption === null && activeCue.visualFocus >= 1;
+
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              className="jch-cinema-card-stagger"
+                              onClick={() => {
+                                ensureAudioRig();
+                                setSelectedQuizOption(idx);
+                                if (isCorrect) {
+                                  triggerCelebrationArpeggio(audioRigRef.current, musicEnabled);
+                                }
+                              }}
+                              style={{
+                                animationDelay: `${idx * 70}ms`,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "14px",
+                                padding: visualStyle === "anime" ? "11px 16px" : "13px 18px",
+                                borderRadius: "14px",
+                                border: showSuccess
+                                  ? "2px solid #10b981"
+                                  : showWrong
+                                    ? "2px solid #ef4444"
+                                    : pulseOptionBorder
+                                      ? `1.5px solid ${palette.secondary}88`
+                                      : "1px solid rgba(255,255,255,0.14)",
+                                background: showSuccess
+                                  ? "rgba(16, 185, 129, 0.2)"
+                                  : showWrong
+                                    ? "rgba(239, 68, 68, 0.16)"
+                                    : "rgba(255,255,255,0.04)",
+                                color: "#ffffff",
+                                fontSize: visualStyle === "anime" ? "16px" : "17px",
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                textAlign: "left",
+                                transition: "all 180ms ease",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  width: "28px",
+                                  height: "28px",
+                                  borderRadius: "8px",
+                                  background: "rgba(255,255,255,0.1)",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  fontFamily: "var(--font-mono)",
+                                  fontSize: "13px",
+                                  fontWeight: 800,
+                                  flexShrink: 0,
+                                }}
+                              >
+                                {String.fromCharCode(65 + idx)}
+                              </span>
+                              <span style={{ flex: 1 }}>{opt}</span>
+                              {showSuccess && <span>✅ Benar!</span>}
+                              {showWrong && <span>↺ Coba pilihan lain</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {selectedQuizOption !== null && (
+                        <div
+                          style={{
+                            marginTop: "10px",
+                            fontSize: "14.5px",
+                            color:
+                              selectedQuizOption === storyboard.inVideoQuiz.answerIndex
+                                ? "#6ee7b7"
+                                : "#fca5a5",
+                            fontWeight: 600,
+                          }}
+                        >
+                          {selectedQuizOption === storyboard.inVideoQuiz.answerIndex
+                            ? storyboard.inVideoQuiz.explanation
+                            : "Belum tepat — petunjuk: ingat kembali penjelasan pada babak X-Ray & Konsep Inti!"}
+                        </div>
                       )}
                     </div>
 
-                    <h3
-                      style={{
-                        fontSize: "26px",
-                        fontWeight: 800,
-                        margin: "0 0 18px",
-                        lineHeight: 1.35,
-                        color: activeCue.visualFocus === 0 ? "#ffffff" : "#f1f5f9",
-                      }}
-                    >
-                      {storyboard.inVideoQuiz.question}
-                    </h3>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "10px" }}>
-                      {storyboard.inVideoQuiz.options.map((opt, idx) => {
-                        const isPicked = selectedQuizOption === idx;
-                        const isCorrect = idx === storyboard.inVideoQuiz.answerIndex;
-                        const showSuccess = isPicked && isCorrect;
-                        const showWrong = isPicked && !isCorrect;
-                        const pulseOptionBorder =
-                          selectedQuizOption === null && activeCue.visualFocus >= 1;
-
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            className="jch-cinema-card-stagger"
-                            onClick={() => {
-                              ensureAudioRig();
-                              setSelectedQuizOption(idx);
-                              if (isCorrect) {
-                                triggerCelebrationArpeggio(audioRigRef.current, musicEnabled);
-                              }
-                            }}
-                            style={{
-                              animationDelay: `${idx * 70}ms`,
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "14px",
-                              padding: "13px 18px",
-                              borderRadius: "14px",
-                              border: showSuccess
-                                ? "2px solid #10b981"
-                                : showWrong
-                                  ? "2px solid #ef4444"
-                                  : pulseOptionBorder
-                                    ? `1.5px solid ${palette.secondary}88`
-                                    : "1px solid rgba(255,255,255,0.14)",
-                              background: showSuccess
-                                ? "rgba(16, 185, 129, 0.2)"
-                                : showWrong
-                                  ? "rgba(239, 68, 68, 0.16)"
-                                  : "rgba(255,255,255,0.04)",
-                              color: "#ffffff",
-                              fontSize: "17px",
-                              fontWeight: 600,
-                              cursor: "pointer",
-                              textAlign: "left",
-                              transition: "all 180ms ease",
-                            }}
-                          >
-                            <span
-                              style={{
-                                width: "30px",
-                                height: "30px",
-                                borderRadius: "8px",
-                                background: "rgba(255,255,255,0.1)",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontFamily: "var(--font-mono)",
-                                fontSize: "14px",
-                                fontWeight: 800,
-                                flexShrink: 0,
-                              }}
-                            >
-                              {String.fromCharCode(65 + idx)}
-                            </span>
-                            <span style={{ flex: 1 }}>{opt}</span>
-                            {showSuccess && <span>✅ Benar!</span>}
-                            {showWrong && <span>↺ Coba pilihan lain</span>}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {selectedQuizOption !== null && (
+                    {visualStyle === "anime" && (
                       <div
+                        className="jch-cinema-card-stagger"
                         style={{
-                          marginTop: "12px",
-                          fontSize: "15px",
-                          color:
-                            selectedQuizOption === storyboard.inVideoQuiz.answerIndex
-                              ? "#6ee7b7"
-                              : "#fca5a5",
-                          fontWeight: 600,
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "16px",
+                          padding: "12px 18px",
+                          borderRadius: "18px",
+                          background: "rgba(13, 18, 29, 0.94)",
+                          border:
+                            activeCue.visualFocus === 2
+                              ? `2px solid ${palette.secondary}`
+                              : "1px solid rgba(255,255,255,0.14)",
+                          boxShadow:
+                            activeCue.visualFocus === 2
+                              ? `0 14px 32px ${palette.glowSecondary}`
+                              : "none",
+                          transition: "all 260ms ease",
                         }}
                       >
-                        {selectedQuizOption === storyboard.inVideoQuiz.answerIndex
-                          ? storyboard.inVideoQuiz.explanation
-                          : "Belum tepat — petunjuk: ingat kembali penjelasan pada babak X-Ray & Konsep Inti!"}
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            width: "92px",
+                            height: "52px",
+                            borderRadius: "10px",
+                            flexShrink: 0,
+                            backgroundImage: "url('/images/anime-trio/web-trio-unite.jpg')",
+                            backgroundSize: "cover",
+                            backgroundPosition: "center 28%",
+                            border: `1px solid ${palette.primary}88`,
+                          }}
+                        />
+                        <div style={{ minWidth: 0 }}>
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "11px",
+                              fontWeight: 800,
+                              color: "#fde68a",
+                              letterSpacing: "0.06em",
+                              marginBottom: "2px",
+                            }}
+                          >
+                            🎬 CUPLIKAN SAGA BERIKUTNYA // THE WEB TRIO
+                          </div>
+                          <div style={{ fontSize: "14.5px", color: "#e2e8f0", lineHeight: 1.4 }}>
+                            {animeMeta.cliffhangerTeaser}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -2864,7 +3410,9 @@ export function LessonAiVideoPlayer({
                   flexShrink: 0,
                 }}
               >
-                {persona === "alya" ? "🎙️ ALYA" : "🎙️ RAKA"} · {sceneCueOrdinal}
+                {visualStyle === "anime"
+                  ? `⚔️ ${animeMeta.heroBadge} · ${persona === "alya" ? "ALYA" : "RAKA"} · ${sceneCueOrdinal}`
+                  : `${persona === "alya" ? "🎙️ ALYA" : "🎙️ RAKA"} · ${sceneCueOrdinal}`}
               </span>
               <p
                 style={{
