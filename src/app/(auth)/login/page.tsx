@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { IconBrandMark, IconShieldLock, IconTerminal } from "@/components/ui/Icons";
@@ -16,6 +17,10 @@ export default function LoginPage() {
   );
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
+  const [oauthProviders, setOauthProviders] = useState<{ google: boolean; github: boolean }>({
+    google: false,
+    github: false,
+  });
 
   const [callbackUrl] = useState<string>(() => {
     if (typeof window === "undefined") return "/dashboard";
@@ -24,6 +29,7 @@ export default function LoginPage() {
   });
 
   // Bersihkan query param sensitif (password/email) dari address bar jika ada bekas submit GET
+  // dan deteksi provider OAuth yang diaktifkan di environment server
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -34,6 +40,20 @@ export default function LoginPage() {
           (safeCb ? `?callbackUrl=${encodeURIComponent(safeCb)}` : "");
         window.history.replaceState({}, "", cleanUrl);
       }
+
+      fetch("/api/auth/providers")
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: Record<string, unknown> | null) => {
+          if (data && typeof data === "object") {
+            setOauthProviders({
+              google: Boolean(data.google),
+              github: Boolean(data.github),
+            });
+          }
+        })
+        .catch(() => {
+          // Biarkan tersembunyi jika offline
+        });
     }
   }, []);
 
@@ -196,6 +216,40 @@ export default function LoginPage() {
               </Button>
             </div>
           </form>
+
+          {(oauthProviders.google || oauthProviders.github) && (
+            <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
+              <div
+                style={{
+                  textAlign: "center",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.68rem",
+                  color: "var(--color-text-muted)",
+                  margin: "0.25rem 0",
+                }}
+              >
+                — ATAU LANJUTKAN DENGAN OAUTH —
+              </div>
+              {oauthProviders.google && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-md btn-full"
+                  onClick={() => signIn("google", { callbackUrl })}
+                >
+                  Masuk dengan Google
+                </button>
+              )}
+              {oauthProviders.github && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-md btn-full"
+                  onClick={() => signIn("github", { callbackUrl })}
+                >
+                  Masuk dengan GitHub
+                </button>
+              )}
+            </div>
+          )}
 
           <p className="auth-footer-text">
             Belum memiliki akses?{" "}

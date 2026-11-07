@@ -20,9 +20,7 @@
 
 ### K1 — Auth.js v5
 - Package: `next-auth@5.0.0-beta.32` + `@auth/prisma-adapter@2.11.x`
-- Strategi: Credentials (email/password) via `bcryptjs` (cost 12).
-  OAuth Google/GitHub **tidak diaktifkan** di MVP meski `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET`
-  ada di `.env.example` — biarkan kosong.
+- Strategi: Credentials (email/password) via `bcryptjs` (cost 12) secara default, ditambah aktivasi kondisional otomatis untuk OAuth Google & GitHub di `src/lib/auth.ts` apabila `AUTH_GOOGLE_ID`/`AUTH_GOOGLE_SECRET` atau `AUTH_GITHUB_ID`/`AUTH_GITHUB_SECRET` diisi di environment.
 - Catatan: Auth.js v5 masih beta; versi di-pin di `package.json` (`5.0.0-beta.32`).
 - Sesi memakai `strategy: "jwt"` → tabel `Session` di Prisma tidak terpakai di MVP.
 

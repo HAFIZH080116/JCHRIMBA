@@ -8,6 +8,7 @@ describe("AdminContentDraftBuilder (Interactive JSON Content Authoring Studio)",
 
     expect(screen.getByText("SKEMA VALID ✓")).toBeDefined();
     expect(screen.getByText(/animasi-transisi-css/)).toBeDefined();
+    expect(screen.getByText(/"answerIndex": 0/)).toBeDefined();
 
     const slugInput = screen.getByLabelText(/Slug Pelajaran/i);
     fireEvent.change(slugInput, { target: { value: "SLUG SPASI SALAH!" } });

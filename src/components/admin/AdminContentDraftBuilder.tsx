@@ -47,7 +47,13 @@ export function AdminContentDraftBuilder() {
   const [testSlug, setTestSlug] = useState("card-has-transition");
   const [testDesc, setTestDesc] = useState("Selektor `.card` memiliki properti `transition`");
   const [testCheckType, setTestCheckType] = useState<
-    "ELEMENT_EXISTS" | "ELEMENT_TEXT" | "CSS_PROPERTY" | "JS_OUTPUT"
+    | "ELEMENT_EXISTS"
+    | "ELEMENT_TEXT"
+    | "ATTRIBUTE_VALUE"
+    | "ELEMENT_COUNT"
+    | "CSS_PROPERTY"
+    | "AST_VARIABLE_DECLARED"
+    | "AST_FUNCTION_DECLARED"
   >("CSS_PROPERTY");
   const [testSelector, setTestSelector] = useState(".card");
   const [testProperty, setTestProperty] = useState("transition");
@@ -123,7 +129,7 @@ export function AdminContentDraftBuilder() {
             id: "q1",
             question: quizQ1.trim(),
             options: ["transition", "float", "z-index", "clear"],
-            correctIndex: 0,
+            answerIndex: 0,
             explanation:
               "Properti transition mengatur properti target, durasi, dan timing-function perubahan CSS.",
           },
@@ -131,7 +137,7 @@ export function AdminContentDraftBuilder() {
             id: "q2",
             question: quizQ2.trim(),
             options: [":hover", "::before", ":root", ":empty"],
-            correctIndex: 0,
+            answerIndex: 0,
             explanation:
               "Pseudo-class :hover aktif ketika penunjuk pengguna berada di atas elemen.",
           },
@@ -140,12 +146,30 @@ export function AdminContentDraftBuilder() {
       return JSON.stringify(payload, null, 2);
     }
 
-    const checkConfig =
-      testCheckType === "CSS_PROPERTY"
-        ? { selector: testSelector.trim(), property: testProperty.trim() }
-        : testCheckType === "ELEMENT_TEXT"
-          ? { selector: testSelector.trim(), expectedText: testProperty.trim() }
-          : { selector: testSelector.trim() };
+    let checkConfig: Record<string, unknown>;
+    switch (testCheckType) {
+      case "CSS_PROPERTY":
+        checkConfig = { selector: testSelector.trim(), property: testProperty.trim() };
+        break;
+      case "ELEMENT_TEXT":
+        checkConfig = { selector: testSelector.trim(), expectedText: testProperty.trim() };
+        break;
+      case "ATTRIBUTE_VALUE":
+        checkConfig = { selector: testSelector.trim(), attribute: testProperty.trim() };
+        break;
+      case "ELEMENT_COUNT":
+        checkConfig = {
+          selector: testSelector.trim(),
+          minCount: Number(testProperty.trim()) || 1,
+        };
+        break;
+      case "AST_VARIABLE_DECLARED":
+      case "AST_FUNCTION_DECLARED":
+        checkConfig = { name: testSelector.trim() };
+        break;
+      default:
+        checkConfig = { selector: testSelector.trim() };
+    }
 
     const exPayload = {
       slug: exSlug.trim(),
@@ -534,15 +558,21 @@ export function AdminContentDraftBuilder() {
                         e.target.value as
                           | "ELEMENT_EXISTS"
                           | "ELEMENT_TEXT"
+                          | "ATTRIBUTE_VALUE"
+                          | "ELEMENT_COUNT"
                           | "CSS_PROPERTY"
-                          | "JS_OUTPUT"
+                          | "AST_VARIABLE_DECLARED"
+                          | "AST_FUNCTION_DECLARED"
                       )
                     }
                   >
                     <option value="ELEMENT_EXISTS">ELEMENT_EXISTS</option>
                     <option value="ELEMENT_TEXT">ELEMENT_TEXT</option>
+                    <option value="ATTRIBUTE_VALUE">ATTRIBUTE_VALUE</option>
+                    <option value="ELEMENT_COUNT">ELEMENT_COUNT</option>
                     <option value="CSS_PROPERTY">CSS_PROPERTY</option>
-                    <option value="JS_OUTPUT">JS_OUTPUT</option>
+                    <option value="AST_VARIABLE_DECLARED">AST_VARIABLE_DECLARED</option>
+                    <option value="AST_FUNCTION_DECLARED">AST_FUNCTION_DECLARED</option>
                   </select>
                 </div>
               </div>

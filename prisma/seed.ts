@@ -186,6 +186,22 @@ async function main() {
     });
     console.log("🔑 Local dev admin ready: lead@jchrimba.dev (Password123!)");
   }
+
+  const prodAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  if (prodAdminEmail) {
+    const existingAdmin = await db.user.findUnique({ where: { email: prodAdminEmail } });
+    if (existingAdmin) {
+      await db.user.update({
+        where: { email: prodAdminEmail },
+        data: { role: "ADMIN" },
+      });
+      console.log(`🛡️ Promoted existing user to ADMIN: ${prodAdminEmail}`);
+    } else {
+      console.warn(
+        `⚠️ SEED_ADMIN_EMAIL (${prodAdminEmail}) belum terdaftar di tabel User. Daftarkan akun terlebih dahulu di /register lalu jalankan ulang seed.`
+      );
+    }
+  }
 }
 
 main()

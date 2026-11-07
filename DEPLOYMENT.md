@@ -23,6 +23,9 @@ Konfigurasikan variabel environment berikut di dashboard Vercel (**Project Setti
 | `DATABASE_URL` | Ya | URL koneksi Neon PostgreSQL dengan parameter SSL | `postgresql://user:pass@ep-xyz.neon.tech/neondb?sslmode=require` |
 | `AUTH_SECRET` | Ya | Secret 32+ karakter acak untuk enkripsi JWT cookie | Dihasilkan via `npx auth secret` atau `openssl rand -base64 33` |
 | `NEXTAUTH_URL` | Opsional | URL domain produksi | `https://jchrimba.vercel.app` |
+| `SEED_ADMIN_EMAIL` | Opsional | Email pengguna produksi yang dipromosikan ke `ADMIN` saat `npm run db:seed` | `admin@domain.com` |
+| `AUTH_GOOGLE_ID` & `AUTH_GOOGLE_SECRET` | Opsional | Mengaktifkan tombol "Masuk dengan Google" secara otomatis di `/login` | — |
+| `AUTH_GITHUB_ID` & `AUTH_GITHUB_SECRET` | Opsional | Mengaktifkan tombol "Masuk dengan GitHub" secara otomatis di `/login` | — |
 | `NODE_ENV` | Ya | Lingkungan aplikasi | `production` |
 
 > [!CAUTION]
@@ -37,12 +40,13 @@ Konfigurasikan variabel environment berikut di dashboard Vercel (**Project Setti
 2. Salin string koneksi pooled atau direct (`DATABASE_URL`).
 3. Jalankan migrasi Prisma dari mesin lokal (atau via pipeline CI):
    ```bash
-   npx prisma migrate deploy
+   npm run db:migrate:deploy
    ```
 4. Jalankan seed data materi awal:
    ```bash
    npm run db:seed
    ```
+   *(Catatan: Script `postinstall` di `package.json` otomatis menjalankan `prisma generate` saat Vercel mengeksekusi `npm ci`.)*
 
 ### Langkah 2: Hubungkan Repository ke Vercel
 1. Masuk ke [Vercel](https://vercel.com) dan impor repository GitHub `HAFIZH080116/JCHRIMBA`.
