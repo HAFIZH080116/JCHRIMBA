@@ -12,6 +12,12 @@ import {
 } from "@/lib/lesson-video-script";
 import { splitCodeIntoTabs } from "@/lib/playground-codec";
 import { IconDownload, IconMaximize, IconPlay } from "@/components/ui/Icons";
+import {
+  AnimatedHeroAvatarBust,
+  drawProceduralMotionOnCanvas,
+  LivingAnimeIntroMonitor,
+  MovingPerumpamaanStage,
+} from "./LessonAnimeMotionStage";
 
 export interface LessonAiVideoPlayerProps {
   lessonSlug: string;
@@ -34,13 +40,6 @@ export interface LessonAiVideoPlayerProps {
 
 type MentorPersona = "alya" | "raka";
 type VisualStyleMode = "anime" | "studio";
-
-function getHeroAvatarFocalPoint(heroId: AnimeEpisodeMeta["heroId"]): string {
-  if (heroId === "html-architect") return "58% 24%";
-  if (heroId === "css-stylist") return "42% 20%";
-  if (heroId === "js-spark") return "64% 24%";
-  return "50% 24%";
-}
 
 function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -538,6 +537,17 @@ function renderExportCanvasFrame(
     });
   }
 
+  if (visualStyle === "anime") {
+    drawProceduralMotionOnCanvas(
+      ctx,
+      wallSec,
+      scene.kind,
+      cue.visualFocus,
+      palette.primary,
+      palette.secondary
+    );
+  }
+
   // Synchronized Subtitle Bar on Exported WebM Frame
   ctx.fillStyle = "#0d111a";
   ctx.fillRect(68, 628, 1144, 58);
@@ -604,22 +614,21 @@ function AiPresenterAvatar({
               width: "58px",
               height: "58px",
               borderRadius: "999px",
-              padding: "2.5px",
+              padding: "1px",
               background: `linear-gradient(135deg, ${accentPrimary} 0%, ${accentSecondary} 100%)`,
               boxShadow: isSpeaking ? `0 0 18px ${accentPrimary}88` : "none",
-              transform: isSpeaking ? `scale(${1 + Math.abs(Math.sin(pulsePhase * 4.2)) * 0.04})` : "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              overflow: "hidden",
             }}
           >
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                borderRadius: "999px",
-                backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
-                backgroundSize: "235%",
-                backgroundPosition: getHeroAvatarFocalPoint(animeMeta.heroId),
-                backgroundColor: "#141824",
-              }}
+            <AnimatedHeroAvatarBust
+              heroId={animeMeta.heroId}
+              isSpeaking={isSpeaking}
+              currentTime={pulsePhase}
+              primaryColor={accentPrimary}
+              secondaryColor={accentSecondary}
             />
           </div>
         ) : (
@@ -856,6 +865,7 @@ export function LessonAiVideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [seekRevision, setSeekRevision] = useState(0);
   const [pulseTick, setPulseTick] = useState(0);
+  const [ambientSec, setAmbientSec] = useState(0);
   const [stageScale, setStageScale] = useState(1);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
@@ -1241,6 +1251,28 @@ export function LessonAiVideoPlayer({
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying, activeTab, playbackRate, storyboard, voiceEnabled, musicEnabled, visualStyle]);
+
+  // Ambient idle motion clock when paused so Anime Hero & Rumah Perumpamaan stay alive (never frozen!)
+  useEffect(() => {
+    if (isPlaying || activeTab !== "ai" || typeof window === "undefined") return;
+
+    let idleRaf = 0;
+    const startTs = performance.now();
+    let lastTs = startTs;
+
+    const idleTick = (now: number) => {
+      if (now - lastTs >= 65) {
+        lastTs = now;
+        setAmbientSec((now - startTs) / 1000);
+      }
+      idleRaf = window.requestAnimationFrame(idleTick);
+    };
+
+    idleRaf = window.requestAnimationFrame(idleTick);
+    return () => window.cancelAnimationFrame(idleRaf);
+  }, [isPlaying, activeTab]);
+
+  const motionClock = isPlaying ? currentTime + pulseTick * 0.18 : ambientSec;
 
   // Synchronize Indonesian AI voiceover tightly with active cue, seek offset, speed & persona
   useEffect(() => {
@@ -1726,7 +1758,7 @@ export function LessonAiVideoPlayer({
                   backgroundImage:
                     "linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
                   backgroundSize: "48px 48px",
-                  transform: `translate(${(pulseTick * 14) % 48}px, ${(pulseTick * 8) % 48}px)`,
+                  transform: `translate(${(motionClock * 14) % 48}px, ${(motionClock * 8) % 48}px)`,
                   pointerEvents: "none",
                 }}
               />
@@ -1803,7 +1835,7 @@ export function LessonAiVideoPlayer({
                   animeMeta={animeMeta}
                   isSpeaking={avatarIsSpeaking}
                   emotionEmoji={activeScene.emotionEmoji}
-                  pulsePhase={pulseTick}
+                  pulsePhase={motionClock}
                   accentPrimary={palette.primary}
                   accentSecondary={palette.secondary}
                 />
@@ -1979,103 +2011,17 @@ export function LessonAiVideoPlayer({
                       </div>
                     </div>
 
-                    {/* Right: Live Cel-Shaded Anime Action Monitor + Before vs After Stack */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                    {/* Right: Live 60fps Articulated Anime Hero + Moving "Rumah Web" Stage */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                       {visualStyle === "anime" && (
-                        <div
-                          className="jch-cinema-card-stagger"
-                          style={{
-                            position: "relative",
-                            height: "208px",
-                            borderRadius: "18px",
-                            overflow: "hidden",
-                            border: `2px solid ${palette.primary}`,
-                            boxShadow: `0 18px 42px ${palette.glowPrimary}`,
-                            background: "#0b0f19",
-                          }}
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="jch-anime-kenburns"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
-                              backgroundSize: "cover",
-                              backgroundPosition: "center 32%",
-                            }}
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="jch-anime-speedlines"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              opacity: 0.35,
-                              pointerEvents: "none",
-                            }}
-                          />
-                          <div
-                            aria-hidden="true"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              background:
-                                "linear-gradient(180deg, rgba(9,11,18,0.45) 0%, rgba(9,11,18,0.05) 45%, rgba(9,11,18,0.88) 100%)",
-                            }}
-                          />
-                          <div
-                            style={{
-                              position: "absolute",
-                              top: "10px",
-                              left: "12px",
-                              padding: "4px 10px",
-                              borderRadius: "999px",
-                              background: "rgba(9, 12, 20, 0.82)",
-                              border: `1px solid ${palette.primary}99`,
-                              fontFamily: "var(--font-mono)",
-                              fontSize: "11px",
-                              fontWeight: 800,
-                              color: "#ffffff",
-                            }}
-                          >
-                            ● THE WEB TRIO // {storyboard.lessonNumberLabel}
-                          </div>
-                          <div
-                            style={{
-                              position: "absolute",
-                              left: "14px",
-                              right: "14px",
-                              bottom: "10px",
-                              display: "flex",
-                              alignItems: "flex-end",
-                              justifyContent: "space-between",
-                              gap: "8px",
-                            }}
-                          >
-                            <div>
-                              <div
-                                style={{
-                                  fontFamily: "var(--font-mono)",
-                                  fontSize: "12px",
-                                  fontWeight: 800,
-                                  color: "#fde68a",
-                                }}
-                              >
-                                {animeMeta.heroBadge}
-                              </div>
-                              <div
-                                style={{
-                                  fontSize: "13px",
-                                  color: "#f1f5f9",
-                                  fontWeight: 600,
-                                }}
-                              >
-                                {animeMeta.heroRole}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        <LivingAnimeIntroMonitor
+                          animeMeta={animeMeta}
+                          palette={palette}
+                          currentTime={motionClock}
+                          visualFocus={activeCue.visualFocus}
+                          lessonNumberLabel={storyboard.lessonNumberLabel}
+                          afterPill={storyboard.hookComparison.afterPill}
+                        />
                       )}
 
                       <div
@@ -2203,22 +2149,22 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 2: REAL-WORLD VISUAL ANALOGY + WEB TRIO FORMATION LOCKED TO CUES 0..3 */}
+                {/* ACT 2: LIVE MOVING PERUMPAMAAN RUMAH & DUNIA NYATA LOCKED TO CUES 0..3 */}
                 {activeScene.kind === "ANALOGY" && (
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "1.05fr 0.95fr",
-                      gap: "34px",
+                      gridTemplateColumns: "1.12fr 0.88fr",
+                      gap: "28px",
                       alignItems: "center",
                     }}
                   >
                     <div
                       className="jch-cinema-card-stagger"
                       style={{
-                        padding: visualStyle === "anime" ? "24px 28px" : "32px",
+                        padding: "16px 20px",
                         borderRadius: "24px",
-                        background: "rgba(20, 24, 34, 0.92)",
+                        background: "rgba(20, 24, 34, 0.94)",
                         border:
                           activeCue.visualFocus === 0
                             ? `2px solid ${palette.primary}`
@@ -2230,118 +2176,42 @@ export function LessonAiVideoPlayer({
                         transition: "all 300ms ease",
                       }}
                     >
-                      {visualStyle === "anime" ? (
-                        <div
-                          style={{
-                            position: "relative",
-                            height: "98px",
-                            borderRadius: "14px",
-                            overflow: "hidden",
-                            marginBottom: "14px",
-                            border: `1px solid ${palette.primary}66`,
-                          }}
-                        >
-                          <div
-                            aria-hidden="true"
-                            className="jch-anime-kenburns"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              backgroundImage: `url('${animeMeta.heroArtworkUrl}')`,
-                              backgroundSize: "cover",
-                              backgroundPosition: "center 28%",
-                            }}
-                          />
-                          <div
-                            aria-hidden="true"
-                            style={{
-                              position: "absolute",
-                              inset: 0,
-                              background:
-                                "linear-gradient(90deg, rgba(11,15,25,0.86) 0%, rgba(11,15,25,0.35) 55%, rgba(11,15,25,0.82) 100%)",
-                            }}
-                          />
-                          <div
-                            style={{
-                              position: "relative",
-                              zIndex: 1,
-                              height: "100%",
-                              padding: "10px 14px",
-                              display: "flex",
-                              alignItems: "flex-end",
-                              justifyContent: "space-between",
-                              gap: "8px",
-                            }}
-                          >
-                            <span style={{ fontSize: "34px", lineHeight: 1 }}>
-                              {storyboard.analogy.emoji}
-                            </span>
-                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                              {[
-                                { id: "HTML", label: "🏗️ Arsitek HTML" },
-                                { id: "CSS", label: "🎨 Penyihir CSS" },
-                                { id: "JS", label: "⚡ Petir JS" },
-                              ].map((pillar) => {
-                                const isActivePillar =
-                                  storyboard.analogy.activePillar === "FULLSTACK" ||
-                                  storyboard.analogy.activePillar === pillar.id;
-                                return (
-                                  <span
-                                    key={pillar.id}
-                                    style={{
-                                      padding: "4px 9px",
-                                      borderRadius: "999px",
-                                      fontFamily: "var(--font-mono)",
-                                      fontSize: "10.5px",
-                                      fontWeight: 800,
-                                      background: isActivePillar
-                                        ? palette.primary
-                                        : "rgba(15, 23, 42, 0.78)",
-                                      color: isActivePillar ? "#ffffff" : "#94a3b8",
-                                      border: isActivePillar
-                                        ? "1px solid rgba(255,255,255,0.4)"
-                                        : "1px solid rgba(255,255,255,0.12)",
-                                    }}
-                                  >
-                                    {pillar.label}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      ) : (
-                        <div style={{ fontSize: "52px", marginBottom: "12px" }}>
-                          {storyboard.analogy.emoji}
-                        </div>
-                      )}
+                      <MovingPerumpamaanStage
+                        lessonSlug={lessonSlug}
+                        courseSlug={courseSlug}
+                        animeMeta={animeMeta}
+                        analogy={storyboard.analogy}
+                        palette={palette}
+                        currentTime={motionClock}
+                        visualFocus={activeCue.visualFocus}
+                      />
                       <div
                         style={{
                           fontFamily: "var(--font-mono)",
-                          fontSize: "13px",
+                          fontSize: "12px",
                           fontWeight: 800,
                           color: palette.primary,
                           letterSpacing: "0.08em",
-                          marginBottom: "8px",
+                          marginBottom: "4px",
                         }}
                       >
-                        ANALOGI DUNIA NYATA // MUDAH DIPAHAMI
+                        ANALOGI DUNIA NYATA // SIMULASI BERGERAK
                       </div>
                       <h3
                         style={{
-                          fontSize: visualStyle === "anime" ? "30px" : "34px",
+                          fontSize: "23px",
                           fontWeight: 800,
-                          margin: "0 0 12px",
+                          margin: "0 0 6px",
                           color: "#ffffff",
-                          lineHeight: 1.2,
+                          lineHeight: 1.22,
                         }}
                       >
                         {storyboard.analogy.metaphorTitle}
                       </h3>
                       <p
                         style={{
-                          fontSize: visualStyle === "anime" ? "18.5px" : "20px",
-                          lineHeight: 1.52,
+                          fontSize: "15.5px",
+                          lineHeight: 1.46,
                           color: "#d6dde8",
                           margin: 0,
                         }}
@@ -2475,6 +2345,34 @@ export function LessonAiVideoPlayer({
                           ⚔️ {animeMeta.signatureMove}
                         </span>
                       )}
+                    </div>
+
+                    {/* Animated Hero Energy Track Gliding Across Concept Cards */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "relative",
+                        height: "14px",
+                        borderRadius: "999px",
+                        background: "rgba(15, 23, 42, 0.85)",
+                        border: "1px solid rgba(148, 163, 184, 0.2)",
+                        marginBottom: "18px",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: "absolute",
+                          top: "2px",
+                          bottom: "2px",
+                          width: "32%",
+                          left: `${clamp(Math.max(0, activeCue.visualFocus) * 34, 0, 68)}%`,
+                          borderRadius: "999px",
+                          background: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
+                          boxShadow: `0 0 18px ${palette.glowPrimary}`,
+                          transition: "left 380ms cubic-bezier(0.22, 1, 0.36, 1)",
+                        }}
+                      />
                     </div>
 
                     <div
@@ -2619,8 +2517,8 @@ export function LessonAiVideoPlayer({
                           position: "absolute",
                           top: 0,
                           bottom: 0,
-                          left: `${(cueProgress * 100) % 100}%`,
-                          width: "120px",
+                          left: `${((motionClock * 24) % 100).toFixed(1)}%`,
+                          width: "140px",
                           background: `linear-gradient(90deg, transparent, ${palette.glowSecondary}, transparent)`,
                           pointerEvents: "none",
                         }}
@@ -3290,16 +3188,26 @@ export function LessonAiVideoPlayer({
                         <div
                           aria-hidden="true"
                           style={{
-                            width: "92px",
-                            height: "52px",
-                            borderRadius: "10px",
+                            width: "58px",
+                            height: "58px",
+                            borderRadius: "14px",
                             flexShrink: 0,
-                            backgroundImage: "url('/images/anime-trio/web-trio-unite.jpg')",
-                            backgroundSize: "cover",
-                            backgroundPosition: "center 28%",
-                            border: `1px solid ${palette.primary}88`,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            background: "rgba(15, 23, 42, 0.9)",
+                            border: `1.5px solid ${palette.primary}99`,
+                            overflow: "hidden",
                           }}
-                        />
+                        >
+                          <AnimatedHeroAvatarBust
+                            heroId="web-trio"
+                            isSpeaking={activeCue.visualFocus === 2}
+                            currentTime={motionClock}
+                            primaryColor={palette.primary}
+                            secondaryColor={palette.secondary}
+                          />
+                        </div>
                         <div style={{ minWidth: 0 }}>
                           <div
                             style={{

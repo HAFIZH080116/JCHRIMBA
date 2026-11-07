@@ -3521,3 +3521,45 @@ a:hover {
   );
   animation: jchAnimeSpeedlines 3.2s linear infinite;
 }
+
+@keyframes jchHeroBreathe {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes jchEnergyDash {
+  0% {
+    stroke-dashoffset: 48;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes jchAuraSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.jch-hero-breathe {
+  animation: jchHeroBreathe 2.6s ease-in-out infinite;
+}
+
+.jch-energy-dash {
+  stroke-dasharray: 8 6;
+  animation: jchEnergyDash 1.1s linear infinite;
+}
+
+.jch-aura-spin {
+  transform-origin: center;
+  animation: jchAuraSpin 16s linear infinite;
+}

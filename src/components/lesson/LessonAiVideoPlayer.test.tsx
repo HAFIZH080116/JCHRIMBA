@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LessonAiVideoPlayer, buildVideoPreviewSrcDoc } from "./LessonAiVideoPlayer";
+import { resolvePerumpamaanKind } from "./LessonAnimeMotionStage";
 
 describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandboxed Iframe & Quiz)", () => {
   beforeEach(() => {
@@ -106,11 +107,15 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     fireEvent.click(screen.getByRole("button", { name: /Mentor: Alya/i }));
     expect(screen.getByRole("button", { name: /Mentor: Raka/i })).toBeDefined();
 
-    // Jump to Act 2 (Analogi) & Act 4 (X-Ray Kode)
+    // Jump to Act 2 (Analogi) & verify Moving Perumpamaan Rumah SVG Simulator
     fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));
     expect(
       screen.getByRole("heading", { name: /Analogi Cetak Biru & Kerangka Arsitektur/i })
     ).toBeDefined();
+    expect(
+      screen.getByLabelText(/Simulasi visual bergerak: Analogi Cetak Biru & Kerangka Arsitektur/i)
+    ).toBeDefined();
+    expect(screen.getByText(/PONDASI <html>/i)).toBeDefined();
 
     fireEvent.click(screen.getByRole("button", { name: "04 X-Ray Kode" }));
     expect(screen.getByText(/1\. TAG PEMBUKA/i)).toBeDefined();
@@ -182,6 +187,14 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     );
 
     expect(screen.getByText("ATELIER DESAIN CSS3")).toBeDefined();
+
+    // Verify Flexbox lesson renders its bespoke moving rail simulation AND toggles to Perumpamaan Rumah 3 Pilar
+    fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));
+    expect(screen.getByText(/justify-content: space-between/i)).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: /Perumpamaan Rumah 3 Pilar/i }));
+    expect(screen.getByText(/PONDASI <html>/i)).toBeDefined();
+    expect(resolvePerumpamaanKind("css-flexbox-dasar", "css-dasar")).toBe("FLEXBOX_RAIL");
+    expect(resolvePerumpamaanKind("js-event-interaktif", "javascript-dasar")).toBe("JS_SMART_HOUSE");
 
     fireEvent.click(screen.getByRole("button", { name: "YouTube" }));
     const iframe = screen.getByTitle("Video YouTube: Flexbox Dasar");
