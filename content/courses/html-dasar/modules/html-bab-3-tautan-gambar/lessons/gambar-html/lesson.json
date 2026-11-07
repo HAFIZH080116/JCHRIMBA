@@ -3,7 +3,7 @@
   "title": "Menampilkan Gambar",
   "objective": "Menggunakan tag <img> untuk menampilkan gambar dengan atribut alt yang deskriptif.",
   "content": "Tag `<img>` adalah **self-closing tag** — tidak memiliki tag penutup.\n\n## Atribut Penting\n\n- `src` — sumber gambar (URL atau path)\n- `alt` — teks alternatif (**wajib** untuk aksesibilitas)\n- `width` / `height` — ukuran gambar\n\n```html\n<img src=\"foto-kucing.jpg\" alt=\"Kucing oranye tidur di sofa\" width=\"400\" />\n```\n\n## Mengapa `alt` Wajib?\n\n- Ditampilkan jika gambar gagal dimuat\n- Dibaca oleh screen reader untuk pengguna difabel\n- Diindeks mesin pencari",
-  "codeExample": "<body>\n  <img\n    src=\"https://placekitten.com/400/300\"\n    alt=\"Foto kucing lucu\"\n    width=\"400\"\n  />\n  <p>Gambar kucing di atas diambil dari placekitten.com</p>\n</body>",
+  "codeExample": "<body>\n  <figure>\n    <img\n      src=\"https://picsum.photos/400/240\"\n      alt=\"Ilustrasi cara menampilkan gambar di HTML5\"\n      width=\"360\"\n    />\n    <figcaption>Gambar selalu dilengkapi atribut alt yang deskriptif.</figcaption>\n  </figure>\n</body>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Gambar</title></head>\n  <body>\n    <!-- Tampilkan gambar dari URL https://picsum.photos/300/200 dengan alt yang deskriptif -->\n  </body>\n</html>",
   "youtubeId": null,
   "version": "1.0.0",

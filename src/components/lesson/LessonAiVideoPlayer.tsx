@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   buildLessonVideoStoryboard,
   extractPreviewMockup,
@@ -8,6 +8,7 @@ import {
   formatVideoTimecode,
   type LessonVideoStoryboard,
 } from "@/lib/lesson-video-script";
+import { splitCodeIntoTabs } from "@/lib/playground-codec";
 import { IconDownload, IconMaximize, IconPlay } from "@/components/ui/Icons";
 
 export interface LessonAiVideoPlayerProps {
@@ -35,6 +36,176 @@ function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
+/* ── Sandboxed In-Video Live Preview Builder (OWASP & CSP Hardened) ── */
+
+const FALLBACK_SVG_DATA_URI =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="220" viewBox="0 0 400 220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="400" height="220" rx="14" fill="url(#g)"/><circle cx="88" cy="78" r="24" fill="#38bdf8" opacity="0.85"/><path d="M36 188 L138 104 L216 164 L278 120 L364 188 Z" fill="#10b981" opacity="0.75"/><text x="200" y="206" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="13" font-weight="600">Ilustrasi Gambar HTML5 (alt aktif)</text></svg>`
+  );
+
+function extractDocumentParts(
+  rawCode: string,
+  courseSlug: string
+): { html: string; css: string; js: string } {
+  const sanitizedUrls = rawCode.replace(
+    /https?:\/\/placekitten\.com\/[^\s"'<>]+/gi,
+    FALLBACK_SVG_DATA_URI
+  );
+  const trimmed = sanitizedUrls.trim();
+  const isFullDoc = /<!doctype\s+html/i.test(trimmed) || /<html[\s>]/i.test(trimmed);
+
+  if (isFullDoc) {
+    const cssChunks: string[] = [];
+    const jsChunks: string[] = [];
+
+    let working = trimmed.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, (_, cssBody: string) => {
+      if (cssBody.trim()) cssChunks.push(cssBody.trim());
+      return "";
+    });
+
+    working = working.replace(/<script[^>]*>([\s\S]*?)<\/script>/gi, (_, jsBody: string) => {
+      if (jsBody.trim()) jsChunks.push(jsBody.trim());
+      return "";
+    });
+
+    const bodyMatch = working.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    const htmlBody = bodyMatch?.[1]
+      ? bodyMatch[1].trim()
+      : working
+          .replace(/<!doctype[^>]*>/gi, "")
+          .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, "")
+          .replace(/<\/?(?:html|body)[^>]*>/gi, "")
+          .trim();
+
+    return {
+      html: htmlBody,
+      css: cssChunks.join("\n\n"),
+      js: jsChunks.join("\n\n"),
+    };
+  }
+
+  return splitCodeIntoTabs(sanitizedUrls, courseSlug);
+}
+
+/**
+ * Builds a strict CSP-isolated HTML document for Act 5's live `<iframe sandbox="allow-scripts">`.
+ * - No `allow-same-origin` on iframe -> opaque origin, zero access to parent DOM/cookies.
+ * - `connect-src 'none'; form-action 'none'` -> zero network exfiltration.
+ * - Escapes `</style>` and `</script>` breakouts.
+ */
+export function buildVideoPreviewSrcDoc(
+  rawCode: string,
+  courseSlug: string,
+  channelId: string
+): string {
+  const parts = extractDocumentParts(rawCode, courseSlug);
+  const safeCss = parts.css.replace(/<\/style>/gi, "<\\/style>");
+  const safeJs = parts.js.replace(/<\/script>/gi, "<\\/script>");
+  const safeChannel = JSON.stringify(channelId);
+  const safeFallbackUri = JSON.stringify(FALLBACK_SVG_DATA_URI);
+
+  return `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data: https: blob:; media-src data: https: blob:; connect-src 'none'; font-src data: https:; script-src 'unsafe-inline'; form-action 'none'; frame-src 'none'; object-src 'none'; base-uri 'none';"/>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px 20px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #ffffff;
+    color: #0f172a;
+    line-height: 1.55;
+  }
+  img { max-width: 100%; height: auto; border-radius: 10px; display: block; }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; font-size: 0.9rem; color: #475569; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  input, button, select, textarea { font: inherit; }
+  input:not([type="checkbox"]):not([type="radio"]) {
+    padding: 7px 11px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    margin-right: 6px;
+  }
+  button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #0f172a;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+${safeCss}
+</style>
+</head>
+<body>
+${parts.html}
+<script>
+(function() {
+  var CHANNEL = ${safeChannel};
+  var FALLBACK_IMG = ${safeFallbackUri};
+  var collected = [];
+
+  document.querySelectorAll("img").forEach(function(img) {
+    img.addEventListener("error", function() {
+      if (img.src !== FALLBACK_IMG) {
+        img.src = FALLBACK_IMG;
+      }
+    });
+  });
+
+  function fmt(v) {
+    if (v === null) return "null";
+    if (v === undefined) return "undefined";
+    if (typeof v === "object") {
+      try { return JSON.stringify(v); } catch (_) { return String(v); }
+    }
+    return String(v);
+  }
+
+  function emit() {
+    try {
+      window.parent.postMessage({
+        type: "jchrimba:video-console",
+        channelId: CHANNEL,
+        lines: collected.slice(0, 12)
+      }, "*");
+    } catch (_) {}
+  }
+
+  var origLog = console.log;
+  console.log = function() {
+    origLog.apply(console, arguments);
+    var line = Array.prototype.slice.call(arguments).map(fmt).join(" ").slice(0, 300);
+    collected.push(line);
+    emit();
+  };
+
+  window.onerror = function(msg) {
+    collected.push("Error: " + String(msg).slice(0, 200));
+    emit();
+    return true;
+  };
+})();
+
+try {
+${safeJs}
+} catch (err) {
+  console.log("Error:", err && err.message ? err.message : String(err));
+}
+</script>
+</body>
+</html>`;
+}
+
 /* ── Syntax Highlighting Tokenizer for JSX & Canvas ────────────────── */
 
 interface CodeTokenSpan {
@@ -49,7 +220,7 @@ function tokenizeCodeLine(line: string): CodeTokenSpan[] {
   }
 
   const regex =
-    /(<\/?[a-zA-Z0-9!-]+|\/>|>|"[^"]*"|'[^']*'|`[^`]*`|\b(?:const|let|function|return|if|else|for|while|typeof|true|false|null|document|console|addEventListener|querySelector)\b|\b\d+(?:px|rem|em|%)?\b)/g;
+    /(<\/?[a-zA-Z0-9!-]+|\/>|>|"[^"]*"|'[^']*'|`[^`]*`|\b(?:const|let|function|return|if|else|for|while|typeof|true|false|null|document|console|addEventListener|querySelector|filter|forEach|map)\b|\b\d+(?:px|rem|em|vh|vw|%)?\b)/g;
 
   const spans: CodeTokenSpan[] = [];
   let lastIdx = 0;
@@ -160,7 +331,6 @@ function updateLoFiBeatAndChord(rig: StudioAudioRig | null, enabled: boolean, be
       osc.frequency.setTargetAtTime(targetFreq, now, 0.08);
     });
 
-    // Subtle warm Lo-Fi kick/pulse on beats 0 and 2
     if (beatIdx % 2 === 0) {
       const kick = rig.ctx.createOscillator();
       const kGain = rig.ctx.createGain();
@@ -255,46 +425,50 @@ function renderExportCanvasFrame(
   const W = 1280;
   const H = 720;
   const { scene, sceneProgress } = findSceneAtTime(storyboard, currentTimeSec);
+  const { palette } = storyboard;
 
   ctx.fillStyle = "#090b10";
   ctx.fillRect(0, 0, W, H);
 
   const spot = ctx.createRadialGradient(W * 0.75, H * 0.25, 20, W * 0.75, H * 0.25, 500);
-  spot.addColorStop(0, "rgba(242, 92, 42, 0.22)");
-  spot.addColorStop(1, "rgba(242, 92, 42, 0)");
+  spot.addColorStop(0, palette.glowPrimary);
+  spot.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = spot;
   ctx.fillRect(0, 0, W, H);
 
   ctx.fillStyle = "#121620";
   ctx.fillRect(0, 0, W, 62);
-  ctx.fillStyle = "#f25c2a";
+  ctx.fillStyle = palette.primary;
   ctx.fillRect(48, 22, 16, 16);
   ctx.fillStyle = "#f4f1ea";
   ctx.font = "700 16px monospace";
-  ctx.fillText(`JCHRIMBA CINEMA // ${storyboard.disciplineTag}`, 76, 36);
+  ctx.fillText(`JCHRIMBA CINEMA // ${palette.themeBadge} // ${storyboard.lessonNumberLabel}`, 76, 36);
 
-  ctx.fillStyle = "#ff9b73";
+  ctx.fillStyle = palette.primary;
   ctx.font = "700 16px monospace";
   ctx.fillText(`${scene.emotionEmoji} ${scene.chapterLabel.toUpperCase()}`, 68, 128);
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 44px sans-serif";
-  ctx.fillText(scene.headline.slice(0, 44), 68, 186);
+  ctx.font = "800 42px sans-serif";
+  ctx.fillText(scene.headline.slice(0, 46), 68, 186);
 
   if (scene.kind === "CODE_WALKTHROUGH") {
     ctx.fillStyle = "#11151e";
-    ctx.fillRect(68, 224, 1144, 380);
-    ctx.font = "500 20px monospace";
-    const visibleCount = Math.max(1, Math.ceil(scene.codeLines.length * clamp(sceneProgress * 1.15, 0, 1)));
-    scene.codeLines.slice(0, visibleCount).forEach((ln, idx) => {
+    ctx.fillRect(68, 224, 1144, 410);
+    ctx.font = "500 19px monospace";
+    const visibleCount = Math.max(
+      1,
+      Math.ceil(scene.codeLines.length * clamp(sceneProgress * 1.15, 0, 1))
+    );
+    scene.codeLines.slice(0, Math.min(12, visibleCount)).forEach((ln, idx) => {
       ctx.fillStyle = "#6ee7b7";
-      ctx.fillText(ln, 96, 268 + idx * 30);
+      ctx.fillText(ln.slice(0, 82), 96, 266 + idx * 30);
     });
   } else {
     scene.bullets.slice(0, 3).forEach((b, idx) => {
       ctx.fillStyle = "#151a26";
       ctx.fillRect(68, 232 + idx * 116, 1144, 92);
-      ctx.strokeStyle = isPlaying ? "#f25c2a" : "#2d3648";
+      ctx.strokeStyle = isPlaying ? palette.primary : "#2d3648";
       ctx.lineWidth = 2;
       ctx.strokeRect(68, 232 + idx * 116, 1144, 92);
       ctx.fillStyle = "#f4f1ea";
@@ -304,7 +478,7 @@ function renderExportCanvasFrame(
   }
 
   const pct = clamp(currentTimeSec / storyboard.totalDurationSec, 0, 1);
-  ctx.fillStyle = "#f25c2a";
+  ctx.fillStyle = palette.primary;
   ctx.fillRect(0, H - 8, W * pct, 8);
   void wallSec;
 }
@@ -316,12 +490,17 @@ function AiPresenterAvatar({
   isSpeaking,
   emotionEmoji,
   pulsePhase,
+  accentPrimary,
+  accentSecondary,
 }: {
   persona: MentorPersona;
   isSpeaking: boolean;
   emotionEmoji: string;
   pulsePhase: number;
+  accentPrimary: string;
+  accentSecondary: string;
 }) {
+  const gradId = useId();
   const isAlya = persona === "alya";
   const mouthHeight = isSpeaking ? 3 + Math.abs(Math.sin(pulsePhase * 5.2)) * 7 : 2;
   const headTilt = isSpeaking ? Math.sin(pulsePhase * 1.7) * 2.5 : 0;
@@ -333,34 +512,37 @@ function AiPresenterAvatar({
         display: "flex",
         alignItems: "center",
         gap: "14px",
-        padding: "10px 18px 10px 12px",
+        padding: "8px 18px 8px 10px",
         borderRadius: "999px",
         background: "rgba(17, 20, 28, 0.88)",
         backdropFilter: "blur(16px)",
         border: isSpeaking
-          ? "1.5px solid rgba(242, 92, 42, 0.85)"
+          ? `1.5px solid ${accentPrimary}`
           : "1.5px solid rgba(255, 255, 255, 0.14)",
         boxShadow: isSpeaking
-          ? "0 12px 32px rgba(242, 92, 42, 0.24)"
+          ? `0 12px 32px ${accentPrimary}40`
           : "0 8px 24px rgba(0, 0, 0, 0.45)",
+        transition: "border-color 320ms ease, box-shadow 320ms ease",
       }}
     >
-      <div style={{ position: "relative", width: "62px", height: "62px", flexShrink: 0 }}>
-        <svg width="62" height="62" viewBox="0 0 64 64" aria-hidden="true">
+      <div style={{ position: "relative", width: "58px", height: "58px", flexShrink: 0 }}>
+        <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true">
           <defs>
-            <linearGradient id="studioBgGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor={isAlya ? "#f25c2a" : "#38bdf8"} />
-              <stop offset="100%" stopColor="#10b981" />
+            <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={accentPrimary} />
+              <stop offset="100%" stopColor={accentSecondary} />
             </linearGradient>
           </defs>
-          <circle cx="32" cy="32" r="30" fill="#181d29" stroke="url(#studioBgGrad)" strokeWidth="2.5" />
-          {/* Shoulders / Hoodie */}
-          <path
-            d="M12 58 C14 45, 50 45, 52 58"
-            fill={isAlya ? "#f25c2a" : "#2563eb"}
+          <circle
+            cx="32"
+            cy="32"
+            r="30"
+            fill="#181d29"
+            stroke={`url(#${gradId})`}
+            strokeWidth="2.5"
           />
+          <path d="M12 58 C14 45, 50 45, 52 58" fill={isAlya ? accentPrimary : "#2563eb"} />
           <g transform={`rotate(${headTilt} 32 30)`}>
-            {/* Headphone Band */}
             <path
               d="M15 30 A17 17 0 0 1 49 30"
               fill="none"
@@ -368,10 +550,9 @@ function AiPresenterAvatar({
               strokeWidth="3.5"
               strokeLinecap="round"
             />
-            <rect x="12" y="26" width="5" height="10" rx="2.5" fill="#10b981" />
-            <rect x="47" y="26" width="5" height="10" rx="2.5" fill="#10b981" />
+            <rect x="12" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
+            <rect x="47" y="26" width="5" height="10" rx="2.5" fill={accentSecondary} />
 
-            {/* Hair Back / Top */}
             {isAlya ? (
               <path
                 d="M16 32 C15 16, 49 16, 48 32 C49 42, 45 45, 43 42 L21 42 C19 45, 15 42, 16 32 Z"
@@ -381,17 +562,17 @@ function AiPresenterAvatar({
               <path d="M17 27 C18 14, 46 14, 47 27 Z" fill="#18181b" />
             )}
 
-            {/* Face */}
             <circle cx="32" cy="31" r="13.5" fill={isAlya ? "#fbd3bd" : "#f1c2a5"} />
 
-            {/* Hair Bangs */}
             {isAlya ? (
-              <path d="M18 27 Q26 18 35 23 Q42 19 46 27 Q39 21 31 23 Q23 21 18 27 Z" fill="#1e1b2e" />
+              <path
+                d="M18 27 Q26 18 35 23 Q42 19 46 27 Q39 21 31 23 Q23 21 18 27 Z"
+                fill="#1e1b2e"
+              />
             ) : (
               <path d="M19 25 Q32 17 45 25 Q38 20 20 23 Z" fill="#18181b" />
             )}
 
-            {/* Eyebrows */}
             <path
               d={isSpeaking ? "M24 25.5 Q26.5 24 29 25.5" : "M24 26.5 L29 26.5"}
               stroke="#1e1b2e"
@@ -407,11 +588,26 @@ function AiPresenterAvatar({
               strokeLinecap="round"
             />
 
-            {/* Eyes */}
             {isBlinking ? (
               <>
-                <line x1="24.5" y1="29.5" x2="28.5" y2="29.5" stroke="#18181b" strokeWidth="1.8" strokeLinecap="round" />
-                <line x1="35.5" y1="29.5" x2="39.5" y2="29.5" stroke="#18181b" strokeWidth="1.8" strokeLinecap="round" />
+                <line
+                  x1="24.5"
+                  y1="29.5"
+                  x2="28.5"
+                  y2="29.5"
+                  stroke="#18181b"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
+                <line
+                  x1="35.5"
+                  y1="29.5"
+                  x2="39.5"
+                  y2="29.5"
+                  stroke="#18181b"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
               </>
             ) : (
               <>
@@ -422,7 +618,6 @@ function AiPresenterAvatar({
               </>
             )}
 
-            {/* Speaking Mouth Viseme */}
             <rect
               x="28.5"
               y="35"
@@ -434,21 +629,20 @@ function AiPresenterAvatar({
           </g>
         </svg>
 
-        {/* Floating Emotion Reaction Badge */}
         <span
           style={{
             position: "absolute",
             right: "-4px",
             bottom: "-2px",
-            width: "24px",
-            height: "24px",
+            width: "23px",
+            height: "23px",
             borderRadius: "999px",
             background: "#11141c",
             border: "1px solid rgba(255,255,255,0.2)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "13px",
+            fontSize: "12px",
           }}
         >
           {emotionEmoji}
@@ -463,15 +657,15 @@ function AiPresenterAvatar({
             fontWeight: 800,
             letterSpacing: "0.08em",
             color: "#f4f1ea",
-            marginBottom: "6px",
+            marginBottom: "5px",
           }}
         >
           {isAlya ? "ALYA · MENTOR KREATIF" : "RAKA · LEAD ENGINEER"}
         </div>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "16px" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: "3px", height: "15px" }}>
           {Array.from({ length: 12 }).map((_, idx) => {
             const h = isSpeaking
-              ? 4 + Math.abs(Math.sin(pulsePhase * 3.8 + idx * 0.65)) * 12
+              ? 4 + Math.abs(Math.sin(pulsePhase * 3.8 + idx * 0.65)) * 11
               : 3;
             return (
               <span
@@ -480,7 +674,7 @@ function AiPresenterAvatar({
                   width: "4px",
                   height: `${Math.round(h)}px`,
                   borderRadius: "2px",
-                  background: idx % 2 === 0 ? "#f25c2a" : "#10b981",
+                  background: idx % 2 === 0 ? accentPrimary : accentSecondary,
                   display: "inline-block",
                 }}
               />
@@ -507,9 +701,12 @@ export function LessonAiVideoPlayer({
   youtubeId,
   quizQuestion,
 }: LessonAiVideoPlayerProps) {
+  const videoChannelId = useId();
+
   const storyboard = useMemo(
     () =>
       buildLessonVideoStoryboard({
+        lessonSlug,
         lessonTitle,
         objective,
         markdownContent,
@@ -521,6 +718,7 @@ export function LessonAiVideoPlayer({
         quizQuestion,
       }),
     [
+      lessonSlug,
       lessonTitle,
       objective,
       markdownContent,
@@ -532,6 +730,8 @@ export function LessonAiVideoPlayer({
       quizQuestion,
     ]
   );
+
+  const { palette } = storyboard;
 
   const [activeTab, setActiveTab] = useState<"ai" | "youtube">("ai");
   const [persona, setPersona] = useState<MentorPersona>("alya");
@@ -549,6 +749,7 @@ export function LessonAiVideoPlayer({
   // Scrimba-style Interactive In-Video Code Editing & In-Video Quiz States
   const [isInteractiveCodeMode, setIsInteractiveCodeMode] = useState(false);
   const [customVideoCode, setCustomVideoCode] = useState(storyboard.defaultEditableCode);
+  const [runtimeConsoleLines, setRuntimeConsoleLines] = useState<string[] | null>(null);
   const [focusedAnatomyIdx, setFocusedAnatomyIdx] = useState<number | null>(null);
   const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(null);
 
@@ -578,6 +779,40 @@ export function LessonAiVideoPlayer({
         : storyboard.previewMockup,
     [isInteractiveCodeMode, customVideoCode, courseSlug, lessonTitle, storyboard.previewMockup]
   );
+
+  const activePreviewCode = isInteractiveCodeMode
+    ? customVideoCode
+    : storyboard.defaultEditableCode;
+
+  const previewSrcDoc = useMemo(
+    () => buildVideoPreviewSrcDoc(activePreviewCode, courseSlug, videoChannelId),
+    [activePreviewCode, courseSlug, videoChannelId]
+  );
+
+  // Listen for sandboxed iframe console outputs during Live Coding
+  useEffect(() => {
+    if (activeScene.kind !== "CODE_WALKTHROUGH") return;
+
+    const handleMessage = (ev: MessageEvent) => {
+      const payload = ev.data as unknown;
+      if (!payload || typeof payload !== "object") return;
+      const rec = payload as Record<string, unknown>;
+      if (rec.type !== "jchrimba:video-console" || rec.channelId !== videoChannelId) {
+        return;
+      }
+      if (!Array.isArray(rec.lines)) return;
+      const safeLines = rec.lines
+        .filter((item): item is string => typeof item === "string")
+        .slice(0, 10)
+        .map((s) => s.slice(0, 260));
+      if (safeLines.length > 0) {
+        setRuntimeConsoleLines(safeLines);
+      }
+    };
+
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, [activeScene.kind, videoChannelId]);
 
   // Responsive 1280x720 Cinema Scaling via ResizeObserver
   useEffect(() => {
@@ -747,7 +982,6 @@ export function LessonAiVideoPlayer({
       timeRef.current = nextTime;
       const nextInfo = findSceneAtTime(storyboard, nextTime);
 
-      // Lo-Fi Chillhop Beat & Chord Progression (~82 BPM -> 0.73s per beat)
       const beatIdx = Math.floor(wallSec / 0.73);
       if (beatIdx !== lastBeatIdxRef.current) {
         lastBeatIdxRef.current = beatIdx;
@@ -780,7 +1014,6 @@ export function LessonAiVideoPlayer({
         }
       }
 
-      // Update Cinema DOM Stage at smooth ~20Hz
       if (now - lastUiSyncTs >= 50 || nextInfo.sceneIndex !== curInfo.sceneIndex) {
         lastUiSyncTs = now;
         setCurrentTime(nextTime);
@@ -859,6 +1092,7 @@ export function LessonAiVideoPlayer({
   const handleSeek = (nextSec: number) => {
     const clamped = clamp(nextSec, 0, storyboard.totalDurationSec);
     setIsInteractiveCodeMode(false);
+    setFocusedAnatomyIdx(null);
     lastSpokenSceneRef.current = null;
     stopSpeech();
     timeRef.current = clamped;
@@ -974,34 +1208,61 @@ export function LessonAiVideoPlayer({
     );
   }, [isPlaying, spokenCharIdx, captionWords, sceneProgress]);
 
-  // Typewriter budget for Act 5 (Live Coding)
+  // Typewriter budget & smooth camera auto-scroll for Act 5 (Live Coding)
   const codeWalkthroughTyping = useMemo(() => {
     if (activeScene.kind !== "CODE_WALKTHROUGH") {
-      return { visibleLines: [], activeLineIdx: 0, activeExplain: "" };
+      return { visibleLines: [], activeLineIdx: 0, activeExplain: "", scrollOffsetPx: 0 };
     }
     const fullText = activeScene.codeLines.join("\n");
     const totalChars = Math.max(1, fullText.length);
     const budget = isInteractiveCodeMode
       ? totalChars
-      : Math.min(totalChars, Math.floor(totalChars * clamp(sceneProgress * 1.18, 0.08, 1)));
+      : Math.min(totalChars, Math.floor(totalChars * clamp(sceneProgress * 1.18, 0.1, 1)));
 
     let rem = budget;
     let activeIdx = 0;
-    const visibleLines = activeScene.annotatedLines.map((item, idx) => {
+    const visibleLines: Array<{ text: string; visible: boolean; explanation: string }> = [];
+
+    for (let idx = 0; idx < activeScene.annotatedLines.length; idx++) {
+      const item = activeScene.annotatedLines[idx]!;
       if (rem <= 0 && idx > 0) {
-        return { text: "", visible: false, explanation: item.explanation };
+        visibleLines.push({ text: "", visible: false, explanation: item.explanation });
+      } else {
+        const slice = item.text.slice(0, Math.max(0, rem));
+        activeIdx = idx;
+        rem -= item.text.length + 1;
+        visibleLines.push({ text: slice, visible: true, explanation: item.explanation });
       }
-      const slice = item.text.slice(0, Math.max(0, rem));
-      activeIdx = idx;
-      rem -= item.text.length + 1;
-      return { text: slice, visible: true, explanation: item.explanation };
-    });
+    }
 
     const activeExplain =
       activeScene.annotatedLines[activeIdx]?.explanation ??
       "Mengetik struktur kode baris demi baris...";
-    return { visibleLines, activeLineIdx: activeIdx, activeExplain };
+    const scrollOffsetPx = Math.max(0, activeIdx - 10) * 26;
+
+    return { visibleLines, activeLineIdx: activeIdx, activeExplain, scrollOffsetPx };
   }, [activeScene, sceneProgress, isInteractiveCodeMode]);
+
+  const displayedConsoleLines = useMemo(() => {
+    const baseLines =
+      runtimeConsoleLines && runtimeConsoleLines.length > 0
+        ? runtimeConsoleLines
+        : livePreviewMockup.consoleOutputs;
+
+    if (isInteractiveCodeMode) {
+      return baseLines;
+    }
+    const count = Math.max(
+      1,
+      Math.ceil(baseLines.length * clamp((sceneProgress - 0.08) * 1.35, 0.25, 1))
+    );
+    return baseLines.slice(0, count);
+  }, [
+    runtimeConsoleLines,
+    livePreviewMockup.consoleOutputs,
+    isInteractiveCodeMode,
+    sceneProgress,
+  ]);
 
   const isEnded = currentTime >= storyboard.totalDurationSec && !isPlaying;
   const overallPct = clamp((currentTime / storyboard.totalDurationSec) * 100, 0, 100);
@@ -1015,9 +1276,10 @@ export function LessonAiVideoPlayer({
         padding: 0,
         margin: "1.65rem 0 2rem",
         overflow: "hidden",
-        border: "1px solid var(--color-surface-700)",
+        border: `1px solid ${palette.primary}44`,
         background: "#090b10",
-        boxShadow: "0 20px 50px rgba(0, 0, 0, 0.42)",
+        boxShadow: "0 20px 50px rgba(0, 0, 0, 0.44)",
+        transition: "border-color 400ms ease",
       }}
     >
       {/* Hidden synchronized HD Canvas for 1-Click .webm Video Recording */}
@@ -1029,7 +1291,7 @@ export function LessonAiVideoPlayer({
         style={{ position: "fixed", left: "-9999px", top: "-9999px", pointerEvents: "none" }}
       />
 
-      {/* Top Cinema Control Ribbon */}
+      {/* Top Cinema Control Ribbon with Discipline Theme Badge */}
       <div
         style={{
           display: "flex",
@@ -1042,14 +1304,14 @@ export function LessonAiVideoPlayer({
           background: "linear-gradient(90deg, #10131c 0%, #151925 100%)",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
           <span
             style={{
               width: "9px",
               height: "9px",
               borderRadius: "999px",
-              background: isPlaying ? "#10b981" : "#f25c2a",
-              boxShadow: isPlaying ? "0 0 12px #10b981" : "0 0 8px rgba(242,92,42,0.5)",
+              background: isPlaying ? "#10b981" : palette.primary,
+              boxShadow: isPlaying ? "0 0 12px #10b981" : `0 0 8px ${palette.primary}`,
               display: "inline-block",
             }}
           />
@@ -1063,6 +1325,21 @@ export function LessonAiVideoPlayer({
             }}
           >
             JCHRIMBA INTERACTIVE CINEMA // {storyboard.lessonNumberLabel}
+          </span>
+          <span
+            style={{
+              padding: "0.16rem 0.52rem",
+              borderRadius: "999px",
+              background: palette.surfaceTint,
+              border: `1px solid ${palette.primary}66`,
+              color: "#f8fafc",
+              fontFamily: "var(--font-mono)",
+              fontSize: "0.66rem",
+              fontWeight: 700,
+              letterSpacing: "0.06em",
+            }}
+          >
+            {palette.themeBadge}
           </span>
         </div>
 
@@ -1168,8 +1445,8 @@ export function LessonAiVideoPlayer({
                 transform: `scale(${stageScale})`,
                 transformOrigin: "top left",
                 overflow: "hidden",
-                background:
-                  "radial-gradient(circle at 82% 18%, rgba(242, 92, 42, 0.22) 0%, transparent 45%), radial-gradient(circle at 16% 84%, rgba(16, 185, 129, 0.16) 0%, transparent 48%), radial-gradient(circle at 50% 50%, #101420 0%, #080a0f 100%)",
+                background: `radial-gradient(circle at 82% 18%, ${palette.glowPrimary} 0%, transparent 46%), radial-gradient(circle at 16% 84%, ${palette.glowSecondary} 0%, transparent 48%), radial-gradient(circle at 50% 50%, #101420 0%, #080a0f 100%)`,
+                transition: "background 520ms cubic-bezier(0.22, 1, 0.36, 1)",
                 color: "#f4f1ea",
                 fontFamily: "var(--font-sans, sans-serif)",
               }}
@@ -1188,6 +1465,22 @@ export function LessonAiVideoPlayer({
                 }}
               />
 
+              {/* Cinematic Diagonal Light-Sweep Curtain on Every Scene Transition */}
+              <div
+                key={`curtain-${activeScene.id}`}
+                aria-hidden="true"
+                className="jch-cinema-curtain"
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  bottom: 0,
+                  width: "38%",
+                  zIndex: 5,
+                  pointerEvents: "none",
+                  background: `linear-gradient(90deg, transparent 0%, ${palette.glowPrimary} 48%, rgba(255,255,255,0.09) 55%, transparent 100%)`,
+                }}
+              />
+
               {/* Top Cinema HUD Bar: Chapter Pills + Animated AI Mentor */}
               <div
                 style={{
@@ -1196,7 +1489,7 @@ export function LessonAiVideoPlayer({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  padding: "24px 48px 0",
+                  padding: "20px 48px 0",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -1215,12 +1508,12 @@ export function LessonAiVideoPlayer({
                           padding: "7px 14px",
                           borderRadius: "999px",
                           border: isAct
-                            ? "1.5px solid #f25c2a"
+                            ? `1.5px solid ${palette.primary}`
                             : isDone
                               ? "1px solid rgba(16, 185, 129, 0.5)"
                               : "1px solid rgba(255,255,255,0.1)",
                           background: isAct
-                            ? "rgba(242, 92, 42, 0.22)"
+                            ? palette.surfaceTint
                             : isDone
                               ? "rgba(16, 185, 129, 0.14)"
                               : "rgba(17, 20, 28, 0.72)",
@@ -1229,6 +1522,7 @@ export function LessonAiVideoPlayer({
                           fontSize: "12px",
                           fontWeight: 700,
                           cursor: "pointer",
+                          transition: "all 220ms ease",
                         }}
                       >
                         {sc.emotionEmoji} {sc.chapterLabel}
@@ -1242,17 +1536,20 @@ export function LessonAiVideoPlayer({
                   isSpeaking={isPlaying && voiceEnabled}
                   emotionEmoji={activeScene.emotionEmoji}
                   pulsePhase={pulseTick}
+                  accentPrimary={palette.primary}
+                  accentSecondary={palette.secondary}
                 />
               </div>
 
-              {/* ── SCENE STAGE BODY (6 CINEMATIC ACTS) ── */}
+              {/* ── SCENE STAGE BODY (6 CINEMATIC ACTS — FULL UNOBSTRUCTED 610px) ── */}
               <div
                 key={activeScene.id}
+                className="jch-cinema-scene-enter"
                 style={{
                   position: "relative",
                   zIndex: 3,
-                  padding: "22px 52px 0",
-                  height: "520px",
+                  padding: "16px 48px 18px",
+                  height: "610px",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "center",
@@ -1260,7 +1557,14 @@ export function LessonAiVideoPlayer({
               >
                 {/* ACT 1: CURIOSITY HOOK & BEFORE-VS-AFTER VISUAL TRANSFORMATION */}
                 {activeScene.kind === "INTRO" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1.08fr 0.92fr", gap: "36px", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1.06fr 0.94fr",
+                      gap: "36px",
+                      alignItems: "center",
+                    }}
+                  >
                     <div>
                       <div
                         style={{
@@ -1269,9 +1573,9 @@ export function LessonAiVideoPlayer({
                           gap: "8px",
                           padding: "6px 14px",
                           borderRadius: "999px",
-                          background: "rgba(242, 92, 42, 0.18)",
-                          border: "1px solid rgba(242, 92, 42, 0.5)",
-                          color: "#ffb088",
+                          background: palette.surfaceTint,
+                          border: `1px solid ${palette.primary}88`,
+                          color: "#f8fafc",
                           fontFamily: "var(--font-mono)",
                           fontSize: "13px",
                           fontWeight: 800,
@@ -1284,12 +1588,12 @@ export function LessonAiVideoPlayer({
 
                       <h2
                         style={{
-                          fontSize: "52px",
+                          fontSize: "50px",
                           fontWeight: 900,
                           lineHeight: 1.08,
                           letterSpacing: "-0.02em",
                           margin: "0 0 16px",
-                          background: "linear-gradient(135deg, #ffffff 0%, #ffd5c2 60%, #f25c2a 100%)",
+                          background: `linear-gradient(135deg, #ffffff 0%, #f1f5f9 55%, ${palette.primary} 100%)`,
                           WebkitBackgroundClip: "text",
                           WebkitTextFillColor: "transparent",
                         }}
@@ -1299,8 +1603,8 @@ export function LessonAiVideoPlayer({
 
                       <p
                         style={{
-                          fontSize: "22px",
-                          lineHeight: 1.45,
+                          fontSize: "21px",
+                          lineHeight: 1.48,
                           color: "#d6dde8",
                           margin: "0 0 22px",
                           fontWeight: 500,
@@ -1310,15 +1614,17 @@ export function LessonAiVideoPlayer({
                       </p>
 
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                        {storyboard.floatingTokens.slice(0, 4).map((tok) => (
+                        {storyboard.floatingTokens.slice(0, 4).map((tok, idx) => (
                           <span
                             key={tok}
+                            className="jch-cinema-float"
                             style={{
+                              animationDelay: `${idx * 320}ms`,
                               padding: "7px 14px",
                               borderRadius: "10px",
                               background: "rgba(56, 189, 248, 0.12)",
-                              border: "1px solid rgba(56, 189, 248, 0.35)",
-                              color: "#7dd3fc",
+                              border: `1px solid ${palette.secondary}66`,
+                              color: "#bae6fd",
                               fontFamily: "var(--font-mono)",
                               fontSize: "15px",
                               fontWeight: 700,
@@ -1331,15 +1637,17 @@ export function LessonAiVideoPlayer({
                     </div>
 
                     {/* Right: Dramatic Before vs After 3D Stack */}
-                    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
                       <div
+                        className="jch-cinema-card-stagger"
                         style={{
+                          animationDelay: "60ms",
                           padding: "18px 22px",
                           borderRadius: "18px",
-                          background: "rgba(35, 20, 24, 0.78)",
+                          background: "rgba(35, 20, 24, 0.8)",
                           border: "1px dashed rgba(239, 68, 68, 0.55)",
-                          opacity: sceneProgress > 0.35 ? 0.72 : 1,
-                          transform: "perspective(900px) rotateY(-6deg)",
+                          opacity: sceneProgress > 0.35 ? 0.76 : 1,
+                          transition: "opacity 320ms ease",
                         }}
                       >
                         <div
@@ -1353,20 +1661,30 @@ export function LessonAiVideoPlayer({
                         >
                           ❌ {storyboard.hookComparison.beforeTitle}
                         </div>
-                        <div style={{ fontSize: "16px", color: "#cbd5e1", fontFamily: "serif" }}>
+                        <div
+                          style={{
+                            fontSize: "16px",
+                            color: "#cbd5e1",
+                            fontFamily: "var(--font-mono)",
+                            lineHeight: 1.45,
+                          }}
+                        >
                           {storyboard.hookComparison.beforePreview}
                         </div>
                       </div>
 
                       <div
+                        className="jch-cinema-card-stagger"
                         style={{
+                          animationDelay: "160ms",
                           padding: "24px 26px",
                           borderRadius: "22px",
                           background:
                             "linear-gradient(145deg, rgba(22, 31, 44, 0.96) 0%, rgba(16, 42, 37, 0.92) 100%)",
-                          border: "2px solid #10b981",
-                          boxShadow: "0 22px 48px rgba(16, 185, 129, 0.22)",
-                          transform: `perspective(900px) rotateY(-4deg) scale(${0.96 + clamp(sceneProgress, 0, 1) * 0.04})`,
+                          border: `2px solid ${palette.secondary}`,
+                          boxShadow: `0 22px 48px ${palette.glowSecondary}`,
+                          transform: `scale(${0.97 + clamp(sceneProgress, 0, 1) * 0.03})`,
+                          transition: "transform 220ms ease",
                         }}
                       >
                         <div
@@ -1391,8 +1709,8 @@ export function LessonAiVideoPlayer({
                             style={{
                               padding: "4px 10px",
                               borderRadius: "999px",
-                              background: "rgba(242, 92, 42, 0.2)",
-                              color: "#ffb088",
+                              background: palette.surfaceTint,
+                              color: "#f8fafc",
                               fontFamily: "var(--font-mono)",
                               fontSize: "12px",
                               fontWeight: 700,
@@ -1401,7 +1719,14 @@ export function LessonAiVideoPlayer({
                             {storyboard.hookComparison.afterPill}
                           </span>
                         </div>
-                        <div style={{ fontSize: "26px", fontWeight: 800, color: "#ffffff", marginBottom: "6px" }}>
+                        <div
+                          style={{
+                            fontSize: "26px",
+                            fontWeight: 800,
+                            color: "#ffffff",
+                            marginBottom: "6px",
+                          }}
+                        >
                           {storyboard.hookComparison.afterHeadline}
                         </div>
                         <div style={{ fontSize: "16px", color: "#d1fae5", lineHeight: 1.45 }}>
@@ -1414,17 +1739,25 @@ export function LessonAiVideoPlayer({
 
                 {/* ACT 2: REAL-WORLD VISUAL ANALOGY & 3-PILLAR STACK */}
                 {activeScene.kind === "ANALOGY" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1.05fr 0.95fr", gap: "34px", alignItems: "center" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1.05fr 0.95fr",
+                      gap: "34px",
+                      alignItems: "center",
+                    }}
+                  >
                     <div
+                      className="jch-cinema-card-stagger"
                       style={{
                         padding: "32px",
                         borderRadius: "24px",
-                        background: "rgba(20, 24, 34, 0.9)",
-                        border: "1.5px solid rgba(242, 92, 42, 0.55)",
+                        background: "rgba(20, 24, 34, 0.92)",
+                        border: `1.5px solid ${palette.primary}88`,
                         boxShadow: "0 24px 50px rgba(0, 0, 0, 0.4)",
                       }}
                     >
-                      <div style={{ fontSize: "54px", marginBottom: "12px" }}>
+                      <div style={{ fontSize: "52px", marginBottom: "12px" }}>
                         {storyboard.analogy.emoji}
                       </div>
                       <div
@@ -1432,41 +1765,58 @@ export function LessonAiVideoPlayer({
                           fontFamily: "var(--font-mono)",
                           fontSize: "13px",
                           fontWeight: 800,
-                          color: "#ffb088",
+                          color: palette.primary,
                           letterSpacing: "0.08em",
                           marginBottom: "8px",
                         }}
                       >
                         ANALOGI DUNIA NYATA // MUDAH DIPAHAMI
                       </div>
-                      <h3 style={{ fontSize: "34px", fontWeight: 800, margin: "0 0 14px", color: "#ffffff" }}>
+                      <h3
+                        style={{
+                          fontSize: "34px",
+                          fontWeight: 800,
+                          margin: "0 0 14px",
+                          color: "#ffffff",
+                          lineHeight: 1.2,
+                        }}
+                      >
                         {storyboard.analogy.metaphorTitle}
                       </h3>
-                      <p style={{ fontSize: "20px", lineHeight: 1.55, color: "#d6dde8", margin: 0 }}>
+                      <p
+                        style={{
+                          fontSize: "20px",
+                          lineHeight: 1.55,
+                          color: "#d6dde8",
+                          margin: 0,
+                        }}
+                      >
                         {storyboard.analogy.metaphorBody}
                       </p>
                     </div>
 
                     <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                       {storyboard.analogy.steps.map((st, idx) => {
-                        const isLit = sceneProgress >= idx * 0.26;
+                        const isLit = sceneProgress >= idx * 0.25;
                         return (
                           <div
                             key={st.label}
+                            className="jch-cinema-card-stagger"
                             style={{
+                              animationDelay: `${90 + idx * 90}ms`,
                               display: "flex",
                               alignItems: "center",
                               gap: "18px",
                               padding: "20px 22px",
                               borderRadius: "18px",
                               background: isLit
-                                ? "rgba(23, 30, 44, 0.95)"
-                                : "rgba(16, 19, 27, 0.7)",
+                                ? "rgba(23, 30, 44, 0.96)"
+                                : "rgba(16, 19, 27, 0.72)",
                               border: isLit
-                                ? "1.5px solid #38bdf8"
+                                ? `1.5px solid ${palette.secondary}`
                                 : "1px solid rgba(255,255,255,0.08)",
-                              transform: isLit ? "translateX(0px)" : "translateX(14px)",
-                              transition: "all 240ms ease",
+                              boxShadow: isLit ? `0 12px 28px ${palette.glowSecondary}` : "none",
+                              transition: "all 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                             }}
                           >
                             <span
@@ -1474,7 +1824,7 @@ export function LessonAiVideoPlayer({
                                 width: "52px",
                                 height: "52px",
                                 borderRadius: "14px",
-                                background: "rgba(56, 189, 248, 0.14)",
+                                background: palette.surfaceTint,
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
@@ -1485,10 +1835,19 @@ export function LessonAiVideoPlayer({
                               {st.icon}
                             </span>
                             <div>
-                              <div style={{ fontSize: "20px", fontWeight: 800, color: "#ffffff" }}>
+                              <div
+                                style={{ fontSize: "20px", fontWeight: 800, color: "#ffffff" }}
+                              >
                                 {st.label}
                               </div>
-                              <div style={{ fontSize: "16px", color: "#94a3b8", marginTop: "3px" }}>
+                              <div
+                                style={{
+                                  fontSize: "16px",
+                                  color: "#94a3b8",
+                                  marginTop: "3px",
+                                  lineHeight: 1.4,
+                                }}
+                              >
                                 {st.desc}
                               </div>
                             </div>
@@ -1508,14 +1867,21 @@ export function LessonAiVideoPlayer({
                           fontFamily: "var(--font-mono)",
                           fontSize: "13px",
                           fontWeight: 800,
-                          color: "#10b981",
+                          color: palette.secondary,
                           letterSpacing: "0.08em",
                           marginBottom: "6px",
                         }}
                       >
                         ⚡ INTISARI MATERI // BENTO KONSEP UTAMA
                       </div>
-                      <h3 style={{ fontSize: "38px", fontWeight: 900, margin: 0, color: "#ffffff" }}>
+                      <h3
+                        style={{
+                          fontSize: "38px",
+                          fontWeight: 900,
+                          margin: 0,
+                          color: "#ffffff",
+                        }}
+                      >
                         {activeScene.headline}
                       </h3>
                     </div>
@@ -1529,25 +1895,32 @@ export function LessonAiVideoPlayer({
                     >
                       {activeScene.conceptCards.map((card, idx) => {
                         const total = activeScene.conceptCards.length;
-                        const activeCardIdx = Math.min(total - 1, Math.floor(sceneProgress * total));
+                        const activeCardIdx = Math.min(
+                          total - 1,
+                          Math.floor(sceneProgress * total)
+                        );
                         const isSpotlit = idx === activeCardIdx;
                         return (
                           <div
                             key={card.badge}
+                            className="jch-cinema-card-stagger"
                             style={{
+                              animationDelay: `${idx * 95}ms`,
                               padding: "28px 26px",
                               borderRadius: "22px",
                               background: isSpotlit
                                 ? "linear-gradient(160deg, rgba(25, 34, 49, 0.98) 0%, rgba(17, 36, 33, 0.95) 100%)"
-                                : "rgba(18, 22, 31, 0.86)",
+                                : "rgba(18, 22, 31, 0.88)",
                               border: isSpotlit
-                                ? "2px solid #10b981"
+                                ? `2px solid ${palette.primary}`
                                 : "1px solid rgba(255,255,255,0.1)",
                               boxShadow: isSpotlit
-                                ? "0 20px 44px rgba(16, 185, 129, 0.2)"
+                                ? `0 20px 44px ${palette.glowPrimary}`
                                 : "0 10px 24px rgba(0,0,0,0.3)",
-                              transform: isSpotlit ? "translateY(-6px) scale(1.02)" : "translateY(0)",
-                              transition: "all 240ms ease",
+                              transform: isSpotlit
+                                ? "translateY(-6px) scale(1.015)"
+                                : "translateY(0)",
+                              transition: "all 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                             }}
                           >
                             <div
@@ -1556,9 +1929,9 @@ export function LessonAiVideoPlayer({
                                 padding: "5px 12px",
                                 borderRadius: "999px",
                                 background: isSpotlit
-                                  ? "rgba(16, 185, 129, 0.22)"
-                                  : "rgba(242, 92, 42, 0.16)",
-                                color: isSpotlit ? "#6ee7b7" : "#ffb088",
+                                  ? palette.surfaceTint
+                                  : "rgba(255, 255, 255, 0.08)",
+                                color: isSpotlit ? "#ffffff" : "#cbd5e1",
                                 fontFamily: "var(--font-mono)",
                                 fontSize: "12px",
                                 fontWeight: 800,
@@ -1569,7 +1942,7 @@ export function LessonAiVideoPlayer({
                             </div>
                             <div
                               style={{
-                                fontSize: "26px",
+                                fontSize: "25px",
                                 fontWeight: 800,
                                 color: "#ffffff",
                                 marginBottom: "12px",
@@ -1578,7 +1951,9 @@ export function LessonAiVideoPlayer({
                             >
                               {card.title}
                             </div>
-                            <div style={{ fontSize: "18px", lineHeight: 1.5, color: "#cbd5e1" }}>
+                            <div
+                              style={{ fontSize: "18px", lineHeight: 1.5, color: "#cbd5e1" }}
+                            >
                               {card.detail}
                             </div>
                           </div>
@@ -1596,7 +1971,7 @@ export function LessonAiVideoPlayer({
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "flex-end",
-                        marginBottom: "18px",
+                        marginBottom: "16px",
                       }}
                     >
                       <div>
@@ -1605,13 +1980,13 @@ export function LessonAiVideoPlayer({
                             fontFamily: "var(--font-mono)",
                             fontSize: "13px",
                             fontWeight: 800,
-                            color: "#38bdf8",
+                            color: palette.secondary,
                             letterSpacing: "0.08em",
                           }}
                         >
-                          🔬 PEMINDAI X-RAY // KLIK KARTU DI BAWAH UNTUK INSPEKSI
+                          🔬 PEMINDAI X-RAY // KLIK KARTU DI BAWAH UNTUK INSPEKSI BAGIAN KODE
                         </div>
-                        <h3 style={{ fontSize: "36px", fontWeight: 900, margin: "4px 0 0" }}>
+                        <h3 style={{ fontSize: "34px", fontWeight: 900, margin: "4px 0 0" }}>
                           {activeScene.headline}
                         </h3>
                       </div>
@@ -1621,13 +1996,14 @@ export function LessonAiVideoPlayer({
                     <div
                       style={{
                         position: "relative",
-                        padding: "28px 38px",
+                        padding: "22px 32px",
+                        maxHeight: "220px",
                         borderRadius: "20px",
                         background: "#0d111a",
-                        border: "2px solid #38bdf8",
-                        boxShadow: "0 18px 44px rgba(56, 189, 248, 0.18)",
+                        border: `2px solid ${palette.secondary}`,
+                        boxShadow: `0 18px 44px ${palette.glowSecondary}`,
                         overflow: "hidden",
-                        marginBottom: "24px",
+                        marginBottom: "20px",
                       }}
                     >
                       <div
@@ -1636,10 +2012,9 @@ export function LessonAiVideoPlayer({
                           position: "absolute",
                           top: 0,
                           bottom: 0,
-                          left: `${((sceneProgress * 140) % 100)}%`,
+                          left: `${(sceneProgress * 140) % 100}%`,
                           width: "120px",
-                          background:
-                            "linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.16), transparent)",
+                          background: `linear-gradient(90deg, transparent, ${palette.glowSecondary}, transparent)`,
                           pointerEvents: "none",
                         }}
                       />
@@ -1647,26 +2022,35 @@ export function LessonAiVideoPlayer({
                         style={{
                           margin: 0,
                           fontFamily: "var(--font-mono)",
-                          fontSize: "28px",
+                          fontSize: "24px",
                           fontWeight: 700,
-                          lineHeight: 1.45,
+                          lineHeight: 1.42,
                           whiteSpace: "pre-wrap",
                         }}
                       >
-                        {activeScene.featuredSnippet.split("\n").map((ln, lIdx) => (
-                          <div key={lIdx}>
-                            {tokenizeCodeLine(ln).map((tok, tIdx) => (
-                              <span key={tIdx} style={{ color: tok.color }}>
-                                {tok.text}
-                              </span>
-                            ))}
-                          </div>
-                        ))}
+                        {activeScene.featuredSnippet
+                          .split("\n")
+                          .slice(0, 6)
+                          .map((ln, lIdx) => (
+                            <div key={lIdx}>
+                              {tokenizeCodeLine(ln).map((tok, tIdx) => (
+                                <span key={tIdx} style={{ color: tok.color }}>
+                                  {tok.text}
+                                </span>
+                              ))}
+                            </div>
+                          ))}
                       </pre>
                     </div>
 
                     {/* 3 Interactive Laser Callout Cards */}
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "20px" }}>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(3, 1fr)",
+                        gap: "18px",
+                      }}
+                    >
                       {activeScene.anatomyCallouts.map((cal, idx) => {
                         const autoIdx = Math.min(2, Math.floor(sceneProgress * 3));
                         const isSelected = (focusedAnatomyIdx ?? autoIdx) === idx;
@@ -1674,20 +2058,22 @@ export function LessonAiVideoPlayer({
                           <button
                             key={cal.role}
                             type="button"
+                            className="jch-cinema-card-stagger"
                             onClick={(e) => {
                               e.stopPropagation();
                               setFocusedAnatomyIdx(idx);
                             }}
                             style={{
+                              animationDelay: `${idx * 85}ms`,
                               textAlign: "left",
-                              padding: "20px 22px",
+                              padding: "18px 20px",
                               borderRadius: "18px",
                               background: isSelected ? "#171e2c" : "#111520",
                               border: `2px solid ${isSelected ? cal.accent : "rgba(255,255,255,0.1)"}`,
                               boxShadow: isSelected ? `0 14px 32px ${cal.accent}33` : "none",
                               cursor: "pointer",
                               transform: isSelected ? "translateY(-4px)" : "none",
-                              transition: "all 180ms ease",
+                              transition: "all 200ms ease",
                             }}
                           >
                             <div
@@ -1696,7 +2082,7 @@ export function LessonAiVideoPlayer({
                                 fontSize: "12px",
                                 fontWeight: 800,
                                 color: cal.accent,
-                                marginBottom: "8px",
+                                marginBottom: "6px",
                               }}
                             >
                               {cal.role}
@@ -1704,15 +2090,18 @@ export function LessonAiVideoPlayer({
                             <div
                               style={{
                                 fontFamily: "var(--font-mono)",
-                                fontSize: "22px",
+                                fontSize: "20px",
                                 fontWeight: 800,
                                 color: "#ffffff",
-                                marginBottom: "8px",
+                                marginBottom: "6px",
+                                wordBreak: "break-word",
                               }}
                             >
                               {cal.token}
                             </div>
-                            <div style={{ fontSize: "16px", color: "#b8c2d1", lineHeight: 1.4 }}>
+                            <div
+                              style={{ fontSize: "15px", color: "#b8c2d1", lineHeight: 1.42 }}
+                            >
                               {cal.desc}
                             </div>
                           </button>
@@ -1722,10 +2111,17 @@ export function LessonAiVideoPlayer({
                   </div>
                 )}
 
-                {/* ACT 5: SCRIMBA-STYLE LIVE CODING + INTERACTIVE IN-VIDEO CODE EDITING */}
+                {/* ACT 5: SCRIMBA-STYLE LIVE CODING + REAL SANDBOXED IFRAME & CONSOLE */}
                 {activeScene.kind === "CODE_WALKTHROUGH" && (
-                  <div style={{ display: "grid", gridTemplateColumns: "1.12fr 0.88fr", gap: "24px", height: "450px" }}>
-                    {/* Left: Studio IDE (Animated Typewriter OR Live Editable Scrimba Mode!) */}
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1.08fr 0.92fr",
+                      gap: "22px",
+                      height: "548px",
+                    }}
+                  >
+                    {/* Left: Studio IDE (Smooth Auto-Scroll Typewriter OR Live Editable Scrimba Mode!) */}
                     <div
                       onClick={(e) => {
                         if (isInteractiveCodeMode) e.stopPropagation();
@@ -1736,7 +2132,7 @@ export function LessonAiVideoPlayer({
                         borderRadius: "18px",
                         background: "#0e121b",
                         border: isInteractiveCodeMode
-                          ? "2px solid #f25c2a"
+                          ? `2px solid ${palette.primary}`
                           : "1.5px solid #2b3448",
                         overflow: "hidden",
                         boxShadow: "0 20px 44px rgba(0,0,0,0.45)",
@@ -1753,58 +2149,110 @@ export function LessonAiVideoPlayer({
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{ width: 11, height: 11, borderRadius: 99, background: "#ef4444" }} />
-                          <span style={{ width: 11, height: 11, borderRadius: 99, background: "#f59e0b" }} />
-                          <span style={{ width: 11, height: 11, borderRadius: 99, background: "#10b981" }} />
+                          <span
+                            style={{
+                              width: 11,
+                              height: 11,
+                              borderRadius: 99,
+                              background: "#ef4444",
+                            }}
+                          />
+                          <span
+                            style={{
+                              width: 11,
+                              height: 11,
+                              borderRadius: 99,
+                              background: "#f59e0b",
+                            }}
+                          />
+                          <span
+                            style={{
+                              width: 11,
+                              height: 11,
+                              borderRadius: 99,
+                              background: "#10b981",
+                            }}
+                          />
                           <span
                             style={{
                               marginLeft: "8px",
                               fontFamily: "var(--font-mono)",
-                              fontSize: "13px",
-                              color: "#94a3b8",
+                              fontSize: "12px",
+                              color: "#cbd5e1",
                               fontWeight: 700,
                             }}
                           >
-                            {isInteractiveCodeMode ? "✨ MODE INTERAKTIF AKTIF" : "studio-live-coding"}
+                            {isInteractiveCodeMode
+                              ? "✨ MODE SCRIMBA INTERAKTIF"
+                              : `sorotan-materi // ${lessonSlug}`}
                           </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!isInteractiveCodeMode) {
-                              setIsPlaying(false);
-                              stopSpeech();
-                              setIsInteractiveCodeMode(true);
-                            } else {
-                              setIsInteractiveCodeMode(false);
-                              setIsPlaying(true);
-                            }
-                          }}
-                          style={{
-                            padding: "5px 12px",
-                            borderRadius: "999px",
-                            border: "1px solid #f25c2a",
-                            background: isInteractiveCodeMode
-                              ? "#f25c2a"
-                              : "rgba(242, 92, 42, 0.18)",
-                            color: "#ffffff",
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "12px",
-                            fontWeight: 800,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {isInteractiveCodeMode ? "▶ Lanjut Tonton" : "✏️ Edit Kode di Video"}
-                        </button>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          {isInteractiveCodeMode && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setCustomVideoCode(storyboard.defaultEditableCode);
+                                setRuntimeConsoleLines(null);
+                              }}
+                              style={{
+                                padding: "5px 10px",
+                                borderRadius: "999px",
+                                border: "1px solid rgba(255,255,255,0.2)",
+                                background: "rgba(255,255,255,0.06)",
+                                color: "#cbd5e1",
+                                fontFamily: "var(--font-mono)",
+                                fontSize: "11px",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                              }}
+                            >
+                              ↺ Reset Contoh
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (!isInteractiveCodeMode) {
+                                setIsPlaying(false);
+                                stopSpeech();
+                                setIsInteractiveCodeMode(true);
+                              } else {
+                                setIsInteractiveCodeMode(false);
+                                setIsPlaying(true);
+                              }
+                            }}
+                            style={{
+                              padding: "5px 12px",
+                              borderRadius: "999px",
+                              border: `1px solid ${palette.primary}`,
+                              background: isInteractiveCodeMode
+                                ? palette.primary
+                                : palette.surfaceTint,
+                              color: "#ffffff",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "12px",
+                              fontWeight: 800,
+                              cursor: "pointer",
+                            }}
+                          >
+                            {isInteractiveCodeMode ? "▶ Lanjut Tonton" : "✏️ Edit Kode di Video"}
+                          </button>
+                        </div>
                       </div>
 
                       {isInteractiveCodeMode ? (
                         <textarea
                           aria-label="Editor kode interaktif di dalam video"
                           value={customVideoCode}
-                          onChange={(e) => setCustomVideoCode(e.target.value)}
+                          onChange={(e) => {
+                            setCustomVideoCode(e.target.value);
+                            setRuntimeConsoleLines(null);
+                          }}
                           spellCheck={false}
                           style={{
                             flex: 1,
@@ -1816,51 +2264,75 @@ export function LessonAiVideoPlayer({
                             outline: "none",
                             resize: "none",
                             fontFamily: "var(--font-mono)",
-                            fontSize: "16px",
+                            fontSize: "15px",
                             lineHeight: 1.55,
                           }}
                         />
                       ) : (
-                        <div style={{ flex: 1, padding: "16px 18px", fontFamily: "var(--font-mono)", fontSize: "16px", lineHeight: 1.6, overflow: "hidden" }}>
-                          {codeWalkthroughTyping.visibleLines.map((ln, idx) => {
-                            if (!ln.visible) return null;
-                            const isCurrent = idx === codeWalkthroughTyping.activeLineIdx;
-                            return (
-                              <div
-                                key={idx}
-                                style={{
-                                  display: "flex",
-                                  gap: "14px",
-                                  padding: "1px 8px",
-                                  borderRadius: "6px",
-                                  background: isCurrent ? "rgba(242, 92, 42, 0.16)" : "transparent",
-                                }}
-                              >
-                                <span style={{ color: "#525c70", userSelect: "none", width: "24px" }}>
-                                  {String(idx + 1).padStart(2, "0")}
-                                </span>
-                                <span>
-                                  {tokenizeCodeLine(ln.text).map((tok, tIdx) => (
-                                    <span key={tIdx} style={{ color: tok.color }}>
-                                      {tok.text}
-                                    </span>
-                                  ))}
-                                  {isCurrent && (
-                                    <span
-                                      style={{
-                                        display: "inline-block",
-                                        width: "9px",
-                                        height: "17px",
-                                        background: "#f25c2a",
-                                        marginLeft: "2px",
-                                        verticalAlign: "middle",
-                                      }}
-                                    />
-                                  )}
-                                </span>
-                              </div>
-                            );
-                          })}
+                        <div
+                          style={{
+                            flex: 1,
+                            padding: "14px 16px",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "15px",
+                            lineHeight: "26px",
+                            overflow: "hidden",
+                          }}
+                        >
+                          <div
+                            style={{
+                              transform: `translateY(-${codeWalkthroughTyping.scrollOffsetPx}px)`,
+                              transition: "transform 240ms cubic-bezier(0.22, 1, 0.36, 1)",
+                            }}
+                          >
+                            {codeWalkthroughTyping.visibleLines.map((ln, idx) => {
+                              if (!ln.visible) return null;
+                              const isCurrent = idx === codeWalkthroughTyping.activeLineIdx;
+                              return (
+                                <div
+                                  key={idx}
+                                  style={{
+                                    display: "flex",
+                                    gap: "12px",
+                                    padding: "0 8px",
+                                    borderRadius: "6px",
+                                    background: isCurrent ? palette.surfaceTint : "transparent",
+                                    whiteSpace: "pre",
+                                  }}
+                                >
+                                  <span
+                                    style={{
+                                      color: "#525c70",
+                                      userSelect: "none",
+                                      width: "22px",
+                                      flexShrink: 0,
+                                    }}
+                                  >
+                                    {String(idx + 1).padStart(2, "0")}
+                                  </span>
+                                  <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                                    {tokenizeCodeLine(ln.text).map((tok, tIdx) => (
+                                      <span key={tIdx} style={{ color: tok.color }}>
+                                        {tok.text}
+                                      </span>
+                                    ))}
+                                    {isCurrent && (
+                                      <span
+                                        style={{
+                                          display: "inline-block",
+                                          width: "8px",
+                                          height: "16px",
+                                          background: palette.primary,
+                                          marginLeft: "2px",
+                                          verticalAlign: "middle",
+                                        }}
+                                      />
+                                    )}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
                       )}
 
@@ -1876,13 +2348,14 @@ export function LessonAiVideoPlayer({
                       >
                         💡{" "}
                         {isInteractiveCodeMode
-                          ? "Ubah teks atau tag di atas — pratinjau di sebelah kanan langsung berubah seketika!"
+                          ? "Ubah kode contoh materi di atas — hasil browser/konsol di kanan langsung dirender nyata!"
                           : codeWalkthroughTyping.activeExplain}
                       </div>
                     </div>
 
-                    {/* Right: Real-Time Visual Browser / Console Output */}
+                    {/* Right: Real Sandboxed Browser Iframe OR Live JS Console */}
                     <div
+                      onClick={(e) => e.stopPropagation()}
                       style={{
                         display: "flex",
                         flexDirection: "column",
@@ -1893,44 +2366,96 @@ export function LessonAiVideoPlayer({
                             ? "1.5px solid #10b981"
                             : "1.5px solid #475569",
                         background:
-                          livePreviewMockup.mode === "CONSOLE"
-                            ? "#0b0f17"
-                            : livePreviewMockup.bgColor,
+                          livePreviewMockup.mode === "CONSOLE" ? "#0b0f17" : "#ffffff",
                         boxShadow: "0 20px 44px rgba(0,0,0,0.42)",
                       }}
                     >
                       <div
                         style={{
-                          padding: "10px 16px",
+                          padding: "9px 14px",
                           background: "#1e293b",
                           color: "#cbd5e1",
                           fontFamily: "var(--font-mono)",
                           fontSize: "12px",
                           fontWeight: 700,
                           display: "flex",
+                          alignItems: "center",
                           justifyContent: "space-between",
+                          gap: "10px",
+                          borderBottom: "1px solid #334155",
                         }}
                       >
-                        <span>
-                          {livePreviewMockup.mode === "CONSOLE"
-                            ? "▶ TERMINAL OUTPUT"
-                            : `🌐 pratinjau://${livePreviewMockup.pageTitle}`}
-                        </span>
-                        <span style={{ color: "#34d399" }}>● LIVE</span>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minWidth: 0,
+                            overflow: "hidden",
+                          }}
+                        >
+                          <span style={{ flexShrink: 0 }}>
+                            {livePreviewMockup.mode === "CONSOLE"
+                              ? "▶ TERMINAL JAVASCRIPT"
+                              : `🌐 pratinjau://${livePreviewMockup.pageTitle}`}
+                          </span>
+                          {livePreviewMockup.mode === "BROWSER" && (
+                            <span
+                              style={{
+                                padding: "2px 8px",
+                                borderRadius: "6px",
+                                background: "rgba(15, 23, 42, 0.7)",
+                                border: "1px solid rgba(148, 163, 184, 0.28)",
+                                color: "#f8fafc",
+                                fontSize: "11px",
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                              }}
+                            >
+                              {livePreviewMockup.headingText}
+                            </span>
+                          )}
+                        </div>
+                        <span style={{ color: "#34d399", flexShrink: 0 }}>● SANDBOX LIVE</span>
                       </div>
 
                       {livePreviewMockup.mode === "CONSOLE" ? (
-                        <div style={{ padding: "22px", display: "flex", flexDirection: "column", gap: "12px" }}>
-                          {livePreviewMockup.consoleOutputs.map((out, idx) => (
+                        <div
+                          style={{
+                            padding: "20px",
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "10px",
+                            flex: 1,
+                            overflowY: "auto",
+                          }}
+                        >
+                          {/* Hidden isolated JS runner iframe so live code edits execute real JS safely */}
+                          <iframe
+                            sandbox="allow-scripts"
+                            title={`Runner Konsol Video: ${lessonTitle}`}
+                            srcDoc={previewSrcDoc}
+                            style={{
+                              width: 0,
+                              height: 0,
+                              border: "none",
+                              position: "absolute",
+                              pointerEvents: "none",
+                              opacity: 0,
+                            }}
+                          />
+                          {displayedConsoleLines.map((out, idx) => (
                             <div
-                              key={idx}
+                              key={`${idx}-${out}`}
+                              className="jch-cinema-card-stagger"
                               style={{
-                                padding: "12px 16px",
+                                padding: "11px 15px",
                                 borderRadius: "10px",
                                 background: "rgba(16, 185, 129, 0.12)",
                                 border: "1px solid rgba(16, 185, 129, 0.35)",
                                 fontFamily: "var(--font-mono)",
-                                fontSize: "17px",
+                                fontSize: "16px",
                                 color: "#ecfdf5",
                               }}
                             >
@@ -1940,85 +2465,18 @@ export function LessonAiVideoPlayer({
                           ))}
                         </div>
                       ) : (
-                        <div style={{ padding: "28px", color: "#0f172a", flex: 1 }}>
-                          <h4
-                            style={{
-                              fontSize: "30px",
-                              fontWeight: 900,
-                              margin: "0 0 12px",
-                              color: livePreviewMockup.accentColor,
-                            }}
-                          >
-                            {livePreviewMockup.headingText}
-                          </h4>
-                          <p style={{ fontSize: "18px", color: "#334155", lineHeight: 1.5, margin: "0 0 18px" }}>
-                            {livePreviewMockup.paragraphText}
-                          </p>
-
-                          {livePreviewMockup.hasFlexLayout && (
-                            <div style={{ display: "flex", gap: "12px", marginBottom: "16px" }}>
-                              {["Item 01", "Item 02", "Item 03"].map((it) => (
-                                <div
-                                  key={it}
-                                  style={{
-                                    flex: 1,
-                                    padding: "16px 12px",
-                                    borderRadius: "12px",
-                                    background: "#e2e8f0",
-                                    border: "2px solid #f25c2a",
-                                    fontWeight: 800,
-                                    textAlign: "center",
-                                    fontSize: "14px",
-                                  }}
-                                >
-                                  {it}
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          {livePreviewMockup.listItems.length > 0 && (
-                            <ul style={{ margin: "0 0 16px", paddingLeft: "22px", fontSize: "17px", fontWeight: 600 }}>
-                              {livePreviewMockup.listItems.map((li) => (
-                                <li key={li} style={{ marginBottom: "6px" }}>
-                                  {li}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-
-                          {livePreviewMockup.hasFormInput && (
-                            <div
-                              style={{
-                                padding: "10px 14px",
-                                borderRadius: "10px",
-                                border: "2px solid #94a3b8",
-                                background: "#ffffff",
-                                color: "#64748b",
-                                marginBottom: "14px",
-                                fontSize: "15px",
-                              }}
-                            >
-                              Ketik data formulir...
-                            </div>
-                          )}
-
-                          {livePreviewMockup.buttonText && (
-                            <span
-                              style={{
-                                display: "inline-block",
-                                padding: "10px 20px",
-                                borderRadius: "10px",
-                                background: "#f25c2a",
-                                color: "#ffffff",
-                                fontWeight: 800,
-                                fontSize: "15px",
-                              }}
-                            >
-                              {livePreviewMockup.buttonText}
-                            </span>
-                          )}
-                        </div>
+                        <iframe
+                          sandbox="allow-scripts"
+                          title={`Pratinjau Live Video: ${lessonTitle}`}
+                          srcDoc={previewSrcDoc}
+                          style={{
+                            flex: 1,
+                            width: "100%",
+                            height: "100%",
+                            border: "none",
+                            background: "#ffffff",
+                          }}
+                        />
                       )}
                     </div>
                   </div>
@@ -2029,16 +2487,16 @@ export function LessonAiVideoPlayer({
                   <div
                     onClick={(e) => e.stopPropagation()}
                     style={{
-                      maxWidth: "1040px",
+                      maxWidth: "1060px",
                       margin: "0 auto",
                       width: "100%",
-                      padding: "30px 36px",
+                      padding: "28px 34px",
                       borderRadius: "24px",
                       background: "rgba(18, 23, 34, 0.94)",
                       border:
                         selectedQuizOption === storyboard.inVideoQuiz.answerIndex
                           ? "2px solid #10b981"
-                          : "1.5px solid rgba(242, 92, 42, 0.6)",
+                          : `1.5px solid ${palette.primary}99`,
                       boxShadow: "0 24px 56px rgba(0,0,0,0.48)",
                     }}
                   >
@@ -2055,7 +2513,7 @@ export function LessonAiVideoPlayer({
                           fontFamily: "var(--font-mono)",
                           fontSize: "13px",
                           fontWeight: 800,
-                          color: "#ffb088",
+                          color: palette.primary,
                           letterSpacing: "0.08em",
                         }}
                       >
@@ -2078,11 +2536,18 @@ export function LessonAiVideoPlayer({
                       )}
                     </div>
 
-                    <h3 style={{ fontSize: "28px", fontWeight: 800, margin: "0 0 20px", lineHeight: 1.35 }}>
+                    <h3
+                      style={{
+                        fontSize: "26px",
+                        fontWeight: 800,
+                        margin: "0 0 18px",
+                        lineHeight: 1.35,
+                      }}
+                    >
                       {storyboard.inVideoQuiz.question}
                     </h3>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "12px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: "10px" }}>
                       {storyboard.inVideoQuiz.options.map((opt, idx) => {
                         const isPicked = selectedQuizOption === idx;
                         const isCorrect = idx === storyboard.inVideoQuiz.answerIndex;
@@ -2093,6 +2558,7 @@ export function LessonAiVideoPlayer({
                           <button
                             key={opt}
                             type="button"
+                            className="jch-cinema-card-stagger"
                             onClick={() => {
                               ensureAudioRig();
                               setSelectedQuizOption(idx);
@@ -2101,10 +2567,11 @@ export function LessonAiVideoPlayer({
                               }
                             }}
                             style={{
+                              animationDelay: `${idx * 70}ms`,
                               display: "flex",
                               alignItems: "center",
                               gap: "14px",
-                              padding: "14px 20px",
+                              padding: "13px 18px",
                               borderRadius: "14px",
                               border: showSuccess
                                 ? "2px solid #10b981"
@@ -2117,16 +2584,17 @@ export function LessonAiVideoPlayer({
                                   ? "rgba(239, 68, 68, 0.16)"
                                   : "rgba(255,255,255,0.04)",
                               color: "#ffffff",
-                              fontSize: "18px",
+                              fontSize: "17px",
                               fontWeight: 600,
                               cursor: "pointer",
                               textAlign: "left",
+                              transition: "all 180ms ease",
                             }}
                           >
                             <span
                               style={{
-                                width: "32px",
-                                height: "32px",
+                                width: "30px",
+                                height: "30px",
                                 borderRadius: "8px",
                                 background: "rgba(255,255,255,0.1)",
                                 display: "inline-flex",
@@ -2135,6 +2603,7 @@ export function LessonAiVideoPlayer({
                                 fontFamily: "var(--font-mono)",
                                 fontSize: "14px",
                                 fontWeight: 800,
+                                flexShrink: 0,
                               }}
                             >
                               {String.fromCharCode(65 + idx)}
@@ -2150,8 +2619,8 @@ export function LessonAiVideoPlayer({
                     {selectedQuizOption !== null && (
                       <div
                         style={{
-                          marginTop: "14px",
-                          fontSize: "16px",
+                          marginTop: "12px",
+                          fontSize: "15px",
                           color:
                             selectedQuizOption === storyboard.inVideoQuiz.answerIndex
                               ? "#6ee7b7"
@@ -2183,7 +2652,7 @@ export function LessonAiVideoPlayer({
                   style={{
                     width: `${overallPct}%`,
                     height: "100%",
-                    background: "linear-gradient(90deg, #f25c2a 0%, #38bdf8 50%, #10b981 100%)",
+                    background: `linear-gradient(90deg, ${palette.primary} 0%, ${palette.secondary} 55%, #10b981 100%)`,
                     transition: "width 80ms linear",
                   }}
                 />
@@ -2200,7 +2669,7 @@ export function LessonAiVideoPlayer({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  background: "rgba(8, 10, 15, 0.28)",
+                  background: "rgba(8, 10, 15, 0.26)",
                 }}
               >
                 <span
@@ -2210,11 +2679,11 @@ export function LessonAiVideoPlayer({
                     gap: "0.65rem",
                     padding: "0.85rem 1.55rem",
                     borderRadius: "999px",
-                    background: "linear-gradient(135deg, #f25c2a 0%, #e04619 100%)",
+                    background: `linear-gradient(135deg, ${palette.primary} 0%, ${palette.secondary} 100%)`,
                     color: "#ffffff",
                     fontWeight: 800,
                     fontSize: "0.95rem",
-                    boxShadow: "0 16px 38px rgba(242, 92, 42, 0.48)",
+                    boxShadow: `0 16px 38px ${palette.glowPrimary}`,
                   }}
                 >
                   <IconPlay size={16} />
@@ -2224,62 +2693,71 @@ export function LessonAiVideoPlayer({
                 </span>
               </div>
             )}
+          </div>
 
-            {/* Karaoke Word-by-Word Captions Overlay */}
-            {captionsEnabled && (
-              <div
-                aria-live="polite"
+          {/* ── DEDICATED NON-OVERLAPPING CINEMA TELEPROMPTER SUBTITLE BAR (CC) ── */}
+          {captionsEnabled && (
+            <div
+              aria-live="polite"
+              aria-label="Teks narasi episode"
+              style={{
+                padding: "0.62rem 1.1rem",
+                background: "linear-gradient(180deg, #0b0e16 0%, #0f131e 100%)",
+                borderTop: "1px solid #1d2434",
+                display: "flex",
+                alignItems: "center",
+                gap: "0.75rem",
+              }}
+            >
+              <span
                 style={{
-                  position: "absolute",
-                  zIndex: 5,
-                  left: "1rem",
-                  right: "1rem",
-                  bottom: "1rem",
-                  display: "flex",
-                  justifyContent: "center",
-                  pointerEvents: "none",
+                  padding: "0.18rem 0.5rem",
+                  borderRadius: "6px",
+                  background: palette.surfaceTint,
+                  border: `1px solid ${palette.primary}55`,
+                  color: "#f8fafc",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.66rem",
+                  fontWeight: 800,
+                  letterSpacing: "0.06em",
+                  flexShrink: 0,
                 }}
               >
-                <p
-                  style={{
-                    maxWidth: "88%",
-                    padding: "0.46rem 0.92rem",
-                    borderRadius: "10px",
-                    background: "rgba(8, 10, 15, 0.88)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255, 255, 255, 0.14)",
-                    color: "#d6dbe4",
-                    fontSize: "0.83rem",
-                    lineHeight: 1.48,
-                    textAlign: "center",
-                    margin: 0,
-                  }}
-                >
-                  {isPlaying
-                    ? captionWords.map((item, idx) => {
-                        const isCurrent = idx === highlightedWordIdx;
-                        const isSpoken = idx < highlightedWordIdx;
-                        return (
-                          <span
-                            key={`${item.start}-${idx}`}
-                            style={{
-                              color: isCurrent
-                                ? "#ffb088"
-                                : isSpoken
-                                  ? "#ffffff"
-                                  : "#94a3b8",
-                              fontWeight: isCurrent ? 800 : 500,
-                            }}
-                          >
-                            {idx > 0 ? ` ${item.word}` : item.word}
-                          </span>
-                        );
-                      })
-                    : activeScene.narration}
-                </p>
-              </div>
-            )}
-          </div>
+                {persona === "alya" ? "🎙️ ALYA" : "🎙️ RAKA"}
+              </span>
+              <p
+                style={{
+                  flex: 1,
+                  color: "#d6dbe4",
+                  fontSize: "0.84rem",
+                  lineHeight: 1.5,
+                  margin: 0,
+                }}
+              >
+                {isPlaying
+                  ? captionWords.map((item, idx) => {
+                      const isCurrent = idx === highlightedWordIdx;
+                      const isSpoken = idx < highlightedWordIdx;
+                      return (
+                        <span
+                          key={`${item.start}-${idx}`}
+                          style={{
+                            color: isCurrent
+                              ? palette.primary
+                              : isSpoken
+                                ? "#ffffff"
+                                : "#94a3b8",
+                            fontWeight: isCurrent ? 800 : 500,
+                          }}
+                        >
+                          {idx > 0 ? ` ${item.word}` : item.word}
+                        </span>
+                      );
+                    })
+                  : activeScene.narration}
+              </p>
+            </div>
+          )}
 
           {/* ── BOTTOM TRANSPORT & CHAPTER CONTROLS ── */}
           <div
@@ -2300,7 +2778,12 @@ export function LessonAiVideoPlayer({
                 aria-label={
                   isPlaying ? "Jeda video" : isEnded ? "Putar ulang video" : "Putar video"
                 }
-                style={{ minWidth: "88px", padding: "0.35rem 0.75rem" }}
+                style={{
+                  minWidth: "88px",
+                  padding: "0.35rem 0.75rem",
+                  background: palette.primary,
+                  borderColor: palette.primary,
+                }}
               >
                 <span>{isPlaying ? "❚❚ Jeda" : isEnded ? "↺ Ulangi" : "▶ Putar"}</span>
               </button>
@@ -2313,7 +2796,7 @@ export function LessonAiVideoPlayer({
                 value={currentTime}
                 aria-label="Garis waktu video materi"
                 onChange={(e) => handleSeek(Number(e.target.value))}
-                style={{ flex: 1, accentColor: "#f25c2a", cursor: "pointer" }}
+                style={{ flex: 1, accentColor: palette.primary, cursor: "pointer" }}
               />
 
               <span
@@ -2356,7 +2839,14 @@ export function LessonAiVideoPlayer({
                 ))}
               </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "0.4rem", flexWrap: "wrap" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "0.4rem",
+                  flexWrap: "wrap",
+                }}
+              >
                 <button
                   type="button"
                   onClick={() => {
@@ -2386,7 +2876,7 @@ export function LessonAiVideoPlayer({
                   onClick={() => setCaptionsEnabled((v) => !v)}
                   className={`sandbox-action-btn${captionsEnabled ? " active" : ""}`}
                   style={{ fontSize: "0.7rem", padding: "0.24rem 0.55rem" }}
-                  title="Tampilkan atau sembunyikan teks narasi karaoke (Subtitle)"
+                  title="Tampilkan atau sembunyikan bilah narasi teleprompter (Subtitle)"
                 >
                   CC
                 </button>

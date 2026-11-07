@@ -79,6 +79,7 @@ export default async function LessonPage({ params }: Props) {
 
   const renderedContent = renderMarkdown(lesson.content);
   const fsLessonContent = getLessonContentBySlug(lesson.slug);
+  const effectiveCodeExample = fsLessonContent?.codeExample ?? lesson.codeExample;
   const safeReferences = (fsLessonContent?.references ?? []).filter(
     (ref) => typeof ref.url === "string" && ref.url.startsWith("https://")
   );
@@ -274,7 +275,7 @@ export default async function LessonPage({ params }: Props) {
           lessonTitle={lesson.title}
           objective={lesson.objective}
           markdownContent={lesson.content}
-          codeExample={lesson.codeExample}
+          codeExample={effectiveCodeExample}
           courseSlug={courseSlug}
           courseTitle={mod.course.title}
           moduleTitle={mod.title}
@@ -290,10 +291,10 @@ export default async function LessonPage({ params }: Props) {
         />
 
         {/* Interactive Code Playground */}
-        {lesson.codeExample && (
+        {effectiveCodeExample && (
           <LessonPlayground
             key={`playground-${lesson.slug}`}
-            codeExample={lesson.codeExample}
+            codeExample={effectiveCodeExample}
             courseSlug={courseSlug}
             lessonTitle={lesson.title}
           />

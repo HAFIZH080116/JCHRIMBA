@@ -3420,3 +3420,67 @@ a:hover {
     padding: 0 !important;
   }
 }
+
+/* ============================================================
+   Interactive Cinema Motion Transitions & Stagger Keyframes
+   ============================================================ */
+@keyframes jchCinemaSceneEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.982);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes jchCinemaCardRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes jchCinemaCurtainSweep {
+  0% {
+    opacity: 0.75;
+    transform: translate3d(-110%, 0, 0) skewX(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes jchCinemaFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.jch-cinema-scene-enter {
+  animation: jchCinemaSceneEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jch-cinema-card-stagger {
+  animation: jchCinemaCardRise 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.jch-cinema-curtain {
+  animation: jchCinemaCurtainSweep 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.jch-cinema-float {
+  animation: jchCinemaFloat 3.4s ease-in-out infinite;
+}

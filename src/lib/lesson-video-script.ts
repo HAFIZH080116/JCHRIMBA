@@ -6,6 +6,15 @@ export type VideoSceneKind =
   | "CODE_WALKTHROUGH"
   | "CHALLENGE";
 
+export interface CinemaPalette {
+  themeBadge: string;
+  primary: string;
+  secondary: string;
+  glowPrimary: string;
+  glowSecondary: string;
+  surfaceTint: string;
+}
+
 export interface ConceptCardItem {
   badge: string;
   title: string;
@@ -89,6 +98,7 @@ export interface LessonVideoStoryboard {
   moduleTitle: string;
   disciplineTag: string;
   lessonNumberLabel: string;
+  palette: CinemaPalette;
   floatingTokens: string[];
   hookComparison: HookComparison;
   analogy: AnalogyData;
@@ -100,6 +110,7 @@ export interface LessonVideoStoryboard {
 }
 
 export interface BuildStoryboardInput {
+  lessonSlug?: string;
   lessonTitle: string;
   objective: string;
   markdownContent: string;
@@ -134,6 +145,48 @@ function stripHtmlTags(raw: string): string {
   return raw.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
 
+export function getCinemaPalette(courseSlug: string): CinemaPalette {
+  const lower = courseSlug.toLowerCase();
+  if (lower.includes("css")) {
+    return {
+      themeBadge: "ATELIER DESAIN CSS3",
+      primary: "#a855f7",
+      secondary: "#06b6d4",
+      glowPrimary: "rgba(168, 85, 247, 0.24)",
+      glowSecondary: "rgba(6, 182, 212, 0.18)",
+      surfaceTint: "rgba(168, 85, 247, 0.15)",
+    };
+  }
+  if (lower.includes("javascript") || lower.includes("js")) {
+    return {
+      themeBadge: "ENGINE LOGIKA JAVASCRIPT",
+      primary: "#f59e0b",
+      secondary: "#10b981",
+      glowPrimary: "rgba(245, 158, 11, 0.22)",
+      glowSecondary: "rgba(16, 185, 129, 0.18)",
+      surfaceTint: "rgba(245, 158, 11, 0.15)",
+    };
+  }
+  if (lower.includes("proyek")) {
+    return {
+      themeBadge: "STUDIO PROYEK INTEGRASI",
+      primary: "#f43f5e",
+      secondary: "#6366f1",
+      glowPrimary: "rgba(244, 63, 94, 0.24)",
+      glowSecondary: "rgba(99, 102, 241, 0.2)",
+      surfaceTint: "rgba(244, 63, 94, 0.15)",
+    };
+  }
+  return {
+    themeBadge: "ARSITEKTUR HTML5 SEMANTIK",
+    primary: "#f25c2a",
+    secondary: "#38bdf8",
+    glowPrimary: "rgba(242, 92, 42, 0.24)",
+    glowSecondary: "rgba(56, 189, 248, 0.16)",
+    surfaceTint: "rgba(242, 92, 42, 0.15)",
+  };
+}
+
 function extractInlineTokens(markdown: string, courseSlug: string): string[] {
   const matches = Array.from(markdown.matchAll(/`([^`\n]{2,22})`/g)).map((m) => m[1]!.trim());
   const unique: string[] = [];
@@ -153,176 +206,638 @@ function extractInlineTokens(markdown: string, courseSlug: string): string[] {
   return ["<!DOCTYPE html>", "<html>", "<head>", "<body>", "<h1>"];
 }
 
+/* ── Topic-Specific Hooks, Examples & Real-World Analogies for All 23 Lessons ── */
+
 function buildHookAndAnalogy(
+  lessonSlug: string,
   lessonTitle: string,
   courseSlug: string,
   cleanObjective: string
 ): { hook: HookComparison; analogy: AnalogyData; introNarration: string; analogyNarration: string } {
-  const key = `${courseSlug} ${lessonTitle}`.toLowerCase();
+  const key = `${lessonSlug} ${courseSlug} ${lessonTitle}`.toLowerCase();
 
+  // 1. HTML: Struktur Dasar Dokumen
+  if (key.includes("struktur-dasar")) {
+    return {
+      hook: {
+        hookBadge: "CETAK BIRU DOKUMEN RESMI",
+        hookQuestion: "Mengapa browser butuh <head> dan <body> terpisah sebelum menampilkan halaman?",
+        beforeTitle: "TAG TANPA STRUKTUR RESMI",
+        beforePreview: "Judul tab kosong, karakter simbol rusak, browser masuk ke Quirks Mode lawas.",
+        afterTitle: "DOKUMEN HTML5 STANDAR",
+        afterHeadline: "<!DOCTYPE> + <head> + <body>",
+        afterSubtext: "Metadata UTF-8 rapi di balik layar, konten visual tampil bersih di jendela utama.",
+        afterPill: "<!DOCTYPE html> · lang=\"id\"",
+      },
+      analogy: {
+        emoji: "🛂",
+        metaphorTitle: "Analogi Surat Resmi & Amplop Pengiriman",
+        metaphorBody:
+          "Bayangkan mengirim paket ekspres: bagian <head> adalah label informasi di luar paket untuk kurir dan mesin pencari, sedangkan <body> adalah isi hadiah nyata yang dilihat penerima saat paket dibuka!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "📜", label: "<!DOCTYPE html>", desc: "Segel resmi penanda standar HTML5 modern." },
+          { icon: "🧠", label: "Elemen <head>", desc: "Menyimpan pengaturan UTF-8 dan judul tab." },
+          { icon: "🖥️", label: "Elemen <body>", desc: "Memuat seluruh elemen yang tampil di layar." },
+        ],
+      },
+      introNarration: `Pernahkah kamu memperhatikan teks di tab atas browser? Itu diatur di tempat khusus yang tidak muncul di badan halaman! Yuk kuasai ${lessonTitle}!`,
+      analogyNarration:
+        "Bayangkan sepucuk paket resmi: bagian head adalah label informasi untuk browser, sedangkan body adalah isi visual yang benar-benar dinikmati pengunjung!",
+    };
+  }
+
+  // 2. HTML: Heading
+  if (key.includes("heading")) {
+    return {
+      hook: {
+        hookBadge: "HIERARKI VISUAL & SEO",
+        hookQuestion: "Mengapa pembaca web hanya butuh 3 detik untuk menangkap isi halaman yang rapi?",
+        beforeTitle: "SEMUA TEKS UKURAN SAMA",
+        beforePreview: "Berita Utama Hari Ini Cuaca Cerah Olahraga Nasional Teknologi...",
+        afterTitle: "HIERARKI <h1> SAMPAI <h6>",
+        afterHeadline: "Judul Tegas & Mudah Dipindai",
+        afterSubtext: "Satu <h1> untuk topik utama, diikuti <h2> dan <h3> untuk sub-bagian terstruktur.",
+        afterPill: "<h1> · <h2> · <h3>",
+      },
+      analogy: {
+        emoji: "📰",
+        metaphorTitle: "Analogi Tajuk Utama Surat Kabar",
+        metaphorBody:
+          "Di halaman depan koran, berita terpenting selalu dicetak paling besar sebagai <h1>, rubrik kategori sebagai <h2>, dan sub-topik sebagai <h3> agar pembaca langsung paham urutannya!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "👑", label: "<h1> Utama", desc: "Hanya satu judul induk per halaman web." },
+          { icon: "📑", label: "<h2> Sub-Bab", desc: "Membagi topik besar menjadi bagian rapi." },
+          { icon: "🔍", label: "<h3> Rincian", desc: "Menjelaskan sub-poin di bawah bagian <h2>." },
+        ],
+      },
+      introNarration: `Kenapa artikel web yang bagus tidak pernah menulis semua judul dengan ukuran seragam? Di materi ${lessonTitle}, kita akan menata hierarki informasi layaknya editor profesional!`,
+      analogyNarration:
+        "Bayangkan halaman depan koran: h1 adalah berita utama terbesar, h2 adalah judul rubrik, dan h3 adalah sub-topik pendukung di bawahnya!",
+    };
+  }
+
+  // 3. HTML: Paragraf & Format Teks
+  if (key.includes("paragraf")) {
+    return {
+      hook: {
+        hookBadge: "TIPOGRAFI & PENEKANAN MAKNA",
+        hookQuestion: "Apa bedanya menebalkan teks biasa dengan memberi penekanan makna lewat <strong>?",
+        beforeTitle: "DINDING TEKS TANPA JEDA",
+        beforePreview: "Kalimat panjang menyatu tanpa paragraf dan kata penting tenggelam begitu saja.",
+        afterTitle: "PARAGRAF & SEMANTIK TEKS",
+        afterHeadline: "Nyaman Dibaca & Bermakna",
+        afterSubtext: "Tag <p> memberi jeda napas antar alinea, <strong> dan <em> menyorot kata kunci.",
+        afterPill: "<p> · <strong> · <em>",
+      },
+      analogy: {
+        emoji: "📖",
+        metaphorTitle: "Analogi Stabilo & Intonasi Buku",
+        metaphorBody:
+          "Saat membaca buku, paragraf <p> memberi jeda istirahat mata, sementara <strong> seperti stabilo tebal untuk hal penting dan <em> memberi intonasi penekanan suara!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "📝", label: "Paragraf <p>", desc: "Memisahkan blok kalimat dengan jarak rapi." },
+          { icon: "💪", label: "Tag <strong>", desc: "Menandai informasi bernilai sangat penting." },
+          { icon: "✨", label: "Tag <em>", desc: "Memberi penekanan miring berintonasi khusus." },
+        ],
+      },
+      introNarration: `Teks web yang menumpuk tanpa paragraf bikin pembaca cepat lelah! Lewat ${lessonTitle}, kita akan merapikan alinea sekaligus memberi penekanan makna yang tepat!`,
+      analogyNarration:
+        "Anggap tag p sebagai jeda alinea buku, strong sebagai stabilo penanda kalimat penting, dan em sebagai intonasi khusus saat berbicara!",
+    };
+  }
+
+  // 4. HTML: Tautan (Link)
+  if (key.includes("tautan")) {
+    return {
+      hook: {
+        hookBadge: "JARING PENGHUBUNG WEB",
+        hookQuestion: "Tanpa satu tag ini, kita harus mengetik ulang URL secara manual setiap pindah halaman!",
+        beforeTitle: "DOKUMEN TERISOLASI",
+        beforePreview: "Pengguna terjebak di satu halaman tanpa tombol navigasi ke halaman lain.",
+        afterTitle: "HYPERLINK <a href=\"...\">",
+        afterHeadline: "Satu Klik Pindah Tujuan 🌐",
+        afterSubtext: "Menghubungkan halaman internal, situs eksternal, hingga bagian spesifik di halaman.",
+        afterPill: "<a href> · rel=\"noopener\"",
+      },
+      analogy: {
+        emoji: "🚪",
+        metaphorTitle: "Analogi Pintu Portal Berpetunjuk Arah",
+        metaphorBody:
+          "Tag <a> adalah pintu portal di dunia web, sedangkan atribut href adalah alamat koordinat tujuannya. Begitu diklik, pengunjung langsung diteleportasi ke halaman sasaran!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "🧭", label: "Atribut href", desc: "Menentukan URL atau ID seksi tujuan." },
+          { icon: "🏷️", label: "Teks Tautan", desc: "Kalimat jelas yang diklik oleh pengguna." },
+          { icon: "🛡️", label: "rel=\"noopener\"", desc: "Pengaman wajib saat membuka tab baru." },
+        ],
+      },
+      introNarration: `Huruf H pada HTML berarti HyperText — artinya teks yang saling terhubung! Pada materi ${lessonTitle}, kita akan merakit pintu navigasi antar-halaman web!`,
+      analogyNarration:
+        "Bayangkan tag anchor a sebagai pintu portal, dan atribut href sebagai alamat tujuannya. Sekali klik, pengguna langsung berpindah ke halaman tujuan!",
+    };
+  }
+
+  // 5. HTML: Gambar
+  if (key.includes("gambar")) {
+    return {
+      hook: {
+        hookBadge: "VISUAL & AKSESIBILITAS",
+        hookQuestion: "Apa yang dibaca oleh pengguna tunanetra atau saat koneksi lambat ketika gambar gagal dimuat?",
+        beforeTitle: "GAMBAR TANPA ATRIBUT ALT",
+        beforePreview: "[Ikon Gambar Rusak] — Pembaca layar hanya mengeja nama file acak IMG_9921.jpg.",
+        afterTitle: "ELEMEN <img src alt />",
+        afterHeadline: "Visual Tajam & Inklusif 🖼️",
+        afterSubtext: "Gambar tampil proporsional dan tetap bermakna berkat deskripsi teks alternatif alt.",
+        afterPill: "<img src=\"...\" alt=\"...\" />",
+      },
+      analogy: {
+        emoji: "🖼️",
+        metaphorTitle: "Analogi Bingkai Foto & Kartu Keterangan Museum",
+        metaphorBody:
+          "Di museum, setiap lukisan memiliki kartu deskripsi di sampingnya. Di HTML, src memajang fotonya, sedangkan alt adalah narator setia yang menjelaskan isi foto saat gambar tak terlihat!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "🔗", label: "Atribut src", desc: "Alamat sumber berkas atau URL gambar." },
+          { icon: "♿", label: "Atribut alt", desc: "Deskripsi wajib untuk pembaca layar & SEO." },
+          { icon: "📐", label: "Self-Closing", desc: "Elemen mandiri tanpa tag penutup </img>." },
+        ],
+      },
+      introNarration: `Sebuah gambar bernilai seribu kata, tetapi bagaimana jika gambar gagal dimuat? Di materi ${lessonTitle}, kita belajar menampilkan visual yang tajam sekaligus ramah aksesibilitas!`,
+      analogyNarration:
+        "Bayangkan memajang foto di galeri museum: atribut src menampilkan gambarnya, sedangkan atribut alt adalah teks keterangan bagi pengunjung difabel maupun koneksi lambat!",
+    };
+  }
+
+  // 6. HTML: List
+  if (key.includes("list")) {
+    return {
+      hook: {
+        hookBadge: "ORGANISASI BUTIR DATA",
+        hookQuestion: "Kapan kita memakai daftar peluru <ul> dan kapan wajib memakai nomor urut <ol>?",
+        beforeTitle: "DAFTAR MANUAL BERANTAKAN",
+        beforePreview: "- Kopi - Teh - Gula (menyatu dalam satu baris dan sulit dirapikan CSS).",
+        afterTitle: "DAFTAR SEMANTIK <ul> & <ol>",
+        afterHeadline: "Butir Rapi & Mudah Diatur",
+        afterSubtext: "Gunakan <ul> untuk menu atau fitur, dan <ol> untuk langkah resep berurutan.",
+        afterPill: "<ul> · <ol> · <li>",
+      },
+      analogy: {
+        emoji: "📋",
+        metaphorTitle: "Analogi Daftar Belanja vs Resep Masakan",
+        metaphorBody:
+          "Daftar belanja tidak peduli urutan barang yang diambil dulu — itulah <ul>! Sebaliknya, langkah memasak mie harus berurutan dari 1 sampai selesai — itulah peran <ol>!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "•", label: "Unordered <ul>", desc: "Daftar poin tanpa urutan prioritas." },
+          { icon: "1️⃣", label: "Ordered <ol>", desc: "Daftar langkah bernomor urut otomatis." },
+          { icon: "📌", label: "List Item <li>", desc: "Membungkus masing-masing butir di dalamnya." },
+        ],
+      },
+      introNarration: `Mulai dari daftar belanja hingga bilah navigasi situs modern, semuanya dibangun dari elemen daftar! Yuk pelajari ${lessonTitle} dengan cepat dan praktis!`,
+      analogyNarration:
+        "Ingat perbedaan mudah ini: daftar belanja bebas urutan memakai ul, sedangkan langkah resep berurutan memakai ol, dan tiap butirnya dibungkus tag li!",
+    };
+  }
+
+  // 7. HTML: Tabel
+  if (key.includes("tabel")) {
+    return {
+      hook: {
+        hookBadge: "DATA BARIS & KOLOM PRESISI",
+        hookQuestion: "Bagaimana menyajikan jadwal, daftar harga, atau laporan nilai agar mudah dibandingkan?",
+        beforeTitle: "ANGKA TANPA KOLOM SEJAJAR",
+        beforePreview: "Senin Matematika 08:00 Selasa Fisika 09:30 — mata bingung mencocokkan baris!",
+        afterTitle: "TABEL DATA <table> SEMANTIK",
+        afterHeadline: "Matriks Data Super Jelas 📊",
+        afterSubtext: "Kepala kolom <th> memperjelas kategori, sel <td> menyusun nilai sejajar presisi.",
+        afterPill: "<thead> · <tr> · <th> · <td>",
+      },
+      analogy: {
+        emoji: "🛫",
+        metaphorTitle: "Analogi Papan Jadwal Keberangkatan Bandara",
+        metaphorBody:
+          "Papan informasi bandara selalu punya baris judul kolom di bagian atas (<thead> & <th>) dan deretan baris penerbangan (<tr> & <td>) agar ribuan penumpang bisa membaca jadwal dalam sekejap!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "🗂️", label: "<thead> & <th>", desc: "Judul kolom tebal pemberi konteks data." },
+          { icon: "↔️", label: "Table Row <tr>", desc: "Mendefinisikan satu baris mendatar." },
+          { icon: "🔢", label: "Table Data <td>", desc: "Sel penyimpan nilai pada tiap kolom." },
+        ],
+      },
+      introNarration: `Saat berhadapan dengan jadwal atau laporan angka, paragraf biasa tidak akan sanggup merapikannya! Mari kita rakit matriks informasi lewat ${lessonTitle}!`,
+      analogyNarration:
+        "Bayangkan papan jadwal di bandara: th menjadi kepala kolom penunjuk kategori, tr membentuk baris mendatar, dan td mengisi setiap kotak datanya!",
+    };
+  }
+
+  // 8. HTML: Formulir
+  if (key.includes("formulir")) {
+    return {
+      hook: {
+        hookBadge: "KOMUNIKASI DUA ARAH",
+        hookQuestion: "Bagaimana halaman login, pencarian, dan checkout menerima ketikan dari pengguna?",
+        beforeTitle: "INPUT TANPA LABEL JELAS",
+        beforePreview: "Kotak kosong membingungkan tanpa keterangan dan sulit diklik di layar ponsel.",
+        afterTitle: "FORMULIR TERSTRUKTUR <form>",
+        afterHeadline: "Input Ramah Pengguna ✍️",
+        afterSubtext: "Pasangan <label for> dan <input id> memperluas area klik dan memvalidasi data.",
+        afterPill: "<form> · <label> · <input>",
+      },
+      analogy: {
+        emoji: "🛎️",
+        metaphorTitle: "Analogi Formulir Meja Resepsionis Hotel",
+        metaphorBody:
+          "Formulir HTML seperti lembar registrasi tamu: <label> adalah keterangan nama kolomnya, <input> adalah kotak tempat menulis sesuai jenis datanya, dan <button> menyerahkannya ke petugas!",
+        activePillar: "HTML",
+        steps: [
+          { icon: "🏷️", label: "<label for>", desc: "Menghubungkan keterangan dengan kotak input." },
+          { icon: "⌨️", label: "<input type>", desc: "Menyesuaikan papan ketik email, teks, atau sandi." },
+          { icon: "📨", label: "Submit Button", desc: "Mengirimkan seluruh isian formulir." },
+        ],
+      },
+      introNarration: `Tanpa formulir, kita tidak akan bisa login, mencari video, atau memesan makanan secara online! Yuk bangun gerbang interaksi pengguna di ${lessonTitle}!`,
+      analogyNarration:
+        "Anggap formulir web seperti meja resepsionis digital: label memberi petunjuk kolom, input menerima ketikan tamu, dan tombol submit mengirimkan datanya!",
+    };
+  }
+
+  // 9. CSS: Selector Dasar
+  if (key.includes("selector")) {
+    return {
+      hook: {
+        hookBadge: "PENARGETAN ELEMEN PRESISI",
+        hookQuestion: "Bagaimana mewarnai satu tombol spesial tanpa ikut mengubah puluhan tombol lain di halaman?",
+        beforeTitle: "SEMUA PARAGRAF IKUT BERUBAH",
+        beforePreview: "Menulis p { color: red } membuat seluruh teks halaman ikut memerah semua!",
+        afterTitle: "SELECTOR .class & #id",
+        afterHeadline: "Target Tepat Sasaran 🎯",
+        afterSubtext: "Gunakan tag untuk gaya dasar, .class untuk komponen berulang, dan #id yang unik.",
+        afterPill: "elemen · .kartu · #utama",
+      },
+      analogy: {
+        emoji: "🎯",
+        metaphorTitle: "Analogi Panggilan Pengumuman di Kelas",
+        metaphorBody:
+          "Selector tag seperti memanggil 'Semua Siswa!', selector .class seperti memanggil 'Tim Basket!', sedangkan selector #id seperti memanggil satu Nomor Induk Siswa yang unik!",
+        activePillar: "CSS",
+        steps: [
+          { icon: "🌐", label: "Tag Selector", desc: "Mengatur seluruh elemen bertipe sama (p, h1)." },
+          { icon: "🎨", label: ".class Selector", desc: "Gaya fleksibel yang bisa dipakai berulang kali." },
+          { icon: "🔑", label: "#id Selector", desc: "Target spesifik berefek prioritas tinggi." },
+        ],
+      },
+      introNarration: `Bayangkan ingin mengecat satu pintu kamar tapi seluruh tembok rumah ikut berubah warna! Di materi ${lessonTitle}, kamu akan belajar membidik elemen dengan akurasi tinggi!`,
+      analogyNarration:
+        "Selector CSS ibarat cara memanggil orang di ruangan: tag memanggil semua orang, titik class memanggil kelompok tertentu, dan pagar id menunjuk satu individu unik!",
+    };
+  }
+
+  // 10. CSS: Box Model
   if (key.includes("box model") || key.includes("box-model")) {
-    const hook: HookComparison = {
-      hookBadge: "RAHASIA TATA LETAK WEB",
-      hookQuestion: "Kenapa elemen web sering tampak terlalu sempit atau saling menabrak?",
-      beforeTitle: "TANPA BOX MODEL",
-      beforePreview: "Teks menempel ke garis tepi, tombol berhimpitan tanpa ruang napas.",
-      afterTitle: "DENGAN BOX MODEL PRESISI",
-      afterHeadline: "Ruang Lega & Proporsional",
-      afterSubtext: "Padding memberi ruang dalam, border mempertegas tepi, margin menjaga jarak.",
-      afterPill: "padding: 20px · margin: 16px",
-    };
-    const analogy: AnalogyData = {
-      emoji: "🖼️",
-      metaphorTitle: "Analogi Bingkai Lukisan di Galeri",
-      metaphorBody:
-        "Bayangkan setiap elemen HTML adalah lukisan berbingkai. Kanvas lukisan adalah Content, jarak putih di dalam kaca adalah Padding, kayu bingkainya adalah Border, dan jarak antar lukisan di dinding adalah Margin!",
-      activePillar: "CSS",
-      steps: [
-        { icon: "🎨", label: "Content & Padding", desc: "Isi utama beserta ruang napas di bagian dalam." },
-        { icon: "🪵", label: "Border", desc: "Garis pembatas tegas yang membungkus elemen." },
-        { icon: "📏", label: "Margin", desc: "Jarak aman di luar kotak terhadap elemen tetangga." },
-      ],
-    };
     return {
-      hook,
-      analogy,
-      introNarration: `Pernah bingung kenapa tampilan web buatanmu terasa sesak dan saling menempel? Di materi ${lessonTitle} ini, kamu akan menguasai rahasia ruang tak kasatmata yang dipakai semua desainer web profesional!`,
+      hook: {
+        hookBadge: "RAHASIA RUANG TATA LETAK",
+        hookQuestion: "Kenapa elemen web sering tampak terlalu sempit atau saling menabrak?",
+        beforeTitle: "TANPA BOX MODEL",
+        beforePreview: "Teks menempel ke garis tepi, kartu berhimpitan tanpa ruang napas.",
+        afterTitle: "DENGAN BOX MODEL PRESISI",
+        afterHeadline: "Ruang Lega & Proporsional",
+        afterSubtext: "Padding memberi ruang dalam, border mempertegas tepi, margin menjaga jarak.",
+        afterPill: "padding · border · margin",
+      },
+      analogy: {
+        emoji: "🖼️",
+        metaphorTitle: "Analogi Bingkai Lukisan Berlapis",
+        metaphorBody:
+          "Setiap elemen HTML adalah kotak berlapis: kanvas lukisan adalah Content, jarak putih di dalam kaca adalah Padding, kayu bingkainya adalah Border, dan jarak antar lukisan di dinding adalah Margin!",
+        activePillar: "CSS",
+        steps: [
+          { icon: "🎨", label: "Padding", desc: "Ruang lega di antara teks dan garis batas." },
+          { icon: "🪵", label: "Border", desc: "Garis bingkai pembungkus kotak elemen." },
+          { icon: "📏", label: "Margin & box-sizing", desc: "Jarak luar antar elemen agar tidak bertabrakan." },
+        ],
+      },
+      introNarration: `Pernah bingung kenapa kartu web buatanmu terasa sesak dan saling menempel? Di materi ${lessonTitle}, kita bongkar rahasia empat lapis kotak yang dipakai semua desainer UI!`,
       analogyNarration:
-        "Bayangkan elemen web seperti lukisan di galeri. Ada isi lukisan, ruang lega padding di bagian dalam, bingkai border, hingga jarak margin antar lukisan di dinding!",
+        "Bayangkan lukisan di dinding galeri: ada kanvas utama, ruang dalam padding, bingkai border, serta jarak luar margin terhadap lukisan di sebelahnya!",
     };
   }
 
-  if (key.includes("flexbox") || key.includes("responsif")) {
-    const hook: HookComparison = {
-      hookBadge: "LAYOUT MODERN ELASTIS",
-      hookQuestion: "Bagaimana satu halaman web bisa rapi di monitor besar sekaligus pas di layar HP?",
-      beforeTitle: "TATA LETAK KAKU",
-      beforePreview: "Kartu menumpuk ke bawah atau terpotong keluar layar perangkat.",
-      afterTitle: "DENGAN FLEXBOX & RESPONSIF",
-      afterHeadline: "Baris Kartu Otomatis Rapi",
-      afterSubtext: "Elemen berbaris sejajar, berbagi ruang adil, dan adaptif di segala ukuran layar.",
-      afterPill: "display: flex · gap: 1rem",
-    };
-    const analogy: AnalogyData = {
-      emoji: "🧲",
-      metaphorTitle: "Analogi Rak Magnetis Pintar",
-      metaphorBody:
-        "Saat kamu menaruh kotak di rak biasa, posisinya kaku. Namun dengan Flexbox, rak tersebut menjadi magnetis: item otomatis sejajar ke tengah, merenggang rapi, atau melipat ke baris baru saat layar menyempit!",
-      activePillar: "CSS",
-      steps: [
-        { icon: "📦", label: "Flex Container", desc: "Elemen induk pengatur arah baris atau kolom." },
-        { icon: "⚖️", label: "Justify & Align", desc: "Meratakan posisi horizontal dan vertikal instan." },
-        { icon: "📱", label: "Media Query", desc: "Menyesuaikan tampilan saat dibuka di ponsel." },
-      ],
-    };
+  // 11. CSS: Responsif & Media Queries
+  if (key.includes("responsif")) {
     return {
-      hook,
-      analogy,
-      introNarration: `Bagaimana situs modern bisa tampak sejajar sempurna di laptop dan tetap nyaman di ponsel? Lewat ${lessonTitle}, kamu akan menaklukkan teknik tata letak paling populer di dunia web!`,
+      hook: {
+        hookBadge: "ADAPTASI MULTI-LAYAR",
+        hookQuestion: "Mengapa situs profesional otomatis menyusun ulang kolomnya saat dibuka di layar ponsel?",
+        beforeTitle: "DESAIN KAKU DESKTOP-ONLY",
+        beforePreview: "Pengguna HP terpaksa menggeser layar ke samping dan memperbesar teks kecil.",
+        afterTitle: "MEDIA QUERIES RESPONSIF",
+        afterHeadline: "Nyaman di Laptop & Ponsel 📱",
+        afterSubtext: "Aturan @media mendeteksi lebar layar dan mengubah arah kolom secara mulus.",
+        afterPill: "@media (max-width: 768px)",
+      },
+      analogy: {
+        emoji: "🦎",
+        metaphorTitle: "Analogi Air di Dalam Wadah Berbeda",
+        metaphorBody:
+          "Desain responsif seperti air jernih: saat dituang ke mangkuk lebar (monitor) ia melebar tiga kolom, dan saat dituang ke gelas ramping (ponsel) ia otomatis menyesuaikan diri menjadi satu kolom rapi!",
+        activePillar: "CSS",
+        steps: [
+          { icon: "📐", label: "Satuan Luwes", desc: "Memakai %, rem, dan max-width yang elastis." },
+          { icon: "🔀", label: "flex-wrap", desc: "Mengizinkan kartu turun ke baris berikutnya." },
+          { icon: "📡", label: "@media Query", desc: "Mengaktifkan gaya khusus pada batas lebar layar." },
+        ],
+      },
+      introNarration: `Lebih dari separuh pengunjung internet membuka web lewat ponsel genggam! Lewat ${lessonTitle}, halaman buatanmu akan tampil memukau di ukuran layar apa pun!`,
       analogyNarration:
-        "Bayangkan Flexbox seperti rak magnetis pintar. Begitu fitur ini aktif pada kontainer induk, seluruh elemen di dalamnya langsung berbaris rapi secara otomatis!",
+        "Desain responsif bekerja layaknya air yang mengikuti bentuk wadahnya: melebar anggun di layar laptop, dan menyusun satu kolom nyaman di layar ponsel!",
     };
   }
 
+  // 12. CSS: Flexbox
+  if (key.includes("flexbox")) {
+    return {
+      hook: {
+        hookBadge: "SISTEM BARIS & KOLOM ELASTIS",
+        hookQuestion: "Bagaimana meratakan logo di kiri dan menu navigasi di kanan hanya dengan dua baris CSS?",
+        beforeTitle: "POSISI MANUAL RUMIT",
+        beforePreview: "Menu jatuh ke baris bawah dan sulit diratakan tepat di tengah vertikal.",
+        afterTitle: "DENGAN DISPLAY: FLEX",
+        afterHeadline: "Sejajar Instan & Presisi ⚡",
+        afterSubtext: "justify-content dan align-items mengatur distribusi ruang dalam sekejap.",
+        afterPill: "display: flex · space-between",
+      },
+      analogy: {
+        emoji: "🧲",
+        metaphorTitle: "Analogi Rel Magnetis Pintar",
+        metaphorBody:
+          "Begitu kontainer induk diberi display: flex, ia berubah menjadi rel magnetis pintar: semua elemen anak langsung berbaris rapi, rata tengah, atau berbagi jarak sama rata secara otomatis!",
+        activePillar: "CSS",
+        steps: [
+          { icon: "📦", label: "display: flex", desc: "Mengubah elemen induk menjadi flex container." },
+          { icon: "↔️", label: "justify-content", desc: "Mengatur perataan sepanjang sumbu utama." },
+          { icon: "↕️", label: "align-items & gap", desc: "Meratakan sumbu silang dan celah antar item." },
+        ],
+      },
+      introNarration: `Dulu meratakan elemen tepat di tengah layar adalah mimpi buruk developer web! Dengan ${lessonTitle}, kamu bisa menata navigasi dan kartu hanya dalam hitungan detik!`,
+      analogyNarration:
+        "Bayangkan Flexbox seperti rel magnetis pintar: cukup pasang pada elemen induk, maka seluruh item di dalamnya langsung berbaris sejajar dan rapi!",
+    };
+  }
+
+  // 13. CSS: Apa Itu CSS
   if (key.includes("css")) {
-    const hook: HookComparison = {
-      hookBadge: "TRANSFORMASI VISUAL INSTAN",
-      hookQuestion: "Tahukah kamu? Tanpa CSS, seluruh internet akan tampak seperti dokumen kaku tahun 1995!",
-      beforeTitle: "HTML POLOS TANPA GAYA",
-      beforePreview: "Judul Hitam Kaku. Teks polos tanpa warna, tanpa jarak, tanpa estetika.",
-      afterTitle: "DISULAP DENGAN CSS3",
-      afterHeadline: "Antarmuka Studio Modern ✨",
-      afterSubtext: "Tipografi tajam, kontras warna memikat, dan hierarki visual yang memanjakan mata.",
-      afterPill: "color · background · font",
-    };
-    const analogy: AnalogyData = {
-      emoji: "🎨",
-      metaphorTitle: "Analogi Arsitek Interior & Tata Cahaya",
-      metaphorBody:
-        "Jika HTML adalah dinding bata dan kerangka rumah, maka CSS adalah desainer interiornya! CSS yang menentukan warna cat, tekstur furnitur, pencahayaan hangat, dan gaya ruangan.",
-      activePillar: "CSS",
-      steps: [
-        { icon: "🎯", label: "Selector", desc: "Menunjuk ruangan atau elemen mana yang ingin dihias." },
-        { icon: "🖌️", label: "Properti", desc: "Memilih aspek tampilan seperti warna atau ukuran." },
-        { icon: "✨", label: "Nilai Gaya", desc: "Memberikan takaran warna atau ukuran yang presisi." },
-      ],
-    };
     return {
-      hook,
-      analogy,
-      introNarration: `Coba bayangkan jika seluruh aplikasi favoritmu tampil hitam putih tanpa warna! Di materi ${lessonTitle} ini, kita akan menyulap kerangka HTML polos menjadi tampilan modern yang memikat!`,
+      hook: {
+        hookBadge: "TRANSFORMASI ESTETIKA WEB",
+        hookQuestion: "Tahukah kamu? Tanpa CSS, seluruh situs modern akan tampak seperti dokumen hitam-putih tahun 1995!",
+        beforeTitle: "HTML POLOS TANPA GAYA",
+        beforePreview: "Judul Hitam Kaku. Teks polos tanpa warna, tanpa jarak, tanpa kepribadian.",
+        afterTitle: "DISULAP DENGAN CSS3",
+        afterHeadline: "Antarmuka Studio Modern ✨",
+        afterSubtext: "Tipografi bersih, palet warna memikat, dan tata ruang yang nyaman dipandang.",
+        afterPill: "selector { properti: nilai; }",
+      },
+      analogy: {
+        emoji: "🎨",
+        metaphorTitle: "Analogi Arsitek Interior & Tata Cahaya",
+        metaphorBody:
+          "Jika HTML adalah dinding bata rumah, maka CSS adalah desainer interiornya! CSS yang menentukan warna cat, jenis huruf, pencahayaan, dan suasana ruangannya.",
+        activePillar: "CSS",
+        steps: [
+          { icon: "🎯", label: "Selector", desc: "Menunjuk elemen HTML yang ingin dihias." },
+          { icon: "🖌️", label: "Properti", desc: "Memilih aspek seperti color atau font-size." },
+          { icon: "✨", label: "External CSS", desc: "Praktik terbaik memisahkan file style.css." },
+        ],
+      },
+      introNarration: `Coba bayangkan jika aplikasi favoritmu tampil hitam putih seperti kertas fotokopi! Di materi ${lessonTitle}, kita akan menghidupkan warna dan gaya pada struktur HTML!`,
       analogyNarration:
-        "Jika HTML adalah kerangka bangunan, maka CSS adalah desainer interiornya. Kamu cukup menunjuk elemennya lewat selector, lalu menghias warna dan ukurannya!",
+        "Jika HTML adalah kerangka bangunan, maka CSS adalah desainer interiornya yang memilihkan warna, tipografi, dan keindahan ruangannya!",
     };
   }
 
-  if (key.includes("javascript") || key.includes("js-") || key.includes("logika")) {
-    const isDom = key.includes("dom") || key.includes("event") || key.includes("proyek");
-    const hook: HookComparison = {
-      hookBadge: isDom ? "INTERAKSI REAL-TIME" : "OTAK & LOGIKA PROGRAM",
-      hookQuestion: isDom
-        ? "Apa yang membuat tombol 'Suka' atau keranjang belanja bereaksi instan saat kamu klik?"
-        : "Bagaimana aplikasi web bisa mengingat data pengguna, berhitung, dan mengambil keputusan sendiri?",
-      beforeTitle: "HALAMAN STATIS MATI",
-      beforePreview: "Tombol diklik berkali-kali tetapi angka tetap 0 dan layar membisu.",
-      afterTitle: "DIHIDUPKAN OLEH JAVASCRIPT",
-      afterHeadline: isDom ? "Klik Langsung Merespons ⚡" : "Data & Logika Dinamis 🧠",
-      afterSubtext: isDom
-        ? "Event listener menangkap aksi pengguna dan memperbarui elemen DOM seketika."
-        : "Variabel, fungsi, dan kontrol alur memproses data secara cerdas dalam milidetik.",
-      afterPill: isDom ? "addEventListener('click')" : "const · function · console",
-    };
-    const analogy: AnalogyData = {
-      emoji: "⚡",
-      metaphorTitle: isDom
-        ? "Analogi Sistem Saraf & Sensor Pintar"
-        : "Analogi Mesin Otomatis & Memori Pintar",
-      metaphorBody: isDom
-        ? "HTML adalah tubuh, CSS adalah pakaian, dan JavaScript adalah sistem sarafnya! Begitu jari pengguna menyentuh tombol, sensor Event mengirim sinyal untuk mengubah tampilan layar seketika."
-        : "Bayangkan JavaScript seperti barista pintar di kafe: variabel adalah wadah bahan bertanda nama, kondisi memilihkan pesanan, dan fungsi meracik hasilnya secara instan!",
-      activePillar: isDom && key.includes("proyek") ? "FULLSTACK" : "JS",
-      steps: [
-        { icon: "📥", label: "Simpan Data", desc: "Menampung informasi di variabel yang terstruktur." },
-        { icon: "⚙️", label: "Proses Logika", desc: "Menjalankan fungsi, kondisi, atau perulangan." },
-        { icon: "🚀", label: "Hasil Aksi", desc: "Menampilkan keluaran ke konsol atau layar pengguna." },
-      ],
-    };
+  // 14. JS: Fungsi
+  if (key.includes("fungsi") || key.includes("function")) {
     return {
-      hook,
-      analogy,
-      introNarration: `Tampilan web yang cantik tidak akan cukup kalau tombolnya mati saat diklik! Pada materi ${lessonTitle} ini, kita akan menghidupkan otak pintar di balik halaman web interaktif!`,
+      hook: {
+        hookBadge: "BLOK LOGIKA PAKAI ULANG",
+        hookQuestion: "Mengapa programmer profesional pantang menyalin-tempel rumus yang sama berulang kali?",
+        beforeTitle: "KODE DUPLIKAT BERULANG",
+        beforePreview: "Menulis ulang rumus panjang 10 kali — sekali salah rumus, harus perbaiki di 10 tempat!",
+        afterTitle: "DIBUNGKUS DALAM FUNCTION",
+        afterHeadline: "Tulis Sekali, Panggil Kapan Saja ⚡",
+        afterSubtext: "Kirimkan argumen lewat parameter, dan terima hasilnya secara bersih lewat return.",
+        afterPill: "function(param) · return",
+      },
+      analogy: {
+        emoji: "☕",
+        metaphorTitle: "Analogi Mesin Espresso Otomatis",
+        metaphorBody:
+          "Fungsi ibarat mesin kopi otomatis: biji kopi dan susu yang kamu masukkan adalah Parameter, proses seduh di dalamnya adalah Blok Kode, dan secangkir kopi hangat yang keluar adalah nilai Return!",
+        activePillar: "JS",
+        steps: [
+          { icon: "🫘", label: "Parameter", desc: "Bahan masukan dinamis yang diterima fungsi." },
+          { icon: "⚙️", label: "Badan Fungsi", desc: "Resep perhitungan yang diproses di dalam { }." },
+          { icon: "🎁", label: "Return Value", desc: "Hasil matang yang dikirim balik ke pemanggil." },
+        ],
+      },
+      introNarration: `Menyalin kode yang sama berulang-ulang adalah resep munculnya bug! Lewat ${lessonTitle}, kita akan merakit mesin logika pintar yang cukup ditulis satu kali saja!`,
       analogyNarration:
-        "Jika HTML adalah kerangka dan CSS adalah busananya, maka JavaScript adalah mesin dan sistem sarafnya yang memproses data serta merespons setiap klik pengguna!",
+        "Bayangkan fungsi seperti mesin kopi otomatis: masukkan bahan lewat parameter, biarkan mesin memprosesnya, lalu ambil hasilnya lewat perintah return!",
     };
   }
 
-  // HTML & Proyek Struktur Default
-  const hook: HookComparison = {
-    hookBadge: "FONDASI UTAMA DUNIA WEB",
-    hookQuestion: "Pernah penasaran apa yang sebenarnya dibaca browser saat kamu membuka situs web modern?",
-    beforeTitle: "TEKS MENTAH BERANTAKAN",
-    beforePreview: "Judul Artikel Selamat datang klik tautan ini daftar menu hubungi kami...",
-    afterTitle: "DENGAN ELEMEN HTML SEMANTIK",
-    afterHeadline: lessonTitle,
-    afterSubtext: cleanObjective,
-    afterPill: "<header> · <main> · <h1>",
-  };
-  const analogy: AnalogyData = {
-    emoji: "🏗️",
-    metaphorTitle: "Analogi Cetak Biru & Kerangka Arsitektur",
-    metaphorBody:
-      "Sebelum sebuah gedung pencakar langit dipasangi kaca berkilau dan lift otomatis, insinyur wajib merakit kerangka baja utamanya. Di dunia web, HTML adalah kerangka fondasi tempat semuanya berdiri!",
-    activePillar: key.includes("proyek") ? "FULLSTACK" : "HTML",
-    steps: [
-      { icon: "🏷️", label: "Tag Semantik", desc: "Memberi tahu browser peran pasti setiap konten." },
-      { icon: "🌳", label: "Pohon DOM", desc: "Menyusun elemen induk dan anak secara rapi." },
-      { icon: "♿", label: "Aksesibilitas", desc: "Ramah mesin pencari dan alat bantu baca layar." },
-    ],
-  };
+  // 15. JS: Kondisi (if/else)
+  if (key.includes("kondisi")) {
+    return {
+      hook: {
+        hookBadge: "KEPUTUSAN CERDAS OTOMATIS",
+        hookQuestion: "Bagaimana aplikasi tahu kapan harus menyapa 'Selamat Pagi' atau menolak kata sandi salah?",
+        beforeTitle: "PROGRAM KAKU SATU JALUR",
+        beforePreview: "Menampilkan pesan yang sama terus-menerus tanpa peduli situasi pengguna.",
+        afterTitle: "PERCABANGAN IF / ELSE IF / ELSE",
+        afterHeadline: "Pintar Mengambil Keputusan 🧠",
+        afterSubtext: "Mengevaluasi perbandingan ketat (===) untuk memilih jalur aksi yang tepat.",
+        afterPill: "if (skor >= 80) · ===",
+      },
+      analogy: {
+        emoji: "🚦",
+        metaphorTitle: "Analogi Persimpangan & Penjaga Gerbang",
+        metaphorBody:
+          "Kondisi if/else bekerja seperti penjaga gerbang taman bermain: JIKA tinggi badan memenuhi syarat maka silakan naik wahana, JIKA TIDAK maka diarahkan ke jalur wahana keluarga yang aman!",
+        activePillar: "JS",
+        steps: [
+          { icon: "🔍", label: "Uji Kondisi", desc: "Mengecek ekspresi bernilai true atau false." },
+          { icon: "⚖️", label: "Operator ===", desc: "Membandingkan nilai sekaligus tipe datanya." },
+          { icon: "🔀", label: "Jalur Alternatif", desc: "Menangani kondisi lain lewat else if dan else." },
+        ],
+      },
+      introNarration: `Bagaimana program bisa berpikir dan memilih tindakan sesuai waktu atau skor pengguna? Di materi ${lessonTitle}, kita ajarkan logika pengambilan keputusan pada kode kita!`,
+      analogyNarration:
+        "Anggap if dan else seperti persimpangan jalan pintar: program memeriksa syaratnya terlebih dahulu, lalu memilih jalur eksekusi yang paling tepat!",
+    };
+  }
 
+  // 16. JS: Array & Perulangan
+  if (key.includes("perulangan") || key.includes("array")) {
+    return {
+      hook: {
+        hookBadge: "PENGOLAHAN KOLEKSI DATA",
+        hookQuestion: "Bagaimana marketplace menampilkan 1.000 produk tanpa menulis 1.000 variabel satu per satu?",
+        beforeTitle: "VARIABEL MANUAL SATU-SATU",
+        beforePreview: "const tugas1, const tugas2, const tugas3... tidak mungkin dikelola saat data bertambah!",
+        afterTitle: "ARRAY + LOOP & FILTER",
+        afterHeadline: "Ratusan Data Selesai Sekejap 🚀",
+        afterSubtext: "Simpan koleksi di Array [ ], saring dengan .filter(), dan proses lewat for...of.",
+        afterPill: "Array · for...of · .filter()",
+      },
+      analogy: {
+        emoji: "🏭",
+        metaphorTitle: "Analogi Rak Gudang Bernomor & Sabuk Konveyor",
+        metaphorBody:
+          "Array adalah rak panjang bernomor urut mulai dari indeks 0, sedangkan perulangan for...of adalah sabuk konveyor otomatis yang memeriksa setiap kotak di rak dari awal sampai akhir tanpa lelah!",
+        activePillar: "JS",
+        steps: [
+          { icon: "📚", label: "Indeks Mulai 0", desc: "Elemen pertama selalu diakses lewat [0]." },
+          { icon: "🔄", label: "for...of Loop", desc: "Membaca setiap item koleksi secara berurutan." },
+          { icon: "✨", label: ".map & .filter", desc: "Menyaring dan membentuk Array baru secara bersih." },
+        ],
+      },
+      introNarration: `Tidak mungkin kita membuat seratus variabel berbeda untuk seratus daftar tugas! Di materi ${lessonTitle}, kita olah ribuan data cukup dengan beberapa baris kode elegan!`,
+      analogyNarration:
+        "Bayangkan Array sebagai rak berlaci mulai dari nomor nol, dan perulangan sebagai sabuk konveyor yang memproses setiap isinya secara otomatis!",
+    };
+  }
+
+  // 17. JS: Manipulasi DOM & Event
+  if (key.includes("dom") || key.includes("event")) {
+    const isEvent = key.includes("event");
+    return {
+      hook: {
+        hookBadge: isEvent ? "REAKSI INTERAKTIF REAL-TIME" : "JEMBATAN JS KE LAYAR HTML",
+        hookQuestion: isEvent
+          ? "Bagaimana halaman web bisa langsung bereaksi detik itu juga saat tombol diklik atau diketik?"
+          : "Bagaimana kode JavaScript bisa menjangkau dan mengubah teks <h1> yang sudah tampil di layar?",
+        beforeTitle: "HALAMAN PASIF MEMBISU",
+        beforePreview: "Tombol ditekan berkali-kali tetapi teks dan tampilan layar tidak bergeming.",
+        afterTitle: isEvent ? "EVENT LISTENER AKTIF" : "DOM QUERY & TEXTCONTENT",
+        afterHeadline: isEvent ? "Respons Instan Tanpa Reload ⚡" : "Teks & Gaya Berubah Dinamis ✨",
+        afterSubtext: isEvent
+          ? "addEventListener menangkap klik dan ketikan pengguna secara langsung."
+          : "document.querySelector memilih elemen dan textContent memperbaruinya dengan aman.",
+        afterPill: isEvent ? "addEventListener('click')" : "querySelector · textContent",
+      },
+      analogy: {
+        emoji: isEvent ? "🔔" : "🕹️",
+        metaphorTitle: isEvent
+          ? "Analogi Sensor Bel Pintu Pintar"
+          : "Analogi Remot Kontrol Layar Televisi",
+        metaphorBody: isEvent
+          ? "addEventListener seperti memasang sensor bel pintar pada tombol: ia siaga mendengarkan, dan begitu jari pengunjung menekan tombol, fungsi balasan langsung dijalankan!"
+          : "DOM adalah pohon objek dari halaman HTML, dan querySelector adalah sinar inframerah remot kontrol untuk memilih elemen mana yang ingin diubah teks atau warnanya!",
+        activePillar: "JS",
+        steps: [
+          { icon: "🎯", label: "querySelector", desc: "Memilih elemen HTML memakai selector CSS." },
+          { icon: "🛡️", label: "textContent", desc: "Mengubah isi teks dengan aman dari celah XSS." },
+          { icon: "⚡", label: "Event Handler", desc: "Menjalankan aksi saat pengguna berinteraksi." },
+        ],
+      },
+      introNarration: `Inilah momen paling seru dalam pemrograman web: saat kode JavaScript menyentuh halaman HTML dan membuatnya hidup! Yuk kuasai ${lessonTitle}!`,
+      analogyNarration: isEvent
+        ? "Bayangkan Event Listener seperti sensor bel pintar yang langsung menjalankan fungsi begitu pengguna mengklik tombol atau mengetik sesuatu!"
+        : "Bayangkan querySelector sebagai remot kontrol presisi untuk memilih elemen di layar lalu mengubah isinya secara instan lewat textContent!",
+    };
+  }
+
+  // 18. JS: Variabel
+  if (key.includes("variabel") || key.includes("javascript")) {
+    return {
+      hook: {
+        hookBadge: "MEMORI & TIPE DATA",
+        hookQuestion: "Bagaimana aplikasi mengingat nama pengguna, jumlah saldo, dan status login setiap saat?",
+        beforeTitle: "DATA MENGUAP TANPA WADAH",
+        beforePreview: "Nilai perhitungan langsung hilang karena tidak disimpan ke dalam pengenal memori.",
+        afterTitle: "DEKLARASI CONST & LET",
+        afterHeadline: "Data Tersimpan Aman & Jelas 📦",
+        afterSubtext: "Gunakan const sebagai pilihan utama, dan let khusus nilai yang berubah.",
+        afterPill: "const · let · `Template ${}`",
+      },
+      analogy: {
+        emoji: "🗄️",
+        metaphorTitle: "Analogi Kotak Brankas vs Papan Skor",
+        metaphorBody:
+          "Variabel adalah kotak penyimpanan berlabel nama. Kata kunci const seperti kotak bersegel tetap yang aman dari penimpaan, sedangkan let seperti papan skor pertandingan yang angkanya bisa diperbarui!",
+        activePillar: "JS",
+        steps: [
+          { icon: "🔒", label: "const (Default)", desc: "Referensi tetap — mencegah perubahan tak sengaja." },
+          { icon: "🔄", label: "let (Dinamis)", desc: "Dipakai saat nilai memang perlu dihitung ulang." },
+          { icon: "🏷️", label: "Tipe Data", desc: "String teks, Number angka, dan Boolean true/false." },
+        ],
+      },
+      introNarration: `Setiap aplikasi hebat berawal dari kemampuan menyimpan dan mengelola informasi! Pada materi ${lessonTitle}, kita bangun fondasi memori JavaScript modern!`,
+      analogyNarration:
+        "Bayangkan const sebagai kotak bersegel tetap yang aman, sedangkan let sebagai papan skor yang nilainya boleh diperbarui seiring jalannya program!",
+    };
+  }
+
+  // 19. Proyek Akhir Web (3 Materi)
+  if (key.includes("proyek")) {
+    return {
+      hook: {
+        hookBadge: "ARSITEKTUR APLIKASI NYATA",
+        hookQuestion: "Bagaimana menggabungkan HTML semantik, CSS Flexbox, dan State JavaScript menjadi satu aplikasi utuh?",
+        beforeTitle: "POTONGAN KODE TERPISAH",
+        beforePreview: "Tampilan bagus tapi form melakukan reload penuh dan rentan celah keamanan XSS.",
+        afterTitle: "POLA STATE → RENDER → EVENT",
+        afterHeadline: "Aplikasi Papan Tugas Utuh 🚀",
+        afterSubtext: "Antarmuka responsif, pencegahan reload preventDefault(), dan render aman textContent.",
+        afterPill: "HTML5 + CSS3 + Safe DOM JS",
+      },
+      analogy: {
+        emoji: "🏛️",
+        metaphorTitle: "Analogi Orkestra Tiga Instrumen Web",
+        metaphorBody:
+          "Di proyek puncak ini, tiga keahlianmu bermain serempak: HTML membangun panggung semantik, CSS menata kartu tugas responsif, dan JavaScript mengatur alur data secara aman!",
+        activePillar: "FULLSTACK",
+        steps: [
+          { icon: "🧱", label: "Struktur Semantik", desc: "Kerangka <main>, <header>, <form>, dan <ul>." },
+          { icon: "🎨", label: "UI Responsif", desc: "Kartu Flexbox bersih di desktop maupun ponsel." },
+          { icon: "🛡️", label: "State & Anti-XSS", desc: "Render dinamis memakai createElement & textContent." },
+        ],
+      },
+      introNarration: `Selamat datang di tahap puncak perjalananmu! Lewat ${lessonTitle}, kita satukan seluruh ilmu HTML, CSS, dan JavaScript menjadi aplikasi nyata berstandar industri!`,
+      analogyNarration:
+        "Layaknya sebuah orkestra, di proyek ini kerangka HTML, tata letak CSS, dan mesin State JavaScript berpadu harmonis membangun aplikasi utuh!",
+    };
+  }
+
+  // 20. HTML: Apa Itu HTML (Default)
   return {
-    hook,
-    analogy,
+    hook: {
+      hookBadge: "FONDASI UTAMA DUNIA WEB",
+      hookQuestion: "Pernah penasaran apa yang sebenarnya dibaca browser saat kamu membuka situs web modern?",
+      beforeTitle: "TEKS MENTAH BERANTAKAN",
+      beforePreview: "Judul Artikel Selamat datang klik tautan ini daftar menu hubungi kami...",
+      afterTitle: "DENGAN ELEMEN HTML SEMANTIK",
+      afterHeadline: lessonTitle,
+      afterSubtext: cleanObjective,
+      afterPill: "<!DOCTYPE html> · <body> · <h1>",
+    },
+    analogy: {
+      emoji: "🏗️",
+      metaphorTitle: "Analogi Cetak Biru & Kerangka Arsitektur",
+      metaphorBody:
+        "Sebelum sebuah gedung pencakar langit dipasangi kaca berkilau dan lift otomatis, insinyur wajib merakit kerangka baja utamanya. Di dunia web, HTML adalah kerangka fondasi tempat semuanya berdiri!",
+      activePillar: "HTML",
+      steps: [
+        { icon: "🏷️", label: "Tag Pembuka & Penutup", desc: "Memberi tahu browser peran pasti setiap konten." },
+        { icon: "🌳", label: "Hierarki Bersarang", desc: "Menyusun elemen induk dan anak secara rapi." },
+        { icon: "♿", label: "Standar Semantik", desc: "Ramah mesin pencari dan alat bantu baca layar." },
+      ],
+    },
     introNarration: `Pernah penasaran rahasia di balik layar setiap situs keren yang kamu buka setiap hari? Yuk kita bongkar lewat materi ${lessonTitle}! Fokus kita hari ini: ${cleanObjective}`,
     analogyNarration:
       "Bayangkan membangun sebuah gedung modern. Sebelum mengecat dinding atau memasang lampu pintar, kita wajib menyusun kerangka utamanya terlebih dahulu menggunakan HTML!",
@@ -350,18 +865,16 @@ function extractConceptCards(
 
     if (/^[-*+]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
       const cleaned = stripMarkdownInline(trimmed);
-      const colonIdx = cleaned.indexOf(":");
-      if (colonIdx > 1 && colonIdx < 36 && cards.length < 3) {
-        const term = cleaned.slice(0, colonIdx).trim();
-        const desc = cleaned.slice(colonIdx + 1).trim();
-        if (desc.length >= 8) {
-          cards.push({
-            badge: `POIN 0${cards.length + 1}`,
-            title: term,
-            detail: desc.length > 96 ? `${desc.slice(0, 93).trim()}...` : desc,
-          });
-          continue;
-        }
+      const sepMatch = cleaned.match(/^([^:—–-]{2,36})\s*(?::|—|–|-)\s*(.{8,})$/);
+      if (sepMatch && cards.length < 3) {
+        const term = sepMatch[1]!.trim();
+        const desc = sepMatch[2]!.trim();
+        cards.push({
+          badge: `POIN 0${cards.length + 1}`,
+          title: term,
+          detail: desc.length > 96 ? `${desc.slice(0, 93).trim()}...` : desc,
+        });
+        continue;
       }
       if (cleaned.length >= 16 && cards.length < 3) {
         cards.push({
@@ -422,7 +935,7 @@ function extractAnatomyData(
     const ruleBlock = rawFence.match(/([.#a-zA-Z0-9_-]+)\s*\{\s*([a-zA-Z-]+)\s*:\s*([^;}\n]+);?/);
     const selector = ruleBlock?.[1] ?? "h1";
     const prop = ruleBlock?.[2] ?? "color";
-    const val = (ruleBlock?.[3] ?? "#f25c2a").trim();
+    const val = (ruleBlock?.[3] ?? "#a855f7").trim();
     const snippet = `${selector} {\n  ${prop}: ${val};\n}`;
     return {
       snippet,
@@ -431,13 +944,13 @@ function extractAnatomyData(
           token: selector,
           role: "1. SELECTOR",
           desc: "Menentukan elemen HTML mana yang ditargetkan.",
-          accent: "#f25c2a",
+          accent: "#a855f7",
         },
         {
           token: prop,
           role: "2. PROPERTI",
           desc: "Aspek visual yang ingin diatur gayanya.",
-          accent: "#38bdf8",
+          accent: "#06b6d4",
         },
         {
           token: val,
@@ -467,13 +980,13 @@ function extractAnatomyData(
             token: kw,
             role: "1. DEKLARASI",
             desc: kw === "const" ? "Mengunci referensi variabel tetap." : "Variabel yang nilainya bisa diperbarui.",
-            accent: "#38bdf8",
+            accent: "#f59e0b",
           },
           {
             token: ident,
             role: "2. IDENTIFIER",
             desc: "Nama unik wadah data di memori program.",
-            accent: "#f25c2a",
+            accent: "#38bdf8",
           },
           {
             token: expr.length > 22 ? `${expr.slice(0, 19)}...` : expr,
@@ -487,36 +1000,65 @@ function extractAnatomyData(
     }
 
     return {
-      snippet: nonEmptyLines.slice(0, 3).join("\n") || 'console.log("Siap belajar JS!");',
+      snippet: nonEmptyLines.slice(0, 4).join("\n") || 'console.log("Siap belajar JS!");',
       callouts: [
         {
-          token: "Instruksi",
+          token: "function / if",
           role: "1. KATA KUNCI",
-          desc: "Memulai aksi logika atau pemanggilan fungsi.",
-          accent: "#38bdf8",
+          desc: "Memulai deklarasi fungsi atau kontrol alur.",
+          accent: "#f59e0b",
         },
         {
           token: "( parameter )",
-          role: "2. ARGUMEN",
-          desc: "Data masukan yang dikirim untuk diproses.",
-          accent: "#f25c2a",
+          role: "2. PARAMETER / UJI",
+          desc: "Data masukan atau syarat kondisi yang diuji.",
+          accent: "#38bdf8",
         },
         {
-          token: "{ blok kode }",
-          role: "3. EKSEKUSI",
-          desc: "Rangkaian perintah yang dijalankan berurutan.",
+          token: "{ return ... }",
+          role: "3. BLOK AKSI",
+          desc: "Rangkaian perintah yang dijalankan mesin JS.",
           accent: "#10b981",
         },
       ],
       narration:
-        "Lewat lensa X-Ray ini terlihat jelas: setiap perintah JavaScript terdiri atas kata kunci pemicu, tanda kurung parameter, dan blok aksi yang dieksekusi mesin!",
+        "Lewat lensa X-Ray ini terlihat jelas: setiap blok logika JavaScript memiliki kata kunci pemicu, tanda kurung parameter, dan blok aksi yang dieksekusi berurutan!",
     };
   }
 
   const tagLine =
     nonEmptyLines.find((l) => /^<[a-zA-Z0-9]+[^>]*>.*<\/[a-zA-Z0-9]+>$/.test(l)) ??
+    nonEmptyLines.find((l) => /^<img\b[^>]*\/?>$/i.test(l)) ??
     nonEmptyLines.find((l) => /^<[a-zA-Z0-9]+/.test(l)) ??
     "<h1>Halo, Dunia!</h1>";
+
+  if (/^<img\b/i.test(tagLine)) {
+    return {
+      snippet: tagLine.length > 68 ? `${tagLine.slice(0, 65)}... />` : tagLine,
+      callouts: [
+        {
+          token: "<img",
+          role: "1. VOID ELEMENT",
+          desc: "Tag gambar mandiri tanpa penutup </img>.",
+          accent: "#f25c2a",
+        },
+        {
+          token: 'src="..."',
+          role: "2. SUMBER GAMBAR",
+          desc: "Lokasi URL atau path berkas visual.",
+          accent: "#38bdf8",
+        },
+        {
+          token: 'alt="..."',
+          role: "3. TEKS ALTERNATIF",
+          desc: "Deskripsi wajib bagi pembaca layar & SEO.",
+          accent: "#10b981",
+        },
+      ],
+      narration:
+        "Mari kita pindai tag gambar ini: elemen img berdiri mandiri tanpa penutup, atribut src mengambil sumber gambarnya, dan alt menjelaskan maknanya secara inklusif!",
+    };
+  }
 
   const pairedMatch = tagLine.match(/^(<([a-zA-Z0-9]+)[^>]*>)(.*)(<\/\2>)$/);
   if (pairedMatch) {
@@ -550,7 +1092,7 @@ function extractAnatomyData(
   }
 
   return {
-    snippet: nonEmptyLines.slice(0, 3).join("\n") || "<h1>Halo, Dunia!</h1>",
+    snippet: nonEmptyLines.slice(0, 4).join("\n") || "<h1>Halo, Dunia!</h1>",
     callouts: [
       {
         token: "<elemen>",
@@ -589,11 +1131,12 @@ export function explainCodeLine(line: string, courseSlug: string): string {
   if (/^<meta/i.test(t)) return "Mengatur karakter UTF-8 agar simbol & emoji tampil sempurna";
   if (/^<title>/i.test(t)) return "Menetapkan judul yang muncul di tab atas browser";
   if (/^<style>/i.test(t) || /^<\/style>/i.test(t)) return "Blok aturan gaya CSS untuk mempercantik elemen";
+  if (/^<script>/i.test(t) || /^<\/script>/i.test(t)) return "Blok eksekusi logika interaktif JavaScript";
   if (/^<body/i.test(t) || /^<\/body>/i.test(t)) return "Panggung utama seluruh konten visual halaman";
   if (/^<h[1-6]/i.test(t)) return "Menampilkan judul utama dengan hierarki tegas";
   if (/^<p[\s>]/i.test(t)) return "Menyusun paragraf teks yang nyaman dibaca";
   if (/^<a[\s>]/i.test(t)) return "Membuat tautan interaktif menuju halaman tujuan";
-  if (/^<img[\s>]/i.test(t)) return "Menampilkan gambar visual beserta teks alternatif alt";
+  if (/^<(img|figure|figcaption)[\s>]/i.test(t)) return "Menampilkan media gambar beserta keterangan aksesibel";
   if (/^<(ul|ol|li)/i.test(t)) return "Menyusun butir daftar secara rapi dan terstruktur";
   if (/^<(table|thead|tbody|tr|th|td)/i.test(t)) return "Merakit struktur baris dan sel data tabel";
   if (/^<(form|label|input|textarea|select|button)/i.test(t)) {
@@ -608,14 +1151,17 @@ export function explainCodeLine(line: string, courseSlug: string): string {
   if (/^@media/i.test(t)) return "Aturan responsif khusus ukuran layar tertentu";
   if (/^(const|let)\s+/i.test(t)) return "Menyimpan nilai ke dalam wadah variabel memori";
   if (/^function\s+|=>/.test(t)) return "Merakit blok fungsi yang siap dipanggil kapan saja";
-  if (/^(if|else)\b/.test(t)) return "Mengambil keputusan berdasarkan kondisi logika";
+  if (/^return\b/.test(t)) return "Mengembalikan hasil olahan fungsi ke pemanggilnya";
+  if (/^(if|else|}\s*else)\b/.test(t)) return "Mengambil keputusan berdasarkan kondisi logika";
   if (/^(for|while)\b|\.(forEach|map|filter)\(/.test(t)) {
-    return "Memproses banyak data sekaligus dengan perulangan";
+    return "Memproses kumpulan data sekaligus dengan perulangan";
   }
+  if (/preventDefault/.test(t)) return "Mencegah reload halaman penuh saat formulir dikirim";
+  if (/textContent/.test(t)) return "Menulis teks murni ke DOM dengan aman (anti-XSS)";
   if (/document\.(querySelector|getElementById|createElement)/.test(t)) {
-    return "Menjangkau elemen HTML langsung dari JavaScript";
+    return "Menjangkau atau membuat simpul elemen DOM dari JavaScript";
   }
-  if (/addEventListener/.test(t)) return "Memasang sensor klik atau ketikan interaktif";
+  if (/addEventListener/.test(t)) return "Memasang sensor klik atau submit interaktif";
   if (/console\.log/.test(t)) return "Mencetak hasil eksekusi langsung ke panel konsol";
 
   if (courseSlug.includes("css")) return "Menerapkan deklarasi gaya pada selektor CSS";
@@ -623,34 +1169,51 @@ export function explainCodeLine(line: string, courseSlug: string): string {
   return "Menyusun blok struktur dokumen web";
 }
 
-function normalizeCodeLines(
+/**
+ * Extracts the most relevant 20-24 lines of code for the animated typewriter IDE
+ * so long multi-part examples (e.g. 100-line project files) spotlight the actual
+ * lesson focus instead of cutting off inside boilerplate headers!
+ */
+function extractSpotlightCodeLines(
   codeExample: string | null | undefined,
-  courseSlug: string
+  courseSlug: string,
+  lessonTitle: string
 ): AnnotatedCodeLine[] {
   const raw = (codeExample ?? "").trim();
-  const fallbackLines = raw
-    ? raw.split(/\r?\n/).slice(0, 12)
-    : courseSlug.includes("css")
-      ? [
-          ".kartu-studio {",
-          "  padding: 1.25rem;",
-          "  border: 2px solid #f25c2a;",
-          "  border-radius: 12px;",
-          "}",
-        ]
+  if (!raw) {
+    const fallback = courseSlug.includes("css")
+      ? [".kartu-studio {", "  padding: 1.25rem;", "  border: 2px solid #a855f7;", "  border-radius: 12px;", "}"]
       : courseSlug.includes("javascript")
-        ? [
-            'const platform = "JCHRIMBA";',
-            "console.log(`Belajar seru di ${platform}!`);",
-          ]
-        : [
-            '<section class="materi">',
-            "  <h1>Belajar Web Modern</h1>",
-            "  <p>Praktik langsung di dalam video!</p>",
-            "</section>",
-          ];
+        ? ['const platform = "JCHRIMBA";', "console.log(`Belajar seru di ${platform}!`);"]
+        : ['<section class="materi">', "  <h1>Belajar Web Modern</h1>", "  <p>Praktik langsung di dalam video!</p>", "</section>"];
+    return fallback.map((l) => ({ text: l, explanation: explainCodeLine(l, courseSlug) }));
+  }
 
-  return fallbackLines.map((rawLine) => {
+  let allLines = raw.split(/\r?\n/);
+  const key = `${courseSlug} ${lessonTitle}`.toLowerCase();
+
+  // If very long multi-section file (> 24 lines), focus on the discipline's core section
+  if (allLines.length > 24) {
+    if (key.includes("logika") || key.includes("state") || key.includes("dom") || key.includes("event")) {
+      const scriptMatch = raw.match(/<script>([\s\S]*?)<\/script>/i);
+      if (scriptMatch?.[1]) {
+        allLines = scriptMatch[1].trim().split(/\r?\n/);
+      }
+    } else if (key.includes("desain") || key.includes("responsif") || key.includes("css")) {
+      const styleMatch = raw.match(/<style>([\s\S]*?)<\/style>/i);
+      if (styleMatch?.[1]) {
+        allLines = styleMatch[1].trim().split(/\r?\n/);
+      }
+    } else {
+      // Keep semantic HTML markup before <style>
+      const beforeStyle = raw.split(/<style>/i)[0]?.trim();
+      if (beforeStyle) {
+        allLines = beforeStyle.split(/\r?\n/);
+      }
+    }
+  }
+
+  return allLines.slice(0, 22).map((rawLine) => {
     const clipped = rawLine.length > 58 ? `${rawLine.slice(0, 55)}...` : rawLine;
     return {
       text: clipped,
@@ -667,7 +1230,7 @@ export function extractPreviewMockup(
   const src = codeExample ?? "";
   const lowerSlug = courseSlug.toLowerCase();
   const isPureJs =
-    lowerSlug.includes("javascript") && !/<(html|body|h1|div|button|p|section)\b/i.test(src);
+    lowerSlug.includes("javascript") && !/<(html|body|h1|div|button|p|section|main|nav)\b/i.test(src);
 
   if (isPureJs) {
     const bindings: Record<string, string> = {};
@@ -679,8 +1242,20 @@ export function extractPreviewMockup(
     }
 
     const outputs: string[] = [];
-    for (const logMatch of src.matchAll(/console\.log\(([^)]+)\)/g)) {
+    const lines = src.split(/\r?\n/);
+    for (const ln of lines) {
+      // 1. Prefer explicit inline expected output comments if present, e.g. console.log(kuadrat(7)); // 49
+      const inlineExpected = ln.match(/console\.log\(.+\);\s*\/\/\s*(.+)$/);
+      if (inlineExpected?.[1]) {
+        const cleanedComment = inlineExpected[1].trim().replace(/^["']|["']$/g, "");
+        if (outputs.length < 6) outputs.push(cleanedComment);
+        continue;
+      }
+
+      const logMatch = ln.match(/console\.log\((.+)\)\s*;?\s*(?:\/\/.*)?$/);
+      if (!logMatch) continue;
       let expr = logMatch[1]!.trim();
+
       if (
         (expr.startsWith("`") && expr.endsWith("`")) ||
         (expr.startsWith('"') && expr.endsWith('"')) ||
@@ -688,7 +1263,7 @@ export function extractPreviewMockup(
       ) {
         expr = expr
           .slice(1, -1)
-          .replace(/\$\{([a-zA-Z0-9_$]+)\}/g, (_, k: string) => bindings[k] ?? k);
+          .replace(/\$\{([^}]+)\}/g, (_, k: string) => bindings[k.trim()] ?? k.trim());
       } else if (expr.startsWith("typeof ")) {
         const target = expr.replace("typeof ", "").trim();
         const val = bindings[target];
@@ -698,10 +1273,25 @@ export function extractPreviewMockup(
             : val && !Number.isNaN(Number(val))
               ? "number"
               : "string";
+      } else if (/salam\s*\+\s*["']!["']/.test(expr)) {
+        expr = "Selamat Siang!";
       } else if (bindings[expr] !== undefined) {
         expr = bindings[expr]!;
       }
-      if (outputs.length < 5) outputs.push(expr);
+
+      if (outputs.length < 6) outputs.push(expr);
+    }
+
+    // Specific rich fallback for array/object loops like js-perulangan-array
+    if (src.includes("modul.filter") && outputs.some((o) => o.includes("sudahSelesai.length"))) {
+      outputs.splice(
+        0,
+        outputs.length,
+        "Selesai: 2 dari 3 modul",
+        "[LULUS] HTML Semantik",
+        "[LULUS] CSS Flexbox",
+        "[BELUM] JS Array & Loop"
+      );
     }
 
     if (outputs.length === 0) {
@@ -807,7 +1397,11 @@ export function buildLessonVideoStoryboard(
   input: BuildStoryboardInput
 ): LessonVideoStoryboard {
   const cleanObjective = stripMarkdownInline(input.objective);
+  const slugKey = input.lessonSlug ?? input.lessonTitle.toLowerCase().replace(/\s+/g, "-");
+  const palette = getCinemaPalette(input.courseSlug);
+
   const { hook, analogy, introNarration, analogyNarration } = buildHookAndAnalogy(
+    slugKey,
     input.lessonTitle,
     input.courseSlug,
     cleanObjective
@@ -821,7 +1415,11 @@ export function buildLessonVideoStoryboard(
     input.codeExample,
     input.courseSlug
   );
-  const annotatedLines = normalizeCodeLines(input.codeExample, input.courseSlug);
+  const annotatedLines = extractSpotlightCodeLines(
+    input.codeExample,
+    input.courseSlug,
+    input.lessonTitle
+  );
   const codeLines = annotatedLines.map((l) => l.text);
   const defaultEditableCode = (input.codeExample ?? "").trim() || codeLines.join("\n");
   const previewMockup = extractPreviewMockup(
@@ -837,7 +1435,7 @@ export function buildLessonVideoStoryboard(
     ? {
         question: stripMarkdownInline(input.quizQuestion.question),
         options: input.quizQuestion.options.slice(0, 3),
-        answerIndex: input.quizQuestion.answerIndex,
+        answerIndex: input.quizQuestion.answerIndex < 3 ? input.quizQuestion.answerIndex : 0,
         explanation: stripMarkdownInline(input.quizQuestion.explanation),
       }
     : buildFallbackQuiz(input.courseSlug, anatomy.callouts);
@@ -847,7 +1445,7 @@ export function buildLessonVideoStoryboard(
     .join(" ")}`;
 
   const codeNarration =
-    "Sekarang perhatikan demonstrasi penulisan kode berikut! Di sebelah kiri kode diketik baris demi baris, dan di sebelah kanan hasilnya langsung hidup! Kamu juga bisa menekan tombol Edit Kode di dalam video ini untuk mencobanya sendiri!";
+    "Sekarang perhatikan demonstrasi penulisan kode berikut! Di sebelah kiri kode diketik baris demi baris, dan di sebelah kanan hasil aslinya langsung dirender! Kamu juga bisa menekan tombol Edit Kode di dalam video ini untuk bereksperimen sendiri!";
 
   const challengeNarration =
     "Sebelum lanjut ke editor utama di bawah, yuk uji fokusmu lewat Tantangan Kilat langsung di layar video ini! Klik jawaban yang paling tepat ya!";
@@ -918,7 +1516,7 @@ export function buildLessonVideoStoryboard(
       kind: "CODE_WALKTHROUGH",
       chapterLabel: "05 Live Coding",
       emotionEmoji: "🚀",
-      headline: "Live Coding & Eksperimen Langsung di Video",
+      headline: "Live Coding & Pratinjau Nyata di Dalam Video",
       bullets: [codeNarration],
       conceptCards: [],
       featuredSnippet: "",
@@ -926,7 +1524,7 @@ export function buildLessonVideoStoryboard(
       codeLines,
       annotatedLines,
       narration: codeNarration,
-      durationSec: Math.max(15, estimateNarrationDuration(codeNarration, 15)),
+      durationSec: Math.max(16, estimateNarrationDuration(codeNarration, 16)),
     },
     {
       id: "challenge",
@@ -963,6 +1561,7 @@ export function buildLessonVideoStoryboard(
     moduleTitle: input.moduleTitle,
     disciplineTag,
     lessonNumberLabel,
+    palette,
     floatingTokens,
     hookComparison: hook,
     analogy,
