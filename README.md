@@ -1,175 +1,93 @@
-# README.md — JCHRIMBA
+# JCHRIMBA — Game Belajar Web Development (Retro 2D Pixel RPG)
 
-<div align="center">
-
-# JCHRIMBA
-
-**Belajar kode, langsung terasa.**
-
-Platform belajar pemrograman interaktif untuk pemula. Pelajari HTML, CSS, dan JavaScript
-melalui pelajaran terstruktur, editor kode langsung di browser, dan latihan dengan penilaian otomatis.
-
-![Status](https://img.shields.io/badge/status-MVP%20Complete-success)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
-![License](https://img.shields.io/badge/license-private-red)
-
-</div>
+> Platform game edukasi web development untuk pemula berbahasa Indonesia dengan estetika retro 2D pixel minimalis. Pengguna menjelajahi tiga dunia (**HTML Dungeon**, **CSS Forest**, dan **JavaScript Castle**), menulis kode di editor terisolasi dengan live preview, dinilai otomatis di server, serta mengumpulkan XP, koin, dan progres.
 
 ---
 
-## Prasyarat
+## 1. Stack Teknologi
 
-| Alat | Versi Minimum | Terverifikasi di mesin dev |
-|---|---|---|
-| Node.js | 20.19+ atau 22.12+ (Next.js 16 + Prisma 7) | v24.16.0 ✅ |
-| npm | 10+ | 11.13.0 ✅ |
-| Git | 2.x | 2.56.0 ✅ |
-| PostgreSQL | 16+ (atau Neon cloud) | psql 18.4 terpasang, koneksi memakai Neon |
+- **Framework:** Next.js 16 (App Router, Turbopack, `proxy.ts`)
+- **Bahasa:** TypeScript (Strict Mode)
+- **Styling:** Tailwind CSS v4 + Desain Sistem Pixel Minimalis (Border 2px, Flat, Hard Shadow)
+- **Database:** PostgreSQL (Neon Serverless)
+- **ORM:** Prisma 7 (`@prisma/adapter-pg`)
+- **Autentikasi:** Auth.js v5 (NextAuth beta) dengan cookie HttpOnly
+- **Editor Kode:** CodeMirror 6 (Multi-tab HTML, CSS, JS)
+- **Sandbox Preview:** `iframe` ber-origin terisolasi dengan CSP ketat (`connect-src 'none'`)
+- **Pengujian:** Vitest 5 + Testing Library
+- **Linting:** ESLint 9 (Flat Config)
 
 ---
 
-## Cara Setup Development
+## 2. Struktur Tata Letak Lobi Belajar (Desktop 3-Kolom)
 
-### 1. Clone Repository
+1. **Menu Atas:** Status Koin Emas, Indikator AP Stamina, Selector Dunia, dan Profil Akun.
+2. **Panel Karakter (Kiri):** Avatar pixel, Level, Bar XP bertingkat, Bar AP, dan Skill Icons.
+3. **Daftar Quest (Tengah):** 3 Quest aktif memandu pemain dari stage ke stage.
+4. **Panel Projek Game (Kanan):** Pratinjau Boss Stage yang dirakit sedikit demi sedikit.
+5. **NPC Pemandu (Bawah):** Kotak dialog teks pemandu dengan potret NPC beranimasi 2-frame.
 
+---
+
+## 3. Langkah Instalasi & Menjalankan Lokal
+
+### Prasyarat
+- Node.js `v20+` atau `v24+` (terverifikasi pada Node.js `v24.16.0`)
+- npm `v10+` atau `v11+`
+- PostgreSQL database URL (Neon Serverless atau PostgreSQL lokal)
+
+### Langkah Setup
 ```bash
+# 1. Kloning repository
 git clone https://github.com/HAFIZH080116/JCHRIMBA.git
 cd JCHRIMBA
-```
 
-### 2. Install Dependensi
-
-```bash
-npm ci
-```
-
-### 3. Konfigurasi Environment
-
-```bash
+# 2. Salin template variabel lingkungan
 cp .env.example .env.local
-# Edit .env.local dengan nilai yang benar (lihat .env.example untuk panduan)
-```
 
-Variabel yang wajib diisi: `DATABASE_URL`, `AUTH_SECRET`, `NEXTAUTH_URL`.
-`AUTH_SECRET` bisa dibuat dengan `openssl rand -base64 32` (atau `npx auth secret`).
-**Jangan pernah commit `.env` / `.env.local`.**
+# 3. Instal dependensi
+npm install
 
-### 4. Setup Database
+# 4. Generate Prisma Client & Migrasi Database
+npm run db:generate
+npm run db:push
 
-```bash
-npm run db:generate     # generate Prisma Client
-npm run db:migrate      # jalankan migrasi (dev)
-npm run db:seed         # seed konten
-```
+# 5. Semai (Seed) Data Dunia & Stage RPG dari content/
+npm run db:seed
 
-> Prisma 7 memakai `prisma.config.ts` untuk konfigurasi datasource dan perintah seed.
-
-### 5. Jalankan Development Server
-
-```bash
+# 6. Jalankan development server
 npm run dev
 ```
-
-Buka [http://localhost:3000](http://localhost:3000) di browser.
+Buka `http://localhost:3000` pada browser Anda.
 
 ---
 
-## Perintah yang Tersedia
+## 4. Perintah Verifikasi & Kualitas
 
 ```bash
-npm run dev          # Development server (Next.js + Turbopack)
-npm run build        # Production build
-npm run start        # Production server
-npm run lint         # ESLint (`eslint .` — 0 error, 0 warning)
-npm run type-check   # TypeScript type check (tsc --noEmit)
-npm run test         # Vitest (41 berkas tes, 138 pengujian otomatis)
-npm run test:watch   # Test dalam mode watch
-npm run db:generate  # Generate Prisma Client
-npm run db:migrate   # Buat & jalankan migrasi baru (dev)
-npm run db:push      # Push schema tanpa migrasi (hanya untuk prototyping)
-npm run db:seed      # Seed konten dari folder content/courses/
-npm run db:studio    # Database GUI (Prisma Studio)
+# Type check statis
+npm run type-check
+
+# Linting kode
+npm run lint
+
+# Menjalankan seluruh test suite otomatis
+npm test
+
+# Build produksi
+npm run build
 ```
 
-### Status perintah verifikasi (diperiksa 2026-11-07)
-
-| Perintah | Hasil | Catatan |
-|---|---|---|
-| `npm run lint` | ✅ **LULUS** | 0 error, 0 warning |
-| `npm run type-check` | ✅ **LULUS** | `tsc --noEmit` bersih tanpa error |
-| `npm run test` | ✅ **LULUS** | 138 tests passed (41 test files) via Vitest & jsdom |
-| `npm run build` | ✅ **LULUS** | Build produksi sukses (32 rute) dengan Next.js 16 (Turbopack) |
-
-> `next lint` **dihapus di Next.js 16**. Script `lint` sudah diubah menjadi `eslint .`
-> dan `eslint.config.mjs` memakai flat config native `eslint-config-next` (bukan `FlatCompat`).
-> Referensi: `node_modules/next/dist/docs/01-app/03-api-reference/05-config/03-eslint.md`.
-
 ---
 
-## Struktur Proyek
+## 5. Referensi Dokumen Arsitektur
 
-Lihat [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) untuk struktur folder lengkap
-(bagian "Struktur Folder" memisahkan yang sudah ada dan yang masih direncanakan).
-
----
-
-## Kontribusi
-
-### Untuk Orang 1 (Lead Developer)
-
-1. Buat branch dari `main`: `git checkout -b feat/nama-fitur`
-2. Kerjakan perubahan
-3. Pastikan lint, type check, dan test lulus: `npm run lint && npm run type-check && npm run test`
-4. Commit dengan Conventional Commits: `git commit -m "feat: tambah halaman pelajaran"`
-5. Push dan buat PR ke `main`
-
-### Untuk Orang 2 (Assistant Developer)
-
-1. Buat branch dari `main`: `git checkout -b content/nama-materi`
-2. Tambah atau ubah file JSON di folder `content/courses/` (sudah aktif dengan 4 kursus, 11 modul, 23 pelajaran, 23 latihan, 64 tes otomatis, dan 46 kuis konsep; tersedia pula generator draf interaktif di `/admin`)
-3. Ikuti format di [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) dan jalankan `npm test` untuk memvalidasi struktur JSON secara otomatis
-4. Buat PR ke `main` dengan template PR di `.github/pull_request_template.md`
-5. Tunggu review Orang 1
-
-### Aturan PR
-
-- Semua PR ke `main` memerlukan review.
-- PR tidak boleh berisi file `.env`, `node_modules`, atau build output.
-- Semua CI check (`.github/workflows/ci.yml`) harus lulus sebelum merge.
-
----
-
-## Dokumen Penting
-
-| Dokumen | Deskripsi |
-|---|---|
-| [`AGENTS.md`](./AGENTS.md) | Aturan untuk AI agent dan kontributor |
-| [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) | Rencana proyek, tahapan, risiko, status implementasi |
-| [`DECISIONS.md`](./DECISIONS.md) | Keputusan teknis terkonfirmasi + yang masih menunggu approval |
-| [`DATABASE-DESIGN.md`](./DATABASE-DESIGN.md) | Model data dan relasi |
-| [`API-CONTRACT.md`](./API-CONTRACT.md) | Kontrak API endpoint |
-| [`SECURITY.md`](./SECURITY.md) | Keamanan, threat model, daftar risiko tersisa |
-| [`TESTING.md`](./TESTING.md) | Strategi dan status pengujian |
-
----
-
-## Tech Stack
-
-- **Framework:** Next.js 16 (App Router) — `proxy.ts` menggantikan `middleware.ts`
-- **Bahasa:** TypeScript 5.8 (strict mode)
-- **Styling:** Tailwind CSS 4 (konfigurasi via CSS)
-- **Database:** PostgreSQL (Neon) via Prisma 7 + `@prisma/adapter-pg`
-- **Auth:** Auth.js v5 (`next-auth@5.0.0-beta.32`, beta — dikunci versi)
-- **Hash password:** bcryptjs (cost factor 12)
-- **Validasi:** Zod 4
-- **Editor:** CodeMirror 6
-- **Testing:** Vitest 5 + Testing Library
-- **Deployment:** Vercel + Neon
-
----
-
-## Lisensi
-
-Proyek ini bersifat privat. Hak cipta dimiliki oleh tim JCHRIMBA.
-Konten pelajaran ditulis orisinal oleh tim. Tidak ada konten yang disalin dari platform lain.
+- [`AGENTS.md`](./AGENTS.md) — Aturan proyek developer solo dan pedoman AI agent
+- [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) — Rencana lingkup MVP, roadmap, dan batasan sistem
+- [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) — Spesifikasi pixel art, palet 16-warna, tipografi, dan sprite
+- [`ASSETS.md`](./ASSETS.md) — Katalog aset grafis sprite orisinal dan lisensi
+- [`DATABASE-DESIGN.md`](./DATABASE-DESIGN.md) — Diagram relasi ERD dan arsitektur ledger append-only
+- [`API-CONTRACT.md`](./API-CONTRACT.md) — Kontrak endpoint REST, skema Zod, dan rate limit
+- [`SECURITY.md`](./SECURITY.md) — Threat model, mitigasi OWASP, arsitektur sandbox, dan UU PDP
+- [`TESTING.md`](./TESTING.md) — Strategi dan checklist pengujian kualitas
+- [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) — Panduan format stage, materi, dan dialog NPC

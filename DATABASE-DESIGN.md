@@ -1,85 +1,89 @@
-﻿# DATABASE-DESIGN.md — Desain Database JCHRIMBA
+# DATABASE-DESIGN.md — Desain Database JCHRIMBA (Pixel RPG)
 
-## Diagram Relasi (Mermaid)
+Dokumen ini mendefinisikan skema data, diagram relasi entitas (ERD), indeks, aturan otorisasi data, dan arsitektur ledger append-only untuk platform game **JCHRIMBA**.
 
-```
+---
+
+## 1. Diagram Relasi Entitas (Mermaid ERD)
+
+```mermaid
 erDiagram
+    User ||--o| PlayerProfile : "memiliki"
+    User ||--o{ Account : "memiliki"
+    User ||--o{ Session : "memiliki"
+    User ||--o{ StageProgress : "mencatat"
+    User ||--o{ ExerciseSubmission : "mengirim"
+    User ||--o{ XpLedger : "menerima"
+    User ||--o{ CoinLedger : "menerima"
+    User ||--o{ UserItem : "mengoleksi"
+
+    World ||--o{ Stage : "memuat"
+    Stage ||--o{ Exercise : "memiliki"
+    Stage ||--o{ StageProgress : "dilacak"
+    Exercise ||--o{ ExerciseTest : "diuji"
+    Exercise ||--o{ ExerciseSubmission : "dievaluasi"
+
+    Item ||--o{ UserItem : "dimiliki"
+
     User {
         string id PK
         string email UK
         string name
-        string image
-        string passwordHash "bcrypt, nullable (hanya untuk kredensial)"
+        string passwordHash
         enum role "USER | ADMIN"
         datetime createdAt
         datetime updatedAt
     }
-    Account {
+
+    PlayerProfile {
         string id PK
-        string userId FK
-        string type
-        string provider
-        string providerAccountId
-        string refresh_token
-        string access_token
-        int expires_at
-        string token_type
-        string scope
-        string id_token
-        string session_state
+        string userId FK, UK
+        string nickname UK
+        string avatarPreset
+        string currentSkinId
+        int level
+        int apCurrent
+        int apMax
+        string currentWorldSlug
+        boolean ikutLeaderboard
+        datetime createdAt
+        datetime updatedAt
     }
-    Session {
-        string id PK
-        string sessionToken UK
-        string userId FK
-        datetime expires
-    }
-    VerificationToken {
-        string identifier
-        string token
-        datetime expires
-    }
-    Course {
+
+    World {
         string id PK
         string slug UK
         string title
         string description
-        string thumbnail
-        enum level "BEGINNER | INTERMEDIATE | ADVANCED"
+        string themeColor
+        int order
         boolean published
-        int order
         datetime createdAt
         datetime updatedAt
     }
-    Module {
+
+    Stage {
         string id PK
+        string worldId FK
         string slug UK
-        string courseId FK
-        string title
-        string description
-        int order
-        datetime createdAt
-        datetime updatedAt
-    }
-    Lesson {
-        string id PK
-        string slug UK
-        string moduleId FK
         string title
         string objective
+        string dialogNpc
         string content
         string codeExample
         string starterCode
         string youtubeId
-        string version
+        int xpReward
+        int coinReward
         int order
         boolean published
         datetime createdAt
         datetime updatedAt
     }
+
     Exercise {
         string id PK
-        string lessonId FK
+        string stageId FK
         string slug UK
         string title
         string instructions
@@ -90,30 +94,26 @@ erDiagram
         datetime createdAt
         datetime updatedAt
     }
+
     ExerciseTest {
         string id PK
         string exerciseId FK
         string slug
         string description
-        string checkType "ELEMENT_EXISTS | ELEMENT_TEXT | ATTRIBUTE_VALUE | ELEMENT_COUNT | CSS_PROPERTY | AST_VARIABLE_DECLARED | AST_FUNCTION_DECLARED"
+        enum checkType "ELEMENT_EXISTS | ELEMENT_TEXT | ATTRIBUTE_VALUE | ELEMENT_COUNT | CSS_PROPERTY | AST_VARIABLE_DECLARED | AST_FUNCTION_DECLARED"
         json checkConfig
         int order
     }
-    Enrollment {
+
+    StageProgress {
         string id PK
         string userId FK
-        string courseId FK
-        datetime enrolledAt
-        datetime completedAt
-    }
-    LessonProgress {
-        string id PK
-        string userId FK
-        string lessonId FK
+        string stageId FK
         boolean completed
         datetime completedAt
         datetime lastViewedAt
     }
+
     ExerciseSubmission {
         string id PK
         string userId FK
@@ -124,177 +124,87 @@ erDiagram
         int score
         boolean passed
         json testResults
-        int testsTotal
-        int testsPassed
         int hintsUsed
         datetime submittedAt
     }
 
-    User ||--o{ Account : "has"
-    User ||--o{ Session : "has"
-    User ||--o{ Enrollment : "enrolls"
-    User ||--o{ LessonProgress : "tracks"
-    User ||--o{ ExerciseSubmission : "submits"
-    Course ||--o{ Module : "contains"
-    Course ||--o{ Enrollment : "enrolled-by"
-    Module ||--o{ Lesson : "contains"
-    Lesson ||--o| Exercise : "has"
-    Exercise ||--o{ ExerciseTest : "has"
-    Exercise ||--o{ ExerciseSubmission : "receives"
-    Lesson ||--o{ LessonProgress : "tracked-by"
+    XpLedger {
+        string id PK
+        string userId FK
+        int amount
+        enum source "STAGE_CLEAR | EXERCISE_PASS | BOSS_CLEAR"
+        string sourceId
+        datetime createdAt
+    }
+
+    CoinLedger {
+        string id PK
+        string userId FK
+        int amount
+        enum source "STAGE_CLEAR | EXERCISE_PASS | ITEM_PURCHASE"
+        string sourceId
+        datetime createdAt
+    }
+
+    Item {
+        string id PK
+        string slug UK
+        string name
+        string description
+        enum category "SKIN | BADGE | TITLE"
+        int priceCoins
+        json assetConfig
+        boolean published
+        datetime createdAt
+        datetime updatedAt
+    }
+
+    UserItem {
+        string id PK
+        string userId FK
+        string itemId FK
+        boolean isEquipped
+        datetime purchasedAt
+    }
 ```
 
 ---
 
-## Deskripsi Model
+## 2. Prinsip Desain Database & Anti-Curang
 
-### User
-Pengguna aplikasi. Role `USER` adalah default; `ADMIN` dapat mengelola konten (fase lanjut).
-Autentikasi memakai **Credentials (email + password)** milik Auth.js.
-- `passwordHash`: hash **bcrypt cost factor 12** (`bcryptjs`). **Nullable** agar user yang
-  dibuat lewat OAuth (tidak dipakai di MVP) tetap bisa dibuat. **Tidak pernah** disimpan
-  dalam bentuk teks biasa, tidak pernah dikirim ke klien, tidak pernah di-log.
-- `email`: unik, dinormalisasi ke lowercase saat registrasi.
-- `role`: default `USER`.
+### 2.1 Arsitektur Ledger Append-Only (XpLedger & CoinLedger)
+- **Klien tidak pernah mengirim skor, XP, atau koin:** Klien hanya mengirimkan berkas kode teks untuk dinilai oleh server.
+- **Idempotensi Transaksional:** Setiap pemberian XP atau koin dicatat dalam tabel ledger append-only dengan constraint unik:
+  - `XpLedger`: `@@unique([userId, source, sourceId])`
+  - `CoinLedger`: `@@unique([userId, source, sourceId])` (untuk ganjaran positif)
+- **Pemberian ganjaran dalam satu transaksi database:** Saat evaluasi latihan berhasil (`passed = true`), pembaruan `StageProgress`, penyimpanan `ExerciseSubmission`, penambahan record `XpLedger`, dan penambahan `CoinLedger` dieksekusi dalam satu transaksi atomik Prisma (`$transaction`). Upaya klaim ganda secara bersamaan (*race condition*) akan tertolak otomatis oleh database unique constraint.
+- **Nilai Total Diturunkan di Server:** Nilai total XP dan koin pemain dihitung melalui query agregat `SUM(amount)` dari ledger, lalu level pemain diturunkan menggunakan formula matematis server:
+  $$\text{Level} = \left\lfloor \frac{\sqrt{\text{Total XP}}}{10} \right\rfloor + 1$$
 
-> Catatan: Auth.js berjalan dengan `session.strategy = "jwt"`, jadi tabel `Session` pada
-> skema memang **tidak terpakai** di MVP — cookie berisi JWT terenkripsi. Tabel tetap
-> dipertahankan agar adapter Prisma tetap kompatibel bila strategi diubah ke `database`.
+### 2.2 Inventori & Transaksi Pembelian Item
+- Pembelian item kosmetik dicek di server:
+  1. Verifikasi saldo koin pengguna dari `SUM(amount)` di `CoinLedger`.
+  2. Pastikan pengguna belum memiliki item tersebut (`UserItem` unik `[userId, itemId]`).
+  3. Dalam transaksi atomik: masukkan `CoinLedger` bernilai negatif (`-priceCoins`, source `ITEM_PURCHASE`) dan buat entri di `UserItem`.
 
-### Account & Session
-Dikelola oleh Auth.js (Prisma Adapter). Jangan modifikasi manual.
-Account menyimpan token OAuth. Session menyimpan sesi aktif.
-
-### Course
-Kursus besar (misal: "HTML Dasar"). Memiliki slug stabil untuk URL.
-`published: false` berarti tidak tampil di katalog publik.
-
-### Module
-Bagian dari kursus (misal: "Bab 1: Struktur Dokumen").
-Urutan ditentukan oleh kolom `order`.
-
-### Lesson
-Satu pelajaran dalam modul. Berisi konten utama:
-- `content`: penjelasan dalam Markdown
-- `codeExample`: kode contoh yang ditampilkan (bukan dieksekusi server)
-- `starterCode`: kode awal di editor
-- `youtubeId`: ID video YouTube (diverifikasi manual, bukan URL penuh)
-- `version`: versi konten untuk tracking perubahan (format: "1.0.0")
-
-### Exercise
-Satu latihan terkait pelajaran. Memiliki batas ukuran kode (`maxCodeBytes`)
-untuk mencegah penyalahgunaan. `type` menentukan bahasa yang diperiksa.
-`slug` bersifat **unik global** (bukan hanya per lesson) supaya URL/lookup tidak ambigu.
-
-### ExerciseTest
-Satu aturan cek per latihan. `checkConfig` adalah JSON yang berisi parameter
-spesifik pemeriksaan (misal: `{"selector": "h1", "text": "Hello"}` untuk HTML).
-`slug` unik per exercise (`@@unique([exerciseId, slug])`).
-Data ini **TIDAK** dikirim ke klien sebelum latihan diselesaikan — **PELANGGARAN AKTIF**,
-lihat `SECURITY.md` SEC-08.
-
-### Enrollment
-Pendaftaran pengguna ke kursus. Dibuat saat pengguna pertama kali membuka kursus.
-
-### LessonProgress
-Status lulus/belum per pengguna per pelajaran. `lastViewedAt` digunakan
-untuk fitur "Lanjutkan belajar" di dashboard.
-
-### ExerciseSubmission
-Setiap submission disimpan lengkap:
-- Kode yang dikirim (HTML, CSS, JS terpisah)
-- Skor dan status lulus — **saat ini dikirim dari klien dan dipercaya server (PELANGGARAN)**,
-  lihat `SECURITY.md` SEC-07
-- Hasil per tes dalam JSON (`testResults`), plus `testsTotal` dan `testsPassed`
-- Jumlah hint yang digunakan (`hintsUsed`)
+### 2.3 Aturan Otorisasi Data & Privasi (Data Isolation)
+- **Kepemilikan Wajib (Ownership Enforcement):** Setiap operasi baca/tulis data pemain (progress, submission, inventory, catatan) wajib menyertakan filter `userId = session.user.id`.
+- **Server-Only Test Rules (SEC-08):** Kolom `checkConfig` pada `ExerciseTest` hanya diakses oleh evaluator server (`server-grader.ts`) dan TIDAK PERNAH dikirim ke browser sebelum atau saat latihan dikerjakan.
+- **Pembersihan Data Sensitif:** Tabel `User` tidak pernah menyimpan password dalam teks biasa (wajib hash `bcryptjs` cost 12). Query profil pengguna selalu mengecualikan `passwordHash`.
+- **Hak Penghapusan Akun (UU PDP):** Jika pengguna meminta hapus akun, relasi cascade (`onDelete: Cascade`) membersihkan seluruh data profil, submission, progress, ledger, dan item milik pengguna bersangkutan secara bersih dan permanen.
 
 ---
 
-## Indeks
+## 3. Indeks & Optimalisasi Query
 
-> Tabel berikut mencerminkan **indeks yang benar-benar ada di `prisma/schema.prisma`** per
-> 2026-10-21. Kolom `@@unique` sekaligus berperan sebagai indeks unik.
-
-| Tabel | Kolom | Jenis | Alasan |
-|---|---|---|---|
-| User | email | unique | Login lookup, constraint unik |
-| Account | (provider, providerAccountId) | unique | Identitas OAuth per provider |
-| Account | userId | index | Lookup akun per user |
-| Session | sessionToken | unique | Lookup sesi |
-| Session | userId | index | Lookup sesi per user |
-| VerificationToken | (identifier, token) | unique | Verifikasi email |
-| Course | slug | unique | URL lookup |
-| Course | (published, order) | index | Katalog publik terurut |
-| Module | slug | unique | **Unik global**, bukan per course |
-| Module | (courseId, order) | index | Urutan modul dalam kursus |
-| Lesson | slug | unique | URL lookup |
-| Lesson | (moduleId, order) | index | Urutan pelajaran dalam modul |
-| Lesson | published | index | Filter pelajaran yang published |
-| Exercise | slug | unique | **Unik global** |
-| Exercise | (lessonId, order) | index | Urutan latihan dalam pelajaran |
-| ExerciseTest | (exerciseId, slug) | unique | Identitas test dalam exercise |
-| ExerciseTest | (exerciseId, order) | index | Urutan test |
-| Enrollment | (userId, courseId) | unique | Satu enrollment per user per course |
-| Enrollment | userId | index | Lookup enrollment per user |
-| LessonProgress | (userId, lessonId) | unique | Satu baris progres per user per pelajaran |
-| LessonProgress | userId | index | Lookup progres per user |
-| LessonProgress | lessonId | index | Lookup progres per pelajaran |
-| ExerciseSubmission | (userId, exerciseId) | index | Riwayat submission per user per exercise |
-| ExerciseSubmission | (exerciseId, submittedAt) | index | Analytics per latihan |
-
----
-
-## Aturan Kepemilikan Data
-
-> Status menunjukkan kondisi **aktual** per 2026-10-21, bukan target ideal.
-
-1. **LessonProgress** — Pengguna hanya boleh READ/WRITE progres miliknya sendiri.
-   Terapkan WHERE `userId = session.user.id` di service layer, bukan hanya di UI.
-   **Status: OK** — `src/app/api/progress/route.ts` selalu memfilter `userId` dari sesi.
-2. **ExerciseSubmission** — Pengguna hanya boleh READ submission miliknya.
-   Skor dan `testResults` HANYA ditulis oleh server grader, tidak bisa di-override klien.
-   **Status: BELUM TERPENUHI** — `src/app/api/exercise/[id]/submit/route.ts` menerima
-   `passed`, `score`, `testsTotal`, `testsPassed` dari body request dan memercayainya.
-   Lihat `SECURITY.md` SEC-07.
-
-3. **ExerciseTest** — Tidak pernah dikirim ke klien (tidak ada API endpoint yang mengeksposnya).
-   **Status: BELUM TERPENUHI** — `src/app/exercise/[id]/page.tsx` mengirim seluruh
-   `tests` (termasuk `checkConfig`) ke client component `ExercisePlayer`.
-   Lihat `SECURITY.md` SEC-08.
-
-4. **Account (OAuth tokens)** — Hanya dapat diakses via Auth.js internal. Tidak ada API endpoint yang mengeksposnya.
-   **Status: OK**
-
-5. **User (selain nama dan foto)** — Email tidak ditampilkan ke pengguna lain.
-   **Status: OK** — tidak ada endpoint yang mengembalikan email milik user lain.
-
-6. **Baris `ExerciseTest`/`Exercise`** — Hanya admin (fase lanjut) yang boleh mengubah.
-   **Status: belum ada endpoint admin sama sekali** — belum ada risiko di MVP.
-
----
-
-## Migrasi dan Seed
-
-- `prisma.config.ts` mendefinisikan datasource URL dan perintah seed (Prisma 7 tidak lagi
-  memakai blok `datasource`/`seed` di `schema.prisma`).
-- Gunakan `npm run db:migrate` (`prisma migrate dev`) untuk development.
-- Gunakan `prisma migrate deploy` untuk production (CI/CD).
-- Seed (`prisma/seed.ts`) **sudah idempoten**: memakai `upsert` (bukan `create`) untuk
-  Course, Module, Lesson, Exercise, dan ExerciseTest.
-- **Konten seed saat ini masih hardcode di dalam `prisma/seed.ts`** — belum dibaca dari
-  folder `content/`. Lihat `CONTENT-GUIDE.md` dan keputusan D-02 di `DECISIONS.md`.
-- Jangan seed data sensitif (password, token).
-
----
-
-## Risiko Database
-
-| Risiko | Status |
-|---|---|
-| Tidak ada enkripsi at-rest khusus | Bergantung pada provider (Neon mengenkripsi at-rest) |
-| `testResults` disimpan sebagai JSON mentah | Ukuran perlu dibatasi; validasi schema saat simpan |
-| Tidak ada soft-delete | Penghapusan permanen; tambahkan `deletedAt` jika diperlukan |
-| `Module.slug` dan `Exercise.slug` unik **global**, bukan per induk | Disengaja (lookup sederhana); slug antar course harus dijaga tetap unik |
-| Tabel `Session` tidak terpakai (`session.strategy = "jwt"`) | Disengaja; pertahankan untuk kompatibilitas adapter |
-| `ExerciseSubmission` bisa menyimpan `score`/`passed` yang berasal dari klien | **SEC-07** — harus dihitung server |
-| Tidak ada retensi/batas jumlah submission per user | Perlu ditambahkan di Tahap 7/9 (mis. keep best N) |
+1. `User`: `@@unique([email])`
+2. `PlayerProfile`: `@@unique([userId])`, `@@unique([nickname])`, `@@index([ikutLeaderboard])`
+3. `World`: `@@unique([slug])`, `@@index([published, order])`
+4. `Stage`: `@@unique([slug])`, `@@index([worldId, order])`, `@@index([published])`
+5. `Exercise`: `@@unique([slug])`, `@@index([stageId, order])`
+6. `ExerciseTest`: `@@unique([exerciseId, slug])`, `@@index([exerciseId, order])`
+7. `StageProgress`: `@@unique([userId, stageId])`, `@@index([userId])`, `@@index([stageId])`
+8. `ExerciseSubmission`: `@@index([userId, exerciseId])`, `@@index([exerciseId, submittedAt])`
+9. `XpLedger`: `@@unique([userId, source, sourceId])`, `@@index([userId, createdAt])`
+10. `CoinLedger`: `@@unique([userId, source, sourceId])`, `@@index([userId, createdAt])`
+11. `UserItem`: `@@unique([userId, itemId])`, `@@index([userId, isEquipped])`
