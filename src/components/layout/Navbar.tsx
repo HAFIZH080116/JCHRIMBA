@@ -12,12 +12,21 @@ export async function Navbar() {
   let isAdmin = false;
 
   if (sessionUser?.id) {
-    const dbUser = await db.user.findUnique({
-      where: { id: sessionUser.id },
-      select: { name: true, email: true, role: true },
-    });
-    userName = dbUser?.name ?? sessionUser.name ?? dbUser?.email ?? sessionUser.email ?? "Pelajar";
-    isAdmin = dbUser?.role === "ADMIN";
+    try {
+      const dbUser = await db.user.findUnique({
+        where: { id: sessionUser.id },
+        select: { name: true, email: true, role: true },
+      });
+      userName = dbUser?.name ?? sessionUser.name ?? dbUser?.email ?? sessionUser.email ?? "Pelajar";
+      isAdmin = dbUser?.role === "ADMIN";
+    } catch (err) {
+      console.warn(
+        "[Navbar] Database tidak dapat dijangkau sementara (misal: cold-start Neon), fallback ke data sesi JWT:",
+        err instanceof Error ? err.message : String(err)
+      );
+      userName = sessionUser.name ?? sessionUser.email ?? "Pelajar";
+      isAdmin = sessionUser.role === "ADMIN";
+    }
   }
 
   return (
