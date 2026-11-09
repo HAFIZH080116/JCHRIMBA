@@ -48,8 +48,11 @@ export async function Navbar() {
           </Link>
 
           <nav className="navbar-links" aria-label="Navigasi utama">
+            <Link href="/dashboard" className="navbar-link">
+              Dashboard
+            </Link>
             <Link href="/courses" className="navbar-link">
-              Kurikulum
+              Materi Pembelajaran
             </Link>
             <Link href="/playground" className="navbar-link">
               Lab Playground
@@ -60,11 +63,9 @@ export async function Navbar() {
             <Link href="/panduan" className="navbar-link">
               Panduan
             </Link>
-            {sessionUser && (
-              <Link href="/dashboard" className="navbar-link">
-                Dashboard
-              </Link>
-            )}
+            <Link href="/ruang-dengar" className="navbar-link">
+              Ruang Dengar
+            </Link>
             {isAdmin && (
               <Link href="/admin" className="navbar-link">
                 Inspeksi Admin

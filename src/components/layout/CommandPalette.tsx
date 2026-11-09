@@ -25,10 +25,18 @@ const QUICK_ACTIONS: SearchCatalogItem[] = [
   {
     id: "action:courses",
     kind: "course",
-    title: "Indeks Kurikulum & Kursus",
+    title: "Materi Pembelajaran & Kursus",
     subtitle: "Jelajahi seluruh modul HTML, CSS, JS, dan Proyek Akhir",
     href: "/courses",
-    badge: "NAVIGASI",
+    badge: "MATERI",
+  },
+  {
+    id: "action:ruang-dengar",
+    kind: "lesson",
+    title: "Ruang Dengar — Kritik, Saran & Laporan Bug",
+    subtitle: "Sampaikan kritik, ide fitur baru, atau laporkan kendala teknis",
+    href: "/ruang-dengar",
+    badge: "MASUKAN",
   },
   {
     id: "action:verify",

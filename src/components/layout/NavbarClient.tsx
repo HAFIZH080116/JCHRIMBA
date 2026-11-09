@@ -144,7 +144,16 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     onClick={() => setIsUserMenuOpen(false)}
                     role="menuitem"
                   >
-                    Katalog Kurikulum
+                    Materi Pembelajaran
+                  </Link>
+                  <Link
+                    href="/ruang-dengar"
+                    className="navbar-link"
+                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                    onClick={() => setIsUserMenuOpen(false)}
+                    role="menuitem"
+                  >
+                    Ruang Dengar (Kritik &amp; Saran)
                   </Link>
                   <div style={{ height: "1px", background: "var(--color-surface-700)" }} />
                   <button
@@ -203,32 +212,46 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
           style={{ width: "100%" }}
         >
           <Link
+            href="/dashboard"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Dashboard
+          </Link>
+          <Link
             href="/courses"
             className="navbar-link"
             onClick={() => setIsMobileOpen(false)}
           >
-            Kurikulum &amp; Kursus
+            Materi Pembelajaran
           </Link>
           <Link
             href="/playground"
             className="navbar-link"
             onClick={() => setIsMobileOpen(false)}
           >
-            Lab Playground Interaktif
+            Lab Playground
           </Link>
           <Link
             href="/cheatsheet"
             className="navbar-link"
             onClick={() => setIsMobileOpen(false)}
           >
-            Kamus Kode &amp; Cheat Sheet
+            Kamus Kode
           </Link>
           <Link
             href="/panduan"
             className="navbar-link"
             onClick={() => setIsMobileOpen(false)}
           >
-            Panduan &amp; Pintasan Studio
+            Panduan
+          </Link>
+          <Link
+            href="/ruang-dengar"
+            className="navbar-link"
+            onClick={() => setIsMobileOpen(false)}
+          >
+            Ruang Dengar
           </Link>
           <Link
             href="/verify"

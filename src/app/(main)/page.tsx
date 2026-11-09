@@ -51,7 +51,7 @@ export default function LandingPage() {
 
             <div className="hero-cta">
               <Link href="/courses" className="btn btn-primary btn-lg">
-                Masuk ke Kurikulum →
+                Masuk ke Materi Pembelajaran →
               </Link>
               <Link href="/playground" className="btn btn-secondary btn-lg">
                 Buka Lab Playground

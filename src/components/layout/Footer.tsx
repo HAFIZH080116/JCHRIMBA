@@ -32,7 +32,7 @@ export function Footer() {
               <span>OWASP SANDBOX ISOLATED</span>
             </span>
             <Link href="/courses" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
-              Kurikulum
+              Materi Pembelajaran
             </Link>
             <Link href="/playground" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Lab Playground
@@ -40,11 +40,14 @@ export function Footer() {
             <Link href="/cheatsheet" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Kamus Kode
             </Link>
-            <Link href="/verify" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
-              Verifikasi Sertifikat
-            </Link>
             <Link href="/panduan" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Panduan Studio
+            </Link>
+            <Link href="/ruang-dengar" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Ruang Dengar
+            </Link>
+            <Link href="/verify" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Verifikasi Sertifikat
             </Link>
           </div>
         </div>
