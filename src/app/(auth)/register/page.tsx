@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { IconBrandMark, IconShieldLock } from "@/components/ui/Icons";
+import { IconShieldLock } from "@/components/ui/Icons";
 
 interface FormState {
   error?: string;
@@ -78,42 +78,7 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page blueprint-surface">
-      <div className="auth-studio-shell">
-        {/* ── LEFT: ARCHITECTURAL STUDIO MANIFESTO ───────────────── */}
-        <div className="auth-manifesto">
-          <div>
-            <Link href="/" className="navbar-brand">
-              <IconBrandMark size={24} />
-              <span className="navbar-brand-text">JCHRIMBA</span>
-              <span className="navbar-brand-tag">STUDIO</span>
-            </Link>
-
-            <h2 className="auth-manifesto-title">
-              Mulai praktik kode dari <span className="editorial-serif">baris pertama.</span>
-            </h2>
-            <p style={{ fontSize: "0.92rem", lineHeight: "1.7" }}>
-              Dapatkan akses penuh ke seluruh kurikulum HTML, CSS, dan JavaScript beserta
-              workbench live, konsol virtual, dan penilaian latihan otomatis.
-            </p>
-          </div>
-
-          <ul className="auth-spec-list">
-            <li>
-              <span className="auth-spec-bullet">[01]</span>
-              <span>100% gratis untuk pemula tanpa batas waktu</span>
-            </li>
-            <li>
-              <span className="auth-spec-bullet">[02]</span>
-              <span>Tidak perlu instalasi lokal — langsung di browser</span>
-            </li>
-            <li>
-              <span className="auth-spec-bullet">[03]</span>
-              <span>Petunjuk bertingkat &amp; pembahasan solusi resmi</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* ── RIGHT: REGISTRATION TERMINAL CARD ──────────────────── */}
+      <div className="auth-card-standalone">
         <div className="auth-card">
           <div className="auth-logo">
             <span className="studio-eyebrow">REGISTRASI PELAJAR // BARU</span>
