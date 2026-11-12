@@ -1996,17 +1996,31 @@ function buildTimedCue(params: {
   visualFocus: number;
   rawText: string;
 }): VideoNarrationCue {
-  const maxWords = Math.max(8, Math.floor((params.durationSec - 0.7) * 2.05));
+  // Use 1.85 words/sec for comfortable listening pace (was 2.05/2.25 — too fast)
+  const maxWords = Math.max(10, Math.floor((params.durationSec - 0.7) * 1.85));
   let caption = summarizePhrase(params.rawText, maxWords);
+  // Safety: if summarize aggressively truncated, use the full raw text trimmed to maxWords manually
+  if (caption.length < 12) {
+    const rawWords = params.rawText.split(/\s+/).filter(Boolean);
+    caption = rawWords.slice(0, maxWords).join(" ").replace(/[,:;—–-]+$/, "");
+  }
   if (caption && !/[.!?]$/.test(caption)) {
     caption = `${caption}.`;
   }
 
   let spoken = toIndonesianSpokenText(caption);
-  const maxSpokenWords = Math.max(9, Math.floor((params.durationSec - 0.45) * 2.25));
+  // Allow slightly more spoken words than caption words to avoid abrupt cuts
+  const maxSpokenWords = Math.max(10, Math.floor((params.durationSec - 0.45) * 1.85));
   const spokenWords = spoken.split(/\s+/).filter(Boolean);
   if (spokenWords.length > maxSpokenWords) {
     spoken = `${summarizePhrase(spokenWords.join(" "), maxSpokenWords)}.`;
+  }
+  // Safety: ensure spoken text is always meaningful length (avoid < 11 chars from over-truncation)
+  if (spoken.trim().length < 11) {
+    spoken = toIndonesianSpokenText(params.rawText.split(/\s+/).slice(0, maxSpokenWords).join(" "));
+    if (spoken.trim().length < 11) {
+      spoken = toIndonesianSpokenText(params.rawText);
+    }
   }
 
   return {
@@ -2096,7 +2110,7 @@ export function buildLessonVideoStoryboard(
       startSec: 0,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Bersama ${animeMeta.shortHeroCall} di ${lessonNumberLabel}! ${summarizePhrase(hook.hookQuestion, 11)}`,
+      rawText: `Hai! Di ${lessonNumberLabel} ini, kita bahas ${summarizePhrase(input.lessonTitle, 7)}. ${summarizePhrase(hook.hookQuestion, 8)}`,
     }),
     buildTimedCue({
       id: "intro-1",
@@ -2104,7 +2118,7 @@ export function buildLessonVideoStoryboard(
       startSec: 9,
       durationSec: 9,
       visualFocus: 1,
-      rawText: `Tanpa teknik ini, lihat kartu merah: ${summarizePhrase(hook.beforeTitle, 6)}, hasilnya masih kaku.`,
+      rawText: `Sebelum menguasai ini, kode kita masih ${summarizePhrase(hook.beforeTitle, 7)}. Mari kita ubah itu bersama.`,
     }),
     buildTimedCue({
       id: "intro-2",
@@ -2112,7 +2126,7 @@ export function buildLessonVideoStoryboard(
       startSec: 18,
       durationSec: 10,
       visualFocus: 2,
-      rawText: `Lewat jurus ${animeMeta.spokenMoveLabel}, target kita: ${summarizePhrase(cleanObjective, 11)}`,
+      rawText: `Dengan ${animeMeta.spokenMoveLabel}, kamu akan bisa ${summarizePhrase(cleanObjective, 10)}.`,
     }),
   ];
 
@@ -2128,7 +2142,7 @@ export function buildLessonVideoStoryboard(
       startSec: 28,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Mari pahami konsep ini lewat ${summarizePhrase(analogy.metaphorTitle, 7)} pada kartu kiri beserta tiga tahapannya.`,
+      rawText: `Bayangkan ${summarizePhrase(analogy.metaphorTitle, 7)}. Analogi ini akan membuat konsepnya mudah dipahami.`,
     }),
     buildTimedCue({
       id: "analogy-1",
@@ -2136,7 +2150,7 @@ export function buildLessonVideoStoryboard(
       startSec: 37,
       durationSec: 7,
       visualFocus: 1,
-      rawText: `Tahap pertama di sebelah kanan, ${summarizePhrase(step0.label, 3)}: ${summarizePhrase(step0.desc, 8)}`,
+      rawText: `Langkah pertama: ${summarizePhrase(step0.label, 3)}, yaitu ${summarizePhrase(step0.desc, 9)}.`,
     }),
     buildTimedCue({
       id: "analogy-2",
@@ -2144,7 +2158,7 @@ export function buildLessonVideoStoryboard(
       startSec: 44,
       durationSec: 7,
       visualFocus: 2,
-      rawText: `Tahap kedua, ${summarizePhrase(step1.label, 3)}: ${summarizePhrase(step1.desc, 9)}`,
+      rawText: `Langkah berikutnya: ${summarizePhrase(step1.label, 3)}, kita ${summarizePhrase(step1.desc, 9)}.`,
     }),
     buildTimedCue({
       id: "analogy-3",
@@ -2152,7 +2166,7 @@ export function buildLessonVideoStoryboard(
       startSec: 51,
       durationSec: 7,
       visualFocus: 3,
-      rawText: `Tahap ketiga, ${summarizePhrase(step2.label, 3)}: ${summarizePhrase(step2.desc, 9)}`,
+      rawText: `Langkah terakhir: ${summarizePhrase(step2.label, 3)}, hasilnya ${summarizePhrase(step2.desc, 8)}.`,
     }),
   ];
 
@@ -2168,7 +2182,7 @@ export function buildLessonVideoStoryboard(
       startSec: 58,
       durationSec: 7,
       visualFocus: -1,
-      rawText: `Sekarang kita masuk ke tiga konsep inti dari materi ${summarizePhrase(input.lessonTitle, 5)}.`,
+      rawText: `Ada tiga konsep kunci dari materi ${summarizePhrase(input.lessonTitle, 5)} yang wajib kamu kuasai.`,
     }),
     buildTimedCue({
       id: "concepts-1",
@@ -2176,7 +2190,7 @@ export function buildLessonVideoStoryboard(
       startSec: 65,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Poin pertama pada kartu kiri, ${summarizePhrase(card0.title, 4)}: ${summarizePhrase(card0.detail, 10)}`,
+      rawText: `Pertama, tentang ${summarizePhrase(card0.title, 5)}: ${summarizePhrase(card0.detail, 11)}.`,
     }),
     buildTimedCue({
       id: "concepts-2",
@@ -2184,7 +2198,7 @@ export function buildLessonVideoStoryboard(
       startSec: 74,
       durationSec: 9,
       visualFocus: 1,
-      rawText: `Poin kedua pada kartu tengah, ${summarizePhrase(card1.title, 4)}: ${summarizePhrase(card1.detail, 10)}`,
+      rawText: `Kedua, soal ${summarizePhrase(card1.title, 5)}: ${summarizePhrase(card1.detail, 11)}.`,
     }),
     buildTimedCue({
       id: "concepts-3",
@@ -2192,7 +2206,7 @@ export function buildLessonVideoStoryboard(
       startSec: 83,
       durationSec: 9,
       visualFocus: 2,
-      rawText: `Poin ketiga pada kartu kanan, ${summarizePhrase(card2.title, 4)}: ${summarizePhrase(card2.detail, 10)}`,
+      rawText: `Ketiga, mengenai ${summarizePhrase(card2.title, 5)}: ${summarizePhrase(card2.detail, 11)}.`,
     }),
   ];
 
@@ -2208,7 +2222,7 @@ export function buildLessonVideoStoryboard(
       startSec: 92,
       durationSec: 7,
       visualFocus: -1,
-      rawText: `Perhatikan kotak pemindai X-Ray di atas untuk membedah anatomi sintaks secara presisi.`,
+      rawText: `Sekarang kita bedah sintaksnya. Perhatikan bagian-bagian kode berikut secara seksama.`,
     }),
     buildTimedCue({
       id: "anatomy-1",
@@ -2216,7 +2230,7 @@ export function buildLessonVideoStoryboard(
       startSec: 99,
       durationSec: 7,
       visualFocus: 0,
-      rawText: `Sorotan pertama, ${cleanRoleLabel(cal0.role)}: ${summarizePhrase(cal0.desc, 9)}`,
+      rawText: `Bagian ${cleanRoleLabel(cal0.role)} berfungsi untuk ${summarizePhrase(cal0.desc, 10)}. Ini penting karena ${summarizePhrase(cal0.desc, 6)}.`,
     }),
     buildTimedCue({
       id: "anatomy-2",
@@ -2224,7 +2238,7 @@ export function buildLessonVideoStoryboard(
       startSec: 106,
       durationSec: 8,
       visualFocus: 1,
-      rawText: `Sorotan kedua, ${cleanRoleLabel(cal1.role)}: ${summarizePhrase(cal1.desc, 10)}`,
+      rawText: `Lalu ${cleanRoleLabel(cal1.role)}: ${summarizePhrase(cal1.desc, 11)}. Tanpa ini, kode tidak akan bekerja dengan benar.`,
     }),
     buildTimedCue({
       id: "anatomy-3",
@@ -2232,7 +2246,7 @@ export function buildLessonVideoStoryboard(
       startSec: 114,
       durationSec: 8,
       visualFocus: 2,
-      rawText: `Sorotan ketiga, ${cleanRoleLabel(cal2.role)}: ${summarizePhrase(cal2.desc, 10)}`,
+      rawText: `Terakhir ${cleanRoleLabel(cal2.role)}: ${summarizePhrase(cal2.desc, 11)}. Kuasai ini dan kode kamu jadi jauh lebih rapi.`,
     }),
   ];
 
@@ -2249,7 +2263,7 @@ export function buildLessonVideoStoryboard(
       startSec: 122,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Perhatikan editor kiri saat kode mulai diketik: kita awali dengan ${summarizePhrase(stage1Explain.toLowerCase(), 9)}.`,
+      rawText: `Oke, sekarang kita tulis kodenya langsung. Kita mulai dengan ${summarizePhrase(stage1Explain.toLowerCase(), 10)}.`,
     }),
     buildTimedCue({
       id: "code-1",
@@ -2257,7 +2271,7 @@ export function buildLessonVideoStoryboard(
       startSec: 131,
       durationSec: 10,
       visualFocus: 1,
-      rawText: `Berikutnya pada bagian tengah kode, fokusnya adalah ${summarizePhrase(stage2Explain.toLowerCase(), 11)}.`,
+      rawText: `Bagus! Lanjut ke bagian utama: ${summarizePhrase(stage2Explain.toLowerCase(), 12)}.`,
     }),
     buildTimedCue({
       id: "code-2",
@@ -2265,7 +2279,7 @@ export function buildLessonVideoStoryboard(
       startSec: 141,
       durationSec: 10,
       visualFocus: 2,
-      rawText: `Terakhir kita lengkapi baris penutup untuk ${summarizePhrase(stage3Explain.toLowerCase(), 11)}.`,
+      rawText: `Hampir selesai! Kita tutup dengan ${summarizePhrase(stage3Explain.toLowerCase(), 12)}.`,
     }),
     buildTimedCue({
       id: "code-3",
@@ -2285,7 +2299,7 @@ export function buildLessonVideoStoryboard(
       startSec: 160,
       durationSec: 9,
       visualFocus: 0,
-      rawText: `Kuis kilat: ${summarizePhrase(inVideoQuiz.question, 16)}`,
+      rawText: `Waktunya uji diri! ${summarizePhrase(inVideoQuiz.question, 15)}`,
     }),
     buildTimedCue({
       id: "challenge-1",
@@ -2293,7 +2307,7 @@ export function buildLessonVideoStoryboard(
       startSec: 169,
       durationSec: 6,
       visualFocus: 1,
-      rawText: `Amati pilihan jawaban pada layar sesuai konsep yang baru dipelajari.`,
+      rawText: `Pilih jawabanmu berdasarkan apa yang baru kamu pelajari. Percayai instingmu!`,
     }),
     buildTimedCue({
       id: "challenge-2",
@@ -2301,7 +2315,7 @@ export function buildLessonVideoStoryboard(
       startSec: 175,
       durationSec: 5,
       visualFocus: 2,
-      rawText: `Klik jawabanmu di layar, lalu bersiap ke misi berikutnya!`,
+      rawText: `${summarizePhrase(animeMeta.cliffhangerTeaser, 14)}. Sampai di episode berikutnya!`,
     }),
   ];
 

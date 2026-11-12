@@ -942,7 +942,7 @@ export function LessonAiVideoPlayer({
   const [pulseTick, setPulseTick] = useState(0);
   const [ambientSec, setAmbientSec] = useState(0);
   const [stageScale, setStageScale] = useState(1);
-  const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
+  const [playbackRate, setPlaybackRate] = useState<0.75 | 1 | 1.25 | 1.5>(1);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [clarityBoost, setClarityBoost] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
@@ -1012,6 +1012,13 @@ export function LessonAiVideoPlayer({
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.getVoices?.();
+        // Silent primer: unlocks audio context, prevents first-cue silence on Chrome/Edge
+        try {
+          const primer = new SpeechSynthesisUtterance("\u200b");
+          primer.volume = 0;
+          primer.rate = 1;
+          window.speechSynthesis.speak(primer);
+        } catch { /* ignore primer error */ }
       } catch {
         // ignore
       }
@@ -1243,6 +1250,22 @@ export function LessonAiVideoPlayer({
     },
     [voiceEnabled, playbackRate, persona, clarityBoost]
   );
+
+  // SpeechSynthesis 15-second Chromium stall guard
+  // Some browsers silently pause SpeechSynthesis after ~14s mid-utterance
+  useEffect(() => {
+    if (!isPlaying || !voiceEnabled || activeTab !== "ai") return;
+    const id = setInterval(() => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          if (window.speechSynthesis.speaking || window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch { /* ignore */ }
+      }
+    }, 10_000);
+    return () => clearInterval(id);
+  }, [isPlaying, voiceEnabled, activeTab]);
 
   // Dynamic Audio Ducking: lowers background Lo-Fi chord pad when AI voice is active so speech is loud & crystal-clear
   useEffect(() => {
@@ -1485,7 +1508,7 @@ export function LessonAiVideoPlayer({
 
   const handleCycleSpeed = () => {
     stopSpeech();
-    setPlaybackRate((prev) => (prev === 1 ? 1.25 : prev === 1.25 ? 1.5 : 1));
+    setPlaybackRate((prev) => (prev === 0.75 ? 1 : prev === 1 ? 1.25 : prev === 1.25 ? 1.5 : 0.75));
     setSeekRevision((n) => n + 1);
   };
 
@@ -3452,8 +3475,8 @@ export function LessonAiVideoPlayer({
               </div>
             </div>
 
-            {/* Big Play Hero Button Overlay (before first start) */}
-            {!isPlaying && currentTime === 0 && !isInteractiveCodeMode && (
+            {/* Big Play Hero Button Overlay – shown at start AND when paused */}
+            {!isPlaying && !isInteractiveCodeMode && (
               <div
                 style={{
                   position: "absolute",
@@ -3481,7 +3504,11 @@ export function LessonAiVideoPlayer({
                 >
                   <IconPlay size={16} />
                   <span>
-                    Mulai Tonton Episode ({formatVideoTimecode(storyboard.totalDurationSec)})
+                    {currentTime === 0
+                      ? `Mulai Tonton Episode (${formatVideoTimecode(storyboard.totalDurationSec)})`
+                      : isEnded
+                        ? "Tonton Ulang"
+                        : "Lanjut Tonton"}
                   </span>
                 </span>
               </div>
@@ -3525,9 +3552,10 @@ export function LessonAiVideoPlayer({
                 style={{
                   flex: 1,
                   color: "#d6dbe4",
-                  fontSize: "0.85rem",
-                  lineHeight: 1.5,
+                  fontSize: "0.92rem",
+                  lineHeight: 1.52,
                   margin: 0,
+                  letterSpacing: "0.01em",
                 }}
               >
                 {isPlaying
@@ -3544,13 +3572,14 @@ export function LessonAiVideoPlayer({
                                 ? "#ffffff"
                                 : "#94a3b8",
                             fontWeight: isCurrent ? 800 : 500,
+                            transition: "color 80ms ease",
                           }}
                         >
                           {idx > 0 ? ` ${word}` : word}
                         </span>
                       );
                     })
-                  : activeCue.captionText}
+                  : (<span style={{ opacity: 0.72 }}>{activeCue.captionText}</span>)}
               </p>
             </div>
           )}
@@ -3776,7 +3805,7 @@ export function LessonAiVideoPlayer({
                   onClick={handleCycleSpeed}
                   className="sandbox-action-btn"
                   style={{ fontSize: "0.7rem", padding: "0.24rem 0.55rem" }}
-                  title="Ubah kecepatan pemutaran video"
+                  title="Ubah kecepatan: 0.75x (lambat) → 1x → 1.25x → 1.5x (cepat)"
                 >
                   {`${playbackRate}x`}
                 </button>
@@ -3791,6 +3820,13 @@ export function LessonAiVideoPlayer({
                 >
                   <IconMaximize size={12} />
                 </button>
+              </div>
+
+              {/* Keyboard Shortcut Hints */}
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", paddingTop: "0.15rem" }}>
+                {(["Space/K → Play/Jeda", "J/← → -5det", "L/→ → +5det", "M → Mute"] as const).map((hint) => (
+                  <span key={hint} style={{ fontSize: "0.63rem", color: "#4a5568", fontFamily: "var(--font-mono)" }}>{hint}</span>
+                ))}
               </div>
             </div>
           </div>
