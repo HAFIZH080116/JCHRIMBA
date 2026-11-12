@@ -72,6 +72,12 @@ export interface CourseContent {
 
 const DEFAULT_COURSES_DIR = path.join(process.cwd(), "content", "courses");
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function safeReadJson<T = any>(filePath: string): T {
+  const raw = fs.readFileSync(filePath, "utf-8");
+  return JSON.parse(raw.replace(/^\uFEFF/, "")) as T;
+}
+
 /**
  * Load all courses, modules, lessons, and exercises from the filesystem content directory.
  * @param contentBaseDir Optional custom path to content directory (defaults to <cwd>/content/courses)
@@ -98,7 +104,7 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
       continue;
     }
 
-    const courseRaw = JSON.parse(fs.readFileSync(courseJsonPath, "utf-8"));
+    const courseRaw = safeReadJson(courseJsonPath);
     const modules: ModuleContent[] = [];
 
     const modulesDirPath = path.join(courseDirPath, "modules");
@@ -116,7 +122,7 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
           continue;
         }
 
-        const modRaw = JSON.parse(fs.readFileSync(modJsonPath, "utf-8"));
+        const modRaw = safeReadJson(modJsonPath);
         const lessons: LessonContent[] = [];
 
         const lessonsDirPath = path.join(modDirPath, "lessons");
@@ -134,7 +140,7 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
               continue;
             }
 
-            const lRaw = JSON.parse(fs.readFileSync(lJsonPath, "utf-8"));
+            const lRaw = safeReadJson(lJsonPath);
             const exercises: ExerciseContent[] = [];
 
             const exercisesDirPath = path.join(lDirPath, "exercises");
@@ -148,7 +154,7 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
 
               for (const exFile of exerciseFiles) {
                 const exJsonPath = path.join(exercisesDirPath, exFile);
-                const exRaw = JSON.parse(fs.readFileSync(exJsonPath, "utf-8"));
+                const exRaw = safeReadJson(exJsonPath);
 
                 exercises.push({
                   slug: exRaw.slug,

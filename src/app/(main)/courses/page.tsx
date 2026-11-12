@@ -4,6 +4,7 @@ import {
   CoursesCatalogExplorer,
   type CatalogCourseItem,
 } from "@/components/courses/CoursesCatalogExplorer";
+import { computeCourseLockStatus } from "@/lib/course-prerequisites";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -59,6 +60,16 @@ export default async function CoursesPage() {
     userEnrollments.map((e) => [e.courseId, e])
   );
 
+  // Determine which courses are 100% completed by user to compute prerequisite locks
+  const completedCourseSlugs = new Set<string>();
+  courses.forEach((c) => {
+    const flatLessonIds = c.modules.flatMap((m) => m.lessons.map((l) => l.id));
+    const doneCount = flatLessonIds.filter((id) => completedLessonIds.has(id)).length;
+    if (flatLessonIds.length > 0 && doneCount >= flatLessonIds.length) {
+      completedCourseSlugs.add(c.slug);
+    }
+  });
+
   const catalogItems: CatalogCourseItem[] = courses.map((course) => {
     const modules = course.modules.map((mod) => ({
       id: mod.id,
@@ -84,6 +95,11 @@ export default async function CoursesPage() {
     const enrollment = enrollmentByCourseId.get(course.id);
     const isCourseDone = lessonCount > 0 && completedLessonCount >= lessonCount;
 
+    const lockStatus = computeCourseLockStatus(
+      course.slug,
+      userId ? completedCourseSlugs : []
+    );
+
     return {
       id: course.id,
       slug: course.slug,
@@ -98,6 +114,8 @@ export default async function CoursesPage() {
       certificateId: isCourseDone && enrollment ? enrollment.id : null,
       nextLessonSlug: nextLesson?.slug ?? null,
       nextLessonTitle: nextLesson?.title ?? null,
+      isLocked: lockStatus.isLocked,
+      prerequisites: lockStatus.prerequisites,
       modules,
     };
   });

@@ -12,6 +12,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { IconCheckCircle, IconExternal } from "@/components/ui/Icons";
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
+import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
 import type { Metadata } from "next";
 
 interface Props {
@@ -86,6 +87,121 @@ export default async function LessonPage({ params }: Props) {
   const quizQuestions = fsLessonContent?.quiz ?? [];
 
   const session = await auth();
+
+  // Enforce prerequisite locking (e.g. Proyek Akhir requires HTML, CSS, JS 100% completed)
+  const lockStatus = await checkCoursePrerequisites(session?.user?.id ?? null, courseSlug);
+
+  if (lockStatus.isLocked) {
+    return (
+      <div className="container" style={{ padding: "3rem 1.5rem", maxWidth: "800px", margin: "0 auto" }}>
+        <div
+          className="card"
+          style={{
+            padding: "2.5rem 2rem",
+            border: "1px solid rgba(245, 158, 11, 0.4)",
+            background:
+              "linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, rgba(15, 23, 42, 0.6) 100%)",
+            textAlign: "center",
+          }}
+        >
+          <div
+            style={{
+              width: "56px",
+              height: "56px",
+              borderRadius: "50%",
+              background: "rgba(245, 158, 11, 0.15)",
+              border: "1px solid rgba(245, 158, 11, 0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "1.75rem",
+              margin: "0 auto 1.25rem",
+            }}
+          >
+            🔒
+          </div>
+
+          <span className="studio-eyebrow" style={{ color: "#fbbf24" }}>
+            AKSES PROYEK AKHIR TERKUNCI
+          </span>
+          <h1 style={{ fontSize: "1.65rem", marginTop: "0.4rem", marginBottom: "0.75rem" }}>
+            Selesaikan 3 Kursus Fondasi Terlebih Dahulu
+          </h1>
+          <p
+            style={{
+              color: "var(--color-text-secondary)",
+              maxWidth: "540px",
+              margin: "0 auto 1.75rem",
+              fontSize: "0.95rem",
+              lineHeight: 1.6,
+            }}
+          >
+            Materi <strong>{lesson.title}</strong> merupakan bagian dari Proyek Akhir.
+            Untuk memahami dan mengerjakannya secara optimal, kamu harus menyelesaikan seluruh materi
+            pada kursus HTML Dasar, CSS Dasar, dan JavaScript Dasar.
+          </p>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "0.6rem",
+              maxWidth: "460px",
+              margin: "0 auto 2rem",
+              textAlign: "left",
+            }}
+          >
+            {lockStatus.prerequisites.map((p) => (
+              <div
+                key={p.slug}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  padding: "0.75rem 1rem",
+                  borderRadius: "6px",
+                  background: "var(--color-surface-950)",
+                  border: `1px solid ${
+                    p.completed ? "rgba(16, 185, 129, 0.4)" : "var(--color-surface-800)"
+                  }`,
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                  <span
+                    style={{
+                      color: p.completed ? "var(--color-jade)" : "#fbbf24",
+                      fontFamily: "var(--font-mono)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {p.completed ? "✓" : "○"}
+                  </span>
+                  <span style={{ fontWeight: 600, fontSize: "0.88rem" }}>{p.title}</span>
+                </div>
+                {p.completed ? (
+                  <Badge variant="success">SELESAI</Badge>
+                ) : (
+                  <Link href={`/courses/${p.slug}`} className="btn btn-secondary btn-sm">
+                    Buka Kursus →
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+            <Link href="/courses" className="btn btn-primary btn-md">
+              ← Kembali ke Katalog Kursus
+            </Link>
+            <Link href={`/courses/${courseSlug}`} className="btn btn-secondary btn-md">
+              Lihat Silabus Proyek
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   let isLessonCompleted = false;
   let isExercisePassed = false;
   const completedLessonIds = new Set<string>();

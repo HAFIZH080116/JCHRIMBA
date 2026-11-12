@@ -108,4 +108,49 @@ describe("LessonPage (/learn/[courseSlug]/[lessonSlug])", () => {
 
     errorSpy.mockRestore();
   });
+
+  it("merender layar peringatan terkunci saat pengguna belum memenuhi prasyarat proyek akhir", async () => {
+    findUniqueMock.mockResolvedValueOnce({
+      id: "les_proyek_01",
+      slug: "proyek-struktur-papan-tugas",
+      title: "Arsitektur Semantik Aplikasi Papan Tugas",
+      objective: "Merancang kerangka HTML5 semantik untuk papan tugas.",
+      content: "## Kerangka Proyek\nRancang struktur papan tugas.",
+      codeExample: "<main><h1>Papan Tugas</h1></main>",
+      youtubeId: null,
+      module: {
+        id: "mod_p",
+        courseId: "crs_p",
+        title: "Proyek Bab 1",
+        course: { slug: "proyek-akhir-web", title: "Proyek Akhir: Aplikasi Web Interaktif" },
+        lessons: [
+          {
+            id: "les_proyek_01",
+            slug: "proyek-struktur-papan-tugas",
+            title: "Arsitektur Semantik Aplikasi Papan Tugas",
+            order: 1,
+          },
+        ],
+      },
+      exercises: [],
+    });
+
+    const jsx = await LessonPage({
+      params: Promise.resolve({
+        courseSlug: "proyek-akhir-web",
+        lessonSlug: "proyek-struktur-papan-tugas",
+      }),
+    });
+    render(jsx);
+
+    expect(screen.getByText("AKSES PROYEK AKHIR TERKUNCI")).toBeInTheDocument();
+    expect(screen.getByText(/Selesaikan 3 Kursus Fondasi Terlebih Dahulu/i)).toBeInTheDocument();
+    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
+    expect(screen.getByText("CSS Dasar")).toBeInTheDocument();
+    expect(screen.getByText("JavaScript Dasar")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Kembali ke Katalog Kursus/i })).toHaveAttribute(
+      "href",
+      "/courses"
+    );
+  });
 });

@@ -164,8 +164,8 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
               {
                 step: "MODUL 04 // CAPSTONE MULTI-FILE",
                 title: "Proyek Akhir: Aplikasi Web",
-                desc: "Rakit aplikasi Papan Tugas interaktif dengan menyatukan index.html, style.css, dan script.js dalam satu workbench.",
-                topics: ["3-File Studio", "State Array", "Anti-XSS DOM", "Sertifikat"],
+                desc: "Rakit aplikasi Papan Tugas interaktif setelah menuntaskan HTML, CSS, dan JavaScript Dasar di dalam satu workbench multi-file.",
+                topics: ["3-File Studio", "State Array", "Anti-XSS DOM", "🔒 Prasyarat: HTML, CSS, JS"],
                 glyph: <IconCapstoneApp size={20} />,
                 href: "/courses/proyek-akhir-web",
               },

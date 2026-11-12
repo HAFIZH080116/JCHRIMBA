@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SavedNotesPanel } from "@/components/dashboard/SavedNotesPanel";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
+import { computeCourseLockStatus } from "@/lib/course-prerequisites";
 import { calculateGamificationSummary } from "@/lib/gamification";
 import {
   CourseTechGlyph,
@@ -175,7 +176,7 @@ export default async function DashboardPage() {
   const enrolledCourseIds = new Set(enrollments.map((e) => e.courseId));
 
   // Build per-enrollment computed state (next uncompleted lesson, completion %, certificate readiness)
-  const enrichedEnrollments = await Promise.all(
+  const baseEnrollments = await Promise.all(
     enrollments.map(async (enrollment) => {
       const flatLessons = enrollment.course.modules.flatMap((m) => m.lessons);
       const totalLessons = flatLessons.length;
@@ -202,15 +203,28 @@ export default async function DashboardPage() {
     })
   );
 
+  const completedCourseSlugs = new Set(
+    baseEnrollments.filter((e) => e.isComplete).map((e) => e.enrollment.course.slug)
+  );
+
+  const enrichedEnrollments = baseEnrollments.map((item) => {
+    const lockInfo = computeCourseLockStatus(item.enrollment.course.slug, completedCourseSlugs);
+    return {
+      ...item,
+      isLocked: lockInfo.isLocked,
+      prerequisites: lockInfo.prerequisites,
+    };
+  });
+
   const earnedCertificatesCount = enrichedEnrollments.filter((e) => e.isComplete).length;
 
-  // Smart Resume Target: prefer most recently viewed course that still has an unfinished lesson
+  // Smart Resume Target: prefer most recently viewed course that still has an unfinished lesson and is NOT locked
   const mostRecentCourseId = lessonProgressRows[0]?.lesson.module.courseId;
   const resumeEnrollment =
     enrichedEnrollments.find(
-      (e) => e.enrollment.courseId === mostRecentCourseId && e.nextLesson !== null
+      (e) => !e.isLocked && e.enrollment.courseId === mostRecentCourseId && e.nextLesson !== null
     ) ??
-    enrichedEnrollments.find((e) => e.nextLesson !== null) ??
+    enrichedEnrollments.find((e) => !e.isLocked && e.nextLesson !== null) ??
     null;
 
   // 7-Day Activity Matrix
@@ -575,6 +589,7 @@ export default async function DashboardPage() {
                       pct,
                       nextLesson,
                       isComplete,
+                      isLocked,
                       certificateCode,
                     }) => (
                       <div
@@ -585,6 +600,7 @@ export default async function DashboardPage() {
                           flexDirection: "column",
                           gap: "0.8rem",
                           padding: "1.1rem 1.25rem",
+                          opacity: isLocked ? 0.85 : 1,
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
@@ -613,6 +629,8 @@ export default async function DashboardPage() {
                           </div>
                           {isComplete ? (
                             <Badge variant="success">LULUS 100%</Badge>
+                          ) : isLocked ? (
+                            <Badge variant="warning">🔒 TERKUNCI</Badge>
                           ) : (
                             <Badge variant="muted">{`${pct}%`}</Badge>
                           )}
@@ -647,6 +665,14 @@ export default async function DashboardPage() {
                             >
                               <IconAward size={14} />
                               <span>Lihat Sertifikat →</span>
+                            </Link>
+                          ) : isLocked ? (
+                            <Link
+                              href={`/courses/${enrollment.course.slug}`}
+                              className="btn btn-secondary btn-sm"
+                              style={{ borderColor: "rgba(245, 158, 11, 0.4)", color: "#fbbf24" }}
+                            >
+                              <span>🔒 Lihat Prasyarat →</span>
                             </Link>
                           ) : nextLesson ? (
                             <Link

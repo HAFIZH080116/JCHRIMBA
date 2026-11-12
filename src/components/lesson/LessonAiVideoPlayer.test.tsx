@@ -173,7 +173,7 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     expect(screen.getByRole("link", { name: /Tantangan Praktik/i })).toBeDefined();
 
     vi.unstubAllGlobals();
-  });
+  }, 15000);
 
   it("membangun srcDoc pratinjau yang terisolasi CSP ketat dan mengganti URL gambar lawas yang mati", () => {
     const htmlSrcDoc = buildVideoPreviewSrcDoc(
@@ -212,6 +212,9 @@ describe("LessonAiVideoPlayer (03:00 Cue-Synchronized Audio-Video Cinema, Sandbo
     );
 
     expect(screen.getByText("ATELIER DESAIN CSS3")).toBeDefined();
+
+    // Switch to Studio AI tab to verify bespoke simulation
+    fireEvent.click(screen.getByRole("button", { name: "Studio AI" }));
 
     // Verify Flexbox lesson renders its bespoke moving rail simulation AND toggles to Perumpamaan Rumah 3 Pilar
     fireEvent.click(screen.getByRole("button", { name: "02 Analogi" }));

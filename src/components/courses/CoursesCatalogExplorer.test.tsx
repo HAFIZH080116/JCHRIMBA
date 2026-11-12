@@ -135,5 +135,31 @@ describe("CoursesCatalogExplorer component", () => {
     fireEvent.click(screen.getByRole("button", { name: /Reset Filter Pencarian/i }));
     expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
   });
+
+  it("renders locked badge, prerequisite checklist, and locked CTA for locked courses", () => {
+    const lockedCourses: CatalogCourseItem[] = [
+      {
+        ...sampleCourses[1]!,
+        isLocked: true,
+        prerequisites: [
+          { slug: "html-dasar", title: "HTML Dasar", completed: true },
+          { slug: "css-dasar", title: "CSS Dasar", completed: false },
+          { slug: "javascript-dasar", title: "JavaScript Dasar", completed: false },
+        ],
+      },
+    ];
+
+    render(<CoursesCatalogExplorer courses={lockedCourses} isAuthenticated={true} />);
+
+    expect(screen.getByText("🔒 TERKUNCI")).toBeInTheDocument();
+    expect(screen.getByText("🔒 Syarat Membuka Proyek Akhir")).toBeInTheDocument();
+    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
+    expect(screen.getByText("CSS Dasar")).toBeInTheDocument();
+    expect(screen.getByText("JavaScript Dasar")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Lihat Prasyarat/i })).toHaveAttribute(
+      "href",
+      "/courses/proyek-akhir-web"
+    );
+  });
 });
 

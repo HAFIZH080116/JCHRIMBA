@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CourseTechGlyph, IconAward } from "@/components/ui/Icons";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
+import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
 import type { Metadata } from "next";
 
 interface Props {
@@ -106,6 +107,9 @@ export default async function CourseDetailPage({ params }: Props) {
       ? Math.round((completedLessonIds.size / totalLessons) * 100)
       : 0;
 
+  // Check prerequisites (e.g. Proyek Akhir requires HTML, CSS, JS)
+  const lockStatus = await checkCoursePrerequisites(session?.user?.id ?? null, course.slug);
+
   // Pick first incomplete lesson for "Lanjutkan Belajar", else first lesson
   const nextTargetLesson =
     allLessons.find((l) => !completedLessonIds.has(l.id)) ?? allLessons[0];
@@ -162,6 +166,7 @@ export default async function CourseDetailPage({ params }: Props) {
             </p>
             <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
               <Badge variant="purple">{levelLabel[course.level] ?? course.level}</Badge>
+              {lockStatus.isLocked && <Badge variant="warning">🔒 TERKUNCI</Badge>}
               <Badge variant="muted">{course.modules.length} MODUL</Badge>
               <Badge variant="muted">{totalLessons} PELAJARAN</Badge>
               <Badge variant="muted">{totalExercises} TANTANGAN PRAKTIK</Badge>
@@ -185,7 +190,79 @@ export default async function CourseDetailPage({ params }: Props) {
               </span>
             </div>
             <ProgressBar value={progressPercent} />
-            {certificateId ? (
+            {lockStatus.isLocked ? (
+              <div style={{ marginTop: "1.1rem", display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+                <div
+                  style={{
+                    padding: "0.85rem 1rem",
+                    borderRadius: "8px",
+                    background: "rgba(245, 158, 11, 0.08)",
+                    border: "1px solid rgba(245, 158, 11, 0.35)",
+                    fontSize: "0.82rem",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  <strong style={{ display: "block", marginBottom: "0.25rem", color: "#fbbf24" }}>
+                    🔒 Proyek Akhir Terkunci
+                  </strong>
+                  <p style={{ margin: "0 0 0.55rem", color: "var(--color-text-secondary)", fontSize: "0.76rem" }}>
+                    Selesaikan seluruh materi pada 3 kursus fondasi berikut untuk membuka akses proyek:
+                  </p>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                    {lockStatus.prerequisites.map((p) => (
+                      <div
+                        key={p.slug}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "0.35rem 0.6rem",
+                          borderRadius: "4px",
+                          background: "rgba(0, 0, 0, 0.25)",
+                          fontSize: "0.74rem",
+                        }}
+                      >
+                        <span style={{ color: p.completed ? "var(--color-jade)" : "var(--color-text-secondary)" }}>
+                          {p.completed ? "✓" : "○"} {p.title}
+                        </span>
+                        {p.completed ? (
+                          <span
+                            style={{
+                              color: "var(--color-jade)",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.68rem",
+                              fontWeight: 700,
+                            }}
+                          >
+                            SELESAI
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/courses/${p.slug}`}
+                            style={{
+                              color: "var(--color-accent)",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.7rem",
+                              textDecoration: "underline",
+                            }}
+                          >
+                            Buka Kursus →
+                          </Link>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled
+                  className="btn btn-secondary btn-md btn-full"
+                  style={{ opacity: 0.65, cursor: "not-allowed" }}
+                >
+                  <span>🔒 Terkunci (Selesaikan 3 Kursus)</span>
+                </button>
+              </div>
+            ) : certificateId ? (
               <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", marginTop: "1.1rem" }}>
                 <Link
                   href={`/certificates/${certificateId}`}
@@ -280,65 +357,116 @@ export default async function CourseDetailPage({ params }: Props) {
                             ? "1px solid var(--color-surface-800)"
                             : "none",
                         flexWrap: "wrap",
+                        opacity: lockStatus.isLocked ? 0.75 : 1,
                       }}
-                      className="lesson-nav-item"
+                      className={lockStatus.isLocked ? undefined : "lesson-nav-item"}
                     >
-                      <Link
-                        href={`/learn/${course.slug}/${lesson.slug}`}
-                        style={{
-                          display: "flex",
-                          alignItems: "flex-start",
-                          gap: "0.85rem",
-                          color: isDone
-                            ? "var(--color-text-primary)"
-                            : "var(--color-text-secondary)",
-                          textDecoration: "none",
-                          fontSize: "0.925rem",
-                          flex: "1 1 260px",
-                          minWidth: 0,
-                        }}
-                      >
-                        <span
+                      {lockStatus.isLocked ? (
+                        <div
                           style={{
-                            width: "24px",
-                            height: "24px",
-                            borderRadius: "4px",
-                            background: isDone
-                              ? "rgba(16, 185, 129, 0.16)"
-                              : "var(--color-surface-800)",
-                            border: isDone
-                              ? "1px solid rgba(16, 185, 129, 0.45)"
-                              : "1px solid var(--color-surface-700)",
                             display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "0.7rem",
-                            fontWeight: 700,
-                            flexShrink: 0,
-                            marginTop: "0.1rem",
-                            color: isDone ? "#34d399" : "var(--color-text-muted)",
+                            alignItems: "flex-start",
+                            gap: "0.85rem",
+                            color: "var(--color-text-secondary)",
+                            fontSize: "0.925rem",
+                            flex: "1 1 260px",
+                            minWidth: 0,
                           }}
                         >
-                          {isDone ? "✓" : `0${idx + 1}`}
-                        </span>
-                        <div style={{ minWidth: 0 }}>
-                          <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
-                            {lesson.title}
-                          </div>
-                          {lesson.objective && (
-                            <div
-                              style={{
-                                fontSize: "0.8rem",
-                                color: "var(--color-text-muted)",
-                                marginTop: "0.15rem",
-                              }}
-                            >
-                              {lesson.objective}
+                          <span
+                            style={{
+                              width: "24px",
+                              height: "24px",
+                              borderRadius: "4px",
+                              background: "rgba(245, 158, 11, 0.12)",
+                              border: "1px solid rgba(245, 158, 11, 0.3)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.72rem",
+                              flexShrink: 0,
+                              marginTop: "0.1rem",
+                              color: "#fbbf24",
+                            }}
+                          >
+                            🔒
+                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 600, color: "var(--color-text-secondary)" }}>
+                              {lesson.title}
                             </div>
-                          )}
+                            {lesson.objective && (
+                              <div
+                                style={{
+                                  fontSize: "0.8rem",
+                                  color: "var(--color-text-muted)",
+                                  marginTop: "0.15rem",
+                                }}
+                              >
+                                {lesson.objective}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </Link>
+                      ) : (
+                        <Link
+                          href={`/learn/${course.slug}/${lesson.slug}`}
+                          style={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            gap: "0.85rem",
+                            color: isDone
+                              ? "var(--color-text-primary)"
+                              : "var(--color-text-secondary)",
+                            textDecoration: "none",
+                            fontSize: "0.925rem",
+                            flex: "1 1 260px",
+                            minWidth: 0,
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: "24px",
+                              height: "24px",
+                              borderRadius: "4px",
+                              background: isDone
+                                ? "rgba(16, 185, 129, 0.16)"
+                                : "var(--color-surface-800)",
+                              border: isDone
+                                ? "1px solid rgba(16, 185, 129, 0.45)"
+                                : "1px solid var(--color-surface-700)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.7rem",
+                              fontWeight: 700,
+                              flexShrink: 0,
+                              marginTop: "0.1rem",
+                              color: isDone ? "#34d399" : "var(--color-text-muted)",
+                            }}
+                          >
+                            {isDone ? "✓" : `0${idx + 1}`}
+                          </span>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
+                              {lesson.title}
+                            </div>
+                            {lesson.objective && (
+                              <div
+                                style={{
+                                  fontSize: "0.8rem",
+                                  color: "var(--color-text-muted)",
+                                  marginTop: "0.15rem",
+                                }}
+                              >
+                                {lesson.objective}
+                              </div>
+                            )}
+                          </div>
+                        </Link>
+                      )}
 
                       <div
                         style={{
@@ -348,40 +476,57 @@ export default async function CourseDetailPage({ params }: Props) {
                           flexWrap: "wrap",
                         }}
                       >
-                        {primaryEx && (
-                          <Link
-                            href={`/exercise/${primaryEx.id}`}
-                            className="sandbox-action-btn"
+                        {lockStatus.isLocked ? (
+                          <span
                             style={{
-                              padding: "0.28rem 0.6rem",
-                              fontSize: "0.7rem",
-                              textDecoration: "none",
-                              borderColor: isExPassed
-                                ? "rgba(16, 185, 129, 0.45)"
-                                : undefined,
-                              color: isExPassed ? "var(--color-jade)" : undefined,
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.72rem",
+                              color: "#fbbf24",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "0.3rem",
                             }}
-                            title={`Tantangan praktik: ${primaryEx.title}`}
                           >
-                            <span>
-                              {isExPassed
-                                ? `LATIHAN ${primaryEx.type} ✓`
-                                : `LATIHAN ${primaryEx.type}`}
-                            </span>
-                          </Link>
-                        )}
+                            🔒 TERKUNCI
+                          </span>
+                        ) : (
+                          <>
+                            {primaryEx && (
+                              <Link
+                                href={`/exercise/${primaryEx.id}`}
+                                className="sandbox-action-btn"
+                                style={{
+                                  padding: "0.28rem 0.6rem",
+                                  fontSize: "0.7rem",
+                                  textDecoration: "none",
+                                  borderColor: isExPassed
+                                    ? "rgba(16, 185, 129, 0.45)"
+                                    : undefined,
+                                  color: isExPassed ? "var(--color-jade)" : undefined,
+                                }}
+                                title={`Tantangan praktik: ${primaryEx.title}`}
+                              >
+                                <span>
+                                  {isExPassed
+                                    ? `LATIHAN ${primaryEx.type} ✓`
+                                    : `LATIHAN ${primaryEx.type}`}
+                                </span>
+                              </Link>
+                            )}
 
-                        <Link
-                          href={`/learn/${course.slug}/${lesson.slug}`}
-                          style={{
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "0.72rem",
-                            color: isDone ? "var(--color-jade)" : "var(--color-accent)",
-                            textDecoration: "none",
-                          }}
-                        >
-                          {isDone ? "SELESAI →" : "BUKA MATERI →"}
-                        </Link>
+                            <Link
+                              href={`/learn/${course.slug}/${lesson.slug}`}
+                              style={{
+                                fontFamily: "var(--font-mono)",
+                                fontSize: "0.72rem",
+                                color: isDone ? "var(--color-jade)" : "var(--color-accent)",
+                                textDecoration: "none",
+                              }}
+                            >
+                              {isDone ? "SELESAI →" : "BUKA MATERI →"}
+                            </Link>
+                          </>
+                        )}
                       </div>
                     </li>
                   );

@@ -45,6 +45,12 @@ export interface CatalogCourseItem {
   certificateId: string | null;
   nextLessonSlug: string | null;
   nextLessonTitle: string | null;
+  isLocked?: boolean;
+  prerequisites?: Array<{
+    slug: string;
+    title: string;
+    completed: boolean;
+  }>;
   modules: CatalogModuleItem[];
 }
 
@@ -314,6 +320,25 @@ export function CoursesCatalogExplorer({
                   <Badge variant={course.level === "INTERMEDIATE" ? "warning" : "purple"}>
                     {LEVEL_LABELS[course.level] ?? course.level}
                   </Badge>
+                  {course.isLocked && (
+                    <span
+                      style={{
+                        padding: "0.15rem 0.45rem",
+                        borderRadius: "4px",
+                        background: "rgba(245, 158, 11, 0.15)",
+                        border: "1px solid rgba(245, 158, 11, 0.4)",
+                        color: "#fbbf24",
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.68rem",
+                        fontWeight: 700,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.25rem",
+                      }}
+                    >
+                      🔒 TERKUNCI
+                    </span>
+                  )}
                   <span>·</span>
                   <span>{course.moduleCount} MODUL</span>
                   <span>·</span>
@@ -321,6 +346,68 @@ export function CoursesCatalogExplorer({
                   <span>·</span>
                   <span>{course.exerciseCount} LATIHAN</span>
                 </div>
+
+                {/* Prerequisite requirements callout for locked courses */}
+                {course.isLocked && course.prerequisites && course.prerequisites.length > 0 && (
+                  <div
+                    style={{
+                      padding: "0.75rem 0.85rem",
+                      borderRadius: "6px",
+                      background: "rgba(245, 158, 11, 0.08)",
+                      border: "1px solid rgba(245, 158, 11, 0.3)",
+                      fontSize: "0.76rem",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "0.35rem",
+                        fontWeight: 700,
+                        color: "#fbbf24",
+                        marginBottom: "0.3rem",
+                      }}
+                    >
+                      <span>🔒 Syarat Membuka Proyek Akhir</span>
+                    </div>
+                    <p
+                      style={{
+                        margin: "0 0 0.5rem",
+                        color: "var(--color-text-secondary)",
+                        fontSize: "0.72rem",
+                        lineHeight: 1.4,
+                      }}
+                    >
+                      Selesaikan seluruh materi di kursus HTML, CSS, dan JavaScript berikut terlebih dahulu:
+                    </p>
+                    <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
+                      {course.prerequisites.map((req) => (
+                        <span
+                          key={req.slug}
+                          style={{
+                            padding: "0.2rem 0.5rem",
+                            borderRadius: "4px",
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.68rem",
+                            background: req.completed
+                              ? "rgba(16, 185, 129, 0.16)"
+                              : "rgba(15, 23, 42, 0.6)",
+                            border: `1px solid ${
+                              req.completed ? "var(--color-jade)" : "var(--color-surface-700)"
+                            }`,
+                            color: req.completed ? "var(--color-jade)" : "var(--color-text-muted)",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.3rem",
+                          }}
+                        >
+                          <span>{req.completed ? "✓" : "○"}</span>
+                          <span>{req.title}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Progress telemetry when user has started this track */}
                 {isAuthenticated && course.completedLessonCount > 0 && (
@@ -390,7 +477,11 @@ export function CoursesCatalogExplorer({
                         {matchingLessons.map((les) => (
                           <Link
                             key={les.id}
-                            href={`/learn/${course.slug}/${les.slug}`}
+                            href={
+                              course.isLocked
+                                ? `/courses/${course.slug}`
+                                : `/learn/${course.slug}/${les.slug}`
+                            }
                             style={{
                               display: "flex",
                               justifyContent: "space-between",
@@ -413,10 +504,10 @@ export function CoursesCatalogExplorer({
                               style={{
                                 fontFamily: "var(--font-mono)",
                                 fontSize: "0.7rem",
-                                color: "var(--color-accent)",
+                                color: course.isLocked ? "#fbbf24" : "var(--color-accent)",
                               }}
                             >
-                              BUKA →
+                              {course.isLocked ? "🔒 TERKUNCI" : "BUKA →"}
                             </span>
                           </Link>
                         ))}
@@ -487,7 +578,18 @@ export function CoursesCatalogExplorer({
                   </button>
 
                   <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
-                    {isCompleted && course.certificateId ? (
+                    {course.isLocked ? (
+                      <Link
+                        href={`/courses/${course.slug}`}
+                        className="btn btn-secondary btn-sm"
+                        style={{
+                          borderColor: "rgba(245, 158, 11, 0.45)",
+                          color: "#fbbf24",
+                        }}
+                      >
+                        <span>🔒 Lihat Prasyarat →</span>
+                      </Link>
+                    ) : isCompleted && course.certificateId ? (
                       <Link
                         href={`/certificates/${course.certificateId}`}
                         className="btn btn-secondary btn-sm"
@@ -497,7 +599,8 @@ export function CoursesCatalogExplorer({
                       </Link>
                     ) : null}
 
-                    {isAuthenticated &&
+                    {!course.isLocked &&
+                    isAuthenticated &&
                     course.completedLessonCount > 0 &&
                     !isCompleted &&
                     course.nextLessonSlug ? (
@@ -508,11 +611,11 @@ export function CoursesCatalogExplorer({
                         <IconPlay size={12} />
                         <span>Lanjutkan →</span>
                       </Link>
-                    ) : (
+                    ) : !course.isLocked ? (
                       <Link href={`/courses/${course.slug}`} className="btn btn-primary btn-sm">
                         <span>Buka Silabus →</span>
                       </Link>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </article>
