@@ -1,14 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { IconShieldLock, IconTerminal } from "@/components/ui/Icons";
+import { IconShieldLock } from "@/components/ui/Icons";
 import { sanitizeCallbackUrl } from "@/lib/safe-redirect";
 import { loginAction, type LoginState } from "./actions";
-
-const IS_DEV = process.env.NODE_ENV !== "production";
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState<LoginState, FormData>(
@@ -17,10 +14,6 @@ export default function LoginPage() {
   );
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
-  const [oauthProviders, setOauthProviders] = useState<{ google: boolean; github: boolean }>({
-    google: false,
-    github: false,
-  });
 
   const [callbackUrl] = useState<string>(() => {
     if (typeof window === "undefined") return "/dashboard";
@@ -29,7 +22,6 @@ export default function LoginPage() {
   });
 
   // Bersihkan query param sensitif (password/email) dari address bar jika ada bekas submit GET
-  // dan deteksi provider OAuth yang diaktifkan di environment server
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -40,27 +32,12 @@ export default function LoginPage() {
           (safeCb ? `?callbackUrl=${encodeURIComponent(safeCb)}` : "");
         window.history.replaceState({}, "", cleanUrl);
       }
-
-      fetch("/api/auth/providers")
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: Record<string, unknown> | null) => {
-          if (data && typeof data === "object") {
-            setOauthProviders({
-              google: Boolean(data.google),
-              github: Boolean(data.github),
-            });
-          }
-        })
-        .catch(() => {
-          // Biarkan tersembunyi jika offline
-        });
     }
   }, []);
 
   return (
     <div className="auth-page blueprint-surface">
       <div className="auth-card-standalone">
-        {/* ── CREDENTIAL TERMINAL CARD ──────────────────────────── */}
         <div className="auth-card">
           <div className="auth-logo">
             <span className="studio-eyebrow">OTENTIKASI SESI // MASUK</span>
@@ -98,40 +75,6 @@ export default function LoginPage() {
 
           <form action={formAction} className="auth-form" noValidate>
             <input type="hidden" name="callbackUrl" value={callbackUrl} />
-
-            {IS_DEV && (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "0.6rem",
-                  flexWrap: "wrap",
-                  padding: "0.65rem 0.85rem",
-                  borderRadius: "6px",
-                  background: "var(--color-surface-950)",
-                  border: "1px dashed var(--color-surface-700)",
-                  marginBottom: "0.25rem",
-                }}
-              >
-                <div style={{ fontSize: "0.76rem", color: "var(--color-text-secondary)" }}>
-                  <strong style={{ color: "var(--color-text-primary)" }}>Mode Dev Lokal:</strong>{" "}
-                  <code>lead@jchrimba.dev</code>
-                </div>
-                <button
-                  type="button"
-                  className="sandbox-action-btn"
-                  style={{ fontSize: "0.72rem", padding: "0.28rem 0.6rem" }}
-                  onClick={() => {
-                    setEmailInput("lead@jchrimba.dev");
-                    setPasswordInput("Password123!");
-                  }}
-                >
-                  <IconTerminal size={12} />
-                  <span>Isi Akun Demo</span>
-                </button>
-              </div>
-            )}
 
             <div className="form-group">
               <label htmlFor="login-email" className="form-label">
@@ -183,44 +126,10 @@ export default function LoginPage() {
             </div>
           </form>
 
-          {(oauthProviders.google || oauthProviders.github) && (
-            <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.55rem" }}>
-              <div
-                style={{
-                  textAlign: "center",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.68rem",
-                  color: "var(--color-text-muted)",
-                  margin: "0.25rem 0",
-                }}
-              >
-                — ATAU LANJUTKAN DENGAN OAUTH —
-              </div>
-              {oauthProviders.google && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-md btn-full"
-                  onClick={() => signIn("google", { callbackUrl })}
-                >
-                  Masuk dengan Google
-                </button>
-              )}
-              {oauthProviders.github && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-md btn-full"
-                  onClick={() => signIn("github", { callbackUrl })}
-                >
-                  Masuk dengan GitHub
-                </button>
-              )}
-            </div>
-          )}
-
           <p className="auth-footer-text">
-            Belum memiliki akses?{" "}
+            Belum memiliki akun?{" "}
             <Link href="/register" className="auth-link">
-              Registrasi akun gratis
+              Daftar di sini
             </Link>
           </p>
         </div>
