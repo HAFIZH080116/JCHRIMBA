@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { IconBrandMark, IconShieldLock, IconTerminal } from "@/components/ui/Icons";
+import { IconShieldLock, IconTerminal } from "@/components/ui/Icons";
 import { sanitizeCallbackUrl } from "@/lib/safe-redirect";
 import { loginAction, type LoginState } from "./actions";
 
@@ -59,42 +59,8 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page blueprint-surface">
-      <div className="auth-studio-shell">
-        {/* ── LEFT: ARCHITECTURAL STUDIO MANIFESTO ───────────────── */}
-        <div className="auth-manifesto">
-          <div>
-            <Link href="/" className="navbar-brand">
-              <IconBrandMark size={24} />
-              <span className="navbar-brand-text">JCHRIMBA</span>
-              <span className="navbar-brand-tag">STUDIO</span>
-            </Link>
-
-            <h2 className="auth-manifesto-title">
-              Kembali ke meja kerja <span className="editorial-serif">rekayasa webmu.</span>
-            </h2>
-            <p style={{ fontSize: "0.92rem", lineHeight: "1.7" }}>
-              Setiap baris kode latihan, skor verifikasi server, dan progres modul tersimpan
-              terstruktur agar kamu bisa melanjutkan tepat dari titik terakhir.
-            </p>
-          </div>
-
-          <ul className="auth-spec-list">
-            <li>
-              <span className="auth-spec-bullet">[01]</span>
-              <span>Otentikasi POST terproteksi rate-limit &amp; bcrypt cost-12</span>
-            </li>
-            <li>
-              <span className="auth-spec-bullet">[02]</span>
-              <span>Sandbox eksekusi kode terisolasi opaque-origin</span>
-            </li>
-            <li>
-              <span className="auth-spec-bullet">[03]</span>
-              <span>Sinkronisasi riwayat submission &amp; draft latihan</span>
-            </li>
-          </ul>
-        </div>
-
-        {/* ── RIGHT: CREDENTIAL TERMINAL CARD ────────────────────── */}
+      <div className="auth-card-standalone">
+        {/* ── CREDENTIAL TERMINAL CARD ──────────────────────────── */}
         <div className="auth-card">
           <div className="auth-logo">
             <span className="studio-eyebrow">OTENTIKASI SESI // MASUK</span>
