@@ -933,7 +933,7 @@ export function LessonAiVideoPlayer({
 
   const { palette, animeMeta } = storyboard;
 
-  const [activeTab, setActiveTab] = useState<"ai" | "youtube">("ai");
+  const [activeTab, setActiveTab] = useState<"ai" | "youtube">(youtubeId ? "youtube" : "ai");
   const [visualStyle, setVisualStyle] = useState<VisualStyleMode>("anime");
   const [persona, setPersona] = useState<MentorPersona>("alya");
   const [isPlaying, setIsPlaying] = useState(false);
