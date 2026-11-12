@@ -944,6 +944,7 @@ export function LessonAiVideoPlayer({
   const [stageScale, setStageScale] = useState(1);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [clarityBoost, setClarityBoost] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(true);
   const [captionsEnabled, setCaptionsEnabled] = useState(true);
   const [isVoiceSpeaking, setIsVoiceSpeaking] = useState(false);
@@ -963,6 +964,7 @@ export function LessonAiVideoPlayer({
   const animeImgRef = useRef<HTMLImageElement | null>(null);
   const timeRef = useRef(0);
   const speechActiveRef = useRef(false);
+  const activeUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const speechStartedAtMsRef = useRef(0);
   const lastSpokenCueKeyRef = useRef<string | null>(null);
   const lastChimeSceneIdxRef = useRef<number>(-1);
@@ -1078,6 +1080,7 @@ export function LessonAiVideoPlayer({
 
   const cancelBrowserSpeech = useCallback(() => {
     speechActiveRef.current = false;
+    activeUtteranceRef.current = null;
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -1095,9 +1098,10 @@ export function LessonAiVideoPlayer({
   }, [cancelBrowserSpeech]);
 
   /**
-   * Cue-locked Indonesian TTS speaker:
+   * Cue-locked Indonesian TTS speaker (Vocal Clarity Boost & Natural Articulation):
    * - Slices to the exact word offset if resumed/scrubbed mid-cue (zero audio lag or repetition!)
-   * - Calibrates speech rate dynamically so every cue finishes ~0.45s before `cue.endSec`
+   * - Calibrates speech rate naturally (0.94x - 1.05x) so syllables are crisp, distinct, and easy to understand
+   * - Prioritizes Natural / Neural Indonesian AI voices with dynamic background music ducking
    */
   const speakCueNarration = useCallback(
     (cue: VideoNarrationCue, speechKey: string, atTimeSec: number) => {
@@ -1108,6 +1112,7 @@ export function LessonAiVideoPlayer({
         typeof SpeechSynthesisUtterance === "undefined"
       ) {
         speechActiveRef.current = false;
+        activeUtteranceRef.current = null;
         return;
       }
 
@@ -1121,12 +1126,14 @@ export function LessonAiVideoPlayer({
         // If scrubbed right to the tail breathing pause of a cue, wait cleanly for the next cue
         if (cueFrac >= 0.84) {
           speechActiveRef.current = false;
+          activeUtteranceRef.current = null;
           return;
         }
 
         const allWords = cue.spokenText.split(/\s+/).filter(Boolean);
         if (allWords.length === 0) {
           speechActiveRef.current = false;
+          activeUtteranceRef.current = null;
           return;
         }
 
@@ -1142,22 +1149,65 @@ export function LessonAiVideoPlayer({
         const remainingSlotSec = Math.max(1.2, (cue.endSec - atTimeSec) / playbackRate);
         const targetSpeakWindow = Math.max(0.95, remainingSlotSec - 0.45);
         const estNaturalSec = Math.max(wordsRemaining / 2.1, textToSpeak.length / 13.8);
-        const calibratedBaseRate = clamp(estNaturalSec / targetSpeakWindow, 0.96, 1.28);
+
+        // Calibrate rate in the golden educational comprehension window (0.94 - 1.05x)
+        const calibratedBaseRate = clamp(estNaturalSec / Math.max(1.5, targetSpeakWindow), 0.94, 1.05);
+        const finalRate = clamp(calibratedBaseRate * playbackRate, 0.90, 1.22);
 
         const utterance = new SpeechSynthesisUtterance(textToSpeak);
         utterance.lang = "id-ID";
-        utterance.rate = clamp(calibratedBaseRate * playbackRate, 0.92, 1.65);
-        utterance.pitch = persona === "alya" ? 1.06 : 0.93;
+        utterance.rate = finalRate;
+        try {
+          utterance.volume = 1.0;
+        } catch {
+          // ignore volume assignment in test stubs
+        }
+        utterance.pitch =
+          persona === "alya"
+            ? clarityBoost ? 1.03 : 1.0
+            : clarityBoost ? 0.97 : 0.94;
 
         const voices = window.speechSynthesis.getVoices?.() ?? [];
-        const idVoices = voices.filter((v) => v.lang.toLowerCase().startsWith("id"));
-        const preferred =
-          persona === "alya"
-            ? idVoices.find((v) => /gadis|female|natural|google/i.test(v.name)) ?? idVoices[0]
-            : idVoices.find((v) => /ardi|male|online|google/i.test(v.name)) ?? idVoices[0];
+        const idVoices = voices.filter((v) => {
+          const l = (v.lang || "").toLowerCase();
+          const n = (v.name || "").toLowerCase();
+          return l.startsWith("id") || l.includes("indonesia") || n.includes("indonesia");
+        });
+
+        // Prioritize Azure / Microsoft Natural Neural voices or Google Natural voices
+        const naturalVoices = idVoices.filter((v) =>
+          /natural|neural|online|google/i.test(v.name)
+        );
+
+        let preferred: SpeechSynthesisVoice | undefined;
+        if (persona === "alya") {
+          preferred =
+            naturalVoices.find((v) => /gadis|female|wanita/i.test(v.name)) ??
+            naturalVoices.find((v) => /natural|google/i.test(v.name)) ??
+            idVoices.find((v) => /gadis|female|wanita/i.test(v.name)) ??
+            naturalVoices[0] ??
+            idVoices[0];
+        } else {
+          preferred =
+            naturalVoices.find((v) => /ardi|male|pria/i.test(v.name)) ??
+            naturalVoices.find((v) => /natural|google/i.test(v.name)) ??
+            idVoices.find((v) => /ardi|male|pria/i.test(v.name)) ??
+            naturalVoices[0] ??
+            idVoices[0];
+        }
+
+        // Fallback: If no Indonesian voice is installed on OS, use Malay (ms-MY) with identical phonetics
+        if (!preferred) {
+          const msVoices = voices.filter((v) => (v.lang || "").toLowerCase().startsWith("ms"));
+          preferred = msVoices[0];
+        }
+
         if (preferred) {
           utterance.voice = preferred;
         }
+
+        // Pin utterance reference to prevent Chromium garbage-collector voice cutoffs
+        activeUtteranceRef.current = utterance;
 
         utterance.onstart = () => {
           speechActiveRef.current = true;
@@ -1172,11 +1222,13 @@ export function LessonAiVideoPlayer({
           }
         };
         utterance.onend = () => {
+          activeUtteranceRef.current = null;
           speechActiveRef.current = false;
           setIsVoiceSpeaking(false);
           setSpokenFraction(1);
         };
         utterance.onerror = () => {
+          activeUtteranceRef.current = null;
           speechActiveRef.current = false;
           setIsVoiceSpeaking(false);
         };
@@ -1186,24 +1238,29 @@ export function LessonAiVideoPlayer({
         window.speechSynthesis.speak(utterance);
       } catch {
         speechActiveRef.current = false;
+        activeUtteranceRef.current = null;
       }
     },
-    [voiceEnabled, playbackRate, persona]
+    [voiceEnabled, playbackRate, persona, clarityBoost]
   );
 
-  // Duck Lo-Fi ambient chord pad softly when voice is active so narration is crystal-clear
+  // Dynamic Audio Ducking: lowers background Lo-Fi chord pad when AI voice is active so speech is loud & crystal-clear
   useEffect(() => {
     const rig = audioRigRef.current;
     if (!rig) return;
     try {
       const now = rig.ctx.currentTime;
-      const baseGain = voiceEnabled ? 0.016 : 0.026;
-      const targetGain = isPlaying && musicEnabled && activeTab === "ai" ? baseGain : 0.0;
-      rig.padGain.gain.setTargetAtTime(targetGain, now, 0.16);
+      // When voice is speaking: duck to 0.004 (~80% reduction) so narration has zero acoustic competition
+      // When voice pauses: smoothly return to 0.022 for a rich, warm lo-fi ambience
+      const activeGain = isVoiceSpeaking
+        ? clarityBoost ? 0.003 : 0.005
+        : voiceEnabled ? 0.014 : 0.024;
+      const targetGain = isPlaying && musicEnabled && activeTab === "ai" ? activeGain : 0.0;
+      rig.padGain.gain.setTargetAtTime(targetGain, now, 0.12);
     } catch {
       // ignore
     }
-  }, [isPlaying, musicEnabled, voiceEnabled, activeTab]);
+  }, [isPlaying, musicEnabled, voiceEnabled, isVoiceSpeaking, clarityBoost, activeTab]);
 
   // Keep export <canvas> synced when paused/scrubbed
   useEffect(() => {
@@ -3344,7 +3401,7 @@ export function LessonAiVideoPlayer({
                         >
                           <AnimatedHeroAvatarBust
                             heroId="web-trio"
-                            isSpeaking={activeCue.visualFocus === 2}
+                            isSpeaking={avatarIsSpeaking}
                             currentTime={motionClock}
                             primaryColor={palette.primary}
                             secondaryColor={palette.secondary}
@@ -3679,6 +3736,19 @@ export function LessonAiVideoPlayer({
                   title="Aktifkan atau bisukan narator suara AI Bahasa Indonesia"
                 >
                   {voiceEnabled ? "🔊 Suara AI: ON" : "🔇 Suara AI: OFF"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setClarityBoost((v) => !v);
+                    setSeekRevision((n) => n + 1);
+                  }}
+                  className={`sandbox-action-btn${clarityBoost ? " active" : ""}`}
+                  style={{ fontSize: "0.7rem", padding: "0.24rem 0.55rem" }}
+                  title="Optimasi Kejernihan Vokal Suara AI & Redaman Musik Dinamis (Audio Clarity HD)"
+                >
+                  {clarityBoost ? "⚡ Kejernihan: HD" : "🔉 Kejernihan: STD"}
                 </button>
 
                 <button
