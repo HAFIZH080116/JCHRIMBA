@@ -1,31 +1,34 @@
-# JCHRIMBA — Game Belajar Web Development (Retro 2D Pixel RPG)
+# JCHRIMBA — Platform Belajar Web Development Interaktif (HTML, CSS, & JavaScript)
 
-> Platform game edukasi web development untuk pemula berbahasa Indonesia dengan estetika retro 2D pixel minimalis. Pengguna menjelajahi tiga dunia (**HTML Dungeon**, **CSS Forest**, dan **JavaScript Castle**), menulis kode di editor terisolasi dengan live preview, dinilai otomatis di server, serta mengumpulkan XP, koin, dan progres.
+> Platform pembelajaran web development interaktif berbahasa Indonesia dengan pendekatan *Atelier Kode & Blueprint Editorial*. Pengguna mempelajari **HTML Dasar**, **CSS Dasar**, **JavaScript Dasar**, hingga **Proyek Akhir: Aplikasi Web Interaktif** melalui video pembelajaran dari kanal YouTube **WPU (`@sandhikagalihWPU` — Web Programming UNPAS)**, materi terstruktur, kuis konsep, serta latihan praktik langsung di editor kode terisolasi (*live preview*) dengan penilaian otomatis di sisi server.
 
 ---
 
-## 1. Stack Teknologi
+## 1. Fitur Utama
 
-- **Framework:** Next.js 16 (App Router, Turbopack, `proxy.ts`)
+- **Kurikulum 4 Jalur Berjenjang (23 Materi & 23 Tantangan Praktik):**
+  1. **HTML Dasar** (9 pelajaran) — Struktur dokumen, heading, paragraf, tautan, gambar, daftar, tabel, dan formulir.
+  2. **CSS Dasar** (5 pelajaran) — Pengenalan CSS, selector, Box Model, Flexbox, dan desain responsif (*media queries*).
+  3. **JavaScript Dasar** (6 pelajaran) — Variabel & tipe data, fungsi, percabangan `if/else`, array & perulangan, manipulasi DOM, dan *event listener*.
+  4. **Proyek Akhir: Aplikasi Web Interaktif** (3 pelajaran) — Terbuka otomatis setelah menyelesaikan kursus HTML, CSS, dan JavaScript 100%.
+- **Video Pembelajaran WPU (`@sandhikagalihWPU`):** Integrasi pemutar YouTube bebas pelacakan (`youtube-nocookie.com`) yang terhubung langsung ke materi Web Programming UNPAS (Sandhika Galih).
+- **Live Code Sandbox & Lab Playground (`/playground`):** Editor multi-tab (HTML, CSS, JS) berbasis CodeMirror 6 dengan pratinjau `iframe` terisolasi (`sandbox="allow-scripts"`, CSP `connect-src 'none'`), panel konsol virtual, dan *watchdog* anti-*infinite-loop*.
+- **Penilaian Latihan Otoritatif Server (*Server-Side Tier-1 Grader*):** Evaluasi struktur DOM, properti CSS, dan sintaks JavaScript dilakukan secara aman di server melalui JSDOM tanpa mengeksekusi skrip tidak tepercaya.
+- **Kamus Kode Interaktif (`/cheatsheet`) & Sertifikat Kelulusan (`/certificates/[id]`, `/verify`):** Referensi cepat sintaks HTML/CSS/JS serta penerbitan dan verifikasi sertifikat penyelesaian kursus.
+- **Proteksi Akses & Keamanan:** Middleware autentikasi (`src/proxy.ts`) mengarahkan pengunjung yang belum memiliki akun ke halaman `/login` saat mengakses materi pembelajaran, Lab Playground, maupun Kamus Kode.
+
+---
+
+## 2. Stack Teknologi
+
+- **Framework:** Next.js 16 (App Router, Turbopack, `src/proxy.ts`)
 - **Bahasa:** TypeScript (Strict Mode)
-- **Styling:** Tailwind CSS v4 + Desain Sistem Pixel Minimalis (Border 2px, Flat, Hard Shadow)
-- **Database:** PostgreSQL (Neon Serverless)
-- **ORM:** Prisma 7 (`@prisma/adapter-pg`)
-- **Autentikasi:** Auth.js v5 (NextAuth beta) dengan cookie HttpOnly
-- **Editor Kode:** CodeMirror 6 (Multi-tab HTML, CSS, JS)
-- **Sandbox Preview:** `iframe` ber-origin terisolasi dengan CSP ketat (`connect-src 'none'`)
-- **Pengujian:** Vitest 5 + Testing Library
-- **Linting:** ESLint 9 (Flat Config)
-
----
-
-## 2. Struktur Tata Letak Lobi Belajar (Desktop 3-Kolom)
-
-1. **Menu Atas:** Status Koin Emas, Indikator AP Stamina, Selector Dunia, dan Profil Akun.
-2. **Panel Karakter (Kiri):** Avatar pixel, Level, Bar XP bertingkat, Bar AP, dan Skill Icons.
-3. **Daftar Quest (Tengah):** 3 Quest aktif memandu pemain dari stage ke stage.
-4. **Panel Projek Game (Kanan):** Pratinjau Boss Stage yang dirakit sedikit demi sedikit.
-5. **NPC Pemandu (Bawah):** Kotak dialog teks pemandu dengan potret NPC beranimasi 2-frame.
+- **Styling:** Tailwind CSS v4 + CSS Custom Properties (*Dark Atelier* & *Light Blueprint Paper*)
+- **Database & ORM:** PostgreSQL (Neon Serverless) + Prisma 7 (`@prisma/adapter-pg`)
+- **Autentikasi:** Auth.js v5 (`next-auth@beta`) dengan sesi JWT cookie `HttpOnly`
+- **Editor Kode:** CodeMirror 6 (HTML, CSS, JavaScript)
+- **Penilai Server:** JSDOM (`src/lib/server-grader.ts`) + Validasi Skema Zod 4
+- **Pengujian & Kualitas:** Vitest 5 + React Testing Library + ESLint 9
 
 ---
 
@@ -48,11 +51,11 @@ cp .env.example .env.local
 # 3. Instal dependensi
 npm install
 
-# 4. Generate Prisma Client & Migrasi Database
+# 4. Generate Prisma Client & Sinkronkan Skema Database
 npm run db:generate
 npm run db:push
 
-# 5. Semai (Seed) Data Dunia & Stage RPG dari content/
+# 5. Semai (Seed) Data Kurikulum dari content/courses/
 npm run db:seed
 
 # 6. Jalankan development server
@@ -80,14 +83,11 @@ npm run build
 
 ---
 
-## 5. Referensi Dokumen Arsitektur
+## 5. Referensi Dokumen Proyek
 
-- [`AGENTS.md`](./AGENTS.md) — Aturan proyek developer solo dan pedoman AI agent
-- [`PROJECT_PLAN.md`](./PROJECT_PLAN.md) — Rencana lingkup MVP, roadmap, dan batasan sistem
-- [`DESIGN-SYSTEM.md`](./DESIGN-SYSTEM.md) — Spesifikasi pixel art, palet 16-warna, tipografi, dan sprite
-- [`ASSETS.md`](./ASSETS.md) — Katalog aset grafis sprite orisinal dan lisensi
-- [`DATABASE-DESIGN.md`](./DATABASE-DESIGN.md) — Diagram relasi ERD dan arsitektur ledger append-only
-- [`API-CONTRACT.md`](./API-CONTRACT.md) — Kontrak endpoint REST, skema Zod, dan rate limit
-- [`SECURITY.md`](./SECURITY.md) — Threat model, mitigasi OWASP, arsitektur sandbox, dan UU PDP
-- [`TESTING.md`](./TESTING.md) — Strategi dan checklist pengujian kualitas
-- [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) — Panduan format stage, materi, dan dialog NPC
+- [`DEPLOYMENT.md`](./DEPLOYMENT.md) — Panduan deployment produksi ke Vercel & Neon PostgreSQL
+- [`CONTENT-GUIDE.md`](./CONTENT-GUIDE.md) — Panduan struktur materi JSON di `content/courses/`
+- [`API-CONTRACT.md`](./API-CONTRACT.md) — Kontrak endpoint REST API, skema Zod, dan rate limiting
+- [`DATABASE-DESIGN.md`](./DATABASE-DESIGN.md) — Skema database Prisma dan relasi entitas
+- [`SECURITY.md`](./SECURITY.md) — Arsitektur keamanan, isolasi sandbox, dan mitigasi OWASP
+- [`TESTING.md`](./TESTING.md) — Strategi pengujian otomatis unit dan integrasi

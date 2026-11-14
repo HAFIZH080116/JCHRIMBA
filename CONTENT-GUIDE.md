@@ -1,94 +1,115 @@
-# CONTENT-GUIDE.md — Panduan Penulisan Konten RPG JCHRIMBA
+# CONTENT-GUIDE.md — Panduan Penulisan Materi Kurikulum JCHRIMBA
 
-Dokumen ini memandu penulisan materi pelajaran, dialog NPC, dan tantangan kode untuk ketiga dunia di **JCHRIMBA**:
-1. **HTML Dungeon** (`html-dungeon`) — 9 Stage
-2. **CSS Forest** (`css-forest`) — 5 Stage
-3. **JavaScript Castle** (`js-castle`) — 6 Stage
-4. **Boss Stage** (`boss-stage`) — 3 Projek Terpadu
-
----
-
-## 1. STRUKTUR BERKAS KONTEN
-
-Konten disimpan dalam format JSON terstruktur di folder `content/` agar dapat disemai (*seed*) secara idempoten ke database:
-
-```
-content/
-├── worlds/
-│   ├── html-dungeon.json
-│   ├── css-forest.json
-│   └── js-castle.json
-└── stages/
-    ├── html-01-pondasi.json
-    ├── html-02-heading.json
-    └── ...
-```
+Dokumen ini memandu penulisan materi pelajaran, video referensi YouTube WPU (`@sandhikagalihWPU`), kuis konsep, dan tantangan kode untuk keempat jalur kurikulum di **JCHRIMBA**:
+1. **HTML Dasar** (`html-dasar`) — 4 Modul, 9 Pelajaran
+2. **CSS Dasar** (`css-dasar`) — 3 Modul, 5 Pelajaran
+3. **JavaScript Dasar** (`javascript-dasar`) — 3 Modul, 6 Pelajaran
+4. **Proyek Akhir: Aplikasi Web Interaktif** (`proyek-akhir-web`) — 1 Modul, 3 Pelajaran Terpadu
 
 ---
 
-## 2. SKEMA JSON STAGE (CONTOH FORMAT)
+## 1. STRUKTUR FOLDER KONTEN (`content/courses/`)
+
+Seluruh materi disimpan dalam format JSON hierarkis di dalam `content/courses/` agar dapat dimuat oleh `src/lib/content-loader.ts` dan disemai (*seed*) secara idempoten ke database melalui `prisma/seed.ts`:
+
+```text
+content/courses/
+└── <course-slug>/
+    ├── course.json
+    └── modules/
+        └── <module-slug>/
+            ├── module.json
+            └── lessons/
+                └── <lesson-slug>/
+                    ├── lesson.json
+                    └── exercises/
+                        └── <exercise-slug>.json
+```
+
+---
+
+## 2. SKEMA `lesson.json` (CONTOH FORMAT)
 
 ```json
 {
-  "slug": "html-01-pondasi-dungeon",
-  "worldSlug": "html-dungeon",
-  "title": "Membangun Pondasi Ruang Bawah Tanah",
+  "slug": "apa-itu-html",
+  "title": "Apa Itu HTML?",
+  "objective": "Memahami fungsi HTML sebagai kerangka dasar pembentuk halaman web.",
   "order": 1,
-  "xpReward": 50,
-  "coinReward": 20,
-  "dialogNpc": {
-    "speaker": "Elder Guide",
-    "intro": "Selamat datang di HTML Dungeon, petualang! Sebelum menjelajah lebih dalam, kita harus meletakkan batu bata semantik pertama menggunakan elemen <h1>.",
-    "onClear": "Bagus sekali! Pondasi ruang pertama telah kokoh. Gerbang menuju stage berikutnya kini terbuka!"
-  },
-  "objective": "Membuat judul utama halaman menggunakan tag <h1>.",
-  "content": "## Struktur Dokumen HTML\n\nSetiap halaman web membutuhkan penanda hierarki informasi. Tag `<h1>` berfungsi sebagai judul paling utama...",
-  "codeExample": "<h1>Kamar Bawah Tanah</h1>\n<p>Tempat petualangan dimulai.</p>",
-  "starterCode": "<!-- Buat judul utamamu di bawah ini -->\n",
-  "hints": [
+  "version": "1.0.0",
+  "youtubeId": "NBZ9Ro6UKV8",
+  "content": "## Pengertian HTML\n\n**HTML** (*HyperText Markup Language*) adalah bahasa markah standar untuk menyusun struktur halaman web...",
+  "codeExample": "<!DOCTYPE html>\n<html>\n  <body>\n    <h1>Halo Dunia!</h1>\n  </body>\n</html>",
+  "starterCode": "<!-- Ketik kode eksperimenmu di sini -->\n<h1>Halo JCHRIMBA</h1>",
+  "references": [
     {
-      "hintIndex": 1,
-      "costAp": 10,
-      "text": "Gunakan tag pembuka <h1> dan tag penutup </h1>."
-    },
-    {
-      "hintIndex": 2,
-      "costAp": 20,
-      "text": "Ketik teks judul di antara tag: <h1>Ruang Bawah Tanah</h1>."
+      "title": "MDN Web Docs — Pengantar HTML",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content"
     }
   ],
-  "exercise": {
-    "slug": "ex-html-01-pondasi",
-    "title": "Tantangan: Batu Bata Pertama",
-    "type": "HTML",
-    "maxCodeBytes": 51200,
-    "tests": [
-      {
-        "slug": "t1-has-h1",
-        "description": "Dokumen harus memiliki setidaknya satu elemen <h1>",
-        "checkType": "ELEMENT_EXISTS",
-        "checkConfig": {
-          "selector": "h1"
-        }
-      },
-      {
-        "slug": "t2-h1-not-empty",
-        "description": "Elemen <h1> tidak boleh kosong",
-        "checkType": "ELEMENT_TEXT",
-        "checkConfig": {
-          "selector": "h1",
-          "minLength": 3
-        }
-      }
-    ]
-  }
+  "quiz": [
+    {
+      "id": "quiz-apa-itu-html-1",
+      "question": "Apa peran utama HTML dalam pembuatan halaman web?",
+      "options": [
+        "Menyusun struktur dan kerangka konten halaman web",
+        "Mengatur warna, font, dan animasi halaman",
+        "Menyimpan data pengguna di database server"
+      ],
+      "answerIndex": 0,
+      "explanation": "HTML bertugas membangun struktur semantik dokumen (seperti judul, paragraf, dan tautan)."
+    }
+  ]
 }
 ```
 
 ---
 
-## 3. PANDUAN NADA & GAYA PENULISAN NPC
+## 3. SKEMA LATIHAN `exercises/<exercise-slug>.json`
 
-- **Ramah & Mendukung:** NPC bertindak sebagai mentor bijak petualangan retro yang membimbing langkah demi langkah tanpa meremehkan pemula.
-- **Analogi Dunia Nyata:** Gunakan metafora fisik (seperti pondasi rumah, kuas cat dinding, sakelar listrik) untuk menjelaskan konsep abstrak.
-- **Singkat & Tepat Sasaran:** Dialog pengantar NPC dibatasi maksimal 2-3 kalimat agar pemain langsung terdorong mencoba di editor.
+Setiap pelajaran wajib memiliki minimal 1 latihan praktik di subfolder `exercises/` yang dievaluasi oleh `src/lib/server-grader.ts`:
+
+```json
+{
+  "slug": "buat-heading-pertama",
+  "title": "Buat Heading Pertama",
+  "type": "HTML",
+  "order": 1,
+  "maxCodeBytes": 10240,
+  "instructions": "Buat elemen `<h1>` yang berisi teks sapaan pertamamu minimal 3 karakter.",
+  "starterCode": "<!-- Tulis elemen h1 di bawah ini -->\n",
+  "hints": [
+    "Gunakan tag pembuka <h1> dan tag penutup </h1>.",
+    "Contoh: <h1>Halo Dunia</h1>"
+  ],
+  "tests": [
+    {
+      "slug": "cek-elemen-h1",
+      "description": "Dokumen memiliki elemen <h1>",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "h1"
+      },
+      "order": 1
+    },
+    {
+      "slug": "cek-isi-h1",
+      "description": "Elemen <h1> memiliki teks minimal 3 karakter",
+      "checkType": "ELEMENT_TEXT",
+      "checkConfig": {
+        "selector": "h1",
+        "minLength": 3
+      },
+      "order": 2
+    }
+  ]
+}
+```
+
+---
+
+## 4. PANDUAN KUALITAS MATERI
+
+- **Video Referensi Valid:** Field `youtubeId` wajib berisi 11 karakter ID video YouTube resmi dari kanal **Web Programming UNPAS (`@sandhikagalihWPU`)** yang sesuai dengan topik pelajaran.
+- **Referensi Eksternal Aman:** Seluruh URL pada `references` wajib diawali `https://`.
+- **Sinkronisasi Database:** Setelah mengubah berkas JSON di `content/courses/`, jalankan `npm run db:seed` untuk memperbarui data di PostgreSQL.
