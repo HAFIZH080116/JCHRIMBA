@@ -5,7 +5,7 @@
   "content": "Heading adalah judul atau subjudul di halaman web. HTML menyediakan 6 tingkatan heading, dari `<h1>` (terbesar/terpenting) hingga `<h6>` (terkecil).\n\n## Aturan Penggunaan Heading\n\n- Gunakan **hanya satu `<h1>`** per halaman — ini adalah judul utama\n- `<h2>` untuk sub-bagian utama\n- `<h3>` untuk sub-bagian dari `<h2>`\n- Dan seterusnya...\n\nHeading bukan hanya soal ukuran teks. Heading membantu **screen reader** dan **mesin pencari** memahami struktur kontenmu.\n\n## Contoh Hierarki yang Baik\n\n```html\n<h1>Resep Nasi Goreng</h1>\n  <h2>Bahan-bahan</h2>\n  <h2>Cara Memasak</h2>\n    <h3>Langkah 1: Siapkan Bahan</h3>\n    <h3>Langkah 2: Tumis Bumbu</h3>\n  <h2>Tips dan Variasi</h2>\n```",
   "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Heading HTML</title>\n  </head>\n  <body>\n    <h1>Judul Utama (h1)</h1>\n    <h2>Sub-judul (h2)</h2>\n    <h3>Sub-sub-judul (h3)</h3>\n    <h4>Heading level 4</h4>\n    <h5>Heading level 5</h5>\n    <h6>Heading level 6</h6>\n  </body>\n</html>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan Heading</title>\n  </head>\n  <body>\n    <!-- Buat heading untuk halaman blog tentang teknologi -->\n    <!-- h1: Judul blog, h2: nama artikel, h3: sub-bagian -->\n    \n  </body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "SMetRBdIh-8",
   "version": "1.0.0",
   "order": 1,
   "references": [

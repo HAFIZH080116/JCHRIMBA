@@ -5,7 +5,7 @@
   "content": "Hampir setiap aplikasi web membutuhkan cara menerima masukan dari pengguna — mulai dari kolom pencarian, halaman masuk, hingga formulir pendaftaran. HTML menyediakan elemen `<form>` untuk kebutuhan ini.\n\n## Struktur Formulir Aksesibel\n\nSetiap kolom `<input>` wajib dipasangkan dengan `<label>` melalui kecocokan atribut `for` dan `id`. Saat pengguna mengeklik teks label, kursor otomatis berpindah ke kotak input terkait.\n\n```html\n<form>\n  <label for=\"nama\">Nama Lengkap</label>\n  <input id=\"nama\" name=\"nama\" type=\"text\" required />\n\n  <label for=\"email\">Alamat Email</label>\n  <input id=\"email\" name=\"email\" type=\"email\" required />\n\n  <button type=\"submit\">Daftar Sekarang</button>\n</form>\n```\n\n## Tipe Input Penting\n\n| Nilai `type` | Kegunaan & Validasi Bawaan Browser |\n|--------------|-----------------------------------|\n| `text` | Teks satu baris umum |\n| `email` | Memeriksa format alamat email (`@`) secara otomatis |\n| `password` | Menyembunyikan karakter sandi |\n| `number` | Hanya menerima angka |\n| `checkbox` | Kotak centang pilihan ganda |\n\n> Selalu tetapkan `type=\"submit\"` secara eksplisit pada tombol pengirim formulir dan `type=\"button\"` untuk tombol biasa yang tidak mengirim form.\n\n## Tugas Praktik\n\nRancang formulir pendaftaran kelas menggunakan `<form>`, lengkap dengan `<label>`, elemen `<input id=\"email\" type=\"email\">`, serta `<button type=\"submit\">`.",
   "codeExample": "<style>\n  form { max-width: 340px; display: grid; gap: 10px; font-family: sans-serif; }\n  label { font-weight: 600; font-size: 14px; }\n  input { padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 4px; }\n  button { padding: 10px; background: #f25c2a; color: white; border: none; font-weight: 700; cursor: pointer; }\n</style>\n<form onsubmit=\"event.preventDefault(); alert('Formulir terkirim!');\">\n  <label for=\"email\">Email Peserta</label>\n  <input id=\"email\" name=\"email\" type=\"email\" placeholder=\"nama@contoh.id\" required />\n  <button type=\"submit\">Kirim Pendaftaran</button>\n</form>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Formulir Pendaftaran</title>\n  </head>\n  <body>\n    <h1>Daftar Kelas Web</h1>\n    <!-- Buat form dengan label, input#email bertipe email, dan button bertipe submit -->\n  </body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "LQf_Jj7jbCI",
   "version": "1.0.0",
   "order": 3,
   "references": [
@@ -22,14 +22,22 @@
     {
       "id": "form-1-q1",
       "question": "Atribut apakah pada elemen <label> yang harus cocok dengan atribut id pada elemen <input> agar keduanya terhubung secara aksesibel?",
-      "options": ["name", "for", "type"],
+      "options": [
+        "name",
+        "for",
+        "type"
+      ],
       "answerIndex": 1,
       "explanation": "Pasangan <label for='email'> dan <input id='email'> mengikat label dengan kolom input bagi pembaca layar serta memperluas area klik."
     },
     {
       "id": "form-1-q2",
       "question": "Nilai atribut type manakah pada <input> yang memberikan validasi format alamat surel (@) bawaan browser?",
-      "options": ["type=\"text\"", "type=\"email\"", "type=\"mail\""],
+      "options": [
+        "type=\"text\"",
+        "type=\"email\"",
+        "type=\"mail\""
+      ],
       "answerIndex": 1,
       "explanation": "Menggunakan type=\"email\" mengaktifkan validasi sintaks alamat email secara otomatis serta memunculkan papan ketik khusus email di perangkat seluler."
     }

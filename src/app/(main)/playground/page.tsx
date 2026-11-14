@@ -34,7 +34,7 @@ export default async function PlaygroundPage({ searchParams }: PlaygroundPagePro
           }}
         >
           <div>
-            <span className="studio-eyebrow">RUANG EKSPERIMEN BEBAS // TANPA LOGIN</span>
+            <span className="studio-eyebrow">RUANG EKSPERIMEN BEBAS // WORKBENCH STUDIO</span>
             <h1 style={{ marginTop: "0.4rem", marginBottom: "0.35rem" }}>
               Lab Playground <span className="editorial-serif">HTML · CSS · JS</span>
             </h1>

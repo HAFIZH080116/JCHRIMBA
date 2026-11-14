@@ -5,7 +5,7 @@
   "content": "Tag `<a>` digunakan untuk membuat tautan. Atribut `href` berisi tujuan tautan.\n\n## Tautan Eksternal\n\n```html\n<a href=\"https://google.com\">Buka Google</a>\n```\n\nTambahkan `target=\"_blank\"` untuk membuka di tab baru:\n\n```html\n<a href=\"https://google.com\" target=\"_blank\" rel=\"noopener\">Google</a>\n```\n\n> **Keamanan:** Selalu tambahkan `rel=\"noopener\"` saat menggunakan `target=\"_blank\"`.\n\n## Tautan Internal (Halaman yang Sama)\n\n```html\n<a href=\"#kontak\">Ke Bagian Kontak</a>\n...\n<section id=\"kontak\">...</section>\n```",
   "codeExample": "<body>\n  <nav>\n    <a href=\"#tentang\">Tentang</a> |\n    <a href=\"#kontak\">Kontak</a>\n  </nav>\n  <h2 id=\"tentang\">Tentang Kami</h2>\n  <p>Kami adalah...</p>\n  <h2 id=\"kontak\">Kontak</h2>\n  <p>Email: <a href=\"mailto:hello@contoh.com\">hello@contoh.com</a></p>\n</body>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Tautan</title></head>\n  <body>\n    <!-- Buat tautan ke https://example.com yang terbuka di tab baru -->\n  </body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "QIlBOI-hTuA",
   "version": "1.0.0",
   "order": 1,
   "references": [

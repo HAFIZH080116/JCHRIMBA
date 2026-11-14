@@ -5,7 +5,7 @@
   "content": "Setiap dokumen HTML yang valid memiliki struktur wajib yang harus ada.\n\n## DOCTYPE\n\n`<!DOCTYPE html>` harus selalu menjadi baris pertama. Tag ini memberi tahu browser bahwa dokumen ini menggunakan HTML5 — standar HTML terbaru.\n\n## Elemen `<html>`\n\nSemua konten HTML dibungkus di dalam tag `<html>`. Atribut `lang=\"id\"` memberitahu browser bahwa bahasa halaman ini adalah Indonesia.\n\n## Elemen `<head>`\n\nBagian `<head>` berisi informasi tentang halaman yang **tidak ditampilkan** secara langsung:\n- `<meta charset=\"UTF-8\">` — mendukung karakter Indonesia (huruf ë, dll)\n- `<title>` — judul yang tampil di tab browser\n\n## Elemen `<body>`\n\nSemua konten yang **tampil di halaman** ditulis di dalam `<body>`.",
   "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n    <title>Judul di Tab Browser</title>\n  </head>\n  <body>\n    <h1>Ini tampil di halaman</h1>\n    <p>Semua konten ada di sini.</p>\n  </body>\n</html>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title></title>\n  </head>\n  <body>\n    \n  </body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "cUWBYzA6M-8",
   "version": "1.0.0",
   "order": 2,
   "references": [

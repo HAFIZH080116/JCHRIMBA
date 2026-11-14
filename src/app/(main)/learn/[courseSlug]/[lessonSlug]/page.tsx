@@ -81,6 +81,7 @@ export default async function LessonPage({ params }: Props) {
   const renderedContent = renderMarkdown(lesson.content);
   const fsLessonContent = getLessonContentBySlug(lesson.slug);
   const effectiveCodeExample = fsLessonContent?.codeExample ?? lesson.codeExample;
+  const effectiveYoutubeId = fsLessonContent?.youtubeId ?? lesson.youtubeId;
   const safeReferences = (fsLessonContent?.references ?? []).filter(
     (ref) => typeof ref.url === "string" && ref.url.startsWith("https://")
   );
@@ -353,7 +354,11 @@ export default async function LessonPage({ params }: Props) {
           }}
         >
           <Badge variant="muted">{`~${estimatedMinutes} MENIT STUDI & LAB`}</Badge>
-          <Badge variant="cyan">VIDEO AI STUDIO</Badge>
+          {effectiveYoutubeId ? (
+            <Badge variant="cyan">VIDEO YOUTUBE WPU</Badge>
+          ) : (
+            <Badge variant="cyan">VIDEO AI STUDIO</Badge>
+          )}
           {quizQuestions.length > 0 && (
             <Badge variant="purple">{`${quizQuestions.length} KUIS KONSEP`}</Badge>
           )}
@@ -396,7 +401,7 @@ export default async function LessonPage({ params }: Props) {
           courseTitle={mod.course.title}
           moduleTitle={mod.title}
           lessonIndex={currentIdx >= 0 ? currentIdx : 0}
-          youtubeId={lesson.youtubeId}
+          youtubeId={effectiveYoutubeId}
           quizQuestion={quizQuestions[0] ?? null}
           nextLessonHref={nextLesson ? `/learn/${courseSlug}/${nextLesson.slug}` : null}
           nextLessonTitle={nextLesson?.title ?? null}

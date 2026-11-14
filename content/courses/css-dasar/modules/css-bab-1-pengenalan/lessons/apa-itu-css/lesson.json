@@ -5,7 +5,7 @@
   "content": "CSS adalah singkatan dari **Cascading Style Sheets**. CSS digunakan untuk mengatur tampilan — warna, ukuran, jarak, font, dan posisi elemen HTML.\n\n## Cara Menghubungkan CSS\n\n### 1. External CSS (Paling Direkomendasikan)\n\n```html\n<head>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n```\n\n### 2. Internal CSS\n\n```html\n<head>\n  <style>\n    h1 { color: blue; }\n  </style>\n</head>\n```\n\n## Sintaks CSS\n\n```css\nselector {\n  properti: nilai;\n}\n```\n\nContoh:\n\n```css\nh1 {\n  color: tomato;\n  font-size: 32px;\n}\n```\n\n- **selector**: elemen yang ingin diubah tampilannya (`h1`, `p`, dll)\n- **properti**: apa yang ingin diubah (`color`, `font-size`, dll)\n- **nilai**: nilai untuk properti tersebut",
   "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>CSS Pertamaku</title>\n  <style>\n    body { font-family: Arial, sans-serif; background: #f0f4f8; }\n    h1 { color: #6c3fc8; text-align: center; }\n    p { color: #444; line-height: 1.6; }\n  </style>\n</head>\n<body>\n  <h1>Halo dari CSS! 🎨</h1>\n  <p>Teks ini diberi gaya dengan CSS.</p>\n</body>\n</html>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <title>Latihan CSS</title>\n  <style>\n    /* Tulis CSS kamu di sini */\n  </style>\n</head>\n<body>\n  <h1>Judul Halaman</h1>\n  <p>Ini adalah paragraf.</p>\n</body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "CleFk3BZB3g",
   "version": "1.0.0",
   "order": 1,
   "references": [
@@ -18,7 +18,11 @@
     {
       "id": "css-1-q1",
       "question": "Dalam aturan CSS `h1 { color: tomato; }`, bagian manakah yang berperan sebagai selector?",
-      "options": ["color", "h1", "tomato"],
+      "options": [
+        "color",
+        "h1",
+        "tomato"
+      ],
       "answerIndex": 1,
       "explanation": "Selector (`h1`) menentukan elemen HTML mana yang ditargetkan, sedangkan `color` adalah properti dan `tomato` adalah nilainya."
     },

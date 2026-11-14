@@ -1,41 +1,41 @@
 {
-    "slug":  "apa-itu-html",
-    "title":  "Apa Itu HTML?",
-    "objective":  "Memahami apa itu HTML, peran file .html, dan struktur dokumen HTML paling dasar.",
-    "content":  "HTML adalah singkatan dari **HyperText Markup Language**. HTML adalah bahasa yang digunakan untuk membuat struktur halaman web â€” seperti kerangka bangunan.\n\nSetiap halaman web yang kamu buka di browser pasti memiliki HTML di baliknya.\n\n## Apa Itu Tag?\n\nHTML bekerja dengan menggunakan **tag**. Tag adalah tanda yang ditulis di dalam tanda `\u003c` dan `\u003e`. Contoh:\n\n```html\n\u003ch1\u003eIni adalah judul\u003c/h1\u003e\n```\n\nTag biasanya memiliki **pembuka** (`\u003ch1\u003e`) dan **penutup** (`\u003c/h1\u003e`). Konten ditulis di antara keduanya.\n\n## Struktur Dasar Dokumen HTML\n\n```html\n\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"id\"\u003e\n  \u003chead\u003e\n    \u003cmeta charset=\"UTF-8\" /\u003e\n    \u003ctitle\u003eJudul Halaman\u003c/title\u003e\n  \u003c/head\u003e\n  \u003cbody\u003e\n    \u003c!-- Konten halaman ada di sini --\u003e\n  \u003c/body\u003e\n\u003c/html\u003e\n```\n\n- `\u003c!DOCTYPE html\u003e`: memberi tahu browser bahwa ini HTML5\n- `\u003chead\u003e`: berisi metadata (tidak tampil di halaman)\n- `\u003cbody\u003e`: berisi konten yang tampil di halaman",
-    "codeExample":  "\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"id\"\u003e\n  \u003chead\u003e\n    \u003cmeta charset=\"UTF-8\" /\u003e\n    \u003ctitle\u003eHalaman Pertama\u003c/title\u003e\n  \u003c/head\u003e\n  \u003cbody\u003e\n    \u003ch1\u003eHalo, Dunia!\u003c/h1\u003e\n    \u003cp\u003eIni adalah halaman HTML pertamaku.\u003c/p\u003e\n  \u003c/body\u003e\n\u003c/html\u003e",
-    "starterCode":  "\u003c!DOCTYPE html\u003e\n\u003chtml lang=\"id\"\u003e\n  \u003chead\u003e\n    \u003cmeta charset=\"UTF-8\" /\u003e\n    \u003ctitle\u003eLatihan\u003c/title\u003e\n  \u003c/head\u003e\n  \u003cbody\u003e\n    \u003c!-- Tulis kode HTML kamu di sini --\u003e\n  \u003c/body\u003e\n\u003c/html\u003e",
-    "youtubeId":  "cUWBYzA6M-8",
-    "version":  "1.0.0",
-    "order":  1,
-    "references":  [
-                       {
-                           "title":  "HTML: HyperText Markup Language â€” MDN Web Docs",
-                           "url":  "https://developer.mozilla.org/en-US/docs/Web/HTML"
-                       }
-                   ],
-    "quiz":  [
-                 {
-                     "id":  "html-1-q1",
-                     "question":  "Bagian manakah dari dokumen HTML yang menyimpan elemen-elemen visual yang benar-benar tampil di layar pengguna?",
-                     "options":  [
-                                     "\u003chead\u003e",
-                                     "\u003cbody\u003e",
-                                     "\u003c!DOCTYPE html\u003e"
-                                 ],
-                     "answerIndex":  1,
-                     "explanation":  "Elemen \u003cbody\u003e memuat seluruh konten visual halaman (judul, paragraf, gambar, tombol), sedangkan \u003chead\u003e menyimpan metadata dokumen."
-                 },
-                 {
-                     "id":  "html-1-q2",
-                     "question":  "Apa fungsi deklarasi \u003c!DOCTYPE html\u003e pada baris paling atas dokumen?",
-                     "options":  [
-                                     "Memberi tahu browser untuk merender halaman menggunakan standar HTML5 modern",
-                                     "Menampilkan judul besar di tab browser",
-                                     "Menghubungkan halaman HTML dengan file CSS"
-                                 ],
-                     "answerIndex":  0,
-                     "explanation":  "Deklarasi \u003c!DOCTYPE html\u003e menginstruksikan browser agar berjalan pada mode standar HTML5, bukan quirks mode lawas."
-                 }
-             ]
+  "slug": "apa-itu-html",
+  "title": "Apa Itu HTML?",
+  "objective": "Memahami apa itu HTML, peran file .html, dan struktur dokumen HTML paling dasar.",
+  "content": "HTML adalah singkatan dari **HyperText Markup Language**. HTML adalah bahasa yang digunakan untuk membuat struktur halaman web â€” seperti kerangka bangunan.\n\nSetiap halaman web yang kamu buka di browser pasti memiliki HTML di baliknya.\n\n## Apa Itu Tag?\n\nHTML bekerja dengan menggunakan **tag**. Tag adalah tanda yang ditulis di dalam tanda `<` dan `>`. Contoh:\n\n```html\n<h1>Ini adalah judul</h1>\n```\n\nTag biasanya memiliki **pembuka** (`<h1>`) dan **penutup** (`</h1>`). Konten ditulis di antara keduanya.\n\n## Struktur Dasar Dokumen HTML\n\n```html\n<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Judul Halaman</title>\n  </head>\n  <body>\n    <!-- Konten halaman ada di sini -->\n  </body>\n</html>\n```\n\n- `<!DOCTYPE html>`: memberi tahu browser bahwa ini HTML5\n- `<head>`: berisi metadata (tidak tampil di halaman)\n- `<body>`: berisi konten yang tampil di halaman",
+  "codeExample": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Halaman Pertama</title>\n  </head>\n  <body>\n    <h1>Halo, Dunia!</h1>\n    <p>Ini adalah halaman HTML pertamaku.</p>\n  </body>\n</html>",
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <title>Latihan</title>\n  </head>\n  <body>\n    <!-- Tulis kode HTML kamu di sini -->\n  </body>\n</html>",
+  "youtubeId": "NBZ9Ro6UKV8",
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "HTML: HyperText Markup Language â€” MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "html-1-q1",
+      "question": "Bagian manakah dari dokumen HTML yang menyimpan elemen-elemen visual yang benar-benar tampil di layar pengguna?",
+      "options": [
+        "<head>",
+        "<body>",
+        "<!DOCTYPE html>"
+      ],
+      "answerIndex": 1,
+      "explanation": "Elemen <body> memuat seluruh konten visual halaman (judul, paragraf, gambar, tombol), sedangkan <head> menyimpan metadata dokumen."
+    },
+    {
+      "id": "html-1-q2",
+      "question": "Apa fungsi deklarasi <!DOCTYPE html> pada baris paling atas dokumen?",
+      "options": [
+        "Memberi tahu browser untuk merender halaman menggunakan standar HTML5 modern",
+        "Menampilkan judul besar di tab browser",
+        "Menghubungkan halaman HTML dengan file CSS"
+      ],
+      "answerIndex": 0,
+      "explanation": "Deklarasi <!DOCTYPE html> menginstruksikan browser agar berjalan pada mode standar HTML5, bukan quirks mode lawas."
+    }
+  ]
 }

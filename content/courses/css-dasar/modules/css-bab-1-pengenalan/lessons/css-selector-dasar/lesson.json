@@ -5,7 +5,7 @@
   "content": "Selector adalah cara CSS untuk memilih elemen mana yang akan diberi gaya.\n\n## Selector Elemen\n\nMenarget semua elemen dengan tag tertentu:\n\n```css\np { color: gray; }      /* Semua <p> */\nh1 { font-size: 2rem; } /* Semua <h1> */\n```\n\n## Selector Class\n\nDiawali titik `.`, menarget elemen dengan atribut `class` tertentu:\n\n```css\n.tombol-utama { background: blue; color: white; }\n```\n\n```html\n<button class=\"tombol-utama\">Klik Saya</button>\n```\n\n## Selector ID\n\nDiawali tanda pagar `#`, menarget **satu elemen unik**:\n\n```css\n#judul-halaman { font-size: 3rem; }\n```\n\n```html\n<h1 id=\"judul-halaman\">Judul Besar</h1>\n```\n\n## Urutan Prioritas (Specificity)\n\nID > Class > Elemen",
   "codeExample": "<style>\n  p { color: #555; }\n  .penting { color: crimson; font-weight: bold; }\n  #pesan-khusus { background: lightyellow; padding: 1rem; border-radius: 8px; }\n</style>\n<p>Paragraf biasa.</p>\n<p class=\"penting\">Paragraf penting!</p>\n<p id=\"pesan-khusus\" class=\"penting\">Pesan sangat khusus.</p>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n<head>\n  <meta charset=\"UTF-8\" /><title>Selector</title>\n  <style>\n    /* 1. Buat semua <p> berwarna abu-abu */\n    /* 2. Buat class .highlight dengan background kuning */\n    /* 3. Buat ID #unik dengan border merah */\n  </style>\n</head>\n<body>\n  <p>Paragraf biasa</p>\n  <p class=\"highlight\">Paragraf highlight</p>\n  <p id=\"unik\">Paragraf unik</p>\n</body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "0KLwWyQyMQo",
   "version": "1.0.0",
   "order": 2,
   "references": [

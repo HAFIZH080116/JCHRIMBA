@@ -5,7 +5,7 @@
   "content": "## Paragraf\n\nTag `<p>` digunakan untuk membuat paragraf. Setiap `<p>` otomatis mendapat jarak atas dan bawah.\n\n```html\n<p>Ini adalah paragraf pertama.</p>\n<p>Ini adalah paragraf kedua.</p>\n```\n\n## Format Teks\n\n| Tag | Fungsi | Contoh |\n|-----|--------|--------|\n| `<strong>` | Teks tebal (penting) | **teks tebal** |\n| `<em>` | Teks miring (penekanan) | *teks miring* |\n| `<br>` | Baris baru | |\n| `<mark>` | Teks disorot | |\n\n## Perbedaan `<b>` vs `<strong>`\n\n- `<b>` — hanya visual (tebal), tanpa makna semantik\n- `<strong>` — menandakan teks **penting**, dibaca berbeda oleh screen reader",
   "codeExample": "<body>\n  <h1>Tips Belajar Coding</h1>\n  <p>Belajar coding membutuhkan <strong>konsistensi</strong> dan <em>kesabaran</em>.</p>\n  <p>Mulai dari yang <mark>kecil</mark>, lakukan setiap hari.</p>\n</body>",
   "starterCode": "<!DOCTYPE html>\n<html lang=\"id\">\n  <head><meta charset=\"UTF-8\" /><title>Format Teks</title></head>\n  <body>\n    <!-- Buat paragraf dengan kata tebal dan miring di dalamnya -->\n  </body>\n</html>",
-  "youtubeId": null,
+  "youtubeId": "Dl_bIYBc9gM",
   "version": "1.0.0",
   "order": 2,
   "references": [

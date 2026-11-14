@@ -1,11 +1,24 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { IconShieldLock } from "@/components/ui/Icons";
 import { sanitizeCallbackUrl } from "@/lib/safe-redirect";
 import { loginAction, type LoginState } from "./actions";
+
+function subscribeLocation() {
+  return () => {};
+}
+
+function getCallbackSnapshot() {
+  const params = new URLSearchParams(window.location.search);
+  return sanitizeCallbackUrl(params.get("callbackUrl"), "/dashboard");
+}
+
+function getServerCallbackSnapshot() {
+  return "/dashboard";
+}
 
 export default function LoginPage() {
   const [state, formAction, isPending] = useActionState<LoginState, FormData>(
@@ -15,11 +28,11 @@ export default function LoginPage() {
   const [emailInput, setEmailInput] = useState("");
   const [passwordInput, setPasswordInput] = useState("");
 
-  const [callbackUrl] = useState<string>(() => {
-    if (typeof window === "undefined") return "/dashboard";
-    const params = new URLSearchParams(window.location.search);
-    return sanitizeCallbackUrl(params.get("callbackUrl"), "/dashboard");
-  });
+  const callbackUrl = useSyncExternalStore(
+    subscribeLocation,
+    getCallbackSnapshot,
+    getServerCallbackSnapshot
+  );
 
   // Bersihkan query param sensitif (password/email) dari address bar jika ada bekas submit GET
   useEffect(() => {

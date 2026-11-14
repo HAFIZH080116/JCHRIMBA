@@ -1,9 +1,0 @@
-{
-  "slug": "js-castle",
-  "title": "JavaScript Castle",
-  "description": "Taklukkan menara kastil dan nyalakan petir interaktivitas dengan mantra logika, manipulasi DOM, dan event listener.",
-  "themeColor": "#facc15",
-  "order": 3,
-  "published": true,
-  "stagesCount": 8
-}

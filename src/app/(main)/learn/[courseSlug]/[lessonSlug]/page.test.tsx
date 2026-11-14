@@ -29,36 +29,6 @@ import LessonPage from "./page";
 
 describe("LessonPage (/learn/[courseSlug]/[lessonSlug])", () => {
   beforeEach(() => {
-    const gradientStub = { addColorStop: vi.fn() };
-    const ctxStub = {
-      fillStyle: "",
-      strokeStyle: "",
-      lineWidth: 1,
-      globalAlpha: 1,
-      font: "",
-      save: vi.fn(),
-      restore: vi.fn(),
-      translate: vi.fn(),
-      fillRect: vi.fn(),
-      strokeRect: vi.fn(),
-      fillText: vi.fn(),
-      beginPath: vi.fn(),
-      moveTo: vi.fn(),
-      lineTo: vi.fn(),
-      quadraticCurveTo: vi.fn(),
-      closePath: vi.fn(),
-      stroke: vi.fn(),
-      arc: vi.fn(),
-      fill: vi.fn(),
-      measureText: (text: string) => ({ width: text.length * 9 }),
-      createRadialGradient: () => gradientStub,
-      createLinearGradient: () => gradientStub,
-    } as unknown as CanvasRenderingContext2D;
-
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
-      (() => ctxStub) as unknown as typeof HTMLCanvasElement.prototype.getContext
-    );
-
     findUniqueMock.mockResolvedValue({
       id: "les_html_01",
       slug: "apa-itu-html",
@@ -88,7 +58,7 @@ describe("LessonPage (/learn/[courseSlug]/[lessonSlug])", () => {
     ]);
   });
 
-  it("merender Video AI, Playground, Kuis Konsep, dan Catatan tanpa memicu error duplicate React key", async () => {
+  it("merender Video WPU YouTube, Playground, Kuis Konsep, dan Catatan tanpa memicu error duplicate React key", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     const jsx = await LessonPage({
@@ -97,7 +67,7 @@ describe("LessonPage (/learn/[courseSlug]/[lessonSlug])", () => {
     render(jsx);
 
     expect(
-      screen.getByRole("region", { name: /Video Penjelasan AI: Apa Itu HTML\?/i })
+      screen.getByRole("region", { name: /Video Pembelajaran WPU: Apa Itu HTML\?/i })
     ).toBeDefined();
     expect(screen.getByTestId("lesson-playground")).toBeDefined();
 
