@@ -1,57 +1,389 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { IconCheckCircle, IconTerminal, IconShieldLock } from "@/components/ui/Icons";
 
 const LOKASI_FITUR_OPTIONS = [
   "Materi Pembelajaran (/learn)",
   "Tantangan Latihan & Editor Kode (/exercise)",
   "Lab Playground (/playground)",
   "Kamus Kode (/cheatsheet)",
-  "Dashboard & Sertifikat (/dashboard / /verify)",
+  "Dashboard & Progres Belajar (/dashboard)",
+  "Verifikasi & Cetak Sertifikat (/verify / /certificates)",
   "Autentikasi — Masuk / Daftar (/login / /register)",
-  "Halaman Lainnya",
+  "Halaman Panduan / Lainnya",
+] as const;
+
+const KATEGORI_BUG_OPTIONS = [
+  {
+    value: "GRADER_RUNNER",
+    label: "Sistem Penilaian & Grader Latihan (Kode benar tapi dinilai salah / skor tidak masuk)",
+  },
+  {
+    value: "EDITOR_SANDBOX",
+    label: "Editor CodeMirror & Live Preview Sandbox (Layar preview putih / macet / loop guard)",
+  },
+  {
+    value: "VIDEO_MATERI",
+    label: "Video Materi WPU, Kuis Konsep, atau Isi Modul Pembelajaran",
+  },
+  {
+    value: "UI_RESPONSIVE",
+    label: "Tampilan Visual, Layout Mobile/Desktop, atau Tema Gelap/Terang",
+  },
+  {
+    value: "AUTH_SERTIFIKAT",
+    label: "Login, Registrasi, Profil Akun, atau Unduh Sertifikat PDF",
+  },
+  {
+    value: "PERFORMA_SERVER",
+    label: "Performa Lambat, Timeout, atau Error Server (500)",
+  },
+] as const;
+
+const SESI_KURIKULUM_OPTIONS = [
+  "Umum / Tidak Terkait Sesi Tertentu",
+  "Track HTML5 — Sesi 1 s.d. Sesi 7 (Fondasi Struktur Web & Semantik)",
+  "Track CSS3 — Sesi 8 s.d. Sesi 15 (Styling, Box Model, Flexbox, Grid & Responsif)",
+  "Track JavaScript — Sesi 16 s.d. Sesi 23 (Logika, DOM, Event, Async & Proyek Akhir)",
+  "Tantangan Latihan Spesifik (/exercise/[id])",
 ] as const;
 
 const TINGKAT_KEPARAHAN_OPTIONS = [
   {
-    value: "KRITIS — Fitur utama macet / tidak bisa dipakai",
-    label: "KRITIS — Fitur utama macet / halaman error / tidak bisa lanjut belajar",
-    badgeColor: "var(--color-danger)",
+    value: "KRITIS (P0) — Fitur utama lumpuh / tidak bisa lanjut belajar",
+    shortLabel: "KRITIS (P0)",
+    desc: "Fitur utama macet total, halaman crash, atau menghalangi kelulusan sesi.",
+    accentColor: "#f87171",
+    bgTint: "rgba(239, 68, 68, 0.1)",
+    borderTint: "rgba(239, 68, 68, 0.45)",
   },
   {
-    value: "SEDANG — Fungsi terganggu tapi ada alternatif",
-    label: "SEDANG — Fungsi terganggu sebagian namun masih bisa digunakan",
-    badgeColor: "#b45309",
+    value: "TINGGI (P1) — Fungsi utama error tanpa alternatif mudah",
+    shortLabel: "TINGGI (P1)",
+    desc: "Tombol penting atau evaluasi gagal berjalan secara konsisten.",
+    accentColor: "#fb923c",
+    bgTint: "rgba(251, 146, 60, 0.1)",
+    borderTint: "rgba(251, 146, 60, 0.45)",
   },
   {
-    value: "RINGAN — Tampilan kurang rapi / salah ketik",
-    label: "RINGAN — Tampilan visual kurang rapi / teks salah ketik (typo)",
-    badgeColor: "var(--color-primary)",
+    value: "SEDANG (P2) — Fungsi terganggu sebagian namun ada alternatif",
+    shortLabel: "SEDANG (P2)",
+    desc: "Ada kendala teknis pada fitur tertentu tetapi masih bisa melanjutkan belajar.",
+    accentColor: "#facc15",
+    bgTint: "rgba(250, 204, 21, 0.08)",
+    borderTint: "rgba(250, 204, 21, 0.4)",
+  },
+  {
+    value: "RINGAN (P3) — Visual kurang rapi / salah ketik (typo)",
+    shortLabel: "RINGAN (P3)",
+    desc: "Masalah kosmetik antarmuka, warna, jarak elemen, atau salah ketik teks.",
+    accentColor: "#38bdf8",
+    bgTint: "rgba(56, 189, 248, 0.08)",
+    borderTint: "rgba(56, 189, 248, 0.4)",
   },
 ] as const;
 
+const FREKUENSI_OPTIONS = [
+  "Selalu Terjadi (100% setiap kali dicoba)",
+  "Sering Terjadi (Muncul berulang kali pada kondisi tertentu)",
+  "Kadang-kadang / Acak (Muncul sesekali saja)",
+  "Baru Sekali Terjadi",
+] as const;
+
+interface BugPresetTemplate {
+  id: string;
+  label: string;
+  kategori: string;
+  lokasi: string;
+  keparahan: string;
+  judul: string;
+  langkah: string;
+  aktual: string;
+  harapan: string;
+}
+
+const BUG_PRESETS: BugPresetTemplate[] = [
+  {
+    id: "grader",
+    label: "⚡ Grader Latihan Salah Nilai",
+    kategori: "GRADER_RUNNER",
+    lokasi: "Tantangan Latihan & Editor Kode (/exercise)",
+    keparahan: TINGKAT_KEPARAHAN_OPTIONS[1].value,
+    judul: "Kode latihan sudah sesuai instruksi tetapi pemeriksaan tes tetap gagal",
+    langkah:
+      "1. Buka halaman tantangan latihan pada sesi terkait\n2. Tulis kode sesuai petunjuk soal di editor\n3. Klik tombol Jalankan / Periksa Jawaban",
+    aktual:
+      "Salah satu indikator tes tetap merah (gagal) meskipun hasil di panel preview sudah benar.",
+    harapan:
+      "Sistem grader mengenali struktur elemen/kode yang benar dan meluluskan tantangan.",
+  },
+  {
+    id: "preview",
+    label: "🖥️ Live Preview Kosong / Macet",
+    kategori: "EDITOR_SANDBOX",
+    lokasi: "Lab Playground (/playground)",
+    keparahan: TINGKAT_KEPARAHAN_OPTIONS[1].value,
+    judul: "Panel Live Preview tidak memperbarui tampilan saat kode diubah",
+    langkah:
+      "1. Buka editor kode di halaman materi atau playground\n2. Ketik perubahan HTML/CSS/JS\n3. Perhatikan layar Live Preview di sebelah kanan",
+    aktual: "Layar preview tetap kosong/putih atau menampilkan pesan timeout evaluasi.",
+    harapan: "Perubahan kode langsung dirender secara aman di dalam iframe preview.",
+  },
+  {
+    id: "video",
+    label: "🎬 Video Materi Tidak Muncul",
+    kategori: "VIDEO_MATERI",
+    lokasi: "Materi Pembelajaran (/learn)",
+    keparahan: TINGKAT_KEPARAHAN_OPTIONS[2].value,
+    judul: "Pemutar video pembelajaran YouTube WPU gagal dimuat pada materi",
+    langkah:
+      "1. Buka halaman materi pembelajaran (/learn)\n2. Gulir ke bagian Video Pembelajaran\n3. Klik tombol putar video",
+    aktual: "Frame video menampilkan pesan tidak tersedia atau gagal memuat.",
+    harapan: "Video tutorial dapat diputar dengan lancar di halaman materi.",
+  },
+  {
+    id: "ui",
+    label: "📱 Layout / Tampilan Berantakan",
+    kategori: "UI_RESPONSIVE",
+    lokasi: "Materi Pembelajaran (/learn)",
+    keparahan: TINGKAT_KEPARAHAN_OPTIONS[3].value,
+    judul: "Elemen tombol atau kartu materi saling bertumpuk pada ukuran layar tertentu",
+    langkah:
+      "1. Buka halaman dengan ukuran layar laptop/HP saya\n2. Perhatikan bagian navigasi atau kartu konten",
+    aktual: "Ada teks atau tombol yang terpotong keluar batas kartu.",
+    harapan: "Tata letak tetap rapi dan responsif di ukuran layar perangkat ini.",
+  },
+];
+
+interface ClientTelemetry {
+  browserOs: string;
+  viewport: string;
+  theme: string;
+  timezoneLang: string;
+  onlineStatus: string;
+  capturedAt: string;
+}
+
+interface LocalBugTicket {
+  id: string;
+  judul: string;
+  keparahan: string;
+  kategori: string;
+  lokasi: string;
+  createdAtIso: string;
+}
+
+const LOCAL_TICKETS_STORAGE_KEY = "jchrimba_bug_tickets_v1";
+
+function detectClientTelemetry(): ClientTelemetry {
+  if (typeof window === "undefined") {
+    return {
+      browserOs: "Server Render",
+      viewport: "-",
+      theme: "dark",
+      timezoneLang: "Asia/Jakarta (id-ID)",
+      onlineStatus: "Online",
+      capturedAt: "",
+    };
+  }
+
+  const ua = window.navigator.userAgent || "";
+  let os = "OS Tidak Dikenal";
+  if (/Windows NT 10/i.test(ua)) os = "Windows 10/11";
+  else if (/Windows/i.test(ua)) os = "Windows";
+  else if (/Android/i.test(ua)) os = "Android";
+  else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS / iPadOS";
+  else if (/Mac OS X/i.test(ua)) os = "macOS";
+  else if (/Linux/i.test(ua)) os = "Linux";
+
+  let browser = "Browser";
+  if (/Edg\//i.test(ua)) browser = "Microsoft Edge";
+  else if (/Chrome\//i.test(ua) && !/Edg\//i.test(ua)) browser = "Google Chrome";
+  else if (/Firefox\//i.test(ua)) browser = "Mozilla Firefox";
+  else if (/Safari\//i.test(ua) && !/Chrome\//i.test(ua)) browser = "Apple Safari";
+
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const deviceClass = width < 768 ? "Mobile" : width < 1024 ? "Tablet" : "Desktop";
+  const themeAttr = document.documentElement.getAttribute("data-theme") || "dark";
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
+  const lang = window.navigator.language || "id-ID";
+
+  return {
+    browserOs: `${os} · ${browser}`,
+    viewport: `${width} × ${height} px (${deviceClass})`,
+    theme: themeAttr === "light" ? "Kertas Terang (Light)" : "Atelier Gelap (Dark)",
+    timezoneLang: `${tz} (${lang})`,
+    onlineStatus: window.navigator.onLine ? "Online" : "Offline",
+    capturedAt: new Date().toLocaleTimeString("id-ID"),
+  };
+}
+
 export function BugReportForm() {
   const [judulBug, setJudulBug] = useState("");
+  const [kategoriBug, setKategoriBug] = useState<string>(KATEGORI_BUG_OPTIONS[0].value);
   const [lokasiHalaman, setLokasiHalaman] = useState<string>(LOKASI_FITUR_OPTIONS[0]);
+  const [sesiKurikulum, setSesiKurikulum] = useState<string>(SESI_KURIKULUM_OPTIONS[0]);
   const [urlSpesifik, setUrlSpesifik] = useState("");
   const [tingkatKeparahan, setTingkatKeparahan] = useState<string>(
-    TINGKAT_KEPARAHAN_OPTIONS[1].value
+    TINGKAT_KEPARAHAN_OPTIONS[2].value
   );
+  const [frekuensiBug, setFrekuensiBug] = useState<string>(FREKUENSI_OPTIONS[0]);
   const [perangkatBrowser, setPerangkatBrowser] = useState("");
   const [langkahReproduksi, setLangkahReproduksi] = useState("");
   const [hasilAktual, setHasilAktual] = useState("");
   const [hasilHarapan, setHasilHarapan] = useState("");
+  const [potonganKodeLog, setPotonganKodeLog] = useState("");
+
+  // Checklist diagnostik cepat
+  const [sudahRefresh, setSudahRefresh] = useState(false);
+  const [saatLogin, setSaatLogin] = useState(true);
+  const [menghalangiProgres, setMenghalangiProgres] = useState(false);
+  const [adaPesanErrorLayar, setAdaPesanErrorLayar] = useState(false);
+  const [lampirkanTelemetri, setLampirkanTelemetri] = useState(true);
+
+  const [telemetry, setTelemetry] = useState<ClientTelemetry>({
+    browserOs: "Mendeteksi perangkat...",
+    viewport: "-",
+    theme: "Atelier Gelap (Dark)",
+    timezoneLang: "Asia/Jakarta (id-ID)",
+    onlineStatus: "Online",
+    capturedAt: "-",
+  });
+
+  const [showPreviewPayload, setShowPreviewPayload] = useState(false);
+  const [copiedPayload, setCopiedPayload] = useState(false);
+  const [localTickets, setLocalTickets] = useState<LocalBugTicket[]>([]);
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
 
+  useEffect(() => {
+    const syncEnvironment = () => {
+      const detected = detectClientTelemetry();
+      setTelemetry(detected);
+      setPerangkatBrowser((prev) =>
+        prev.trim() ? prev : `${detected.browserOs} (${detected.viewport})`
+      );
+
+      try {
+        const savedRaw = window.localStorage.getItem(LOCAL_TICKETS_STORAGE_KEY);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (Array.isArray(parsed)) {
+            setLocalTickets(parsed.slice(0, 8));
+          }
+        }
+      } catch {
+        // Abaikan jika storage tidak tersedia
+      }
+    };
+
+    const rafId = window.requestAnimationFrame(syncEnvironment);
+    window.addEventListener("resize", syncEnvironment);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", syncEnvironment);
+    };
+  }, []);
+
+  const handleRefreshTelemetry = () => {
+    const detected = detectClientTelemetry();
+    setTelemetry(detected);
+    setPerangkatBrowser(`${detected.browserOs} (${detected.viewport})`);
+  };
+
+  const handleApplyPreset = (preset: BugPresetTemplate) => {
+    setKategoriBug(preset.kategori);
+    setLokasiHalaman(preset.lokasi);
+    setTingkatKeparahan(preset.keparahan);
+    setJudulBug(preset.judul);
+    setLangkahReproduksi(preset.langkah);
+    setHasilAktual(preset.aktual);
+    setHasilHarapan(preset.harapan);
+  };
+
+  const kategoriLabel = useMemo(() => {
+    return (
+      KATEGORI_BUG_OPTIONS.find((k) => k.value === kategoriBug)?.label ?? kategoriBug
+    );
+  }, [kategoriBug]);
+
+  const structuredBugReport = useMemo(() => {
+    const checklistItems: string[] = [];
+    if (sudahRefresh) checklistItems.push("Sudah coba Refresh halaman");
+    if (saatLogin) checklistItems.push("Terjadi saat kondisi Login");
+    if (menghalangiProgres) checklistItems.push("Menghalangi kelulusan materi/latihan");
+    if (adaPesanErrorLayar) checklistItems.push("Ada pesan error/console di layar");
+
+    const sections = [
+      `[KEPARAHAN: ${tingkatKeparahan}]`,
+      `[KATEGORI: ${kategoriBug} — ${kategoriLabel}]`,
+      `[FREKUENSI: ${frekuensiBug}]`,
+      `[LOKASI FITUR: ${lokasiHalaman} | SESI: ${sesiKurikulum}${
+        urlSpesifik.trim() ? ` | DETAIL: ${urlSpesifik.trim()}` : ""
+      }]`,
+      `[PERANGKAT & BROWSER: ${perangkatBrowser.trim() || telemetry.browserOs}]`,
+      lampirkanTelemetri
+        ? `[TELEMETRI OTOMATIS: Viewport ${telemetry.viewport} | Tema ${telemetry.theme} | Zona ${telemetry.timezoneLang} | Status ${telemetry.onlineStatus}]`
+        : "",
+      checklistItems.length > 0
+        ? `[KONTEKS DIAGNOSTIK: ${checklistItems.join(" • ")}]`
+        : "",
+      `JUDUL BUG:\n${judulBug.trim() || "(Belum diisi)"}`,
+      `LANGKAH MEMUNCULKAN BUG (STEPS TO REPRODUCE):\n${
+        langkahReproduksi.trim() || "(Belum diisi)"
+      }`,
+      `MASALAH AKTUAL YANG TERJADI:\n${hasilAktual.trim() || "(Belum diisi)"}`,
+      hasilHarapan.trim()
+        ? `HASIL YANG SEHARUSNYA (EXPECTED):\n${hasilHarapan.trim()}`
+        : "",
+      potonganKodeLog.trim()
+        ? `POTONGAN KODE / LOG ERROR CONSOLE:\n${potonganKodeLog.trim()}`
+        : "",
+    ];
+
+    return sections.filter(Boolean).join("\n\n").slice(0, 3000);
+  }, [
+    tingkatKeparahan,
+    kategoriBug,
+    kategoriLabel,
+    frekuensiBug,
+    lokasiHalaman,
+    sesiKurikulum,
+    urlSpesifik,
+    perangkatBrowser,
+    telemetry,
+    lampirkanTelemetri,
+    sudahRefresh,
+    saatLogin,
+    menghalangiProgres,
+    adaPesanErrorLayar,
+    judulBug,
+    langkahReproduksi,
+    hasilAktual,
+    hasilHarapan,
+    potonganKodeLog,
+  ]);
+
   const canSubmit =
     judulBug.trim().length > 0 &&
     langkahReproduksi.trim().length > 0 &&
     hasilAktual.trim().length > 0;
+
+  const handleCopyDiagnostic = async () => {
+    try {
+      await navigator.clipboard.writeText(structuredBugReport);
+      setCopiedPayload(true);
+      setTimeout(() => setCopiedPayload(false), 2000);
+    } catch {
+      // Abaikan jika clipboard ditolak
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,21 +391,6 @@ export function BugReportForm() {
 
     setIsSubmitting(true);
     setErrorMessage(null);
-
-    const structuredBugReport = [
-      `[KEPARAHAN: ${tingkatKeparahan}]`,
-      `[LOKASI FITUR: ${lokasiHalaman}${urlSpesifik.trim() ? ` — ${urlSpesifik.trim()}` : ""}]`,
-      `[PERANGKAT & BROWSER: ${perangkatBrowser.trim() || "Tidak disebutkan"}]`,
-      `JUDUL BUG: ${judulBug.trim()}`,
-      `LANGKAH MEMUNCULKAN BUG (REPRODUKSI):\n${langkahReproduksi.trim()}`,
-      `MASALAH YANG TERJADI / PESAN ERROR:\n${hasilAktual.trim()}`,
-      hasilHarapan.trim()
-        ? `HASIL YANG SEHARUSNYA:\n${hasilHarapan.trim()}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n")
-      .slice(0, 3000);
 
     try {
       const response = await fetch("/api/feedback", {
@@ -89,14 +406,39 @@ export function BugReportForm() {
       const result = await response.json();
       if (!response.ok || !result.ok) {
         setErrorMessage(
-          result?.error?.message ?? "Gagal mengirim laporan bug ke server developer."
+          result?.error?.message ??
+            result?.message ??
+            "Gagal mengirim laporan bug ke server developer."
         );
         setIsSubmitting(false);
         return;
       }
 
-      setTicketId(result.data?.id ?? null);
+      const newId: string = result.data?.id ?? `tkt_${Date.now()}`;
+      setTicketId(newId);
       setIsSubmitted(true);
+
+      const newTicketRecord: LocalBugTicket = {
+        id: newId,
+        judul: judulBug.trim(),
+        keparahan:
+          TINGKAT_KEPARAHAN_OPTIONS.find((item) => item.value === tingkatKeparahan)
+            ?.shortLabel ?? "BUG",
+        kategori: kategoriBug,
+        lokasi: lokasiHalaman,
+        createdAtIso: new Date().toISOString(),
+      };
+
+      const updatedTickets = [newTicketRecord, ...localTickets].slice(0, 8);
+      setLocalTickets(updatedTickets);
+      try {
+        window.localStorage.setItem(
+          LOCAL_TICKETS_STORAGE_KEY,
+          JSON.stringify(updatedTickets)
+        );
+      } catch {
+        // Abaikan jika gagal simpan ke localStorage
+      }
     } catch {
       setErrorMessage("Gagal terhubung ke server. Periksa koneksi internet Anda.");
     } finally {
@@ -107,26 +449,39 @@ export function BugReportForm() {
   const handleReset = () => {
     setJudulBug("");
     setUrlSpesifik("");
-    setPerangkatBrowser("");
     setLangkahReproduksi("");
     setHasilAktual("");
     setHasilHarapan("");
+    setPotonganKodeLog("");
+    setSudahRefresh(false);
+    setMenghalangiProgres(false);
+    setAdaPesanErrorLayar(false);
     setErrorMessage(null);
     setTicketId(null);
     setIsSubmitted(false);
   };
 
+  const handleClearLocalHistory = () => {
+    setLocalTickets([]);
+    try {
+      window.localStorage.removeItem(LOCAL_TICKETS_STORAGE_KEY);
+    } catch {
+      // Abaikan
+    }
+  };
+
   return (
-    <section
-      className="card"
-      aria-label="Formulir Laporan Bug Lengkap"
-      style={{
-        padding: "2rem",
-        border: "2px solid var(--border-strong)",
-        background: "var(--bg-surface)",
-      }}
-    >
-      <div style={{ marginBottom: "1.5rem" }}>
+    <div style={{ display: "grid", gap: "1.75rem" }}>
+      {/* ── BAR TELEMETRI OTOMATIS PERANGKAT & BROWSER ────────────── */}
+      <section
+        className="card"
+        aria-label="Deteksi Lingkungan Perangkat Otomatis"
+        style={{
+          padding: "1.25rem 1.5rem",
+          background: "var(--color-surface-900)",
+          borderColor: "var(--color-surface-700)",
+        }}
+      >
         <div
           style={{
             display: "flex",
@@ -134,494 +489,1118 @@ export function BugReportForm() {
             alignItems: "center",
             justifyContent: "space-between",
             gap: "0.75rem",
-            marginBottom: "0.5rem",
+            marginBottom: "1rem",
           }}
         >
-          <span
-            className="badge"
-            style={{
-              background: "rgba(220, 38, 38, 0.12)",
-              color: "var(--color-danger)",
-              borderColor: "var(--color-danger)",
-              fontWeight: 800,
-            }}
-          >
-            TIKET DIAGNOSTIK BUG KE DEVELOPER
-          </span>
-          <Link
-            href="/ruang-dengar"
-            className="btn btn-secondary btn-sm"
-            style={{ fontSize: "0.75rem" }}
-          >
-            Ke Ruang Dengar (Kritik &amp; Saran) →
-          </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+            <span className="studio-eyebrow" style={{ margin: 0 }}>
+              TELEMETRI LINGKUNGAN OTOMATIS // DIAGNOSTIK KLIEN
+            </span>
+            <span className="badge badge-jade">AKTIF</span>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
+            <label
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.45rem",
+                fontSize: "0.78rem",
+                color: "var(--color-text-secondary)",
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={lampirkanTelemetri}
+                onChange={(e) => setLampirkanTelemetri(e.target.checked)}
+              />
+              Sertakan telemetri ini ke laporan developer
+            </label>
+            <button
+              type="button"
+              onClick={handleRefreshTelemetry}
+              className="btn btn-secondary btn-sm"
+              style={{ fontSize: "0.74rem", padding: "0.3rem 0.65rem" }}
+            >
+              Perbarui Deteksi ↻
+            </button>
+          </div>
         </div>
 
-        <h2 style={{ fontSize: "1.35rem", fontWeight: 800, marginBottom: "0.4rem" }}>
-          Formulir Laporan Kendala Teknis &amp; Bug Lengkap
-        </h2>
-        <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", margin: 0 }}>
-          Isi rincian teknis di bawah ini selengkap mungkin supaya developer dapat langsung
-          melacak lokasi masalah, mereproduksi error, dan memperbaiki kode dengan tepat.
-        </p>
-      </div>
-
-      {isSubmitted ? (
         <div
-          role="status"
-          aria-live="polite"
           style={{
-            padding: "1.5rem",
-            borderRadius: "var(--radius-md)",
-            border: "2px solid var(--color-primary)",
-            background: "rgba(4, 120, 87, 0.08)",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+            gap: "0.75rem",
           }}
         >
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "0.5rem",
-              marginBottom: "0.5rem",
+              padding: "0.7rem 0.9rem",
+              borderRadius: "var(--radius-sm)",
+              background: "var(--color-surface-950)",
+              border: "1px solid var(--color-surface-800)",
             }}
           >
-            <h3
+            <div
               style={{
-                fontSize: "1.1rem",
-                fontWeight: 800,
-                color: "var(--color-primary)",
-                margin: 0,
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                color: "var(--color-text-muted)",
+                marginBottom: "0.2rem",
               }}
             >
-              Laporan Bug Berhasil Diterima Developer!
-            </h3>
-            {ticketId && (
-              <span
-                className="badge"
+              SISTEM &amp; BROWSER
+            </div>
+            <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{telemetry.browserOs}</div>
+          </div>
+
+          <div
+            style={{
+              padding: "0.7rem 0.9rem",
+              borderRadius: "var(--radius-sm)",
+              background: "var(--color-surface-950)",
+              border: "1px solid var(--color-surface-800)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                color: "var(--color-text-muted)",
+                marginBottom: "0.2rem",
+              }}
+            >
+              UKURAN LAYAR (VIEWPORT)
+            </div>
+            <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{telemetry.viewport}</div>
+          </div>
+
+          <div
+            style={{
+              padding: "0.7rem 0.9rem",
+              borderRadius: "var(--radius-sm)",
+              background: "var(--color-surface-950)",
+              border: "1px solid var(--color-surface-800)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                color: "var(--color-text-muted)",
+                marginBottom: "0.2rem",
+              }}
+            >
+              TEMA STUDIO AKTIF
+            </div>
+            <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{telemetry.theme}</div>
+          </div>
+
+          <div
+            style={{
+              padding: "0.7rem 0.9rem",
+              borderRadius: "var(--radius-sm)",
+              background: "var(--color-surface-950)",
+              border: "1px solid var(--color-surface-800)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-mono)",
+                fontSize: "0.68rem",
+                color: "var(--color-text-muted)",
+                marginBottom: "0.2rem",
+              }}
+            >
+              ZONA WAKTU &amp; STATUS
+            </div>
+            <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>
+              {telemetry.timezoneLang} · {telemetry.onlineStatus}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FORMULIR UTAMA DIAGNOSTIK BUG ─────────────────────────── */}
+      <section
+        className="card"
+        aria-label="Formulir Laporan Bug Lengkap"
+        style={{
+          padding: "2rem",
+        }}
+      >
+        {isSubmitted ? (
+          <div
+            role="status"
+            aria-live="polite"
+            style={{
+              padding: "2rem",
+              borderRadius: "var(--radius-md)",
+              border: "1px solid rgba(16, 185, 129, 0.45)",
+              background: "rgba(16, 185, 129, 0.06)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "0.75rem",
+                marginBottom: "1rem",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <div
+                  style={{
+                    display: "inline-flex",
+                    padding: "0.65rem",
+                    borderRadius: "var(--radius-full)",
+                    background: "rgba(16, 185, 129, 0.16)",
+                    color: "var(--color-jade)",
+                  }}
+                >
+                  <IconCheckCircle size={28} />
+                </div>
+                <div>
+                  <span className="studio-eyebrow" style={{ margin: 0 }}>
+                    TIKET TERKIRIM KE KONSOL DEVELOPER
+                  </span>
+                  <h2 style={{ fontSize: "1.35rem", margin: "0.2rem 0 0" }}>
+                    Laporan Diagnostik Bug Berhasil Diterima!
+                  </h2>
+                </div>
+              </div>
+
+              {ticketId && (
+                <span
+                  className="badge badge-jade"
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.8rem",
+                    padding: "0.4rem 0.75rem",
+                  }}
+                >
+                  ID TIKET: #{ticketId.slice(-8).toUpperCase()}
+                </span>
+              )}
+            </div>
+
+            <p
+              style={{
+                fontSize: "0.92rem",
+                color: "var(--color-text-secondary)",
+                marginBottom: "1.25rem",
+                lineHeight: 1.65,
+              }}
+            >
+              Terima kasih atas laporan teknis yang sangat lengkap. Tiket ini telah disimpan di
+              database dan langsung tampil pada{" "}
+              <strong>Kotak Masuk Developer (/admin#laporan-bug)</strong> dengan status{" "}
+              <strong>BELUM DITINJAU</strong> untuk segera dianalisis dan diperbaiki.
+            </p>
+
+            <div
+              style={{
+                padding: "1rem",
+                borderRadius: "var(--radius-sm)",
+                background: "var(--color-surface-950)",
+                border: "1px solid var(--color-surface-800)",
+                marginBottom: "1.5rem",
+              }}
+            >
+              <div
                 style={{
                   fontFamily: "var(--font-mono)",
-                  fontSize: "0.75rem",
+                  fontSize: "0.72rem",
+                  color: "var(--color-text-muted)",
+                  marginBottom: "0.4rem",
                 }}
               >
-                ID Tiket: #{ticketId.slice(-8).toUpperCase()}
-              </span>
+                RINGKASAN DATA TIKET YANG DIKIRIM:
+              </div>
+              <pre
+                style={{
+                  margin: 0,
+                  whiteSpace: "pre-wrap",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.78rem",
+                  color: "var(--color-text-secondary)",
+                  lineHeight: 1.55,
+                }}
+              >
+                {structuredBugReport}
+              </pre>
+            </div>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
+              <button type="button" className="btn btn-primary btn-md" onClick={handleReset}>
+                + Buat Laporan Bug Baru
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-md"
+                onClick={handleCopyDiagnostic}
+              >
+                {copiedPayload ? "✓ Tersalin ke Clipboard" : "Salin Salinan Tiket"}
+              </button>
+              <Link href="/dashboard" className="btn btn-secondary btn-md">
+                Kembali ke Dashboard →
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}
+          >
+            {/* ── TEMPLATE CEPAT 1-KLIK ─────────────────────────────── */}
+            <div
+              style={{
+                padding: "1rem 1.25rem",
+                borderRadius: "var(--radius-md)",
+                background: "var(--color-surface-900)",
+                border: "1px solid var(--color-surface-700)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.5rem",
+                  marginBottom: "0.65rem",
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.74rem",
+                    fontWeight: 700,
+                    color: "var(--color-accent)",
+                  }}
+                >
+                  TEMPLATE CEPAT KASUS BUG (KLIK UNTUK ISI OTOMATIS KERANGKA LAPORAN):
+                </span>
+                <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
+                  Anda tetap dapat mengubah seluruh isian setelah memilih template
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
+                {BUG_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleApplyPreset(preset)}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: "0.76rem" }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                style={{
+                  padding: "0.9rem 1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid rgba(239, 68, 68, 0.5)",
+                  background: "rgba(239, 68, 68, 0.1)",
+                  color: "#fca5a5",
+                  fontSize: "0.875rem",
+                  fontWeight: 600,
+                }}
+              >
+                ⚠️ {errorMessage}
+              </div>
             )}
-          </div>
-          <p
-            style={{
-              fontSize: "0.9rem",
-              color: "var(--text-secondary)",
-              marginBottom: "1rem",
-              lineHeight: 1.6,
-            }}
-          >
-            Terima kasih atas laporan diagnostik Anda. Data bug ini telah masuk ke kotak masuk{" "}
-            <strong>Konsol Developer (/admin#laporan-bug)</strong> dengan status{" "}
-            <strong>BARU</strong> untuk segera diperiksa dan diperbaiki.
-          </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-            <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
-              Laporkan Bug Lainnya
-            </button>
-            <Link href="/learn" className="btn btn-primary btn-sm">
-              Kembali ke Materi Belajar
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}
-        >
-          {errorMessage && (
+
+            {/* ── BAGIAN 1: JUDUL & KATEGORI TEKNIS BUG ─────────────── */}
             <div
-              role="alert"
               style={{
-                padding: "0.9rem 1rem",
-                borderRadius: "var(--radius-md)",
-                border: "2px solid var(--color-danger)",
-                background: "rgba(220, 38, 38, 0.08)",
-                color: "var(--color-danger)",
-                fontSize: "0.875rem",
-                fontWeight: 600,
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "1.25rem",
               }}
             >
-              {errorMessage}
-            </div>
-          )}
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-surface-700)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="input-judul-bug"
+                  style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--color-text-primary)" }}
+                >
+                  01. Judul / Ringkasan Bug <span style={{ color: "#f87171" }}>*</span>
+                </label>
+                <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                  Rangkum inti masalah dalam satu kalimat yang spesifik.
+                </span>
+                <input
+                  id="input-judul-bug"
+                  type="text"
+                  required
+                  value={judulBug}
+                  onChange={(e) => setJudulBug(e.target.value)}
+                  placeholder="Contoh: Tombol Periksa Jawaban di Tantangan CSS Flexbox tidak merespons"
+                  maxLength={160}
+                  className="form-input"
+                  style={{ marginTop: "0.2rem" }}
+                />
+              </div>
 
-          {/* Baris 1: Judul Bug & Tingkat Keparahan */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "1rem",
-            }}
-          >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-surface-700)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="select-kategori-bug"
+                  style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--color-text-primary)" }}
+                >
+                  02. Kategori Komponen Sistem <span style={{ color: "#f87171" }}>*</span>
+                </label>
+                <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                  Pilih subsistem JCHRIMBA yang mengalami gangguan.
+                </span>
+                <select
+                  id="select-kategori-bug"
+                  value={kategoriBug}
+                  onChange={(e) => setKategoriBug(e.target.value)}
+                  className="form-input"
+                  style={{ marginTop: "0.2rem" }}
+                >
+                  {KATEGORI_BUG_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {/* ── BAGIAN 2: TINGKAT KEPARAHAN (KARTU VISUAL P0-P3) ──── */}
+            <div
+              style={{
+                padding: "1.25rem",
+                borderRadius: "var(--radius-md)",
+                border: "1px solid var(--color-surface-700)",
+                background: "var(--color-surface-900)",
+              }}
+            >
+              <div style={{ marginBottom: "0.85rem" }}>
+                <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "0.2rem" }}>
+                  03. Tingkat Keparahan (Severity Level) &amp; Frekuensi Reproduksi{" "}
+                  <span style={{ color: "#f87171" }}>*</span>
+                </div>
+                <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                  Membantu developer menentukan prioritas perbaikan di antrean rilis.
+                </div>
+              </div>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+                  gap: "0.75rem",
+                  marginBottom: "1rem",
+                }}
+              >
+                {TINGKAT_KEPARAHAN_OPTIONS.map((sev) => {
+                  const selected = tingkatKeparahan === sev.value;
+                  return (
+                    <button
+                      key={sev.value}
+                      type="button"
+                      onClick={() => setTingkatKeparahan(sev.value)}
+                      style={{
+                        textAlign: "left",
+                        padding: "0.85rem 1rem",
+                        borderRadius: "var(--radius-sm)",
+                        border: selected
+                          ? `2px solid ${sev.accentColor}`
+                          : "1px solid var(--color-surface-700)",
+                        background: selected ? sev.bgTint : "var(--color-surface-950)",
+                        color: "var(--color-text-primary)",
+                        cursor: "pointer",
+                        transition: "all 0.15s ease",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          marginBottom: "0.3rem",
+                        }}
+                      >
+                        <span
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.76rem",
+                            fontWeight: 800,
+                            color: sev.accentColor,
+                          }}
+                        >
+                          {sev.shortLabel}
+                        </span>
+                        {selected && (
+                          <span
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.68rem",
+                              color: sev.accentColor,
+                            }}
+                          >
+                            ● DIPILIH
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "0.76rem",
+                          color: "var(--color-text-secondary)",
+                          lineHeight: 1.45,
+                        }}
+                      >
+                        {sev.desc}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                  gap: "1rem",
+                  paddingTop: "0.5rem",
+                  borderTop: "1px solid var(--color-surface-800)",
+                }}
+              >
+                <div>
+                  <label
+                    htmlFor="select-frekuensi-bug"
+                    style={{
+                      display: "block",
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      marginBottom: "0.35rem",
+                    }}
+                  >
+                    Seberapa sering bug ini muncul?
+                  </label>
+                  <select
+                    id="select-frekuensi-bug"
+                    value={frekuensiBug}
+                    onChange={(e) => setFrekuensiBug(e.target.value)}
+                    className="form-input"
+                  >
+                    {FREKUENSI_OPTIONS.map((freq) => (
+                      <option key={freq} value={freq}>
+                        {freq}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="input-perangkat-browser"
+                    style={{
+                      display: "block",
+                      fontSize: "0.82rem",
+                      fontWeight: 700,
+                      marginBottom: "0.35rem",
+                    }}
+                  >
+                    Perangkat &amp; Browser Anda (Terdeteksi Otomatis)
+                  </label>
+                  <input
+                    id="input-perangkat-browser"
+                    type="text"
+                    value={perangkatBrowser}
+                    onChange={(e) => setPerangkatBrowser(e.target.value)}
+                    placeholder="Contoh: Windows 11 · Chrome (1440x900)"
+                    maxLength={140}
+                    className="form-input"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* ── BAGIAN 3: LOKASI FITUR & SESI KURIKULUM ──────────── */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                gap: "1.25rem",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-surface-700)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="select-lokasi-halaman"
+                  style={{ fontWeight: 700, fontSize: "0.92rem" }}
+                >
+                  04. Lokasi Halaman / Modul Bermasalah{" "}
+                  <span style={{ color: "#f87171" }}>*</span>
+                </label>
+                <select
+                  id="select-lokasi-halaman"
+                  value={lokasiHalaman}
+                  onChange={(e) => setLokasiHalaman(e.target.value)}
+                  className="form-input"
+                >
+                  {LOKASI_FITUR_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-surface-700)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="select-sesi-kurikulum"
+                  style={{ fontWeight: 700, fontSize: "0.92rem" }}
+                >
+                  05. Track / Sesi Kurikulum Terkait
+                </label>
+                <select
+                  id="select-sesi-kurikulum"
+                  value={sesiKurikulum}
+                  onChange={(e) => setSesiKurikulum(e.target.value)}
+                  className="form-input"
+                >
+                  {SESI_KURIKULUM_OPTIONS.map((sesi) => (
+                    <option key={sesi} value={sesi}>
+                      {sesi}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.15rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid var(--color-surface-700)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="input-url-spesifik"
+                  style={{ fontWeight: 700, fontSize: "0.92rem" }}
+                >
+                  06. Nama Sesi / URL Spesifik (Opsional)
+                </label>
+                <input
+                  id="input-url-spesifik"
+                  type="text"
+                  value={urlSpesifik}
+                  onChange={(e) => setUrlSpesifik(e.target.value)}
+                  placeholder="Misal: Sesi 11 CSS Flexbox atau /exercise/ex-html-2"
+                  maxLength={140}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            {/* ── BAGIAN 4: LANGKAH REPRODUKSI ─────────────────────── */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.45rem",
-                padding: "1rem",
+                padding: "1.25rem",
                 borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
+                border: "1px solid var(--color-surface-700)",
+                background: "var(--color-surface-900)",
               }}
             >
               <label
-                htmlFor="input-judul-bug"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}
+                htmlFor="textarea-langkah-reproduksi"
+                style={{ fontWeight: 700, fontSize: "0.92rem" }}
               >
-                1. Judul / Ringkasan Bug <span style={{ color: "var(--color-danger)" }}>*</span>
+                07. Langkah Memunculkan Bug (Steps to Reproduce){" "}
+                <span style={{ color: "#f87171" }}>*</span>
               </label>
-              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Tulis inti masalah dalam satu kalimat jelas.
+              <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                Urutkan langkah dari awal hingga masalah muncul supaya developer dapat mengulangi
+                kejadian persis seperti yang Anda alami.
               </span>
-              <input
-                id="input-judul-bug"
-                type="text"
+              <textarea
+                id="textarea-langkah-reproduksi"
+                rows={4}
                 required
-                value={judulBug}
-                onChange={(e) => setJudulBug(e.target.value)}
-                placeholder="Contoh: Tombol Periksa Jawaban di Tantangan CSS tidak merespons"
-                maxLength={160}
-                style={{
-                  width: "100%",
-                  padding: "0.65rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
-                }}
+                value={langkahReproduksi}
+                onChange={(e) => setLangkahReproduksi(e.target.value)}
+                placeholder={
+                  "1. Buka halaman Tantangan Latihan Sesi 4\n2. Ketik kode <header><h1>Judul</h1></header> di editor\n3. Klik tombol Periksa Jawaban..."
+                }
+                maxLength={900}
+                className="form-input"
+                style={{ resize: "vertical", lineHeight: 1.55 }}
               />
             </div>
 
+            {/* ── BAGIAN 5: HASIL AKTUAL VS HASIL HARAPAN ──────────── */}
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.45rem",
-                padding: "1rem",
-                borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+                gap: "1.25rem",
               }}
             >
-              <label
-                htmlFor="select-keparahan-bug"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}
-              >
-                2. Tingkat Keparahan (Severity){" "}
-                <span style={{ color: "var(--color-danger)" }}>*</span>
-              </label>
-              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Seberapa besar dampaknya terhadap kegiatan belajar Anda?
-              </span>
-              <select
-                id="select-keparahan-bug"
-                value={tingkatKeparahan}
-                onChange={(e) => setTingkatKeparahan(e.target.value)}
+              <div
                 style={{
-                  width: "100%",
-                  padding: "0.65rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.25rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid rgba(248, 113, 113, 0.35)",
+                  background: "var(--color-surface-900)",
                 }}
               >
-                {TINGKAT_KEPARAHAN_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+                <label
+                  htmlFor="textarea-hasil-aktual"
+                  style={{ fontWeight: 700, fontSize: "0.92rem", color: "#f87171" }}
+                >
+                  08. Masalah Aktual yang Terjadi <span style={{ color: "#f87171" }}>*</span>
+                </label>
+                <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                  Apa yang gagal, macet, atau tidak bekerja sesuai semestinya?
+                </span>
+                <textarea
+                  id="textarea-hasil-aktual"
+                  rows={4}
+                  required
+                  value={hasilAktual}
+                  onChange={(e) => setHasilAktual(e.target.value)}
+                  placeholder="Contoh: Layar preview tetap putih dan muncul peringatan 'Timeout evaluasi sandbox'."
+                  maxLength={800}
+                  className="form-input"
+                  style={{ resize: "vertical", lineHeight: 1.55 }}
+                />
+              </div>
 
-          {/* Baris 2: Lokasi Halaman & Perangkat/Browser */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "1rem",
-            }}
-          >
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.45rem",
+                  padding: "1.25rem",
+                  borderRadius: "var(--radius-md)",
+                  border: "1px solid rgba(16, 185, 129, 0.35)",
+                  background: "var(--color-surface-900)",
+                }}
+              >
+                <label
+                  htmlFor="textarea-hasil-harapan"
+                  style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--color-jade)" }}
+                >
+                  09. Hasil yang Seharusnya (Expected Behavior)
+                </label>
+                <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                  Bagaimana seharusnya sistem merespons jika berjalan normal?
+                </span>
+                <textarea
+                  id="textarea-hasil-harapan"
+                  rows={4}
+                  value={hasilHarapan}
+                  onChange={(e) => setHasilHarapan(e.target.value)}
+                  placeholder="Contoh: Seharusnya hasil kode tampil di preview dan latihan dinyatakan lulus."
+                  maxLength={600}
+                  className="form-input"
+                  style={{ resize: "vertical", lineHeight: 1.55 }}
+                />
+              </div>
+            </div>
+
+            {/* ── BAGIAN 6: POTONGAN KODE / LOG ERROR CONSOLE ──────── */}
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
                 gap: "0.45rem",
-                padding: "1rem",
+                padding: "1.25rem",
                 borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
+                border: "1px solid var(--color-surface-700)",
+                background: "var(--color-surface-900)",
               }}
             >
-              <label
-                htmlFor="select-lokasi-halaman"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}
-              >
-                3. Lokasi Halaman / Fitur Bermasalah{" "}
-                <span style={{ color: "var(--color-danger)" }}>*</span>
-              </label>
-              <select
-                id="select-lokasi-halaman"
-                value={lokasiHalaman}
-                onChange={(e) => setLokasiHalaman(e.target.value)}
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ color: "var(--color-cyan)" }}>
+                  <IconTerminal size={18} />
+                </span>
+                <label
+                  htmlFor="textarea-potongan-kode"
+                  style={{ fontWeight: 700, fontSize: "0.92rem" }}
+                >
+                  10. Potongan Kode Latihan / Pesan Error Console (Opsional)
+                </label>
+              </div>
+              <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
+                Jika bug terjadi saat menulis kode atau muncul teks error merah di Console, tempelkan
+                kodenya di bawah ini supaya developer bisa langsung mengujinya.
+              </span>
+              <textarea
+                id="textarea-potongan-kode"
+                rows={4}
+                value={potonganKodeLog}
+                onChange={(e) => setPotonganKodeLog(e.target.value)}
+                placeholder={
+                  "/* Tempelkan kode HTML/CSS/JS atau pesan error console di sini */\nTypeError: Cannot read properties of null..."
+                }
+                maxLength={700}
+                className="form-input"
                 style={{
-                  width: "100%",
-                  padding: "0.65rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
-                }}
-              >
-                {LOKASI_FITUR_OPTIONS.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={urlSpesifik}
-                onChange={(e) => setUrlSpesifik(e.target.value)}
-                placeholder="Sub-halaman / nama sesi spesifik (opsional, misal: Sesi 4 Flexbox)"
-                maxLength={140}
-                aria-label="Sub-halaman atau sesi spesifik"
-                style={{
-                  width: "100%",
-                  marginTop: "0.25rem",
-                  padding: "0.55rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1px solid var(--border-color)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
+                  fontFamily: "var(--font-mono)",
                   fontSize: "0.82rem",
-                }}
-              />
-            </div>
-
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.45rem",
-                padding: "1rem",
-                borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
-              }}
-            >
-              <label
-                htmlFor="input-perangkat-browser"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}
-              >
-                4. Perangkat &amp; Browser yang Digunakan
-              </label>
-              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Membantu developer mengecek kompatibilitas layar atau browser.
-              </span>
-              <input
-                id="input-perangkat-browser"
-                type="text"
-                value={perangkatBrowser}
-                onChange={(e) => setPerangkatBrowser(e.target.value)}
-                placeholder="Contoh: Laptop Windows 11 - Chrome / HP Android - Chrome"
-                maxLength={120}
-                style={{
-                  width: "100%",
-                  padding: "0.65rem 0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Baris 3: Langkah Reproduksi */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.45rem",
-              padding: "1rem",
-              borderRadius: "var(--radius-md)",
-              border: "1.5px solid var(--border-color)",
-              background: "var(--bg-canvas)",
-            }}
-          >
-            <label
-              htmlFor="textarea-langkah-reproduksi"
-              style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--text-primary)" }}
-            >
-              5. Langkah Memunculkan Bug (Steps to Reproduce){" "}
-              <span style={{ color: "var(--color-danger)" }}>*</span>
-            </label>
-            <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-              Urutkan langkah dari awal sampai bug muncul agar developer dapat mengulanginya.
-            </span>
-            <textarea
-              id="textarea-langkah-reproduksi"
-              rows={4}
-              required
-              value={langkahReproduksi}
-              onChange={(e) => setLangkahReproduksi(e.target.value)}
-              placeholder={
-                "1. Buka halaman Tantangan Latihan HTML Sesi 2\n2. Ketik kode <h1>Halo</h1> di editor\n3. Klik tombol Jalankan & Periksa..."
-              }
-              maxLength={1000}
-              style={{
-                width: "100%",
-                padding: "0.75rem",
-                borderRadius: "var(--radius-sm)",
-                border: "1.5px solid var(--border-strong)",
-                background: "var(--bg-surface)",
-                color: "var(--text-primary)",
-                fontFamily: "var(--font-sans)",
-                fontSize: "0.875rem",
-                resize: "vertical",
-              }}
-            />
-          </div>
-
-          {/* Baris 4: Hasil Aktual vs Hasil Harapan */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-              gap: "1rem",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: "0.45rem",
-                padding: "1rem",
-                borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
-              }}
-            >
-              <label
-                htmlFor="textarea-hasil-aktual"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--color-danger)" }}
-              >
-                6. Masalah yang Terjadi &amp; Pesan Error{" "}
-                <span style={{ color: "var(--color-danger)" }}>*</span>
-              </label>
-              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Apa yang rusak, macet, atau teks error yang muncul di layar?
-              </span>
-              <textarea
-                id="textarea-hasil-aktual"
-                rows={4}
-                required
-                value={hasilAktual}
-                onChange={(e) => setHasilAktual(e.target.value)}
-                placeholder="Contoh: Layar preview tetap kosong putih dan muncul tulisan 'Timeout evaluasi sandbox'."
-                maxLength={1000}
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
+                  background: "var(--color-surface-950)",
                   resize: "vertical",
+                  lineHeight: 1.5,
                 }}
               />
             </div>
 
+            {/* ── BAGIAN 7: CHECKLIST KONTEKS CEPAT ────────────────── */}
+            <div
+              style={{
+                padding: "1.15rem 1.25rem",
+                borderRadius: "var(--radius-md)",
+                border: "1px solid var(--color-surface-700)",
+                background: "var(--color-surface-900)",
+              }}
+            >
+              <div style={{ fontWeight: 700, fontSize: "0.88rem", marginBottom: "0.65rem" }}>
+                11. Checklist Konteks Cepat (Centang yang Sesuai):
+              </div>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+                  gap: "0.65rem",
+                }}
+              >
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.55rem",
+                    fontSize: "0.82rem",
+                    color: "var(--color-text-secondary)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={sudahRefresh}
+                    onChange={(e) => setSudahRefresh(e.target.checked)}
+                  />
+                  Sudah mencoba muat ulang halaman (Refresh / Ctrl+F5)
+                </label>
+
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.55rem",
+                    fontSize: "0.82rem",
+                    color: "var(--color-text-secondary)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={saatLogin}
+                    onChange={(e) => setSaatLogin(e.target.checked)}
+                  />
+                  Bug terjadi saat kondisi sedang Login akun
+                </label>
+
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.55rem",
+                    fontSize: "0.82rem",
+                    color: "var(--color-text-secondary)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={menghalangiProgres}
+                    onChange={(e) => setMenghalangiProgres(e.target.checked)}
+                  />
+                  Bug ini menghalangi penyelesaian sesi / tantangan saat ini
+                </label>
+
+                <label
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.55rem",
+                    fontSize: "0.82rem",
+                    color: "var(--color-text-secondary)",
+                    cursor: "pointer",
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={adaPesanErrorLayar}
+                    onChange={(e) => setAdaPesanErrorLayar(e.target.checked)}
+                  />
+                  Muncul pesan peringatan error di layar atau panel Console
+                </label>
+              </div>
+            </div>
+
+            {/* ── PRATINJAU TIKET DEVELOPER (COLLAPSIBLE) ──────────── */}
+            <div
+              style={{
+                padding: "1rem 1.25rem",
+                borderRadius: "var(--radius-md)",
+                border: "1px dashed var(--color-surface-700)",
+                background: "var(--color-surface-950)",
+              }}
+            >
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
+                  <span style={{ color: "var(--color-amber)" }}>
+                    <IconShieldLock size={18} />
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "0.76rem",
+                      color: "var(--color-text-secondary)",
+                    }}
+                  >
+                    UKURAN PAYLOAD DIAGNOSTIK: <strong>{structuredBugReport.length}/3000</strong>{" "}
+                    karakter
+                  </span>
+                </div>
+
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowPreviewPayload((prev) => !prev)}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: "0.74rem" }}
+                  >
+                    {showPreviewPayload
+                      ? "Sembunyikan Pratinjau Tiket ▲"
+                      : "Lihat Pratinjau Tiket Developer ▼"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopyDiagnostic}
+                    className="btn btn-secondary btn-sm"
+                    style={{ fontSize: "0.74rem" }}
+                  >
+                    {copiedPayload ? "✓ Tersalin" : "Salin Teks Diagnostik"}
+                  </button>
+                </div>
+              </div>
+
+              {showPreviewPayload && (
+                <pre
+                  style={{
+                    marginTop: "0.85rem",
+                    marginBottom: 0,
+                    padding: "0.85rem",
+                    borderRadius: "var(--radius-sm)",
+                    background: "var(--color-surface-900)",
+                    border: "1px solid var(--color-surface-800)",
+                    whiteSpace: "pre-wrap",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.76rem",
+                    color: "var(--color-text-secondary)",
+                    lineHeight: 1.55,
+                  }}
+                >
+                  {structuredBugReport}
+                </pre>
+              )}
+            </div>
+
+            {/* ── TOMBOL KIRIM TIKET BUG ───────────────────────────── */}
             <div
               style={{
                 display: "flex",
-                flexDirection: "column",
-                gap: "0.45rem",
-                padding: "1rem",
-                borderRadius: "var(--radius-md)",
-                border: "1.5px solid var(--border-color)",
-                background: "var(--bg-canvas)",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "1rem",
+                paddingTop: "0.5rem",
               }}
             >
-              <label
-                htmlFor="textarea-hasil-harapan"
-                style={{ fontWeight: 800, fontSize: "0.9rem", color: "var(--color-primary)" }}
-              >
-                7. Hasil yang Seharusnya (Opsional)
-              </label>
-              <span style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                Bagaimana seharusnya fitur tersebut bekerja jika normal?
+              <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
+                Kolom wajib (<span style={{ color: "#f87171" }}>*</span>):{" "}
+                <strong>Judul Bug</strong>, <strong>Langkah Reproduksi</strong>, dan{" "}
+                <strong>Masalah Aktual</strong>.
               </span>
-              <textarea
-                id="textarea-hasil-harapan"
-                rows={4}
-                value={hasilHarapan}
-                onChange={(e) => setHasilHarapan(e.target.value)}
-                placeholder="Contoh: Seharusnya hasil kode langsung tampil di panel preview dan skor latihan tersimpan."
-                maxLength={600}
-                style={{
-                  width: "100%",
-                  padding: "0.75rem",
-                  borderRadius: "var(--radius-sm)",
-                  border: "1.5px solid var(--border-strong)",
-                  background: "var(--bg-surface)",
-                  color: "var(--text-primary)",
-                  fontFamily: "var(--font-sans)",
-                  fontSize: "0.875rem",
-                  resize: "vertical",
-                }}
-              />
-            </div>
-          </div>
 
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-lg"
+                  disabled={!canSubmit || isSubmitting}
+                >
+                  {isSubmitting
+                    ? "Mengirim Tiket ke Developer..."
+                    : "Kirim Laporan Bug ke Developer ↵"}
+                </button>
+              </div>
+            </div>
+          </form>
+        )}
+      </section>
+
+      {/* ── RIWAYAT TIKET BUG SAYA DI PERANGKAT INI ───────────────── */}
+      {localTickets.length > 0 && (
+        <section
+          className="card"
+          aria-label="Riwayat Laporan Bug Anda di Perangkat Ini"
+          style={{
+            padding: "1.5rem",
+            background: "var(--color-surface-900)",
+          }}
+        >
           <div
             style={{
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
               justifyContent: "space-between",
-              gap: "1rem",
-              paddingTop: "0.5rem",
+              gap: "0.75rem",
+              marginBottom: "1rem",
             }}
           >
-            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-              Wajib mengisi bertanda (*): <strong>Judul Bug</strong>,{" "}
-              <strong>Langkah Reproduksi</strong>, dan <strong>Masalah yang Terjadi</strong>.
-            </span>
+            <div>
+              <span className="studio-eyebrow" style={{ margin: 0 }}>
+                ARSIP LOKAL PERANGKAT // TIKET TERKIRIM
+              </span>
+              <h3 style={{ fontSize: "1.05rem", margin: "0.2rem 0 0" }}>
+                Riwayat Laporan Bug Anda ({localTickets.length})
+              </h3>
+            </div>
             <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={!canSubmit || isSubmitting}
-              style={{
-                opacity: canSubmit && !isSubmitting ? 1 : 0.6,
-                cursor: canSubmit && !isSubmitting ? "pointer" : "not-allowed",
-              }}
+              type="button"
+              onClick={handleClearLocalHistory}
+              className="btn btn-secondary btn-sm"
+              style={{ fontSize: "0.74rem" }}
             >
-              {isSubmitting ? "Mengirim Laporan Bug..." : "Kirim Laporan Bug ke Developer"}
+              Bersihkan Riwayat Lokal
             </button>
           </div>
-        </form>
+
+          <div style={{ display: "grid", gap: "0.65rem" }}>
+            {localTickets.map((tkt) => (
+              <div
+                key={tkt.id}
+                style={{
+                  padding: "0.85rem 1rem",
+                  borderRadius: "var(--radius-sm)",
+                  background: "var(--color-surface-950)",
+                  border: "1px solid var(--color-surface-800)",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "0.75rem",
+                }}
+              >
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <span
+                      className="badge badge-accent"
+                      style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem" }}
+                    >
+                      #{tkt.id.slice(-8).toUpperCase()}
+                    </span>
+                    <span
+                      className="badge"
+                      style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem" }}
+                    >
+                      {tkt.keparahan}
+                    </span>
+                    <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
+                      {tkt.lokasi}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: "0.88rem", fontWeight: 700 }}>{tkt.judul}</div>
+                </div>
+
+                <div
+                  style={{
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.72rem",
+                    color: "var(--color-text-muted)",
+                  }}
+                >
+                  {new Date(tkt.createdAtIso).toLocaleString("id-ID")}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
-    </section>
+    </div>
   );
 }

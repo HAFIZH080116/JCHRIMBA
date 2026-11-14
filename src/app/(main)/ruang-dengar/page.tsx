@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { RuangDengarForm } from "@/components/feedback/RuangDengarForm";
-import { IconShieldLock, IconTerminal, IconBookBlueprint } from "@/components/ui/Icons";
+import { IconTerminal, IconBookBlueprint } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
   title: "Ruang Dengar — Kritik & Saran",
@@ -84,34 +83,6 @@ export default function RuangDengarPage() {
                 Usulan topik kurikulum, tantangan latihan, atau fitur studio.
               </div>
             </div>
-          </div>
-
-          <div
-            className="card"
-            style={{
-              padding: "1rem 1.25rem",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "0.75rem",
-              background: "rgba(250, 204, 21, 0.05)",
-              borderColor: "rgba(250, 204, 21, 0.25)",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <div style={{ color: "var(--color-amber)" }}>
-                <IconShieldLock size={20} />
-              </div>
-              <div>
-                <div style={{ fontSize: "0.85rem", fontWeight: 700 }}>Menemukan Error / Bug?</div>
-                <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
-                  Gunakan formulir diagnostik bug khusus developer.
-                </div>
-              </div>
-            </div>
-            <Link href="/lapor-bug" className="btn btn-secondary btn-sm">
-              Lapor Bug →
-            </Link>
           </div>
         </div>
 

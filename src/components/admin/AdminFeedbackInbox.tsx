@@ -19,6 +19,32 @@ interface AdminFeedbackInboxProps {
   initialReports: FeedbackReportItem[];
 }
 
+function extractBugMetadata(rawBug: string): {
+  severityBadge: string | null;
+  categoryBadge: string | null;
+  frequencyBadge: string | null;
+} {
+  const sevMatch = rawBug.match(/\[KEPARAHAN:\s*([^\]]+)\]/i);
+  const catMatch = rawBug.match(/\[KATEGORI:\s*([A-Z0-9_]+)/i);
+  const freqMatch = rawBug.match(/\[FREKUENSI:\s*([^\]]+)\]/i);
+
+  let severityBadge: string | null = null;
+  if (sevMatch?.[1]) {
+    const val = sevMatch[1].trim();
+    if (val.startsWith("KRITIS")) severityBadge = "KRITIS (P0)";
+    else if (val.startsWith("TINGGI")) severityBadge = "TINGGI (P1)";
+    else if (val.startsWith("SEDANG")) severityBadge = "SEDANG (P2)";
+    else if (val.startsWith("RINGAN")) severityBadge = "RINGAN (P3)";
+    else severityBadge = val.slice(0, 24);
+  }
+
+  return {
+    severityBadge,
+    categoryBadge: catMatch?.[1]?.trim() ?? null,
+    frequencyBadge: freqMatch?.[1]?.split("(")[0]?.trim() ?? null,
+  };
+}
+
 export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) {
   const [reports, setReports] = useState<FeedbackReportItem[]>(initialReports);
   const [filter, setFilter] = useState<"ALL" | "BUG" | "OPEN" | "RESOLVED">("ALL");
@@ -152,6 +178,9 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
             const isResolved = item.status === "RESOLVED";
             const isInProgress = item.status === "IN_PROGRESS";
             const noteVal = noteDrafts[item.id] ?? item.adminNote ?? "";
+            const bugMeta = item.laporanBug.trim()
+              ? extractBugMetadata(item.laporanBug)
+              : null;
 
             return (
               <div
@@ -176,6 +205,16 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
+                    <span
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "0.72rem",
+                        fontWeight: 700,
+                        color: "var(--color-accent)",
+                      }}
+                    >
+                      #{item.id.slice(-8).toUpperCase()}
+                    </span>
                     <Badge
                       variant={
                         isResolved ? "success" : isInProgress ? "cyan" : "warning"
@@ -187,6 +226,24 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
                           ? "SEDANG DIPERBAIKI"
                           : "BELUM DITINJAU"}
                     </Badge>
+                    {bugMeta?.severityBadge && (
+                      <Badge
+                        variant={
+                          bugMeta.severityBadge.includes("P0") ||
+                          bugMeta.severityBadge.includes("P1")
+                            ? "error"
+                            : "warning"
+                        }
+                      >
+                        {bugMeta.severityBadge}
+                      </Badge>
+                    )}
+                    {bugMeta?.categoryBadge && (
+                      <Badge variant="cyan">{bugMeta.categoryBadge}</Badge>
+                    )}
+                    {bugMeta?.frequencyBadge && (
+                      <Badge variant="muted">{bugMeta.frequencyBadge}</Badge>
+                    )}
                     <span
                       style={{
                         fontFamily: "var(--font-mono)",

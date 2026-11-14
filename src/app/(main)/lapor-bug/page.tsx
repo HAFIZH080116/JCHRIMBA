@@ -1,179 +1,196 @@
-import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { BugReportForm } from "@/components/feedback/BugReportForm";
+import { IconShieldLock, IconTerminal, IconCheckCircle } from "@/components/ui/Icons";
 
-export const metadata = {
-  title: "Lapor Bug & Kendala Teknis — JCHRIMBA",
+export const metadata: Metadata = {
+  title: "Pusat Diagnostik & Lapor Bug — JCHRIMBA",
   description:
-    "Halaman khusus pelaporan bug dan kendala teknis lengkap agar developer JCHRIMBA dapat mendiagnosis dan memperbaiki masalah dengan cepat.",
+    "Saluran khusus pelaporan kendala teknis, error latihan, dan diagnostik bug lengkap agar Developer JCHRIMBA dapat melacak dan memperbaiki masalah dengan cepat.",
 };
 
 export default function LaporBugPage() {
   return (
-    <div className="container" style={{ paddingBlock: "2.5rem" }}>
-      {/* Header Halaman Lapor Bug */}
-      <header
-        className="card"
-        style={{
-          padding: "2rem",
-          marginBottom: "2rem",
-          border: "2px solid var(--border-strong)",
-          background:
-            "linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(180, 83, 9, 0.07) 100%)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: "0.5rem",
-            alignItems: "center",
-            marginBottom: "0.75rem",
-          }}
-        >
-          <span
-            className="badge"
+    <div className="catalog blueprint-surface" style={{ paddingBottom: "5rem" }}>
+      <div className="container" style={{ maxWidth: "1040px" }}>
+        {/* ── HEADER PUSAT DIAGNOSTIK & LAPOR BUG ─────────────────── */}
+        <div className="catalog-header" style={{ marginBottom: "2rem" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
+            <span className="studio-eyebrow" style={{ margin: 0 }}>
+              PUSAT DIAGNOSTIK TEKNIS // TIKET BUG KE DEVELOPER
+            </span>
+            <span className="badge badge-accent">PRIORITAS TEKNIS</span>
+          </div>
+          <h1 style={{ fontSize: "2.25rem", margin: "0.4rem 0 0.85rem" }}>
+            Laporan Bug &amp; <span className="editorial-serif">Diagnostik Masalah</span>
+          </h1>
+          <p
             style={{
-              background: "rgba(220, 38, 38, 0.14)",
-              color: "var(--color-danger)",
-              borderColor: "var(--color-danger)",
-              fontWeight: 800,
+              color: "var(--color-text-secondary)",
+              fontSize: "1.02rem",
+              lineHeight: 1.65,
+              maxWidth: "780px",
+              margin: 0,
             }}
           >
-            PUSAT PELAPORAN BUG &amp; ERROR TEKNIS
-          </span>
-          <span className="badge">Terhubung Langsung ke Konsol Developer</span>
-        </div>
-
-        <h1 style={{ fontSize: "2rem", fontWeight: 800, marginBottom: "0.75rem" }}>
-          Laporan Bug &amp; Kendala Teknis Lengkap
-        </h1>
-        <p
-          style={{
-            fontSize: "1rem",
-            color: "var(--text-secondary)",
-            maxWidth: "78ch",
-            lineHeight: 1.65,
-            margin: 0,
-          }}
-        >
-          Menemukan tombol yang tidak berfungsi, kode latihan gagal diperiksa, video tidak muncul,
-          atau tampilan halaman yang rusak? Laporkan secara rinci di halaman khusus ini supaya{" "}
-          <strong>Developer JCHRIMBA</strong> mengetahui letak kesalahan secara pasti dan dapat
-          segera memperbaikinya.
-        </p>
-      </header>
-
-      {/* Panduan 3 Informasi Penting Bagi Developer */}
-      <section aria-label="Panduan Pelaporan Bug" style={{ marginBottom: "2rem" }}>
-        <div className="grid-3">
-          <article className="card" style={{ padding: "1.35rem" }}>
-            <div style={{ marginBottom: "0.5rem" }}>
-              <span
-                className="badge"
-                style={{
-                  background: "rgba(220, 38, 38, 0.12)",
-                  color: "var(--color-danger)",
-                  borderColor: "var(--color-danger)",
-                }}
-              >
-                1. Lokasi &amp; Tingkat Keparahan
-              </span>
-            </div>
-            <h2 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: "0.4rem" }}>
-              Di Mana Bug Ditemukan?
-            </h2>
-            <p
-              style={{
-                fontSize: "0.86rem",
-                color: "var(--text-secondary)",
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              Pilih fitur yang bermasalah (misalnya <em>Tantangan Latihan</em> atau{" "}
-              <em>Materi Belajar</em>) dan tentukan apakah bug bersifat <strong>Kritis</strong>,{" "}
-              <strong>Sedang</strong>, atau <strong>Ringan</strong>.
-            </p>
-          </article>
-
-          <article className="card" style={{ padding: "1.35rem" }}>
-            <div style={{ marginBottom: "0.5rem" }}>
-              <span className="badge badge-accent">2. Langkah Reproduksi</span>
-            </div>
-            <h2 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: "0.4rem" }}>
-              Bagaimana Cara Memunculkannya?
-            </h2>
-            <p
-              style={{
-                fontSize: "0.86rem",
-                color: "var(--text-secondary)",
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              Ceritakan urutan tindakan Anda sebelum error terjadi. Semakin jelas urutannya,
-              semakin cepat developer menemukan baris kode penyebab bug.
-            </p>
-          </article>
-
-          <article className="card" style={{ padding: "1.35rem" }}>
-            <div style={{ marginBottom: "0.5rem" }}>
-              <span className="badge badge-primary">3. Gejala &amp; Pesan Error</span>
-            </div>
-            <h2 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: "0.4rem" }}>
-              Apa Pesan Error yang Muncul?
-            </h2>
-            <p
-              style={{
-                fontSize: "0.86rem",
-                color: "var(--text-secondary)",
-                lineHeight: 1.6,
-                margin: 0,
-              }}
-            >
-              Salin pesan peringatan merah yang tampil di layar atau sebutkan perangkat &amp;
-              browser yang Anda pakai saat kendala terjadi.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      {/* Formulir Laporan Bug Lengkap */}
-      <div style={{ marginBottom: "2rem" }}>
-        <BugReportForm />
-      </div>
-
-      {/* Navigasi Bawah */}
-      <section
-        className="card"
-        style={{
-          padding: "1.5rem",
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "1rem",
-        }}
-      >
-        <div>
-          <h3 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: "0.25rem" }}>
-            Ingin Menyampaikan Kritik atau Usulan Fitur Baru?
-          </h3>
-          <p style={{ fontSize: "0.875rem", color: "var(--text-secondary)", margin: 0 }}>
-            Gunakan halaman <strong>Ruang Dengar</strong> khusus untuk memberi kritik dan saran
-            pengembangan kurikulum.
+            Menemukan tombol latihan yang macet, kode sudah benar tetapi dinilai salah oleh grader,
+            layar preview putih, atau tampilan rusak? Laporkan secara rinci di sini agar{" "}
+            <strong>Developer JCHRIMBA</strong> menerima telemetri teknis, langkah reproduksi, dan
+            potongan kode untuk segera melakukan perbaikan (*hotfix*).
           </p>
         </div>
-        <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <Link href="/ruang-dengar" className="btn btn-secondary btn-sm">
-            Buka Ruang Dengar (Kritik &amp; Saran)
-          </Link>
-          <Link href="/learn" className="btn btn-primary btn-sm">
-            Kembali ke Materi Belajar
-          </Link>
+
+        {/* ── ALUR PENANGANAN TIKET BUG DEVELOPER (3 TAHAP) ────────── */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "1rem",
+            marginBottom: "1.75rem",
+          }}
+        >
+          <div
+            className="card"
+            style={{
+              padding: "1.1rem 1.25rem",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "0.85rem",
+              background: "rgba(242, 92, 42, 0.05)",
+              borderColor: "rgba(242, 92, 42, 0.25)",
+            }}
+          >
+            <div style={{ color: "var(--color-accent)", marginTop: "0.1rem" }}>
+              <IconShieldLock size={20} />
+            </div>
+            <div>
+              <div
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  color: "var(--color-accent)",
+                  fontWeight: 700,
+                }}
+              >
+                TAHAP 01 // KLASIFIKASI &amp; TELEMETRI
+              </div>
+              <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
+                Deteksi Perangkat &amp; Tingkat Keparahan
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                Sistem mendeteksi OS, browser, dan resolusi layar secara otomatis serta menandai
+                prioritas <strong>P0 (Kritis)</strong> hingga <strong>P3 (Ringan)</strong>.
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="card"
+            style={{
+              padding: "1.1rem 1.25rem",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "0.85rem",
+              background: "rgba(56, 189, 248, 0.05)",
+              borderColor: "rgba(56, 189, 248, 0.25)",
+            }}
+          >
+            <div style={{ color: "var(--color-cyan)", marginTop: "0.1rem" }}>
+              <IconTerminal size={20} />
+            </div>
+            <div>
+              <div
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  color: "var(--color-cyan)",
+                  fontWeight: 700,
+                }}
+              >
+                TAHAP 02 // REPRODUKSI &amp; LOG KODE
+              </div>
+              <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
+                Urutan Kejadian &amp; Cuplikan Error
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                Sertakan langkah memunculkan bug dan potongan kode HTML/CSS/JS atau log error agar
+                developer dapat menguji ulang kasusnya.
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="card"
+            style={{
+              padding: "1.1rem 1.25rem",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "0.85rem",
+              background: "rgba(16, 185, 129, 0.05)",
+              borderColor: "rgba(16, 185, 129, 0.25)",
+            }}
+          >
+            <div style={{ color: "var(--color-jade)", marginTop: "0.1rem" }}>
+              <IconCheckCircle size={20} />
+            </div>
+            <div>
+              <div
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.7rem",
+                  color: "var(--color-jade)",
+                  fontWeight: 700,
+                }}
+              >
+                TAHAP 03 // TINDAK LANJUT DEVELOPER
+              </div>
+              <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
+                Masuk ke Antrean Perbaikan Admin
+              </div>
+              <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
+                Tiket langsung diterima di Konsol Developer (<code>/admin#laporan-bug</code>) dengan
+                nomor tiket unik untuk dipantau hingga selesai diperbaiki.
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
+
+        {/* ── KOMPONEN FORMULIR DIAGNOSTIK BUG LENGKAP ────────────── */}
+        <BugReportForm />
+
+        {/* ── FOOTER NAVIGASI HALAMAN LAPOR BUG ───────────────────── */}
+        <div
+          className="card"
+          style={{
+            marginTop: "1.75rem",
+            padding: "1.25rem 1.5rem",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "1rem",
+            background: "var(--color-surface-900)",
+          }}
+        >
+          <div>
+            <div style={{ fontSize: "0.95rem", fontWeight: 700 }}>
+              Bukan Kendala Bug, Melainkan Usulan Fitur atau Evaluasi Materi?
+            </div>
+            <div style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
+              Sampaikan aspirasi kurikulum dan ide fitur Anda melalui saluran Kritik &amp; Saran.
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <Link href="/ruang-dengar" className="btn btn-secondary btn-sm">
+              Ke Ruang Dengar (Kritik &amp; Saran)
+            </Link>
+            <Link href="/courses" className="btn btn-primary btn-sm">
+              Kembali ke Kurikulum →
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

@@ -243,9 +243,6 @@ export function RuangDengarForm() {
             </div>
 
             <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-              <Link href="/lapor-bug" className="btn btn-secondary btn-lg">
-                Halaman Khusus Lapor Bug →
-              </Link>
               <Link
                 href="/dashboard"
                 className="btn btn-secondary btn-lg"

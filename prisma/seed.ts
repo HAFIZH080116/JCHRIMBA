@@ -11,11 +11,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, "../.env.local") });
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
+const rawDatabaseUrl = process.env.DATABASE_URL;
+if (!rawDatabaseUrl) {
   console.error("❌ DATABASE_URL is not defined in environment.");
   process.exit(1);
 }
+
+const databaseUrl = rawDatabaseUrl.includes("uselibpqcompat=")
+  ? rawDatabaseUrl
+  : rawDatabaseUrl.replace(
+      /([?&])sslmode=(?:prefer|require|verify-ca)(?=&|$)/i,
+      "$1sslmode=verify-full"
+    );
 
 const adapter = new PrismaPg({ connectionString: databaseUrl });
 const db = new PrismaClient({ adapter });
