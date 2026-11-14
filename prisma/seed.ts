@@ -174,17 +174,20 @@ async function main() {
 
   if (process.env.NODE_ENV !== "production") {
     const devPasswordHash = await bcrypt.hash("Password123!", 12);
-    await db.user.upsert({
+    await db.user.deleteMany({
       where: { email: "lead@jchrimba.dev" },
+    });
+    await db.user.upsert({
+      where: { email: "mfauzan.al45@smk.belajar.id" },
       update: { role: "ADMIN" },
       create: {
-        name: "Lead Developer Studio",
-        email: "lead@jchrimba.dev",
+        name: "M Fauzan (Developer)",
+        email: "mfauzan.al45@smk.belajar.id",
         passwordHash: devPasswordHash,
         role: "ADMIN",
       },
     });
-    console.log("🔑 Local dev admin ready: lead@jchrimba.dev (Password123!)");
+    console.log("🔑 Admin developer ready: mfauzan.al45@smk.belajar.id (Password123!)");
   }
 
   const prodAdminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
