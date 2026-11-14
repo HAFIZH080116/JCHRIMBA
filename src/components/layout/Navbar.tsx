@@ -41,35 +41,53 @@ export async function Navbar() {
             paddingBlock: "0.65rem",
           }}
         >
-          <Link href="/" className="navbar-brand" aria-label="JCHRIMBA — ke beranda">
+          <Link
+            href={isAdmin ? "/admin" : "/"}
+            className="navbar-brand"
+            aria-label="JCHRIMBA — ke beranda"
+          >
             <IconBrandMark size={22} />
             <span className="navbar-brand-text">JCHRIMBA</span>
-            <span className="navbar-brand-tag">STUDIO</span>
+            <span className="navbar-brand-tag">{isAdmin ? "ADMIN CONSOLE" : "STUDIO"}</span>
           </Link>
 
           <nav className="navbar-links" aria-label="Navigasi utama">
-            <Link href="/dashboard" className="navbar-link">
-              Dashboard
-            </Link>
-            <Link href="/courses" className="navbar-link">
-              Materi Pembelajaran
-            </Link>
-            <Link href="/playground" className="navbar-link">
-              Lab Playground
-            </Link>
-            <Link href="/cheatsheet" className="navbar-link">
-              Kamus Kode
-            </Link>
-            <Link href="/panduan" className="navbar-link">
-              Panduan
-            </Link>
-            <Link href="/ruang-dengar" className="navbar-link">
-              Ruang Dengar
-            </Link>
-            {isAdmin && (
-              <Link href="/admin" className="navbar-link">
-                Inspeksi Admin
-              </Link>
+            {isAdmin ? (
+              <>
+                <Link href="/admin" className="navbar-link">
+                  Pusat Pantau
+                </Link>
+                <Link href="/admin#laporan-bug" className="navbar-link">
+                  Kotak Masuk Bug &amp; Saran
+                </Link>
+                <Link href="/admin#pantau-pelajar" className="navbar-link">
+                  Pemantauan Pelajar
+                </Link>
+                <Link href="/admin#diagnostik" className="navbar-link">
+                  Diagnostik &amp; Perbaikan
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/dashboard" className="navbar-link">
+                  Dashboard
+                </Link>
+                <Link href="/courses" className="navbar-link">
+                  Materi Pembelajaran
+                </Link>
+                <Link href="/playground" className="navbar-link">
+                  Lab Playground
+                </Link>
+                <Link href="/cheatsheet" className="navbar-link">
+                  Kamus Kode
+                </Link>
+                <Link href="/panduan" className="navbar-link">
+                  Panduan
+                </Link>
+                <Link href="/ruang-dengar" className="navbar-link">
+                  Ruang Dengar
+                </Link>
+              </>
             )}
           </nav>
 

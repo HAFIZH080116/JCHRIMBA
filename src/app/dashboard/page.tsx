@@ -264,7 +264,9 @@ export default async function DashboardPage() {
 
   const displayName =
     dbUser?.name?.split(" ")[0] ?? session.user.name?.split(" ")[0] ?? "Pelajar";
-  const isAdmin = dbUser?.role === "ADMIN";
+  if (dbUser?.role === "ADMIN") {
+    redirect("/admin");
+  }
 
   return (
     <>
@@ -300,11 +302,6 @@ export default async function DashboardPage() {
                 <IconSettings size={15} />
                 <span>Profil &amp; Sertifikat</span>
               </Link>
-              {isAdmin && (
-                <Link href="/admin" className="btn btn-secondary btn-md">
-                  Inspeksi Admin
-                </Link>
-              )}
               <Link href="/courses" className="btn btn-primary btn-md">
                 Katalog Kurikulum →
               </Link>

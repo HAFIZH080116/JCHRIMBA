@@ -65,96 +65,140 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                       color: "var(--color-text-muted)",
                     }}
                   >
-                    {isAdmin ? `SESI AKTIF // LEAD ADMIN` : `SESI AKTIF // PELAJAR`}
+                    {isAdmin ? `KONSOL KENDALI // ADMIN DEVELOPER` : `SESI AKTIF // PELAJAR`}
                   </div>
-                  <Link
-                    href="/dashboard"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Dashboard &amp; Progres
-                  </Link>
-                  <Link
-                    href="/dashboard/submissions"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Arsip Submission
-                  </Link>
-                  <Link
-                    href="/dashboard/profile"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Profil &amp; Sertifikat
-                  </Link>
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      className="navbar-link"
-                      style={{
-                        display: "block",
-                        padding: "0.7rem 1rem",
-                        borderRadius: 0,
-                        color: "var(--color-accent)",
-                      }}
-                      onClick={() => setIsUserMenuOpen(false)}
-                      role="menuitem"
-                    >
-                      Panel Inspeksi Admin
-                    </Link>
+
+                  {isAdmin ? (
+                    <>
+                      <Link
+                        href="/admin"
+                        className="navbar-link"
+                        style={{
+                          display: "block",
+                          padding: "0.7rem 1rem",
+                          borderRadius: 0,
+                          color: "var(--color-accent)",
+                          fontWeight: 700,
+                        }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Pusat Pantau Admin
+                      </Link>
+                      <Link
+                        href="/admin#laporan-bug"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Kotak Masuk Laporan Bug &amp; Saran
+                      </Link>
+                      <Link
+                        href="/admin#pantau-pelajar"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Pemantauan Pelajar &amp; Submission
+                      </Link>
+                      <Link
+                        href="/admin#diagnostik"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Diagnostik &amp; Perbaikan Materi
+                      </Link>
+                      <Link
+                        href="/dashboard/profile"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Pengaturan Akun Admin
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/dashboard"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Dashboard &amp; Progres
+                      </Link>
+                      <Link
+                        href="/dashboard/submissions"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Arsip Submission
+                      </Link>
+                      <Link
+                        href="/dashboard/profile"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Profil &amp; Sertifikat
+                      </Link>
+                      <Link
+                        href="/playground"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Lab Playground
+                      </Link>
+                      <Link
+                        href="/cheatsheet"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Kamus Kode Kilat
+                      </Link>
+                      <Link
+                        href="/verify"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Verifikasi Sertifikat
+                      </Link>
+                      <Link
+                        href="/courses"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Materi Pembelajaran
+                      </Link>
+                      <Link
+                        href="/ruang-dengar"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Ruang Dengar (Kritik &amp; Saran)
+                      </Link>
+                    </>
                   )}
-                  <Link
-                    href="/playground"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Lab Playground
-                  </Link>
-                  <Link
-                    href="/cheatsheet"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Kamus Kode Kilat
-                  </Link>
-                  <Link
-                    href="/verify"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Verifikasi Sertifikat
-                  </Link>
-                  <Link
-                    href="/courses"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Materi Pembelajaran
-                  </Link>
-                  <Link
-                    href="/ruang-dengar"
-                    className="navbar-link"
-                    style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
-                    onClick={() => setIsUserMenuOpen(false)}
-                    role="menuitem"
-                  >
-                    Ruang Dengar (Kritik &amp; Saran)
-                  </Link>
+
                   <div style={{ height: "1px", background: "var(--color-surface-700)" }} />
                   <button
                     id="navbar-logout-btn"
@@ -211,118 +255,157 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
           aria-label="Navigasi seluler"
           style={{ width: "100%" }}
         >
-          <Link
-            href="/dashboard"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/courses"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Materi Pembelajaran
-          </Link>
-          <Link
-            href="/playground"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Lab Playground
-          </Link>
-          <Link
-            href="/cheatsheet"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Kamus Kode
-          </Link>
-          <Link
-            href="/panduan"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Panduan
-          </Link>
-          <Link
-            href="/ruang-dengar"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Ruang Dengar
-          </Link>
-          <Link
-            href="/verify"
-            className="navbar-link"
-            onClick={() => setIsMobileOpen(false)}
-          >
-            Verifikasi Sertifikat
-          </Link>
-          {userName ? (
+          {isAdmin ? (
             <>
               <Link
-                href="/dashboard"
+                href="/admin"
                 className="navbar-link"
                 onClick={() => setIsMobileOpen(false)}
               >
-                Dashboard Progres
+                Pusat Pantau Admin
               </Link>
               <Link
-                href="/dashboard/submissions"
+                href="/admin#laporan-bug"
                 className="navbar-link"
                 onClick={() => setIsMobileOpen(false)}
               >
-                Arsip Riwayat Submission
+                Kotak Masuk Bug &amp; Saran
+              </Link>
+              <Link
+                href="/admin#pantau-pelajar"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Pemantauan Pelajar
+              </Link>
+              <Link
+                href="/admin#diagnostik"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Diagnostik &amp; Perbaikan Materi
               </Link>
               <Link
                 href="/dashboard/profile"
                 className="navbar-link"
                 onClick={() => setIsMobileOpen(false)}
               >
-                Profil &amp; Sertifikat
+                Pengaturan Akun Admin
               </Link>
-              {isAdmin && (
-                <Link
-                  href="/admin"
-                  className="navbar-link"
-                  onClick={() => setIsMobileOpen(false)}
+              {userName && (
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  style={{ marginTop: "0.35rem" }}
+                  onClick={() => {
+                    setIsMobileOpen(false);
+                    signOut({ callbackUrl: "/" });
+                  }}
                 >
-                  Panel Inspeksi Admin
-                </Link>
+                  Keluar ({userName.split(" ")[0]})
+                </button>
               )}
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                style={{ marginTop: "0.35rem" }}
-                onClick={() => {
-                  setIsMobileOpen(false);
-                  signOut({ callbackUrl: "/" });
-                }}
-              >
-                Keluar ({userName.split(" ")[0]})
-              </button>
             </>
           ) : (
-            <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.35rem" }}>
+            <>
               <Link
-                href="/login"
-                className="btn btn-secondary btn-sm"
-                style={{ flex: 1 }}
+                href="/dashboard"
+                className="navbar-link"
                 onClick={() => setIsMobileOpen(false)}
               >
-                Masuk
+                Dashboard
               </Link>
               <Link
-                href="/register"
-                className="btn btn-primary btn-sm"
-                style={{ flex: 1 }}
+                href="/courses"
+                className="navbar-link"
                 onClick={() => setIsMobileOpen(false)}
               >
-                Daftar Gratis
+                Materi Pembelajaran
               </Link>
-            </div>
+              <Link
+                href="/playground"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Lab Playground
+              </Link>
+              <Link
+                href="/cheatsheet"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Kamus Kode
+              </Link>
+              <Link
+                href="/panduan"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Panduan
+              </Link>
+              <Link
+                href="/ruang-dengar"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Ruang Dengar
+              </Link>
+              <Link
+                href="/verify"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Verifikasi Sertifikat
+              </Link>
+              {userName ? (
+                <>
+                  <Link
+                    href="/dashboard/submissions"
+                    className="navbar-link"
+                    onClick={() => setIsMobileOpen(false)}
+                  >
+                    Arsip Riwayat Submission
+                  </Link>
+                  <Link
+                    href="/dashboard/profile"
+                    className="navbar-link"
+                    onClick={() => setIsMobileOpen(false)}
+                  >
+                    Profil &amp; Sertifikat
+                  </Link>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    style={{ marginTop: "0.35rem" }}
+                    onClick={() => {
+                      setIsMobileOpen(false);
+                      signOut({ callbackUrl: "/" });
+                    }}
+                  >
+                    Keluar ({userName.split(" ")[0]})
+                  </button>
+                </>
+              ) : (
+                <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.35rem" }}>
+                  <Link
+                    href="/login"
+                    className="btn btn-secondary btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => setIsMobileOpen(false)}
+                  >
+                    Masuk
+                  </Link>
+                  <Link
+                    href="/register"
+                    className="btn btn-primary btn-sm"
+                    style={{ flex: 1 }}
+                    onClick={() => setIsMobileOpen(false)}
+                  >
+                    Daftar Gratis
+                  </Link>
+                </div>
+              )}
+            </>
           )}
         </nav>
       )}

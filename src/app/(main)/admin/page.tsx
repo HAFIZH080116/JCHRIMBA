@@ -8,6 +8,10 @@ import { logSecurityEvent } from "@/lib/logger";
 import { Badge } from "@/components/ui/Badge";
 import { AdminContentDraftBuilder } from "@/components/admin/AdminContentDraftBuilder";
 import {
+  AdminFeedbackInbox,
+  type FeedbackReportItem,
+} from "@/components/admin/AdminFeedbackInbox";
+import {
   IconAward,
   IconBookBlueprint,
   IconShieldLock,
@@ -15,8 +19,9 @@ import {
 } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
-  title: "Panel Inspeksi Admin",
-  description: "Audit sinkronisasi kurikulum dan diagnostik tingkat kelulusan latihan di JCHRIMBA.",
+  title: "Pusat Kendali Admin — Pemantauan, Perbaikan, & Laporan Bug",
+  description:
+    "Pusat kendali Admin Developer untuk memantau pelajar, menerima laporan bug, mendiagnosis latihan, dan memperbaiki materi di JCHRIMBA.",
 };
 
 export default async function AdminInspectionPage() {
@@ -26,7 +31,7 @@ export default async function AdminInspectionPage() {
   // Authoritative RBAC check directly against PostgreSQL (never trust stale JWT claims — OWASP A01)
   const actor = await db.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, role: true },
+    select: { id: true, name: true, email: true, role: true },
   });
 
   if (!actor || actor.role !== "ADMIN") {
@@ -49,11 +54,11 @@ export default async function AdminInspectionPage() {
             </div>
             <div className="studio-eyebrow">HTTP 403 // OTORISASI DITOLAK</div>
             <h1 style={{ fontSize: "1.45rem", marginTop: "0.45rem", marginBottom: "0.6rem" }}>
-              Ruang Khusus Lead Developer
+              Ruang Khusus Admin Developer
             </h1>
             <p style={{ fontSize: "0.92rem", marginBottom: "1.5rem" }}>
-              Halaman diagnostik kurikulum dan telemetri platform hanya dapat diakses oleh akun
-              dengan hak akses <code>ADMIN</code>.
+              Halaman pemantauan, kotak masuk bug, dan diagnostik sistem hanya dapat diakses oleh
+              akun dengan hak akses <code>ADMIN</code>.
             </p>
             <Link href="/dashboard" className="btn btn-primary btn-md">
               Kembali ke Dashboard Pelajar →
@@ -87,9 +92,9 @@ export default async function AdminInspectionPage() {
     }
   }
 
-  // 2. Database Inventory & Platform Telemetry
+  // 2. Database Inventory, Feedback Reports, Students, & Platform Telemetry
   const [
-    totalUsers,
+    totalStudents,
     totalEnrollments,
     completedEnrollments,
     dbCoursesCount,
@@ -100,8 +105,11 @@ export default async function AdminInspectionPage() {
     totalSubmissions,
     passedSubmissions,
     exercisesWithStats,
+    feedbackRows,
+    studentsList,
+    latestSubmissions,
   ] = await Promise.all([
-    db.user.count(),
+    db.user.count({ where: { role: "USER" } }),
     db.enrollment.count(),
     db.enrollment.count({ where: { completedAt: { not: null } } }),
     db.course.count(),
@@ -143,7 +151,73 @@ export default async function AdminInspectionPage() {
         },
       },
     }),
+    db.feedbackReport
+      .findMany({
+        orderBy: { createdAt: "desc" },
+        take: 50,
+      })
+      .catch(() => []),
+    db.user.findMany({
+      where: { role: "USER" },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+        _count: {
+          select: {
+            enrollments: true,
+            lessonProgress: { where: { completed: true } },
+            submissions: { where: { passed: true } },
+          },
+        },
+      },
+    }),
+    db.exerciseSubmission.findMany({
+      orderBy: { submittedAt: "desc" },
+      take: 15,
+      select: {
+        id: true,
+        score: true,
+        passed: true,
+        testsPassed: true,
+        testsTotal: true,
+        submittedAt: true,
+        user: { select: { name: true, email: true } },
+        exercise: {
+          select: {
+            id: true,
+            title: true,
+            lesson: {
+              select: {
+                module: {
+                  select: {
+                    course: { select: { title: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    }),
   ]);
+
+  const initialReports: FeedbackReportItem[] = feedbackRows.map((row) => ({
+    id: row.id,
+    senderName: row.senderName,
+    senderEmail: row.senderEmail,
+    kritik: row.kritik,
+    saran: row.saran,
+    laporanBug: row.laporanBug,
+    status: row.status,
+    adminNote: row.adminNote,
+    createdAtIso: row.createdAt.toISOString(),
+  }));
+
+  const unresolvedFeedbackCount = initialReports.filter((r) => r.status !== "RESOLVED").length;
 
   const globalPassRate =
     totalSubmissions > 0 ? Math.round((passedSubmissions / totalSubmissions) * 100) : 0;
@@ -174,55 +248,59 @@ export default async function AdminInspectionPage() {
           }}
         >
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-              <span className="studio-eyebrow">KONSOL DIAGNOSTIK // ORANG 1 (LEAD)</span>
-              <Badge variant="purple">RBAC: ADMIN</Badge>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
+              <span className="studio-eyebrow">PUSAT KENDALI ADMIN // PEMANTAUAN &amp; PERBAIKAN</span>
+              <Badge variant="purple">ROLE: ADMIN DEVELOPER</Badge>
+              <Badge variant="cyan">{actor.email}</Badge>
             </div>
             <h1 style={{ marginTop: "0.45rem", marginBottom: "0.25rem" }}>
-              Inspeksi Kurikulum &amp; <span className="editorial-serif">Telemetri</span>
+              Pusat Pantau, Laporan Bug, &amp; <span className="editorial-serif">Diagnostik</span>
             </h1>
             <p style={{ fontSize: "0.95rem" }}>
-              Audit keselarasan berkas <code>content/courses/</code> terhadap PostgreSQL serta
-              evaluasi tingkat kelulusan latihan.
+              Ruang khusus Admin untuk memantau aktivitas pelajar, menindaklanjuti laporan bug dari
+              Ruang Dengar, serta mendiagnosis dan memperbaiki materi kurikulum.
             </p>
           </div>
 
           <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-            <Link href="/dashboard" className="btn btn-secondary btn-sm">
-              Dashboard Pelajar
-            </Link>
-            <Link href="/playground" className="btn btn-primary btn-sm">
-              Buka Lab Playground →
-            </Link>
+            <a href="#laporan-bug" className="btn btn-primary btn-sm">
+              Kotak Masuk Bug ({unresolvedFeedbackCount})
+            </a>
+            <a href="#pantau-pelajar" className="btn btn-secondary btn-sm">
+              Pantau Pelajar ({totalStudents})
+            </a>
+            <a href="#diagnostik" className="btn btn-secondary btn-sm">
+              Diagnostik &amp; Perbaikan Materi
+            </a>
           </div>
         </div>
 
         {/* ── PLATFORM KPI GRID ────────────────────────────────────── */}
-        <div className="dashboard-stats-grid">
+        <div className="dashboard-stats-grid" style={{ marginBottom: "2.5rem" }}>
           {[
             {
-              code: "ADMIN // 01",
-              label: "Akun Terdaftar",
-              value: String(totalUsers).padStart(2, "0"),
+              code: "PANTAU // 01",
+              label: "Pelajar Terdaftar (USER)",
+              value: String(totalStudents).padStart(2, "0"),
               icon: <IconShieldLock size={16} />,
             },
             {
-              code: "ADMIN // 02",
-              label: "Pendaftaran Kursus",
-              value: String(totalEnrollments).padStart(2, "0"),
+              code: "PANTAU // 02",
+              label: `Laporan Bug & Saran (${unresolvedFeedbackCount} Baru)`,
+              value: String(initialReports.length).padStart(2, "0"),
+              icon: <IconTerminal size={16} />,
+            },
+            {
+              code: "PANTAU // 03",
+              label: `Evaluasi Kode (${globalPassRate}% Lulus)`,
+              value: String(totalSubmissions).padStart(2, "0"),
               icon: <IconBookBlueprint size={16} />,
             },
             {
-              code: "ADMIN // 03",
-              label: "Sertifikat Terbit",
+              code: "PANTAU // 04",
+              label: `Sertifikat Terbit (${totalEnrollments} Kursus Aktif)`,
               value: String(completedEnrollments).padStart(2, "0"),
               icon: <IconAward size={16} />,
-            },
-            {
-              code: "ADMIN // 04",
-              label: `Submission (${globalPassRate}% Lulus)`,
-              value: String(totalSubmissions).padStart(2, "0"),
-              icon: <IconTerminal size={16} />,
             },
           ].map((stat) => (
             <div key={stat.code} className="dashboard-stat-card">
@@ -238,8 +316,149 @@ export default async function AdminInspectionPage() {
           ))}
         </div>
 
-        {/* ── FILESYSTEM VS POSTGRESQL SYNC AUDIT ──────────────────── */}
-        <section className="card" style={{ padding: "1.5rem", marginBottom: "2.5rem" }}>
+        {/* ── 1. KOTAK MASUK LAPORAN BUG, KRITIK, & SARAN ──────────── */}
+        <AdminFeedbackInbox initialReports={initialReports} />
+
+        {/* ── 2. PEMANTAUAN PELAJAR & LOG SUBMISSION REAL-TIME ──────── */}
+        <section id="pantau-pelajar" style={{ marginBottom: "2.5rem" }}>
+          <div style={{ marginBottom: "1.1rem" }}>
+            <span className="studio-eyebrow">MONITORING PENGGUNA // REAL-TIME</span>
+            <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
+              Pemantauan Progres Pelajar ({studentsList.length}) &amp; Aktivitas Kode Terbaru
+            </h2>
+          </div>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))",
+              gap: "1.25rem",
+            }}
+          >
+            {/* Daftar Pelajar */}
+            <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+              <div
+                style={{
+                  padding: "1rem 1.25rem",
+                  borderBottom: "1px solid var(--color-surface-800)",
+                  fontWeight: 700,
+                  fontSize: "0.92rem",
+                }}
+              >
+                Daftar Akun Pelajar (`role: USER`)
+              </div>
+              {studentsList.length === 0 ? (
+                <div style={{ padding: "1.5rem", color: "var(--color-text-muted)", fontSize: "0.88rem" }}>
+                  Belum ada akun pelajar yang terdaftar.
+                </div>
+              ) : (
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Pelajar</th>
+                      <th>Kursus</th>
+                      <th>Materi Selesai</th>
+                      <th>Latihan Lulus</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {studentsList.map((st) => (
+                      <tr key={st.id}>
+                        <td>
+                          <div style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
+                            {st.name ?? "Pelajar"}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.72rem",
+                              color: "var(--color-text-muted)",
+                            }}
+                          >
+                            {st.email}
+                          </div>
+                        </td>
+                        <td style={{ fontFamily: "var(--font-mono)" }}>{st._count.enrollments}</td>
+                        <td style={{ fontFamily: "var(--font-mono)" }}>{st._count.lessonProgress}</td>
+                        <td style={{ fontFamily: "var(--font-mono)" }}>{st._count.submissions}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Log Aktivitas Submission Terbaru */}
+            <div className="card" style={{ padding: 0, overflowX: "auto" }}>
+              <div
+                style={{
+                  padding: "1rem 1.25rem",
+                  borderBottom: "1px solid var(--color-surface-800)",
+                  fontWeight: 700,
+                  fontSize: "0.92rem",
+                }}
+              >
+                Log Pengiriman Kode Latihan Terbaru ({latestSubmissions.length})
+              </div>
+              {latestSubmissions.length === 0 ? (
+                <div style={{ padding: "1.5rem", color: "var(--color-text-muted)", fontSize: "0.88rem" }}>
+                  Belum ada aktivitas pengiriman kode latihan dari pelajar.
+                </div>
+              ) : (
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Pelajar &amp; Latihan</th>
+                      <th>Status</th>
+                      <th>Skor</th>
+                      <th>Waktu</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {latestSubmissions.map((sub) => (
+                      <tr key={sub.id}>
+                        <td>
+                          <div style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
+                            {sub.exercise.title}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: "var(--font-mono)",
+                              fontSize: "0.72rem",
+                              color: "var(--color-text-muted)",
+                            }}
+                          >
+                            {sub.user.name ?? sub.user.email} · {sub.exercise.lesson.module.course.title}
+                          </div>
+                        </td>
+                        <td>
+                          <Badge variant={sub.passed ? "success" : "warning"}>
+                            {sub.passed ? "LULUS" : "GAGAL"}
+                          </Badge>
+                        </td>
+                        <td style={{ fontFamily: "var(--font-mono)" }}>
+                          {sub.score}% ({sub.testsPassed}/{sub.testsTotal})
+                        </td>
+                        <td
+                          style={{
+                            fontFamily: "var(--font-mono)",
+                            fontSize: "0.72rem",
+                            color: "var(--color-text-muted)",
+                          }}
+                        >
+                          {new Date(sub.submittedAt).toLocaleString("id-ID")}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ── 3. AUDIT SINKRONISASI & DIAGNOSTIK MATERI ────────────── */}
+        <section id="diagnostik" className="card" style={{ padding: "1.5rem", marginBottom: "2.5rem" }}>
           <div
             style={{
               display: "flex",
@@ -263,7 +482,7 @@ export default async function AdminInspectionPage() {
 
           <div className="admin-sync-grid">
             {syncRows.map((row) => {
-              const matched = row.fs === row.db;
+              const matched = row.fs === rCount(row);
               return (
                 <div key={row.label} className="admin-sync-cell">
                   <span className="admin-sync-label">{row.label}</span>
@@ -281,7 +500,7 @@ export default async function AdminInspectionPage() {
         </section>
 
         {/* ── EXERCISE DIAGNOSTICS LEDGER ──────────────────────────── */}
-        <section>
+        <section style={{ marginBottom: "2.5rem" }}>
           <div style={{ marginBottom: "1.1rem" }}>
             <span className="studio-eyebrow">DIAGNOSTIK GRADER SERVER</span>
             <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
@@ -299,7 +518,7 @@ export default async function AdminInspectionPage() {
                   <th>Submission</th>
                   <th>Rasio Lulus</th>
                   <th>Rata2 Hints</th>
-                  <th>Aksi</th>
+                  <th>Inspeksi Soal</th>
                 </tr>
               </thead>
               <tbody>
@@ -352,7 +571,7 @@ export default async function AdminInspectionPage() {
                       <td style={{ fontFamily: "var(--font-mono)" }}>{avgHints}</td>
                       <td>
                         <Link href={`/exercise/${ex.id}`} className="btn btn-secondary btn-sm">
-                          Uji →
+                          Inspeksi →
                         </Link>
                       </td>
                     </tr>
@@ -368,4 +587,8 @@ export default async function AdminInspectionPage() {
       </div>
     </div>
   );
+}
+
+function rCount(row: { fs: number; db: number }) {
+  return row.db;
 }

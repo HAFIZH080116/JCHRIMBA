@@ -223,6 +223,22 @@ model ExerciseSubmission {
   @@index([exerciseId, submittedAt])
 }
 
+model FeedbackReport {
+  id          String   @id @default(cuid())
+  userId      String?
+  senderName  String?
+  senderEmail String?
+  kritik      String   @default("") @db.Text
+  saran       String   @default("") @db.Text
+  laporanBug  String   @default("") @db.Text
+  status      String   @default("OPEN")
+  adminNote   String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
 // ============================================================
 // ENUMS
 // ============================================================
