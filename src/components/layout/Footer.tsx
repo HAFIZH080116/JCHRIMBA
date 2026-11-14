@@ -46,6 +46,9 @@ export function Footer() {
             <Link href="/ruang-dengar" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Ruang Dengar
             </Link>
+            <Link href="/lapor-bug" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Lapor Bug
+            </Link>
             <Link href="/verify" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Verifikasi Sertifikat
             </Link>

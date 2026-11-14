@@ -196,6 +196,15 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                       >
                         Ruang Dengar (Kritik &amp; Saran)
                       </Link>
+                      <Link
+                        href="/lapor-bug"
+                        className="navbar-link"
+                        style={{ display: "block", padding: "0.7rem 1rem", borderRadius: 0 }}
+                        onClick={() => setIsUserMenuOpen(false)}
+                        role="menuitem"
+                      >
+                        Lapor Bug ke Developer
+                      </Link>
                     </>
                   )}
 
@@ -349,6 +358,13 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                 onClick={() => setIsMobileOpen(false)}
               >
                 Ruang Dengar
+              </Link>
+              <Link
+                href="/lapor-bug"
+                className="navbar-link"
+                onClick={() => setIsMobileOpen(false)}
+              >
+                Lapor Bug
               </Link>
               <Link
                 href="/verify"

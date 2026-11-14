@@ -87,6 +87,9 @@ export async function Navbar() {
                 <Link href="/ruang-dengar" className="navbar-link">
                   Ruang Dengar
                 </Link>
+                <Link href="/lapor-bug" className="navbar-link">
+                  Lapor Bug
+                </Link>
               </>
             )}
           </nav>
