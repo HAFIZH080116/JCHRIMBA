@@ -287,13 +287,13 @@ export default async function DashboardPage() {
             }}
           >
             <div>
-              <span className="studio-eyebrow">TELEMETRI PELAJAR // RUANG KERJA</span>
+              <span className="studio-eyebrow">RINGKASAN BELAJAR</span>
               <h1 style={{ marginTop: "0.4rem", marginBottom: "0.25rem" }}>
                 Selamat datang, <span className="editorial-serif">{displayName}</span>
               </h1>
               <p style={{ fontSize: "0.95rem" }}>
-                Ringkasan penyelesaian kurikulum, sertifikat terverifikasi, dan log evaluasi
-                latihan server.
+                Ringkasan perkembangan materi, daftar sertifikat resmi, dan riwayat jawaban
+                latihan Anda.
               </p>
             </div>
 
@@ -396,29 +396,29 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          {/* ── TELEMETRY STATS GRID ───────────────────────────────── */}
+          {/* ── STATISTIK BELAJAR ──────────────────────────────────── */}
           <div className="dashboard-stats-grid">
             {[
               {
-                code: "METRIK // 01",
+                code: "STATISTIK 01",
                 label: "Jalur Diikuti",
                 value: String(enrollments.length).padStart(2, "0"),
                 icon: <IconBookBlueprint size={16} />,
               },
               {
-                code: "METRIK // 02",
+                code: "STATISTIK 02",
                 label: "Materi Selesai",
                 value: String(completedLessonIds.size).padStart(2, "0"),
                 icon: <IconCheckCircle size={16} />,
               },
               {
-                code: "METRIK // 03",
+                code: "STATISTIK 03",
                 label: "Latihan Lulus",
                 value: String(passedExercisesCount).padStart(2, "0"),
                 icon: <IconTerminal size={16} />,
               },
               {
-                code: "METRIK // 04",
+                code: "STATISTIK 04",
                 label: "Sertifikat Terbit",
                 value: String(earnedCertificatesCount).padStart(2, "0"),
                 icon: <IconAward size={16} />,
@@ -468,7 +468,7 @@ export default async function DashboardPage() {
               >
                 {gamification.nextLevelXp
                   ? `${gamification.totalXp} / ${gamification.nextLevelXp} XP MENUJU LEVEL BERIKUTNYA (${gamification.progressToNextLevel}%)`
-                  : "LEVEL TERTINGGI TERCAPAI (MAESTRO)"}
+                  : "LEVEL TERTINGGI TERCAPAI (AHLI WEB)"}
                 {" · "}
                 <strong style={{ color: "var(--color-jade)" }}>
                   {gamification.unlockedBadgesCount}/{gamification.totalBadgesCount} LENCANA
@@ -773,9 +773,9 @@ export default async function DashboardPage() {
               }}
             >
               <div>
-                <span className="studio-eyebrow">LOG EVALUASI SERVER</span>
+                <span className="studio-eyebrow">RIWAYAT JAWABAN TERBARU</span>
                 <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
-                  Riwayat Verifikasi Latihan
+                  Riwayat Pemeriksaan Latihan
                 </h2>
               </div>
               <Link
@@ -786,18 +786,18 @@ export default async function DashboardPage() {
                   color: "var(--color-accent)",
                 }}
               >
-                LIHAT ARSIP LENGKAP →
+                LIHAT RIWAYAT LENGKAP →
               </Link>
             </div>
 
             {recentSubmissions.length === 0 ? (
               <div className="card" style={{ padding: "2.5rem 1.75rem" }}>
                 <h3 style={{ fontSize: "1.05rem", marginBottom: "0.4rem" }}>
-                  Belum Ada Catatan Submission
+                  Belum Ada Jawaban Latihan
                 </h3>
                 <p style={{ fontSize: "0.9rem", maxWidth: "520px", marginBottom: "1.25rem" }}>
-                  Selesaikan tantangan praktik di akhir pelajaran untuk merekam hasil pengujian
-                  AST, CSS, dan DOM di sini.
+                  Selesaikan latihan praktik di akhir pelajaran untuk menyimpan hasil pemeriksaan
+                  HTML, CSS, dan JavaScript di sini.
                 </p>
                 <Link href="/courses" className="btn btn-primary btn-sm">
                   Pilih Tantangan Latihan →
@@ -891,7 +891,7 @@ export default async function DashboardPage() {
                         href={`/exercise/${sub.exercise.id}`}
                         className="btn btn-secondary btn-sm"
                       >
-                        {sub.passed ? "Inspeksi →" : "Perbaiki →"}
+                        {sub.passed ? "Lihat →" : "Perbaiki →"}
                       </Link>
                     </div>
                   );

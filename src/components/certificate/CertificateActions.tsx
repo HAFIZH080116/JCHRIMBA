@@ -140,7 +140,7 @@ export function CertificateActions({
       <div className="cert-toolbar-meta">
         <IconCheckCircle size={16} />
         <span>
-          TERVERIFIKASI SERVER // KODE SERI <strong>{certificateCode}</strong>
+          TERVERIFIKASI · NOMOR SERI <strong>{certificateCode}</strong>
         </span>
       </div>
 

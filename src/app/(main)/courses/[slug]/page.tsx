@@ -131,7 +131,7 @@ export default async function CourseDetailPage({ params }: Props) {
           </Link>
           {" / "}
           <span style={{ color: "var(--color-accent)" }}>
-            {course.slug.toUpperCase()}
+            {course.title}
           </span>
         </nav>
 
@@ -280,7 +280,7 @@ export default async function CourseDetailPage({ params }: Props) {
                       color: "var(--color-jade)",
                     }}
                   >
-                    TERVERIFIKASI // {certificateCode}
+                    Nomor Sertifikat: {certificateCode}
                   </div>
                 )}
               </div>
@@ -508,8 +508,8 @@ export default async function CourseDetailPage({ params }: Props) {
                               >
                                 <span>
                                   {isExPassed
-                                    ? `LATIHAN ${primaryEx.type} ✓`
-                                    : `LATIHAN ${primaryEx.type}`}
+                                    ? `LATIHAN ${primaryEx.type === "MULTI" ? "PROYEK" : primaryEx.type} ✓`
+                                    : `LATIHAN ${primaryEx.type === "MULTI" ? "PROYEK" : primaryEx.type}`}
                                 </span>
                               </Link>
                             )}

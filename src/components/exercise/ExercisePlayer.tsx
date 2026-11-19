@@ -346,12 +346,14 @@ function ExercisePlayerWorkbench({
             >
               ← {breadcrumb.lessonTitle}
             </Link>
-            <span className="exercise-mode-tag">{`MODE // ${effectiveMode}`}</span>
+            <span className="exercise-mode-tag">
+              {`Bahasa: ${effectiveMode === "MULTI" ? "HTML, CSS & JS" : effectiveMode}`}
+            </span>
           </nav>
         )}
 
         <div className="exercise-title-block">
-          <span className="studio-eyebrow">SPESIFIKASI TANTANGAN</span>
+          <span className="studio-eyebrow">INSTRUKSI LATIHAN</span>
           <h1 id="exercise-title">{title}</h1>
         </div>
 
@@ -424,7 +426,7 @@ function ExercisePlayerWorkbench({
         {/* ── HASIL TES ─────────────────────────────────────────── */}
         <div className="exercise-tests-header">
           <span className="exercise-tests-title">
-            KRITERIA VERIFIKASI ({tests.length})
+            SYARAT KELULUSAN ({tests.length})
           </span>
           {hasChecked && (
             <span className="exercise-tests-summary">
@@ -507,7 +509,7 @@ function ExercisePlayerWorkbench({
           </div>
         )}
 
-        {/* ── RIWAYAT SUBMISSION PELAJAR ────────────────────────── */}
+        {/* ── RIWAYAT JAWABAN PELAJAR ──────────────────────────── */}
         {previousAttempts.length > 0 && (
           <div className="exercise-history-box">
             <div
@@ -518,7 +520,7 @@ function ExercisePlayerWorkbench({
               }}
             >
               <span className="exercise-tests-title">
-                RIWAYAT SUBMISSION ({previousAttempts.length})
+                RIWAYAT JAWABAN ({previousAttempts.length})
               </span>
               <button
                 type="button"
@@ -590,7 +592,7 @@ function ExercisePlayerWorkbench({
             variant="primary"
             size="md"
           >
-            {isChecking ? "Memverifikasi di Server..." : "Verifikasi Jawaban"}
+            {isChecking ? "Sedang Memeriksa..." : "Periksa Jawaban"}
           </Button>
 
           <Button
@@ -600,7 +602,7 @@ function ExercisePlayerWorkbench({
             size="md"
           >
             <IconReset size={14} />
-            <span>Reset Starter</span>
+            <span>Reset Kode Awal</span>
           </Button>
 
           {isDraftRestored && (
@@ -608,7 +610,7 @@ function ExercisePlayerWorkbench({
               className="exercise-draft-pill"
               title="Perubahan terakhir dipulihkan dari penyimpanan lokal browser ini"
             >
-              DRAFT LOKAL AKTIF
+              Draf Tersimpan Otomatis
             </span>
           )}
 

@@ -50,9 +50,9 @@ const tabFileNames: Record<EditorTab, string> = {
 };
 
 const tabSpecLabels: Record<EditorTab, string> = {
-  html: "HTML5",
-  css: "CSS3",
-  js: "ES2024",
+  html: "HTML",
+  css: "CSS",
+  js: "JavaScript",
 };
 
 const tabLangMap: Record<EditorTab, "html" | "css" | "javascript"> = {
@@ -381,7 +381,7 @@ export function SandboxEditor({
               <div className="sandbox-preview-status">
                 <span className={`sandbox-preview-dot${autoRun ? "" : " paused"}`} />
                 <span className="sandbox-preview-title">
-                  {autoRun ? "KANVAS LIVE" : "MODE MANUAL"}
+                  {autoRun ? "PRATINJAU LANGSUNG" : "MODE MANUAL"}
                 </span>
               </div>
 
@@ -436,12 +436,12 @@ export function SandboxEditor({
           className="sandbox-security-pill"
           onClick={() => setShowSecurityInfo((v) => !v)}
           aria-expanded={showSecurityInfo}
-          title="Lihat spesifikasi keamanan sandbox"
+          title="Lihat informasi keamanan ruang uji kode"
         >
           <IconShieldLock size={13} />
-          <span>SANDBOX TERISOLASI</span>
+          <span>Ruang Uji Aman</span>
           <span className="sandbox-security-sep">·</span>
-          <span className="sandbox-security-detail">opaque-origin / no-net</span>
+          <span className="sandbox-security-detail">Tanpa Akses Jaringan</span>
         </button>
 
         <div className="sandbox-telemetry-metrics">
@@ -464,15 +464,14 @@ export function SandboxEditor({
       </div>
 
       {showSecurityInfo && (
-        <div className="sandbox-security-drawer" role="region" aria-label="Detail isolasi keamanan">
+        <div className="sandbox-security-drawer" role="region" aria-label="Detail keamanan ruang uji">
           <div>
-            <strong>Isolasi Iframe:</strong> <code>sandbox=&quot;allow-scripts&quot;</code> tanpa{" "}
-            <code>allow-same-origin</code> (akses cookie, sesi, &amp; DOM utama diblokir total).
+            <strong>Ruang Terisolasi (iframe sandbox):</strong> Kode Anda berjalan di wadah terpisah
+            sehingga tidak dapat mengakses data akun, cookie login, atau halaman utama website.
           </div>
           <div>
-            <strong>Kebijakan Jaringan &amp; Loop Guard:</strong> CSP{" "}
-            <code>connect-src &apos;none&apos;</code> mencegah eksfiltrasi data + watchdog heartbeat
-            3.5 detik menghentikan infinite loop otomatis.
+            <strong>Tanpa Jaringan Luar &amp; Anti-Macet:</strong> Akses internet keluar dari hasil
+            kode diblokir penuh dan perulangan tanpa henti dihentikan otomatis setelah 3,5 detik.
           </div>
         </div>
       )}

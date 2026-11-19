@@ -233,11 +233,11 @@ export function RuangDengarForm() {
                 className="btn btn-primary btn-lg"
                 style={{ minWidth: "160px" }}
               >
-                {isSubmitting ? "Mengirim..." : "Enter (Kirim Kritik & Saran) ↵"}
+                {isSubmitting ? "Mengirim..." : "Kirim Kritik & Saran"}
               </button>
               <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
                 {hasContent
-                  ? "Klik Enter untuk mengirim masukan ke developer."
+                  ? "Klik tombol di samping untuk mengirim masukan ke pengembang."
                   : "Isi kolom Kritik atau Saran untuk mengirim."}
               </span>
             </div>

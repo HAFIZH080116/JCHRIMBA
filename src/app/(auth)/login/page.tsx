@@ -53,7 +53,7 @@ export default function LoginPage() {
       <div className="auth-card-standalone">
         <div className="auth-card">
           <div className="auth-logo">
-            <span className="studio-eyebrow">OTENTIKASI SESI // MASUK</span>
+            <span className="studio-eyebrow">MASUK AKUN</span>
             <span
               style={{
                 display: "inline-flex",
@@ -65,13 +65,13 @@ export default function LoginPage() {
               }}
             >
               <IconShieldLock size={13} />
-              <span>POST SECURED</span>
+              <span>Koneksi Aman</span>
             </span>
           </div>
 
-          <h1 className="auth-title">Masuk ke Studio</h1>
+          <h1 className="auth-title">Masuk ke JCHRIMBA</h1>
           <p className="auth-subtitle">
-            Gunakan kredensial akun JCHRIMBA untuk mengakses dashboard &amp; latihan.
+            Masukkan email dan kata sandi akun Anda untuk melanjutkan belajar.
           </p>
 
           {state?.error && (
@@ -134,7 +134,7 @@ export default function LoginPage() {
                 isLoading={isPending}
                 size="lg"
               >
-                {isPending ? "Memverifikasi Sesi..." : "Buka Sesi Studio →"}
+                {isPending ? "Memeriksa Akun..." : "Masuk Sekarang →"}
               </Button>
             </div>
           </form>

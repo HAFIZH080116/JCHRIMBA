@@ -39,13 +39,13 @@ function getCoursePalette(courseSlug?: string): CoursePalette {
       return {
         primary: "#06b6d4",
         surfaceTint: "rgba(6, 182, 212, 0.14)",
-        themeBadge: "ATELIER DESAIN CSS3",
+        themeBadge: "DESAIN & TATA LETAK CSS",
       };
     case "javascript-dasar":
       return {
         primary: "#eab308",
         surfaceTint: "rgba(234, 179, 8, 0.14)",
-        themeBadge: "MESIN LOGIKA ES6+ & DOM",
+        themeBadge: "LOGIKA JAVASCRIPT",
       };
     case "proyek-akhir-web":
       return {
@@ -58,7 +58,7 @@ function getCoursePalette(courseSlug?: string): CoursePalette {
       return {
         primary: "#f97316",
         surfaceTint: "rgba(249, 115, 22, 0.14)",
-        themeBadge: "ARSITEKTUR HTML5 SEMANTIK",
+        themeBadge: "STRUKTUR DASAR HTML",
       };
   }
 }

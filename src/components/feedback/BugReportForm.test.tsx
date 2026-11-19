@@ -21,7 +21,7 @@ describe("Halaman Ruang Dengar (/ruang-dengar) & Lapor Bug (/lapor-bug)", () => 
     expect(screen.queryByText(/Menemukan Error \/ Bug\?/i)).not.toBeInTheDocument();
   });
 
-  it("merender halaman Lapor Bug lengkap dengan telemetri otomatis, template cepat, tingkat keparahan P0-P3, dan mengirim tiket ke /api/feedback", async () => {
+  it("merender halaman Lapor Bug lengkap dengan info perangkat otomatis, template cepat, tingkat dampak ramah pemula, dan mengirim tiket ke /api/feedback", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -32,28 +32,28 @@ describe("Halaman Ruang Dengar (/ruang-dengar) & Lapor Bug (/lapor-bug)", () => 
 
     render(<LaporBugPage />);
 
-    // 1. Cek panel telemetri otomatis & 4 kartu tingkat keparahan (P0 - P3)
-    expect(screen.getByText(/TELEMETRI LINGKUNGAN OTOMATIS/i)).toBeInTheDocument();
-    expect(screen.getByText("KRITIS (P0)")).toBeInTheDocument();
-    expect(screen.getByText("TINGGI (P1)")).toBeInTheDocument();
-    expect(screen.getByText("SEDANG (P2)")).toBeInTheDocument();
-    expect(screen.getByText("RINGAN (P3)")).toBeInTheDocument();
+    // 1. Cek panel info perangkat otomatis & 4 kartu tingkat dampak
+    expect(screen.getByText(/INFO PERANGKAT OTOMATIS/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sangat Mendesak/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Tinggi/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sedang/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Ringan/i })).toBeInTheDocument();
 
-    // 2. Klik salah satu Template Cepat Kasus Bug untuk mengisi otomatis kerangka laporan
+    // 2. Klik salah satu Contoh Kasus Bug untuk mengisi otomatis kerangka laporan
     const graderPresetBtn = screen.getByRole("button", {
-      name: /Grader Latihan Salah Nilai/i,
+      name: /Penilaian Latihan Salah Nilai/i,
     });
     fireEvent.click(graderPresetBtn);
 
-    // 3. Tambahkan potongan kode / log console
+    // 3. Tambahkan contoh kode / pesan error
     const codeLogInput = screen.getByLabelText(
-      /10\. Potongan Kode Latihan \/ Pesan Error Console/i
+      /10\. Contoh Kode atau Pesan Error/i
     );
     fireEvent.change(codeLogInput, {
       target: { value: "AssertionError: expected <h1> to match flex container" },
     });
 
-    // 4. Kirim tiket bug
+    // 4. Kirim laporan bug
     const submitBtn = screen.getByRole("button", {
       name: /Kirim Laporan Bug ke Developer/i,
     });
@@ -71,13 +71,13 @@ describe("Halaman Ruang Dengar (/ruang-dengar) & Lapor Bug (/lapor-bug)", () => 
     const parsedBody = JSON.parse(String(calledInit?.body));
     expect(parsedBody.kritik).toBe("");
     expect(parsedBody.saran).toBe("");
-    expect(parsedBody.laporanBug).toContain("[KEPARAHAN: TINGGI (P1)");
-    expect(parsedBody.laporanBug).toContain("[KATEGORI: GRADER_RUNNER");
+    expect(parsedBody.laporanBug).toContain("[KEPARAHAN: Tinggi");
+    expect(parsedBody.laporanBug).toContain("[KATEGORI: Penilaian Latihan]");
     expect(parsedBody.laporanBug).toContain("AssertionError: expected <h1>");
 
     // 5. Pastikan layar konfirmasi tiket & riwayat tiket lokal muncul dengan nomor tiket
     expect(
-      await screen.findByText(/Laporan Diagnostik Bug Berhasil Diterima!/i)
+      await screen.findByText(/Laporan Bug Berhasil Diterima!/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/ID TIKET: #12345678/i)).toBeInTheDocument();
     expect(screen.getByText(/Riwayat Laporan Bug Anda/i)).toBeInTheDocument();

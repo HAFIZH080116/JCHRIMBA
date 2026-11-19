@@ -34,13 +34,13 @@ export default async function PlaygroundPage({ searchParams }: PlaygroundPagePro
           }}
         >
           <div>
-            <span className="studio-eyebrow">RUANG EKSPERIMEN BEBAS // WORKBENCH STUDIO</span>
+            <span className="studio-eyebrow">LAB PRAKTIK KODE BEBAS</span>
             <h1 style={{ marginTop: "0.4rem", marginBottom: "0.35rem" }}>
               Lab Playground <span className="editorial-serif">HTML · CSS · JS</span>
             </h1>
             <p style={{ maxWidth: "640px", fontSize: "0.95rem" }}>
-              Uji ide antarmuka dan skrip JavaScript secara instan di sandbox terisolasi, bagikan
-              tautan snippet ke rekan belajar, atau unduh sebagai berkas <code>.html</code> mandiri.
+              Uji ide tampilan dan kode JavaScript secara langsung di ruang uji aman, bagikan tautan
+              kode ke teman belajar, atau unduh menjadi satu berkas <code>.html</code> siap pakai.
             </p>
           </div>
 

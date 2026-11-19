@@ -24,7 +24,7 @@ describe("LessonAiVideoPlayer (WPU YouTube Embed Player)", () => {
       screen.getByRole("region", { name: /Video Pembelajaran WPU: Apa Itu HTML\?/i })
     ).toBeDefined();
     expect(screen.getByText(/VIDEO YOUTUBE WPU \(@sandhikagalihWPU\)/i)).toBeDefined();
-    expect(screen.getByText("ARSITEKTUR HTML5 SEMANTIK")).toBeDefined();
+    expect(screen.getByText("STRUKTUR DASAR HTML")).toBeDefined();
     expect(
       screen.getByText(/Web Programming UNPAS \(Sandhika Galih · @sandhikagalihWPU\)/i)
     ).toBeDefined();
@@ -59,7 +59,7 @@ describe("LessonAiVideoPlayer (WPU YouTube Embed Player)", () => {
       />
     );
 
-    expect(screen.getByText("ATELIER DESAIN CSS3")).toBeDefined();
+    expect(screen.getByText("DESAIN & TATA LETAK CSS")).toBeDefined();
     const iframe = screen.getByTitle("Video YouTube: Flexbox Dasar");
     expect(iframe.getAttribute("src")).toBe(
       "https://www.youtube-nocookie.com/embed/-J372iDFU8Y"

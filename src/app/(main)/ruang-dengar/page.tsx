@@ -14,7 +14,7 @@ export default function RuangDengarPage() {
       <div className="container" style={{ maxWidth: "1000px" }}>
         {/* ── HEADER RUANG DENGAR ─────────────────────────────────── */}
         <div className="catalog-header" style={{ marginBottom: "2rem" }}>
-          <span className="studio-eyebrow">SALURAN TERBUKA // RUANG DENGAR STUDIO</span>
+          <span className="studio-eyebrow">RUANG DENGAR PENGGUNA</span>
           <h1 style={{ fontSize: "2.25rem", margin: "0.5rem 0 0.85rem" }}>
             Ruang Dengar: <span className="editorial-serif">Kritik &amp; Saran</span>
           </h1>

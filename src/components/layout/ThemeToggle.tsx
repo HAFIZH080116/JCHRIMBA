@@ -57,13 +57,13 @@ export function ThemeToggle() {
       className="sandbox-action-btn"
       aria-label={
         isLight
-          ? "Beralih ke tema gelap (Atelier Kode)"
-          : "Beralih ke tema terang (Blueprint Kertas)"
+          ? "Beralih ke tema gelap"
+          : "Beralih ke tema terang"
       }
       title={
         isLight
-          ? "Mode aktif: Blueprint Kertas (klik untuk Atelier Gelap)"
-          : "Mode aktif: Atelier Gelap (klik untuk Blueprint Kertas)"
+          ? "Mode aktif: Terang (klik untuk beralih ke Gelap)"
+          : "Mode aktif: Gelap (klik untuk beralih ke Terang)"
       }
       style={{
         display: "inline-flex",
@@ -77,7 +77,7 @@ export function ThemeToggle() {
       <span aria-hidden="true" style={{ fontSize: "0.82rem", lineHeight: 1 }}>
         {isLight ? "☀" : "☾"}
       </span>
-      <span className="theme-toggle-label">{isLight ? "KERTAS" : "ATELIER"}</span>
+      <span className="theme-toggle-label">{isLight ? "Terang" : "Gelap"}</span>
     </button>
   );
 }

@@ -41,7 +41,7 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
     <div className="catalog blueprint-surface">
       <div className="container" style={{ maxWidth: "820px" }}>
         <div className="catalog-header">
-          <span className="studio-eyebrow">REGISTRI OTENTIKASI // PUBLIK</span>
+          <span className="studio-eyebrow">CEK KEASLIAN SERTIFIKAT</span>
           <h1>
             Verifikasi <span className="editorial-serif">Sertifikat Kelulusan</span>
           </h1>
@@ -118,7 +118,7 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
                       letterSpacing: "0.08em",
                     }}
                   >
-                    STATUS // SERTIFIKAT OTENTIK &amp; AKTIF
+                    STATUS · SERTIFIKAT ASLI &amp; TERDAFTAR
                   </span>
                   <strong style={{ fontFamily: "var(--font-mono)", fontSize: "1rem" }}>
                     {verified.certificateCode}
@@ -126,7 +126,7 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
                 </div>
               </div>
 
-              <Badge variant="success">TERVERIFIKASI SERVER</Badge>
+              <Badge variant="success">TERVERIFIKASI</Badge>
             </div>
 
             <div className="verify-details-grid">
@@ -184,7 +184,7 @@ export default async function CertificateVerifyPage({ searchParams }: VerifyPage
                 }}
               >
                 <IconShieldLock size={14} />
-                <span>Divalidasi terhadap catatan kelulusan PostgreSQL JCHRIMBA</span>
+                <span>Terverifikasi langsung dari data kelulusan resmi JCHRIMBA</span>
               </span>
 
               <Link

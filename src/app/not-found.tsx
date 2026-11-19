@@ -35,21 +35,20 @@ export default function NotFound() {
             marginBottom: "1rem",
           }}
         >
-          <span className="studio-eyebrow">STATUS HTTP // 404</span>
+          <span className="studio-eyebrow">ERROR 404</span>
           <span style={{ color: "var(--color-accent)" }}>
             <IconCompass size={22} />
           </span>
         </div>
         <h1 style={{ fontSize: "1.85rem", marginBottom: "0.5rem" }}>
-          Koordinat Halaman Tidak Ditemukan
+          Halaman Tidak Ditemukan
         </h1>
         <p style={{ fontSize: "0.925rem", marginBottom: "1.5rem", lineHeight: "1.65" }}>
-          Rute atau dokumen yang kamu tuju tidak tersedia di indeks Studio JCHRIMBA atau telah
-          dipindahkan ke alamat baru.
+          Halaman yang Anda buka tidak tersedia atau alamat tautannya sudah dipindahkan.
         </p>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <Link href="/" className="btn btn-primary btn-md">
-            Kembali ke Studio Utama →
+            Kembali ke Beranda →
           </Link>
           <Link href="/courses" className="btn btn-secondary btn-md">
             Buka Kurikulum

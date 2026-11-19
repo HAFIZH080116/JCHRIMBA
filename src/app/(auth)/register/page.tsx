@@ -81,7 +81,7 @@ export default function RegisterPage() {
       <div className="auth-card-standalone">
         <div className="auth-card">
           <div className="auth-logo">
-            <span className="studio-eyebrow">REGISTRASI PELAJAR // BARU</span>
+            <span className="studio-eyebrow">PENDAFTARAN AKUN BARU</span>
             <span
               style={{
                 display: "inline-flex",
@@ -93,12 +93,12 @@ export default function RegisterPage() {
               }}
             >
               <IconShieldLock size={13} />
-              <span>BCRYPT-12</span>
+              <span>Kata Sandi Aman</span>
             </span>
           </div>
 
-          <h1 className="auth-title">Buat Akun Studio</h1>
-          <p className="auth-subtitle">Isi data berikut untuk menyimpan progres belajarmu.</p>
+          <h1 className="auth-title">Buat Akun Gratis</h1>
+          <p className="auth-subtitle">Isi data berikut untuk menyimpan perkembangan belajar Anda.</p>
 
           {state.error && (
             <div className="auth-alert auth-alert-error" role="alert">
@@ -224,7 +224,7 @@ export default function RegisterPage() {
                 isLoading={isPending}
                 size="lg"
               >
-                {isPending ? "Membuat Akun..." : "Aktifkan Akun Studio →"}
+                {isPending ? "Membuat Akun..." : "Daftar Sekarang →"}
               </Button>
             </div>
           </form>

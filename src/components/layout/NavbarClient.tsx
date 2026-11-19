@@ -65,7 +65,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                       color: "var(--color-text-muted)",
                     }}
                   >
-                    {isAdmin ? `KONSOL KENDALI // ADMIN DEVELOPER` : `SESI AKTIF // PELAJAR`}
+                    {isAdmin ? `PANEL PENGELOLA · ADMIN` : `AKUN PELAJAR`}
                   </div>
 
                   {isAdmin ? (
@@ -101,7 +101,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                         onClick={() => setIsUserMenuOpen(false)}
                         role="menuitem"
                       >
-                        Pemantauan Pelajar &amp; Submission
+                        Pantau Pelajar &amp; Latihan
                       </Link>
                       <Link
                         href="/admin#diagnostik"
@@ -110,7 +110,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                         onClick={() => setIsUserMenuOpen(false)}
                         role="menuitem"
                       >
-                        Diagnostik &amp; Perbaikan Materi
+                        Pemeriksaan &amp; Perbaikan Materi
                       </Link>
                       <Link
                         href="/dashboard/profile"
@@ -140,7 +140,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                         onClick={() => setIsUserMenuOpen(false)}
                         role="menuitem"
                       >
-                        Arsip Submission
+                        Riwayat Jawaban Latihan
                       </Link>
                       <Link
                         href="/dashboard/profile"
@@ -230,7 +230,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                       cursor: "pointer",
                     }}
                   >
-                    Keluar dari Studio
+                    Keluar Akun
                   </button>
                 </div>
               </>
@@ -242,7 +242,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
               Masuk
             </Link>
             <Link href="/register" className="btn btn-primary btn-sm">
-              Akses Studio
+              Daftar Gratis
             </Link>
           </div>
         )}
@@ -380,7 +380,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     className="navbar-link"
                     onClick={() => setIsMobileOpen(false)}
                   >
-                    Arsip Riwayat Submission
+                    Riwayat Jawaban Latihan
                   </Link>
                   <Link
                     href="/dashboard/profile"

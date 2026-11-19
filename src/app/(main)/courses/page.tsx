@@ -127,14 +127,14 @@ export default async function CoursesPage() {
     <div className="catalog blueprint-surface">
       <div className="container">
         <div className="catalog-header">
-          <span className="studio-eyebrow">INDEKS KURIKULUM // STUDIO JCHRIMBA</span>
+          <span className="studio-eyebrow">DAFTAR MATERI BELAJAR</span>
           <h1>
-            Katalog Disiplin <span className="editorial-serif">Rekayasa Web</span>
+            Katalog Materi <span className="editorial-serif">Pemrograman Web</span>
           </h1>
           <p>
-            {catalogItems.length} jalur kurikulum aktif ({totalLessonsAcrossCatalog} pelajaran &amp;{" "}
-            {totalExercisesAcrossCatalog} tantangan praktik) — dilengkapi filter topik, pratinjau
-            silabus, dan verifikasi server otomatis.
+            {catalogItems.length} jalur belajar aktif ({totalLessonsAcrossCatalog} pelajaran &amp;{" "}
+            {totalExercisesAcrossCatalog} tantangan praktik) — dilengkapi pencarian topik, intip
+            silabus, dan pemeriksaan jawaban otomatis.
           </p>
         </div>
 

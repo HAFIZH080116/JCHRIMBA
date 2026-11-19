@@ -113,9 +113,9 @@ export function ConceptQuiz({ lessonSlug, questions }: ConceptQuizProps) {
           </span>
           <div>
             <span className="studio-eyebrow">
-              {`UJI KONSEP KILAT // FORMATIF (${questions.length} SOAL)`}
+              {`KUIS SINGKAT (${questions.length} SOAL)`}
             </span>
-            <h3 className="concept-quiz-title">Verifikasi Pemahaman Teori</h3>
+            <h3 className="concept-quiz-title">Uji Pemahaman Materi</h3>
           </div>
         </div>
 
@@ -202,7 +202,7 @@ export function ConceptQuiz({ lessonSlug, questions }: ConceptQuizProps) {
                     isQuestionCorrect ? "ok" : "review"
                   }`}
                 >
-                  <span className="concept-quiz-exp-label">PEMBAHASAN TEKNIS:</span>{" "}
+                  <span className="concept-quiz-exp-label">Penjelasan:</span>{" "}
                   <span>{q.explanation}</span>
                 </div>
               )}

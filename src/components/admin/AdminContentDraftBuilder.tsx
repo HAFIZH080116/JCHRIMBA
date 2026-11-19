@@ -62,32 +62,32 @@ export function AdminContentDraftBuilder() {
     const errs: string[] = [];
     if (kind === "lesson") {
       if (!SLUG_REGEX.test(lessonSlug.trim())) {
-        errs.push("Slug pelajaran wajib huruf kecil, angka, dan tanda hubung (kebab-case).");
+        errs.push("Nama tautan (slug) pelajaran hanya boleh huruf kecil, angka, dan tanda hubung (-).");
       }
       if (lessonTitle.trim().length < 4) {
         errs.push("Judul pelajaran minimal 4 karakter.");
       }
       if (lessonObjective.trim().length < 10) {
-        errs.push("Tujuan pembelajaran (objective) minimal 10 karakter.");
+        errs.push("Tujuan pembelajaran minimal 10 karakter.");
       }
       if (!refUrl.trim().startsWith("https://")) {
-        errs.push("URL referensi wajib diawali dengan https:// (sesuai CONTENT-GUIDE.md).");
+        errs.push("Alamat tautan referensi wajib diawali dengan https://.");
       }
       if (quizQ1.trim().length < 5 || quizQ2.trim().length < 5) {
-        errs.push("Wajib menyertakan minimal 2 pertanyaan kuis konsep formatif.");
+        errs.push("Wajib menyertakan minimal 2 pertanyaan kuis pemahaman.");
       }
     } else {
       if (!SLUG_REGEX.test(exSlug.trim())) {
-        errs.push("Slug latihan wajib kebab-case (huruf kecil, angka, tanda hubung).");
+        errs.push("Nama tautan (slug) latihan hanya boleh huruf kecil, angka, dan tanda hubung (-).");
       }
       if (exTitle.trim().length < 4) {
         errs.push("Judul latihan minimal 4 karakter.");
       }
       if (!SLUG_REGEX.test(testSlug.trim())) {
-        errs.push("Slug kasus uji (test) wajib kebab-case.");
+        errs.push("Nama tes hanya boleh huruf kecil, angka, dan tanda hubung (-).");
       }
       if (!testSelector.trim()) {
-        errs.push("Target selektor / ekspresi uji wajib diisi.");
+        errs.push("Target selektor / nama variabel uji wajib diisi.");
       }
     }
     return errs;
@@ -255,13 +255,13 @@ export function AdminContentDraftBuilder() {
         }}
       >
         <div>
-          <span className="studio-eyebrow">STUDIO GENERATOR KONTEN // ORANG 1 &amp; ORANG 2</span>
+          <span className="studio-eyebrow">PEMBUAT DRAF MATERI &amp; LATIHAN</span>
           <h2 style={{ fontSize: "1.2rem", marginTop: "0.25rem" }}>
-            Penyusun &amp; Validator Draf <code>{kind}.json</code>
+            Penyusun &amp; Pemeriksa Draf <code>{kind}.json</code>
           </h2>
           <p style={{ fontSize: "0.86rem", marginTop: "0.15rem" }}>
-            Susun berkas konten sesuai standar <code>CONTENT-GUIDE.md</code> lengkap dengan validasi
-            skema otomatis sebelum disimpan ke <code>content/courses/</code>.
+            Buat draf materi pelajaran atau soal latihan baru beserta validasi format otomatis
+            sebelum disimpan ke folder <code>content/courses/</code>.
           </p>
         </div>
 
@@ -272,7 +272,7 @@ export function AdminContentDraftBuilder() {
             className={`sandbox-action-btn${kind === "lesson" ? " active" : ""}`}
             style={{ padding: "0.42rem 0.85rem", fontSize: "0.75rem" }}
           >
-            Draf lesson.json
+            Draf Materi (lesson.json)
           </button>
           <button
             type="button"
@@ -280,10 +280,10 @@ export function AdminContentDraftBuilder() {
             className={`sandbox-action-btn${kind === "exercise" ? " active" : ""}`}
             style={{ padding: "0.42rem 0.85rem", fontSize: "0.75rem" }}
           >
-            Draf exercise.json
+            Draf Latihan (exercise.json)
           </button>
           <Badge variant={isValid ? "success" : "warning"}>
-            {isValid ? "SKEMA VALID ✓" : `${validationErrors.length} PERINGATAN`}
+            {isValid ? "SIAP DIGUNAKAN ✓" : `${validationErrors.length} PERINGATAN`}
           </Badge>
         </div>
       </div>
@@ -301,7 +301,7 @@ export function AdminContentDraftBuilder() {
             color: "var(--color-amber)",
           }}
         >
-          <strong>Periksa aturan CONTENT-GUIDE.md:</strong>
+          <strong>Periksa kelengkapan format draf:</strong>
           <ul style={{ marginLeft: "1.2rem", marginTop: "0.25rem" }}>
             {validationErrors.map((err) => (
               <li key={err}>{err}</li>
@@ -325,7 +325,7 @@ export function AdminContentDraftBuilder() {
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label className="form-label" htmlFor="draft-lesson-slug">
-                    Slug Pelajaran (kebab-case)
+                    Nama Tautan Pelajaran (huruf kecil &amp; tanda hubung, misal: dasar-html)
                   </label>
                   <input
                     id="draft-lesson-slug"
@@ -337,7 +337,7 @@ export function AdminContentDraftBuilder() {
                 </div>
                 <div>
                   <label className="form-label" htmlFor="draft-lesson-order">
-                    Urutan (Order)
+                    Urutan Materi
                   </label>
                   <input
                     id="draft-lesson-order"
@@ -365,7 +365,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-lesson-objective">
-                  Tujuan Pembelajaran (Objective)
+                  Tujuan Pembelajaran
                 </label>
                 <input
                   id="draft-lesson-objective"
@@ -378,7 +378,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-lesson-content">
-                  Isi Materi (Markdown)
+                  Isi Materi (Format Teks / Markdown)
                 </label>
                 <textarea
                   id="draft-lesson-content"
@@ -391,7 +391,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-lesson-code">
-                  Contoh Kode (codeExample)
+                  Contoh Kode
                 </label>
                 <textarea
                   id="draft-lesson-code"
@@ -462,7 +462,7 @@ export function AdminContentDraftBuilder() {
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label className="form-label" htmlFor="draft-ex-slug">
-                    Slug Latihan (kebab-case)
+                    Nama Tautan Latihan (huruf kecil &amp; tanda hubung)
                   </label>
                   <input
                     id="draft-ex-slug"
@@ -474,7 +474,7 @@ export function AdminContentDraftBuilder() {
                 </div>
                 <div>
                   <label className="form-label" htmlFor="draft-ex-type">
-                    Tipe Editor
+                    Bahasa Editor
                   </label>
                   <select
                     id="draft-ex-type"
@@ -486,8 +486,8 @@ export function AdminContentDraftBuilder() {
                   >
                     <option value="HTML">HTML</option>
                     <option value="CSS">CSS</option>
-                    <option value="JS">JS</option>
-                    <option value="MULTI">MULTI</option>
+                    <option value="JS">JavaScript (JS)</option>
+                    <option value="MULTI">Gabungan (HTML + CSS + JS)</option>
                   </select>
                 </div>
               </div>
@@ -507,7 +507,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-ex-instructions">
-                  Instruksi Latihan (Markdown)
+                  Petunjuk Soal Latihan
                 </label>
                 <textarea
                   id="draft-ex-instructions"
@@ -520,7 +520,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-ex-starter">
-                  Kode Awal (starterCode)
+                  Kode Awal Latihan
                 </label>
                 <textarea
                   id="draft-ex-starter"
@@ -535,7 +535,7 @@ export function AdminContentDraftBuilder() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label className="form-label" htmlFor="draft-test-slug">
-                    Slug Tes #1
+                    Nama Tes #1 (huruf kecil &amp; tanda hubung)
                   </label>
                   <input
                     id="draft-test-slug"
@@ -547,7 +547,7 @@ export function AdminContentDraftBuilder() {
                 </div>
                 <div>
                   <label className="form-label" htmlFor="draft-test-type">
-                    Tipe Pemeriksaan (CheckType)
+                    Jenis Pemeriksaan Otomatis
                   </label>
                   <select
                     id="draft-test-type"
@@ -566,13 +566,13 @@ export function AdminContentDraftBuilder() {
                       )
                     }
                   >
-                    <option value="ELEMENT_EXISTS">ELEMENT_EXISTS</option>
-                    <option value="ELEMENT_TEXT">ELEMENT_TEXT</option>
-                    <option value="ATTRIBUTE_VALUE">ATTRIBUTE_VALUE</option>
-                    <option value="ELEMENT_COUNT">ELEMENT_COUNT</option>
-                    <option value="CSS_PROPERTY">CSS_PROPERTY</option>
-                    <option value="AST_VARIABLE_DECLARED">AST_VARIABLE_DECLARED</option>
-                    <option value="AST_FUNCTION_DECLARED">AST_FUNCTION_DECLARED</option>
+                    <option value="ELEMENT_EXISTS">Cek Elemen HTML Ada (ELEMENT_EXISTS)</option>
+                    <option value="ELEMENT_TEXT">Cek Isi Teks Elemen (ELEMENT_TEXT)</option>
+                    <option value="ATTRIBUTE_VALUE">Cek Atribut HTML (ATTRIBUTE_VALUE)</option>
+                    <option value="ELEMENT_COUNT">Cek Jumlah Elemen (ELEMENT_COUNT)</option>
+                    <option value="CSS_PROPERTY">Cek Properti CSS (CSS_PROPERTY)</option>
+                    <option value="AST_VARIABLE_DECLARED">Cek Variabel JavaScript (AST_VARIABLE_DECLARED)</option>
+                    <option value="AST_FUNCTION_DECLARED">Cek Fungsi JavaScript (AST_FUNCTION_DECLARED)</option>
                   </select>
                 </div>
               </div>
@@ -580,7 +580,7 @@ export function AdminContentDraftBuilder() {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.75rem" }}>
                 <div>
                   <label className="form-label" htmlFor="draft-test-selector">
-                    Target Selektor CSS
+                    Target Elemen / Nama Variabel
                   </label>
                   <input
                     id="draft-test-selector"
@@ -592,7 +592,7 @@ export function AdminContentDraftBuilder() {
                 </div>
                 <div>
                   <label className="form-label" htmlFor="draft-test-prop">
-                    Properti / Teks Ekspektasi
+                    Nilai / Properti yang Diharapkan
                   </label>
                   <input
                     id="draft-test-prop"
@@ -606,7 +606,7 @@ export function AdminContentDraftBuilder() {
 
               <div>
                 <label className="form-label" htmlFor="draft-test-desc">
-                  Deskripsi Tes Publik
+                  Deskripsi Tes untuk Pelajar
                 </label>
                 <input
                   id="draft-test-desc"

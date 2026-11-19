@@ -25,10 +25,10 @@ export default function LandingPage() {
         <div className="container studio-ticker-inner">
           <span className="studio-status-live">
             <span className="studio-led-jade" />
-            <span>SYS.SANDBOX: OPAQUE-ORIGIN ISOLATION AKTIF</span>
+            <span>Ruang Praktik Kode Aman Aktif</span>
           </span>
-          <span>KURIKULUM TERSTRUKTUR: HTML5 · CSS3 · ES2024</span>
-          <span>SERVER GRADER: AST + DOM VERIFICATION</span>
+          <span>Jalur Belajar Terstruktur: HTML · CSS · JavaScript</span>
+          <span>Pemeriksaan Jawaban Kode Otomatis</span>
         </div>
       </div>
 
@@ -36,7 +36,7 @@ export default function LandingPage() {
       <section className="hero blueprint-surface">
         <div className="container hero-grid">
           <div className="hero-inner">
-            <span className="studio-eyebrow">ATELIER PEMROGRAMAN WEB // EDISI PEMULA</span>
+            <span className="studio-eyebrow">BELAJAR PEMROGRAMAN WEB · UNTUK PEMULA &amp; PRAKTISI</span>
 
             <h1 className="hero-title">
               Bangun fondasi web di studio yang{" "}
@@ -45,8 +45,8 @@ export default function LandingPage() {
 
             <p className="hero-subtitle">
               Bukan sekadar menonton video pasif. Tulis HTML, rancang tata letak CSS, dan jalankan
-              logika JavaScript langsung di workbench terisolasi dengan konsol virtual, simulasi
-              layar responsif, serta verifikasi otomatis di sisi server.
+              logika JavaScript langsung di editor kode interaktif dengan pratinjau langsung,
+              simulasi layar HP/desktop, dan pemeriksaan jawaban otomatis.
             </p>
 
             <div className="hero-cta">
@@ -61,21 +61,21 @@ export default function LandingPage() {
             <div className="hero-metrics" aria-label="Ringkasan platform">
               <div className="hero-metric-cell">
                 <span className="hero-metric-val">23</span>
-                <span className="hero-metric-lbl">Materi, Kuis &amp; Tantangan</span>
+                <span className="hero-metric-lbl">Materi, Kuis &amp; Latihan</span>
               </div>
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">AST+DOM</span>
-                <span className="hero-metric-lbl">Mesin Penilai Server</span>
+                <span className="hero-metric-val">Otomatis</span>
+                <span className="hero-metric-lbl">Cek Jawaban Kode Instan</span>
               </div>
               <div className="hero-metric-cell">
                 <span className="hero-metric-val">Ctrl+K</span>
-                <span className="hero-metric-lbl">Navigasi Cepat &amp; Lab Live</span>
+                <span className="hero-metric-lbl">Pencarian Cepat Materi</span>
               </div>
             </div>
           </div>
 
           {/* ── WORKBENCH BLUEPRINT SHOWCASE ─────────────────────── */}
-          <div className="hero-workbench-card" aria-label="Pratinjau workbench JCHRIMBA">
+          <div className="hero-workbench-card" aria-label="Pratinjau editor kode JCHRIMBA">
             <div className="hero-wb-topbar">
               <div className="hero-wb-tabs">
                 <span className="hero-wb-tab">index.html</span>
@@ -84,7 +84,7 @@ export default function LandingPage() {
               </div>
               <span className="hero-wb-shield">
                 <IconShieldLock size={13} />
-                <span>connect-src &apos;none&apos;</span>
+                <span>Ruang Uji Aman</span>
               </span>
             </div>
 
@@ -110,7 +110,7 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
                 [SIAP PRAKTIK] Halo Rimba, lanjut ke Flexbox Architecture
               </div>
               <div className="hero-wb-grader-row">
-                <span>✓ AST_FUNCTION_DECLARED: sapaPelajar() terverifikasi</span>
+                <span>✓ Fungsi sapaPelajar() lulus pemeriksaan</span>
                 <span>SKOR 100%</span>
               </div>
             </div>
@@ -123,49 +123,49 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
         <div className="container">
           <div className="section-split-header">
             <div>
-              <span className="studio-eyebrow">MATRIKS KURIKULUM // 01—04</span>
+              <span className="studio-eyebrow">JALUR BELAJAR · 4 TAHAP</span>
               <h2>
                 Dari tiga fondasi ke{" "}
                 <span className="editorial-serif">proyek aplikasi utuh.</span>
               </h2>
             </div>
             <p>
-              Setiap modul memadukan kuis pemahaman konsep, laboratorium kode live di dalam materi,
-              petunjuk bertingkat, hingga sertifikat kelulusan terverifikasi.
+              Setiap tahap memadukan kuis pemahaman konsep, ruang praktik kode langsung di dalam
+              materi, petunjuk bertahap, hingga sertifikat kelulusan terverifikasi.
             </p>
           </div>
 
           <div className="tracks-grid">
             {[
               {
-                step: "MODUL 01 // STRUKTUR",
+                step: "TAHAP 01 · STRUKTUR",
                 title: "HTML Dasar",
-                desc: "Arsitektur dokumen semantik, hierarki tipografi, navigasi tautan, media, tabel data, hingga struktur formulir.",
-                topics: ["DOM Tree", "Semantic Tags", "Forms", "A11y"],
+                desc: "Struktur halaman web yang rapi, penulisan teks teratur, tautan navigasi, gambar, tabel data, hingga formulir.",
+                topics: ["Struktur Halaman", "Tag Semantik", "Formulir", "Aksesibilitas"],
                 glyph: <IconHtmlStruct size={20} />,
                 href: "/courses/html-dasar",
               },
               {
-                step: "MODUL 02 // VISUAL & TATA LETAK",
+                step: "TAHAP 02 · TAMPILAN & TATA LETAK",
                 title: "CSS Dasar",
-                desc: "Selektor presisi, sistem warna, perhitungan Box Model, hingga penyusunan komponen responsif dengan Flexbox.",
-                topics: ["Selectors", "Box Model", "Flexbox", "Viewport"],
+                desc: "Mengatur warna, ukuran kotak (Box Model), serta menyusun tata letak halaman responsif dengan Flexbox.",
+                topics: ["Selektor CSS", "Box Model", "Flexbox", "Layar Responsif"],
                 glyph: <IconCssLayers size={20} />,
                 href: "/courses/css-dasar",
               },
               {
-                step: "MODUL 03 // LOGIKA & INTERAKSI",
+                step: "TAHAP 03 · LOGIKA & INTERAKSI",
                 title: "JavaScript Dasar",
-                desc: "Deklarasi variabel modern, tipe data, struktur fungsi modular, alur logika, serta manipulasi event DOM.",
-                topics: ["const / let", "Functions", "DOM Events", "AST Checked"],
+                desc: "Membuat variabel modern, tipe data, fungsi, alur logika, dan interaksi langsung dengan elemen halaman (DOM).",
+                topics: ["Variabel (const / let)", "Fungsi", "Interaksi DOM", "Cek Kode Otomatis"],
                 glyph: <IconJsLogic size={20} />,
                 href: "/courses/javascript-dasar",
               },
               {
-                step: "MODUL 04 // CAPSTONE MULTI-FILE",
+                step: "TAHAP 04 · PROYEK AKHIR",
                 title: "Proyek Akhir: Aplikasi Web",
-                desc: "Rakit aplikasi Papan Tugas interaktif setelah menuntaskan HTML, CSS, dan JavaScript Dasar di dalam satu workbench multi-file.",
-                topics: ["3-File Studio", "State Array", "Anti-XSS DOM", "🔒 Prasyarat: HTML, CSS, JS"],
+                desc: "Rakit aplikasi Papan Tugas interaktif setelah menuntaskan HTML, CSS, dan JavaScript Dasar di dalam satu editor HTML, CSS, dan JavaScript terpadu.",
+                topics: ["HTML + CSS + JS", "Daftar Data", "DOM Aman", "🔒 Prasyarat: HTML, CSS, JS"],
                 glyph: <IconCapstoneApp size={20} />,
                 href: "/courses/proyek-akhir-web",
               },
@@ -194,69 +194,69 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
         </div>
       </section>
 
-      {/* ── ARSITEKTUR WORKBENCH & KEAMANAN ──────────────────────── */}
+      {/* ── ARSITEKTUR KEAMANAN & FITUR BELAJAR ──────────────────── */}
       <section className="architecture-section">
         <div className="container">
           <div className="section-split-header">
             <div>
-              <span className="studio-eyebrow">PERKAKAS &amp; KEAMANAN STUDIO</span>
+              <span className="studio-eyebrow">FITUR &amp; KEAMANAN BELAJAR</span>
               <h2>
                 Perkakas kelas produksi,{" "}
                 <span className="editorial-serif">aman sejak baris pertama.</span>
               </h2>
             </div>
             <p>
-              Dirancang dengan standar keamanan OWASP Top 10:2025 agar kamu bebas bereksperimen
-              tanpa risiko merusak sesi atau membekukan browser.
+              Dirancang dengan perlindungan keamanan modern agar Anda bebas mencoba kode tanpa
+              takut merusak browser atau data akun.
             </p>
           </div>
 
           <div className="arch-grid">
             <div className="arch-card">
               <div className="arch-card-head">
-                <span>01 / ISOLATION</span>
+                <span>01 · KEAMANAN</span>
                 <IconShieldLock size={16} />
               </div>
-              <h3>Sandbox Opaque-Origin</h3>
+              <h3>Ruang Praktik Terisolasi</h3>
               <p>
-                Kode dieksekusi di iframe terisolasi penuh tanpa akses cookie, penyimpanan sesi,
-                maupun jaringan eksternal (<code>connect-src &apos;none&apos;</code>).
+                Kode dijalankan di area khusus yang terpisah dari akun Anda sehingga aman dari
+                kebocoran data dan tidak bisa mengirim permintaan ke jaringan luar.
               </p>
             </div>
 
             <div className="arch-card">
               <div className="arch-card-head">
-                <span>02 / WATCHDOG</span>
+                <span>02 · ANTI-MACET</span>
                 <IconTerminal size={16} />
               </div>
-              <h3>Loop Guard &amp; Mode Manual</h3>
+              <h3>Pelindung Perulangan &amp; Mode Manual</h3>
               <p>
-                Detektor heartbeat 500ms otomatis memutus eksekusi <em>infinite loop</em> dalam
-                3.5 detik, dilengkapi sakelar Auto/Manual &amp; pintasan <kbd>Ctrl+↵</kbd>.
+                Jika kode tidak sengaja macet (perulangan tanpa henti), sistem menghentikannya
+                otomatis dalam 3,5 detik. Tersedia juga mode Otomatis/Manual (<kbd>Ctrl+↵</kbd>).
               </p>
             </div>
 
             <div className="arch-card">
               <div className="arch-card-head">
-                <span>03 / VERIFICATION</span>
+                <span>03 · PENILAIAN</span>
                 <IconCheckCircle size={16} />
               </div>
-              <h3>Server AST &amp; CSS Grader</h3>
+              <h3>Pemeriksaan Kode Otomatis di Server</h3>
               <p>
-                Penilaian dilakukan secara otoritatif di server menggunakan parser HTML, aturan
-                deklarasi CSS, dan Abstract Syntax Tree (Acorn) JavaScript.
+                Setiap jawaban latihan diperiksa otomatis oleh server untuk mengecek struktur HTML,
+                gaya CSS, dan logika JavaScript Anda secara objektif.
               </p>
             </div>
 
             <div className="arch-card">
               <div className="arch-card-head">
-                <span>04 / WORKFLOW</span>
+                <span>04 · PRAKTIS</span>
                 <IconBookBlueprint size={16} />
               </div>
-              <h3>Simulasi Layar &amp; Draft Lokal</h3>
+              <h3>Simulasi Layar &amp; Simpan Otomatis</h3>
               <p>
-                Uji responsivitas di viewport Desktop, Tablet (768px), dan Seluler (375px) dengan
-                penyimpanan draft otomatis serta petunjuk bertingkat.
+                Coba tampilan web di layar Komputer, Tablet (768px), dan HP (375px), lengkap dengan
+                penyimpanan draf otomatis serta petunjuk bertahap.
               </p>
             </div>
           </div>
@@ -268,11 +268,11 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
         <div className="container">
           <div className="cta-card">
             <div>
-              <span className="studio-eyebrow">AKSES TERBUKA // TANPA BIAYA</span>
+              <span className="studio-eyebrow">AKSES GRATIS · TANPA BIAYA</span>
               <h2>Mulai sesi pertamamu di Studio JCHRIMBA.</h2>
               <p>
-                Simpan riwayat submission latihan, pantau persentase kelulusan, dan kuasai dasar
-                rekayasa web langkah demi langkah.
+                Simpan riwayat jawaban latihan, pantau persentase kelulusan, dan kuasai dasar
+                pemrograman web langkah demi langkah.
               </p>
             </div>
             <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>

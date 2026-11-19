@@ -12,7 +12,7 @@ export function Footer() {
               <span>JCHRIMBA</span>
             </span>
             <span className="footer-copy">
-              ATELIER PEMROGRAMAN WEB INTERAKTIF · © {new Date().getFullYear()}
+              PLATFORM BELAJAR PEMROGRAMAN WEB · © {new Date().getFullYear()}
             </span>
           </div>
 
@@ -29,7 +29,7 @@ export function Footer() {
               }}
             >
               <IconShieldLock size={14} />
-              <span>OWASP SANDBOX ISOLATED</span>
+              <span>Ruang Praktik Kode Aman</span>
             </span>
             <Link href="/courses" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Materi Pembelajaran

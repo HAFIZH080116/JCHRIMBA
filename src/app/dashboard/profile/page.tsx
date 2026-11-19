@@ -112,17 +112,17 @@ export default async function ProfileSettingsPage() {
           >
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-                <span className="studio-eyebrow">KONFIGURASI AKUN // KEAMANAN</span>
+                <span className="studio-eyebrow">PENGATURAN AKUN</span>
                 <Badge variant={user.role === "ADMIN" ? "purple" : "muted"}>
-                  {user.role === "ADMIN" ? "LEAD / ADMIN" : "PELAJAR"}
+                  {user.role === "ADMIN" ? "ADMIN" : "PELAJAR"}
                 </Badge>
               </div>
               <h1 style={{ marginTop: "0.45rem", marginBottom: "0.25rem" }}>
-                Profil &amp; <span className="editorial-serif">Kredensial</span>
+                Profil &amp; <span className="editorial-serif">Sertifikat</span>
               </h1>
               <p style={{ fontSize: "0.95rem" }}>
-                Atur identitas pada sertifikat resmi, perbarui kata sandi, dan unduh bukti
-                penyelesaian kurikulum.
+                Atur nama yang tampil pada sertifikat resmi, perbarui kata sandi, dan unduh bukti
+                penyelesaian belajar.
               </p>
             </div>
 
@@ -192,7 +192,7 @@ export default async function ProfileSettingsPage() {
           {/* ── EARNED CERTIFICATES VAULT ──────────────────────────── */}
           <section style={{ marginTop: "3rem" }}>
             <div style={{ marginBottom: "1.15rem" }}>
-              <span className="studio-eyebrow">ARSIP KREDENSIAL RESMI</span>
+              <span className="studio-eyebrow">DAFTAR SERTIFIKAT</span>
               <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
                 Sertifikat Kelulusan ({earnedCertificates.length})
               </h2>
@@ -250,7 +250,7 @@ export default async function ProfileSettingsPage() {
                             marginTop: "0.15rem",
                           }}
                         >
-                          SERI // {cert.code}
+                          Nomor Seri: {cert.code}
                         </div>
                       </div>
                     </div>

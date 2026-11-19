@@ -52,7 +52,7 @@ export default async function AdminInspectionPage() {
             >
               <IconShieldLock size={24} />
             </div>
-            <div className="studio-eyebrow">HTTP 403 // OTORISASI DITOLAK</div>
+            <div className="studio-eyebrow">AKSES DIBATASI</div>
             <h1 style={{ fontSize: "1.45rem", marginTop: "0.45rem", marginBottom: "0.6rem" }}>
               Ruang Khusus Admin Developer
             </h1>
@@ -223,11 +223,11 @@ export default async function AdminInspectionPage() {
     totalSubmissions > 0 ? Math.round((passedSubmissions / totalSubmissions) * 100) : 0;
 
   const syncRows = [
-    { label: "Kursus (Courses)", fs: fsCourses.length, db: dbCoursesCount },
-    { label: "Modul (Modules)", fs: fsModules, db: dbModulesCount },
-    { label: "Pelajaran (Lessons)", fs: fsLessons, db: dbLessonsCount },
-    { label: "Latihan (Exercises)", fs: fsExercises, db: dbExercisesCount },
-    { label: "Kasus Uji (Tests)", fs: fsTests, db: dbTestsCount },
+    { label: "Kursus", fs: fsCourses.length, db: dbCoursesCount },
+    { label: "Bab / Modul", fs: fsModules, db: dbModulesCount },
+    { label: "Pelajaran", fs: fsLessons, db: dbLessonsCount },
+    { label: "Latihan Praktik", fs: fsExercises, db: dbExercisesCount },
+    { label: "Daftar Tes Otomatis", fs: fsTests, db: dbTestsCount },
   ];
   const isAllSynced = syncRows.every((r) => r.fs === r.db);
 
@@ -249,16 +249,16 @@ export default async function AdminInspectionPage() {
         >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flexWrap: "wrap" }}>
-              <span className="studio-eyebrow">PUSAT KENDALI ADMIN // PEMANTAUAN &amp; PERBAIKAN</span>
-              <Badge variant="purple">ROLE: ADMIN DEVELOPER</Badge>
+              <span className="studio-eyebrow">PANEL PENGELOLA WEBSITE</span>
+              <Badge variant="purple">ADMIN &amp; DEVELOPER</Badge>
               <Badge variant="cyan">{actor.email}</Badge>
             </div>
             <h1 style={{ marginTop: "0.45rem", marginBottom: "0.25rem" }}>
-              Pusat Pantau, Laporan Bug, &amp; <span className="editorial-serif">Diagnostik</span>
+              Pusat Pantau, Laporan Bug, &amp; <span className="editorial-serif">Perbaikan</span>
             </h1>
             <p style={{ fontSize: "0.95rem" }}>
-              Ruang khusus Admin untuk memantau aktivitas pelajar, menindaklanjuti laporan bug dari
-              Ruang Dengar, serta mendiagnosis dan memperbaiki materi kurikulum.
+              Ruang khusus pengelola untuk memantau aktivitas pelajar, menindaklanjuti laporan dari
+              halaman Lapor Bug dan Ruang Dengar, serta memeriksa kesesuaian materi kurikulum.
             </p>
           </div>
 
@@ -270,7 +270,7 @@ export default async function AdminInspectionPage() {
               Pantau Pelajar ({totalStudents})
             </a>
             <a href="#diagnostik" className="btn btn-secondary btn-sm">
-              Diagnostik &amp; Perbaikan Materi
+              Pemeriksaan Materi &amp; Latihan
             </a>
           </div>
         </div>
@@ -279,25 +279,25 @@ export default async function AdminInspectionPage() {
         <div className="dashboard-stats-grid" style={{ marginBottom: "2.5rem" }}>
           {[
             {
-              code: "PANTAU // 01",
-              label: "Pelajar Terdaftar (USER)",
+              code: "DATA 01",
+              label: "Total Pelajar Terdaftar",
               value: String(totalStudents).padStart(2, "0"),
               icon: <IconShieldLock size={16} />,
             },
             {
-              code: "PANTAU // 02",
+              code: "DATA 02",
               label: `Laporan Bug & Saran (${unresolvedFeedbackCount} Baru)`,
               value: String(initialReports.length).padStart(2, "0"),
               icon: <IconTerminal size={16} />,
             },
             {
-              code: "PANTAU // 03",
-              label: `Evaluasi Kode (${globalPassRate}% Lulus)`,
+              code: "DATA 03",
+              label: `Total Jawaban Latihan (${globalPassRate}% Lulus)`,
               value: String(totalSubmissions).padStart(2, "0"),
               icon: <IconBookBlueprint size={16} />,
             },
             {
-              code: "PANTAU // 04",
+              code: "DATA 04",
               label: `Sertifikat Terbit (${totalEnrollments} Kursus Aktif)`,
               value: String(completedEnrollments).padStart(2, "0"),
               icon: <IconAward size={16} />,
@@ -322,7 +322,7 @@ export default async function AdminInspectionPage() {
         {/* ── 2. PEMANTAUAN PELAJAR & LOG SUBMISSION REAL-TIME ──────── */}
         <section id="pantau-pelajar" style={{ marginBottom: "2.5rem" }}>
           <div style={{ marginBottom: "1.1rem" }}>
-            <span className="studio-eyebrow">MONITORING PENGGUNA // REAL-TIME</span>
+            <span className="studio-eyebrow">PEMANTAUAN PELAJAR LANGSUNG</span>
             <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
               Pemantauan Progres Pelajar ({studentsList.length}) &amp; Aktivitas Kode Terbaru
             </h2>
@@ -345,7 +345,7 @@ export default async function AdminInspectionPage() {
                   fontSize: "0.92rem",
                 }}
               >
-                Daftar Akun Pelajar (`role: USER`)
+                Daftar Akun Pelajar
               </div>
               {studentsList.length === 0 ? (
                 <div style={{ padding: "1.5rem", color: "var(--color-text-muted)", fontSize: "0.88rem" }}>
@@ -398,7 +398,7 @@ export default async function AdminInspectionPage() {
                   fontSize: "0.92rem",
                 }}
               >
-                Log Pengiriman Kode Latihan Terbaru ({latestSubmissions.length})
+                Aktivitas Jawaban Latihan Terbaru ({latestSubmissions.length})
               </div>
               {latestSubmissions.length === 0 ? (
                 <div style={{ padding: "1.5rem", color: "var(--color-text-muted)", fontSize: "0.88rem" }}>
@@ -470,13 +470,13 @@ export default async function AdminInspectionPage() {
             }}
           >
             <div>
-              <span className="studio-eyebrow">INTEGRITAS PIPELINE KONTEN</span>
+              <span className="studio-eyebrow">KESESUAIAN DATA MATERI</span>
               <h2 style={{ fontSize: "1.15rem", marginTop: "0.25rem" }}>
-                Sinkronisasi <code>content/courses/</code> vs PostgreSQL ({fsQuizQuestions} Soal Kuis &amp; {fsReferences} Referensi MDN)
+                Kesesuaian File Materi &amp; Database ({fsQuizQuestions} Soal Kuis &amp; {fsReferences} Referensi Belajar)
               </h2>
             </div>
             <Badge variant={isAllSynced ? "success" : "warning"}>
-              {isAllSynced ? "SINKRON 100%" : "PERLU NPM RUN DB:SEED"}
+              {isAllSynced ? "SINKRON 100%" : "PERLU SINKRONISASI DATA"}
             </Badge>
           </div>
 
@@ -487,10 +487,10 @@ export default async function AdminInspectionPage() {
                 <div key={row.label} className="admin-sync-cell">
                   <span className="admin-sync-label">{row.label}</span>
                   <div className="admin-sync-numbers">
-                    <span>FS: {row.fs}</span>
+                    <span>File Materi: {row.fs}</span>
                     <span>·</span>
                     <strong style={{ color: matched ? "var(--color-jade)" : "var(--color-amber)" }}>
-                      DB: {row.db}
+                      Database: {row.db}
                     </strong>
                   </div>
                 </div>
@@ -502,7 +502,7 @@ export default async function AdminInspectionPage() {
         {/* ── EXERCISE DIAGNOSTICS LEDGER ──────────────────────────── */}
         <section style={{ marginBottom: "2.5rem" }}>
           <div style={{ marginBottom: "1.1rem" }}>
-            <span className="studio-eyebrow">DIAGNOSTIK GRADER SERVER</span>
+            <span className="studio-eyebrow">RINGKASAN HASIL LATIHAN</span>
             <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
               Kinerja &amp; Tingkat Kelulusan per Latihan ({exercisesWithStats.length})
             </h2>
@@ -513,12 +513,12 @@ export default async function AdminInspectionPage() {
               <thead>
                 <tr>
                   <th>Latihan &amp; Jalur</th>
-                  <th>Mode</th>
-                  <th>Tes</th>
-                  <th>Submission</th>
-                  <th>Rasio Lulus</th>
-                  <th>Rata2 Hints</th>
-                  <th>Inspeksi Soal</th>
+                  <th>Jenis</th>
+                  <th>Jumlah Tes</th>
+                  <th>Total Percobaan</th>
+                  <th>Tingkat Lulus</th>
+                  <th>Rata-rata Petunjuk</th>
+                  <th>Buka Soal</th>
                 </tr>
               </thead>
               <tbody>
@@ -571,7 +571,7 @@ export default async function AdminInspectionPage() {
                       <td style={{ fontFamily: "var(--font-mono)" }}>{avgHints}</td>
                       <td>
                         <Link href={`/exercise/${ex.id}`} className="btn btn-secondary btn-sm">
-                          Inspeksi →
+                          Lihat Soal →
                         </Link>
                       </td>
                     </tr>

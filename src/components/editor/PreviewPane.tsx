@@ -235,15 +235,15 @@ export const PreviewPane = memo(function PreviewPane({
         <div className="preview-freeze-guard" role="alert">
           <div className="preview-freeze-badge">
             <IconShieldLock size={18} />
-            <span>WATCHDOG SANDBOX AKTIF</span>
+            <span>PELINDUNG ANTI-MACET AKTIF</span>
           </div>
           <strong className="preview-freeze-title">
-            Eksekusi Dihentikan — Loop Tak Terbatas Terdeteksi
+            Eksekusi Dihentikan — Perulangan Tanpa Henti Terdeteksi
           </strong>
           <p className="preview-freeze-desc">
-            Skrip tidak mengirim sinyal heartbeat selama lebih dari 3.5 detik. Iframe sandbox
-            telah dilepas otomatis agar prosesor browser Anda tetap aman. Perbaiki kondisi
-            perulangan lalu muat ulang preview.
+            Kode berjalan terlalu lama (lebih dari 3,5 detik) sehingga dihentikan otomatis agar
+            browser Anda tidak macet. Periksa kembali perulangan di kode Anda lalu muat ulang
+            pratinjau.
           </p>
           <button
             type="button"
@@ -251,7 +251,7 @@ export const PreviewPane = memo(function PreviewPane({
             onClick={reloadIframe}
           >
             <IconReset size={14} />
-            <span>Muat Ulang Sandbox</span>
+            <span>Muat Ulang Pratinjau</span>
           </button>
         </div>
       ) : (

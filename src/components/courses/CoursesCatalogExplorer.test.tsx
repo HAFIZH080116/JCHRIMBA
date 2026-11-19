@@ -89,8 +89,10 @@ describe("CoursesCatalogExplorer component", () => {
   it("renders courses, progress telemetry, and certificate link for authenticated users", () => {
     render(<CoursesCatalogExplorer courses={sampleCourses} isAuthenticated={true} />);
 
-    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
-    expect(screen.getByText("Proyek Akhir: Aplikasi Web Interaktif")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "HTML Dasar" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Proyek Akhir: Aplikasi Web Interaktif" })
+    ).toBeInTheDocument();
     expect(screen.getByText("PROGRES STUDI AKTIF")).toBeInTheDocument();
     expect(screen.getByText("KURIKULUM TUNTAS")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Sertifikat/i })).toHaveAttribute(
@@ -104,8 +106,10 @@ describe("CoursesCatalogExplorer component", () => {
 
     // Filter by Menengah (INTERMEDIATE)
     fireEvent.click(screen.getByRole("button", { name: "Menengah" }));
-    expect(screen.queryByText("HTML Dasar")).toBeNull();
-    expect(screen.getByText("Proyek Akhir: Aplikasi Web Interaktif")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "HTML Dasar" })).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Proyek Akhir: Aplikasi Web Interaktif" })
+    ).toBeInTheDocument();
 
     // Reset to Semua Level & search for "thead" inside HTML lesson objective
     fireEvent.click(screen.getByRole("button", { name: "Semua Level" }));
@@ -114,8 +118,10 @@ describe("CoursesCatalogExplorer component", () => {
     });
     fireEvent.change(searchInput, { target: { value: "thead" } });
 
-    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
-    expect(screen.queryByText("Proyek Akhir: Aplikasi Web Interaktif")).toBeNull();
+    expect(screen.getByRole("heading", { name: "HTML Dasar" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Proyek Akhir: Aplikasi Web Interaktif" })
+    ).toBeNull();
     expect(screen.getByText("Menyusun Tabel Data dengan HTML")).toBeInTheDocument();
   });
 
@@ -133,7 +139,7 @@ describe("CoursesCatalogExplorer component", () => {
     expect(screen.getByText(/Tidak ada kursus atau materi yang cocok/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Reset Filter Pencarian/i }));
-    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "HTML Dasar" })).toBeInTheDocument();
   });
 
   it("renders locked badge, prerequisite checklist, and locked CTA for locked courses", () => {
@@ -153,13 +159,12 @@ describe("CoursesCatalogExplorer component", () => {
 
     expect(screen.getByText("🔒 TERKUNCI")).toBeInTheDocument();
     expect(screen.getByText("🔒 Syarat Membuka Proyek Akhir")).toBeInTheDocument();
-    expect(screen.getByText("HTML Dasar")).toBeInTheDocument();
+    expect(screen.getAllByText("HTML Dasar").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("CSS Dasar")).toBeInTheDocument();
-    expect(screen.getByText("JavaScript Dasar")).toBeInTheDocument();
+    expect(screen.getAllByText("JavaScript Dasar").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("link", { name: /Lihat Prasyarat/i })).toHaveAttribute(
       "href",
       "/courses/proyek-akhir-web"
     );
   });
 });
-

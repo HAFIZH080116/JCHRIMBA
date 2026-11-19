@@ -48,7 +48,7 @@ export async function Navbar() {
           >
             <IconBrandMark size={22} />
             <span className="navbar-brand-text">JCHRIMBA</span>
-            <span className="navbar-brand-tag">{isAdmin ? "ADMIN CONSOLE" : "STUDIO"}</span>
+            <span className="navbar-brand-tag">{isAdmin ? "PANEL ADMIN" : "BELAJAR WEB"}</span>
           </Link>
 
           <nav className="navbar-links" aria-label="Navigasi utama">

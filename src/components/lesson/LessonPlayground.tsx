@@ -123,7 +123,7 @@ export function LessonPlayground({
       <div className="lesson-playground-header">
         <div className="lesson-playground-title">
           <IconTerminal size={16} />
-          <span>CONTOH KODE &amp; LABORATORIUM LIVE</span>
+          <span>CONTOH KODE &amp; COBA LANGSUNG</span>
         </div>
 
         <div className="lesson-playground-actions">
@@ -140,9 +140,9 @@ export function LessonPlayground({
           <Link
             href={forkHref}
             className="sandbox-action-btn"
-            title="Buka dan modifikasi contoh ini di Lab Playground penuh"
+            title="Buka dan ubah contoh ini di Lab Playground penuh"
           >
-            <span>Fork ke Lab</span>
+            <span>Buka di Lab Playground</span>
             <IconExternal size={12} />
           </Link>
           <button
@@ -151,7 +151,7 @@ export function LessonPlayground({
             onClick={() => setIsLive((v) => !v)}
           >
             <IconPlay size={12} />
-            <span>{isLive ? "Tutup Studio Live" : "Jalankan di Studio Live"}</span>
+            <span>{isLive ? "Tutup Editor" : "Coba Langsung"}</span>
           </button>
         </div>
       </div>

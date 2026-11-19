@@ -26,9 +26,9 @@ interface PlaygroundPreset {
 const PRESETS: [PlaygroundPreset, ...PlaygroundPreset[]] = [
   {
     id: "kartu-arsitektural",
-    code: "01 // HTML+CSS",
-    title: "Kartu Profil Arsitektural",
-    desc: "Struktur semantik <article> dengan tipografi kontras dan garis batas presisi.",
+    code: "Contoh 01 · HTML & CSS",
+    title: "Kartu Profil Rapi",
+    desc: "Struktur HTML semantik dengan penataan warna, tulisan, dan garis tepi yang rapi.",
     html: `<article class="profile-card">
   <div class="tag">INSINYUR WEB PEMULA</div>
   <h1>Rimba Pratama</h1>
@@ -90,9 +90,9 @@ const PRESETS: [PlaygroundPreset, ...PlaygroundPreset[]] = [
   },
   {
     id: "bento-flexbox",
-    code: "02 // FLEXBOX",
-    title: "Bento Grid Responsif",
-    desc: "Eksperimen tata letak kartu fleksibel menggunakan flex-wrap dan gap. Uji dengan tombol 768px / 375px!",
+    code: "Contoh 02 · Flexbox",
+    title: "Tata Letak Kartu Responsif",
+    desc: "Susun kartu fleksibel memakai Flexbox. Uji tampilannya dengan tombol layar 768px / 375px!",
     html: `<section class="bento">
   <div class="box box-hero">
     <span class="num">01</span>
@@ -142,9 +142,9 @@ p { margin: 0; color: #a8aeb9; font-size: 14px; line-height: 1.5; }`,
   },
   {
     id: "interaksi-dom",
-    code: "03 // DOM+EVENT",
-    title: "Penghitung & Interaksi DOM",
-    desc: "Manipulasi elemen HTML secara langsung dengan addEventListener dan state variabel JS.",
+    code: "Contoh 03 · Interaksi JS",
+    title: "Penghitung & Interaksi Halaman",
+    desc: "Ubah isi elemen HTML langsung dengan klik tombol dan variabel JavaScript.",
     html: `<main class="counter-app">
   <span class="eyebrow">COUNTER INTERAKTIF</span>
   <div id="nilai" class="angka">0</div>
@@ -226,9 +226,9 @@ document.getElementById("reset").addEventListener("click", () => {
   },
   {
     id: "algoritma-js",
-    code: "04 // ES2024 LAB",
-    title: "Laboratorium Algoritma & Array",
-    desc: "Uji logika fungsi, filter/map array, dan perulangan dengan output langsung ke Konsol Virtual.",
+    code: "Contoh 04 · Logika JS",
+    title: "Latihan Logika & Daftar Data",
+    desc: "Coba fungsi, penyaringan daftar data (Array), dan lihat hasilnya di panel Konsol.",
     html: `<div style="font-family: system-ui, sans-serif; padding: 12px; color: #334155;">
   <h2 style="margin: 0 0 8px;">Mode Konsol JavaScript</h2>
   <p style="margin: 0; font-size: 14px;">Lihat hasil perhitungan di panel <strong>Konsol</strong> di bawah editor, atau tekan <code>Ctrl+Enter</code> untuk menjalankan ulang.</p>
@@ -448,11 +448,11 @@ function PlaygroundStudioWorkbench({
             </span>
             <div>
               <div className="studio-eyebrow" style={{ color: "var(--color-jade)" }}>
-                SNIPPET TAUTAN TERBAGI // SANDBOX TERISOLASI
+                KODE DARI TAUTAN · MODE AMAN
               </div>
               <div style={{ fontSize: "0.86rem", color: "var(--color-text-primary)" }}>
-                Menampilkan <strong>{sharedTitle}</strong> tanpa menimpa draf lokalmu (dieksekusi di{" "}
-                <code>sandbox=&quot;allow-scripts&quot;</code>).
+                Menampilkan <strong>{sharedTitle}</strong> tanpa menimpa draf Anda di browser
+                (berjalan di wadah aman terpisah).
               </div>
             </div>
           </div>
@@ -463,14 +463,14 @@ function PlaygroundStudioWorkbench({
               className="btn btn-secondary btn-sm"
               onClick={handleAdoptSharedToLocal}
             >
-              Simpan ke Draf Lokal
+              Simpan ke Draf Saya
             </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => handleSelectPreset(activePreset)}
             >
-              Kembali ke Cetakan
+              Kembali ke Contoh
             </button>
           </div>
         </div>
@@ -505,7 +505,7 @@ function PlaygroundStudioWorkbench({
               Proyek aktif: <strong>{currentProjectTitle}</strong>
             </span>
             {savedNotice && sharedTitle === null && (
-              <span className="exercise-draft-pill">TERSINKRON DI BROWSER</span>
+              <span className="exercise-draft-pill">TERSIMPAN DI BROWSER</span>
             )}
           </div>
 
@@ -532,7 +532,7 @@ function PlaygroundStudioWorkbench({
               onClick={handleResetActivePreset}
             >
               <IconReset size={13} />
-              <span>Reset Cetakan</span>
+              <span>Reset ke Contoh Awal</span>
             </button>
           </div>
         </div>

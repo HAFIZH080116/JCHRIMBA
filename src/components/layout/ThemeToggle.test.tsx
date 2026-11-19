@@ -2,19 +2,19 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeToggle, THEME_STORAGE_KEY } from "./ThemeToggle";
 
-describe("ThemeToggle (Atelier Dark <-> Blueprint Paper Light Mode)", () => {
+describe("ThemeToggle (Dark <-> Light Mode)", () => {
   beforeEach(() => {
     window.localStorage.clear();
     delete document.documentElement.dataset.theme;
   });
 
-  it("secara default memuat tema gelap (ATELIER) dan beralih ke tema terang (KERTAS) saat diklik", () => {
+  it("secara default memuat tema gelap (Gelap) dan beralih ke tema terang (Terang) saat diklik", () => {
     render(<ThemeToggle />);
 
     const btn = screen.getByRole("button", {
       name: /Beralih ke tema terang/i,
     });
-    expect(btn.textContent).toContain("ATELIER");
+    expect(btn.textContent).toContain("Gelap");
     expect(document.documentElement.dataset.theme).toBe("dark");
 
     fireEvent.click(btn);
@@ -23,7 +23,7 @@ describe("ThemeToggle (Atelier Dark <-> Blueprint Paper Light Mode)", () => {
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     expect(
       screen.getByRole("button", { name: /Beralih ke tema gelap/i }).textContent
-    ).toContain("KERTAS");
+    ).toContain("Terang");
   });
 
   it("memulihkan preferensi tema terang dari localStorage saat dimuat", () => {
@@ -33,7 +33,6 @@ describe("ThemeToggle (Atelier Dark <-> Blueprint Paper Light Mode)", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(
       screen.getByRole("button", { name: /Beralih ke tema gelap/i }).textContent
-    ).toContain("KERTAS");
+    ).toContain("Terang");
   });
 });
-

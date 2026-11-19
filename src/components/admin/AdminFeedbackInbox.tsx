@@ -19,28 +19,49 @@ interface AdminFeedbackInboxProps {
   initialReports: FeedbackReportItem[];
 }
 
+const CATEGORY_FRIENDLY_LABELS: Record<string, string> = {
+  GRADER_RUNNER: "Penilaian Latihan",
+  EDITOR_SANDBOX: "Editor & Pratinjau Kode",
+  VIDEO_MATERI: "Video & Materi Belajar",
+  UI_RESPONSIVE: "Tampilan & Tata Letak",
+  AUTH_SERTIFIKAT: "Akun, Login & Sertifikat",
+  PERFORMA_SERVER: "Kecepatan & Server",
+};
+
 function extractBugMetadata(rawBug: string): {
   severityBadge: string | null;
   categoryBadge: string | null;
   frequencyBadge: string | null;
 } {
   const sevMatch = rawBug.match(/\[KEPARAHAN:\s*([^\]]+)\]/i);
-  const catMatch = rawBug.match(/\[KATEGORI:\s*([A-Z0-9_]+)/i);
+  const catMatch = rawBug.match(/\[KATEGORI:\s*([^\]—\n]+)/i);
   const freqMatch = rawBug.match(/\[FREKUENSI:\s*([^\]]+)\]/i);
 
   let severityBadge: string | null = null;
   if (sevMatch?.[1]) {
     const val = sevMatch[1].trim();
-    if (val.startsWith("KRITIS")) severityBadge = "KRITIS (P0)";
-    else if (val.startsWith("TINGGI")) severityBadge = "TINGGI (P1)";
-    else if (val.startsWith("SEDANG")) severityBadge = "SEDANG (P2)";
-    else if (val.startsWith("RINGAN")) severityBadge = "RINGAN (P3)";
-    else severityBadge = val.slice(0, 24);
+    const upper = val.toUpperCase();
+    if (upper.startsWith("SANGAT MENDESAK") || upper.startsWith("KRITIS")) {
+      severityBadge = "Sangat Mendesak";
+    } else if (upper.startsWith("TINGGI")) {
+      severityBadge = "Tinggi";
+    } else if (upper.startsWith("SEDANG")) {
+      severityBadge = "Sedang";
+    } else if (upper.startsWith("RINGAN")) {
+      severityBadge = "Ringan";
+    } else {
+      severityBadge = val.split("—")[0]?.trim().slice(0, 24) ?? val.slice(0, 24);
+    }
   }
+
+  const rawCategory = catMatch?.[1]?.trim() ?? null;
+  const categoryBadge = rawCategory
+    ? (CATEGORY_FRIENDLY_LABELS[rawCategory] ?? rawCategory)
+    : null;
 
   return {
     severityBadge,
-    categoryBadge: catMatch?.[1]?.trim() ?? null,
+    categoryBadge,
     frequencyBadge: freqMatch?.[1]?.split("(")[0]?.trim() ?? null,
   };
 }
@@ -122,7 +143,7 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
       >
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
-            <span className="studio-eyebrow">KOTAK MASUK RUANG DENGAR // PEMANTAUAN BUG</span>
+            <span className="studio-eyebrow">KOTAK MASUK PENGGUNA &amp; LAPORAN BUG</span>
             <Badge variant={openCount > 0 ? "warning" : "success"}>
               {openCount > 0 ? `${openCount} BELUM SELESAI` : "SEMUA TERTANGANI"}
             </Badge>
@@ -132,8 +153,8 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
             Pesan Laporan Bug, Kritik, &amp; Saran Pengguna ({reports.length})
           </h2>
           <p style={{ fontSize: "0.86rem", color: "var(--color-text-secondary)", margin: 0 }}>
-            Semua laporan yang dikirim pengguna dari halaman Ruang Dengar masuk ke sini untuk Anda
-            pantau, tindak lanjuti, dan tandai status perbaikannya.
+            Semua laporan kendala teknis dari halaman Lapor Bug serta kritik dan saran dari Ruang
+            Dengar masuk ke sini untuk Anda pantau dan tandai status perbaikannya.
           </p>
         </div>
 
@@ -229,8 +250,8 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
                     {bugMeta?.severityBadge && (
                       <Badge
                         variant={
-                          bugMeta.severityBadge.includes("P0") ||
-                          bugMeta.severityBadge.includes("P1")
+                          bugMeta.severityBadge === "Sangat Mendesak" ||
+                          bugMeta.severityBadge === "Tinggi"
                             ? "error"
                             : "warning"
                         }

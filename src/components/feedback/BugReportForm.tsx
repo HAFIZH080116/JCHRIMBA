@@ -17,68 +17,68 @@ const LOKASI_FITUR_OPTIONS = [
 
 const KATEGORI_BUG_OPTIONS = [
   {
-    value: "GRADER_RUNNER",
-    label: "Sistem Penilaian & Grader Latihan (Kode benar tapi dinilai salah / skor tidak masuk)",
+    value: "Penilaian Latihan",
+    label: "Penilaian Latihan (Kode sudah benar tapi dinilai salah / skor tidak tersimpan)",
   },
   {
-    value: "EDITOR_SANDBOX",
-    label: "Editor CodeMirror & Live Preview Sandbox (Layar preview putih / macet / loop guard)",
+    value: "Editor & Pratinjau Kode",
+    label: "Editor & Pratinjau Kode (Layar pratinjau putih / macet / error)",
   },
   {
-    value: "VIDEO_MATERI",
-    label: "Video Materi WPU, Kuis Konsep, atau Isi Modul Pembelajaran",
+    value: "Video & Materi Belajar",
+    label: "Video & Materi Belajar (Video tidak muncul, kuis, atau isi materi)",
   },
   {
-    value: "UI_RESPONSIVE",
-    label: "Tampilan Visual, Layout Mobile/Desktop, atau Tema Gelap/Terang",
+    value: "Tampilan & Tata Letak",
+    label: "Tampilan & Tata Letak (Tombol terpotong, tampilan HP/komputer, atau tema)",
   },
   {
-    value: "AUTH_SERTIFIKAT",
-    label: "Login, Registrasi, Profil Akun, atau Unduh Sertifikat PDF",
+    value: "Akun, Login & Sertifikat",
+    label: "Akun, Login & Sertifikat (Masuk, daftar, profil, atau unduh sertifikat)",
   },
   {
-    value: "PERFORMA_SERVER",
-    label: "Performa Lambat, Timeout, atau Error Server (500)",
+    value: "Kecepatan & Server",
+    label: "Kecepatan & Server (Halaman lambat, gagal memuat, atau error server)",
   },
 ] as const;
 
 const SESI_KURIKULUM_OPTIONS = [
   "Umum / Tidak Terkait Sesi Tertentu",
-  "Track HTML5 — Sesi 1 s.d. Sesi 7 (Fondasi Struktur Web & Semantik)",
-  "Track CSS3 — Sesi 8 s.d. Sesi 15 (Styling, Box Model, Flexbox, Grid & Responsif)",
-  "Track JavaScript — Sesi 16 s.d. Sesi 23 (Logika, DOM, Event, Async & Proyek Akhir)",
-  "Tantangan Latihan Spesifik (/exercise/[id])",
+  "Materi HTML Dasar — Sesi 1 s.d. Sesi 7",
+  "Materi CSS Dasar — Sesi 8 s.d. Sesi 15",
+  "Materi JavaScript Dasar — Sesi 16 s.d. Sesi 23",
+  "Halaman Latihan Praktik (/exercise)",
 ] as const;
 
 const TINGKAT_KEPARAHAN_OPTIONS = [
   {
-    value: "KRITIS (P0) — Fitur utama lumpuh / tidak bisa lanjut belajar",
-    shortLabel: "KRITIS (P0)",
-    desc: "Fitur utama macet total, halaman crash, atau menghalangi kelulusan sesi.",
+    value: "Sangat Mendesak — Fitur utama macet / tidak bisa lanjut belajar",
+    shortLabel: "Sangat Mendesak",
+    desc: "Fitur utama macet total, halaman error, atau menghalangi kelulusan materi.",
     accentColor: "#f87171",
     bgTint: "rgba(239, 68, 68, 0.1)",
     borderTint: "rgba(239, 68, 68, 0.45)",
   },
   {
-    value: "TINGGI (P1) — Fungsi utama error tanpa alternatif mudah",
-    shortLabel: "TINGGI (P1)",
-    desc: "Tombol penting atau evaluasi gagal berjalan secara konsisten.",
+    value: "Tinggi — Fungsi penting bermasalah dan belum ada alternatif",
+    shortLabel: "Tinggi",
+    desc: "Tombol penting atau pemeriksaan jawaban gagal berjalan dengan semestinya.",
     accentColor: "#fb923c",
     bgTint: "rgba(251, 146, 60, 0.1)",
     borderTint: "rgba(251, 146, 60, 0.45)",
   },
   {
-    value: "SEDANG (P2) — Fungsi terganggu sebagian namun ada alternatif",
-    shortLabel: "SEDANG (P2)",
-    desc: "Ada kendala teknis pada fitur tertentu tetapi masih bisa melanjutkan belajar.",
+    value: "Sedang — Fungsi terganggu sebagian namun masih bisa belajar",
+    shortLabel: "Sedang",
+    desc: "Ada kendala pada fitur tertentu tetapi kegiatan belajar masih dapat dilanjutkan.",
     accentColor: "#facc15",
     bgTint: "rgba(250, 204, 21, 0.08)",
     borderTint: "rgba(250, 204, 21, 0.4)",
   },
   {
-    value: "RINGAN (P3) — Visual kurang rapi / salah ketik (typo)",
-    shortLabel: "RINGAN (P3)",
-    desc: "Masalah kosmetik antarmuka, warna, jarak elemen, atau salah ketik teks.",
+    value: "Ringan — Tampilan kurang rapi / salah ketik (typo)",
+    shortLabel: "Ringan",
+    desc: "Masalah tampilan warna, jarak elemen, atau salah ketik teks.",
     accentColor: "#38bdf8",
     bgTint: "rgba(56, 189, 248, 0.08)",
     borderTint: "rgba(56, 189, 248, 0.4)",
@@ -86,9 +86,9 @@ const TINGKAT_KEPARAHAN_OPTIONS = [
 ] as const;
 
 const FREKUENSI_OPTIONS = [
-  "Selalu Terjadi (100% setiap kali dicoba)",
-  "Sering Terjadi (Muncul berulang kali pada kondisi tertentu)",
-  "Kadang-kadang / Acak (Muncul sesekali saja)",
+  "Selalu Terjadi (Setiap kali dicoba)",
+  "Sering Terjadi (Muncul berulang kali)",
+  "Kadang-kadang (Muncul sesekali saja)",
   "Baru Sekali Terjadi",
 ] as const;
 
@@ -107,53 +107,53 @@ interface BugPresetTemplate {
 const BUG_PRESETS: BugPresetTemplate[] = [
   {
     id: "grader",
-    label: "⚡ Grader Latihan Salah Nilai",
-    kategori: "GRADER_RUNNER",
+    label: "⚡ Penilaian Latihan Salah Nilai",
+    kategori: "Penilaian Latihan",
     lokasi: "Tantangan Latihan & Editor Kode (/exercise)",
     keparahan: TINGKAT_KEPARAHAN_OPTIONS[1].value,
-    judul: "Kode latihan sudah sesuai instruksi tetapi pemeriksaan tes tetap gagal",
+    judul: "Kode latihan sudah sesuai petunjuk tetapi pemeriksaan tetap gagal",
     langkah:
-      "1. Buka halaman tantangan latihan pada sesi terkait\n2. Tulis kode sesuai petunjuk soal di editor\n3. Klik tombol Jalankan / Periksa Jawaban",
+      "1. Buka halaman latihan praktik pada materi terkait\n2. Tulis kode sesuai petunjuk soal di editor\n3. Klik tombol Periksa Jawaban",
     aktual:
-      "Salah satu indikator tes tetap merah (gagal) meskipun hasil di panel preview sudah benar.",
+      "Salah satu syarat tes tetap bertanda merah (gagal) meskipun hasil di pratinjau sudah benar.",
     harapan:
-      "Sistem grader mengenali struktur elemen/kode yang benar dan meluluskan tantangan.",
+      "Sistem penilaian mengenali jawaban yang benar dan meluluskan latihan.",
   },
   {
     id: "preview",
-    label: "🖥️ Live Preview Kosong / Macet",
-    kategori: "EDITOR_SANDBOX",
+    label: "🖥️ Pratinjau Kode Kosong / Macet",
+    kategori: "Editor & Pratinjau Kode",
     lokasi: "Lab Playground (/playground)",
     keparahan: TINGKAT_KEPARAHAN_OPTIONS[1].value,
-    judul: "Panel Live Preview tidak memperbarui tampilan saat kode diubah",
+    judul: "Layar pratinjau langsung tidak memperbarui tampilan saat kode diubah",
     langkah:
-      "1. Buka editor kode di halaman materi atau playground\n2. Ketik perubahan HTML/CSS/JS\n3. Perhatikan layar Live Preview di sebelah kanan",
-    aktual: "Layar preview tetap kosong/putih atau menampilkan pesan timeout evaluasi.",
-    harapan: "Perubahan kode langsung dirender secara aman di dalam iframe preview.",
+      "1. Buka editor kode di halaman materi atau Lab Playground\n2. Ubah kode HTML/CSS/JavaScript\n3. Perhatikan layar Pratinjau di sebelah kanan",
+    aktual: "Layar pratinjau tetap kosong putih atau berhenti merespons.",
+    harapan: "Perubahan kode langsung tampil di layar pratinjau.",
   },
   {
     id: "video",
     label: "🎬 Video Materi Tidak Muncul",
-    kategori: "VIDEO_MATERI",
+    kategori: "Video & Materi Belajar",
     lokasi: "Materi Pembelajaran (/learn)",
     keparahan: TINGKAT_KEPARAHAN_OPTIONS[2].value,
-    judul: "Pemutar video pembelajaran YouTube WPU gagal dimuat pada materi",
+    judul: "Video pembelajaran di halaman materi gagal diputar",
     langkah:
-      "1. Buka halaman materi pembelajaran (/learn)\n2. Gulir ke bagian Video Pembelajaran\n3. Klik tombol putar video",
-    aktual: "Frame video menampilkan pesan tidak tersedia atau gagal memuat.",
+      "1. Buka halaman materi pembelajaran (/learn)\n2. Lihat bagian Pemutar Video di atas materi\n3. Klik tombol putar video",
+    aktual: "Kotak video menampilkan pesan tidak tersedia atau gagal memuat.",
     harapan: "Video tutorial dapat diputar dengan lancar di halaman materi.",
   },
   {
     id: "ui",
-    label: "📱 Layout / Tampilan Berantakan",
-    kategori: "UI_RESPONSIVE",
+    label: "📱 Tampilan / Tata Letak Berantakan",
+    kategori: "Tampilan & Tata Letak",
     lokasi: "Materi Pembelajaran (/learn)",
     keparahan: TINGKAT_KEPARAHAN_OPTIONS[3].value,
-    judul: "Elemen tombol atau kartu materi saling bertumpuk pada ukuran layar tertentu",
+    judul: "Tombol atau kartu materi bertumpuk pada ukuran layar tertentu",
     langkah:
-      "1. Buka halaman dengan ukuran layar laptop/HP saya\n2. Perhatikan bagian navigasi atau kartu konten",
+      "1. Buka halaman dengan ukuran layar laptop atau HP saya\n2. Perhatikan bagian menu atau kartu materi",
     aktual: "Ada teks atau tombol yang terpotong keluar batas kartu.",
-    harapan: "Tata letak tetap rapi dan responsif di ukuran layar perangkat ini.",
+    harapan: "Tata letak tetap rapi dan nyaman dibaca di layar perangkat ini.",
   },
 ];
 
@@ -307,12 +307,6 @@ export function BugReportForm() {
     setHasilHarapan(preset.harapan);
   };
 
-  const kategoriLabel = useMemo(() => {
-    return (
-      KATEGORI_BUG_OPTIONS.find((k) => k.value === kategoriBug)?.label ?? kategoriBug
-    );
-  }, [kategoriBug]);
-
   const structuredBugReport = useMemo(() => {
     const checklistItems: string[] = [];
     if (sudahRefresh) checklistItems.push("Sudah coba Refresh halaman");
@@ -322,28 +316,28 @@ export function BugReportForm() {
 
     const sections = [
       `[KEPARAHAN: ${tingkatKeparahan}]`,
-      `[KATEGORI: ${kategoriBug} — ${kategoriLabel}]`,
+      `[KATEGORI: ${kategoriBug}]`,
       `[FREKUENSI: ${frekuensiBug}]`,
-      `[LOKASI FITUR: ${lokasiHalaman} | SESI: ${sesiKurikulum}${
+      `[LOKASI: ${lokasiHalaman} | MATERI: ${sesiKurikulum}${
         urlSpesifik.trim() ? ` | DETAIL: ${urlSpesifik.trim()}` : ""
       }]`,
       `[PERANGKAT & BROWSER: ${perangkatBrowser.trim() || telemetry.browserOs}]`,
       lampirkanTelemetri
-        ? `[TELEMETRI OTOMATIS: Viewport ${telemetry.viewport} | Tema ${telemetry.theme} | Zona ${telemetry.timezoneLang} | Status ${telemetry.onlineStatus}]`
+        ? `[INFO LAYAR & TEMA: Ukuran Layar ${telemetry.viewport} | Tema ${telemetry.theme} | Zona ${telemetry.timezoneLang} | Status ${telemetry.onlineStatus}]`
         : "",
       checklistItems.length > 0
-        ? `[KONTEKS DIAGNOSTIK: ${checklistItems.join(" • ")}]`
+        ? `[KONDISI TAMBAHAN: ${checklistItems.join(" • ")}]`
         : "",
-      `JUDUL BUG:\n${judulBug.trim() || "(Belum diisi)"}`,
-      `LANGKAH MEMUNCULKAN BUG (STEPS TO REPRODUCE):\n${
+      `JUDUL MASALAH:\n${judulBug.trim() || "(Belum diisi)"}`,
+      `URUTAN KEJADIAN (CARA MENGULANGI):\n${
         langkahReproduksi.trim() || "(Belum diisi)"
       }`,
-      `MASALAH AKTUAL YANG TERJADI:\n${hasilAktual.trim() || "(Belum diisi)"}`,
+      `MASALAH YANG TERJADI:\n${hasilAktual.trim() || "(Belum diisi)"}`,
       hasilHarapan.trim()
-        ? `HASIL YANG SEHARUSNYA (EXPECTED):\n${hasilHarapan.trim()}`
+        ? `HASIL YANG SEHARUSNYA TERJADI:\n${hasilHarapan.trim()}`
         : "",
       potonganKodeLog.trim()
-        ? `POTONGAN KODE / LOG ERROR CONSOLE:\n${potonganKodeLog.trim()}`
+        ? `CONTOH KODE / PESAN ERROR:\n${potonganKodeLog.trim()}`
         : "",
     ];
 
@@ -351,7 +345,6 @@ export function BugReportForm() {
   }, [
     tingkatKeparahan,
     kategoriBug,
-    kategoriLabel,
     frekuensiBug,
     lokasiHalaman,
     sesiKurikulum,
@@ -475,7 +468,7 @@ export function BugReportForm() {
       {/* ── BAR TELEMETRI OTOMATIS PERANGKAT & BROWSER ────────────── */}
       <section
         className="card"
-        aria-label="Deteksi Lingkungan Perangkat Otomatis"
+        aria-label="Info Perangkat Otomatis"
         style={{
           padding: "1.25rem 1.5rem",
           background: "var(--color-surface-900)",
@@ -494,7 +487,7 @@ export function BugReportForm() {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap" }}>
             <span className="studio-eyebrow" style={{ margin: 0 }}>
-              TELEMETRI LINGKUNGAN OTOMATIS // DIAGNOSTIK KLIEN
+              INFO PERANGKAT OTOMATIS
             </span>
             <span className="badge badge-jade">AKTIF</span>
           </div>
@@ -515,7 +508,7 @@ export function BugReportForm() {
                 checked={lampirkanTelemetri}
                 onChange={(e) => setLampirkanTelemetri(e.target.checked)}
               />
-              Sertakan telemetri ini ke laporan developer
+              Lampirkan info perangkat ini ke laporan
             </label>
             <button
               type="button"
@@ -523,7 +516,7 @@ export function BugReportForm() {
               className="btn btn-secondary btn-sm"
               style={{ fontSize: "0.74rem", padding: "0.3rem 0.65rem" }}
             >
-              Perbarui Deteksi ↻
+              Perbarui Info ↻
             </button>
           </div>
         </div>
@@ -572,7 +565,7 @@ export function BugReportForm() {
                 marginBottom: "0.2rem",
               }}
             >
-              UKURAN LAYAR (VIEWPORT)
+              UKURAN LAYAR
             </div>
             <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{telemetry.viewport}</div>
           </div>
@@ -593,7 +586,7 @@ export function BugReportForm() {
                 marginBottom: "0.2rem",
               }}
             >
-              TEMA STUDIO AKTIF
+              TEMA TAMPILAN AKTIF
             </div>
             <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>{telemetry.theme}</div>
           </div>
@@ -666,10 +659,10 @@ export function BugReportForm() {
                 </div>
                 <div>
                   <span className="studio-eyebrow" style={{ margin: 0 }}>
-                    TIKET TERKIRIM KE KONSOL DEVELOPER
+                    LAPORAN TERKIRIM KE PENGEMBANG
                   </span>
                   <h2 style={{ fontSize: "1.35rem", margin: "0.2rem 0 0" }}>
-                    Laporan Diagnostik Bug Berhasil Diterima!
+                    Laporan Bug Berhasil Diterima!
                   </h2>
                 </div>
               </div>
@@ -744,7 +737,7 @@ export function BugReportForm() {
                 className="btn btn-secondary btn-md"
                 onClick={handleCopyDiagnostic}
               >
-                {copiedPayload ? "✓ Tersalin ke Clipboard" : "Salin Salinan Tiket"}
+                {copiedPayload ? "✓ Tersalin ke Clipboard" : "Salin Ringkasan Laporan"}
               </button>
               <Link href="/dashboard" className="btn btn-secondary btn-md">
                 Kembali ke Dashboard →
@@ -783,7 +776,7 @@ export function BugReportForm() {
                     color: "var(--color-accent)",
                   }}
                 >
-                  TEMPLATE CEPAT KASUS BUG (KLIK UNTUK ISI OTOMATIS KERANGKA LAPORAN):
+                  CONTOH KASUS BUG (KLIK UNTUK MENGISI OTOMATIS):
                 </span>
                 <span style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>
                   Anda tetap dapat mengubah seluruh isian setelah memilih template
@@ -878,10 +871,10 @@ export function BugReportForm() {
                   htmlFor="select-kategori-bug"
                   style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--color-text-primary)" }}
                 >
-                  02. Kategori Komponen Sistem <span style={{ color: "#f87171" }}>*</span>
+                  02. Bagian yang Bermasalah <span style={{ color: "#f87171" }}>*</span>
                 </label>
                 <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                  Pilih subsistem JCHRIMBA yang mengalami gangguan.
+                  Pilih fitur website yang sedang mengalami gangguan.
                 </span>
                 <select
                   id="select-kategori-bug"
@@ -899,7 +892,7 @@ export function BugReportForm() {
               </div>
             </div>
 
-            {/* ── BAGIAN 2: TINGKAT KEPARAHAN (KARTU VISUAL P0-P3) ──── */}
+            {/* ── BAGIAN 2: TINGKAT DAMPAK & FREKUENSI ────────────── */}
             <div
               style={{
                 padding: "1.25rem",
@@ -910,11 +903,11 @@ export function BugReportForm() {
             >
               <div style={{ marginBottom: "0.85rem" }}>
                 <div style={{ fontWeight: 700, fontSize: "0.92rem", marginBottom: "0.2rem" }}>
-                  03. Tingkat Keparahan (Severity Level) &amp; Frekuensi Reproduksi{" "}
+                  03. Seberapa Parah Dampak Masalah Ini?{" "}
                   <span style={{ color: "#f87171" }}>*</span>
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                  Membantu developer menentukan prioritas perbaikan di antrean rilis.
+                  Membantu pengembang menentukan masalah mana yang perlu diperbaiki lebih dulu.
                 </div>
               </div>
 
@@ -1166,11 +1159,11 @@ export function BugReportForm() {
                 htmlFor="textarea-langkah-reproduksi"
                 style={{ fontWeight: 700, fontSize: "0.92rem" }}
               >
-                07. Langkah Memunculkan Bug (Steps to Reproduce){" "}
+                07. Urutan Kejadian Masalah (Cara Mengulangi){" "}
                 <span style={{ color: "#f87171" }}>*</span>
               </label>
               <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                Urutkan langkah dari awal hingga masalah muncul supaya developer dapat mengulangi
+                Urutkan langkah dari awal hingga masalah muncul supaya pengembang dapat mengulangi
                 kejadian persis seperti yang Anda alami.
               </span>
               <textarea
@@ -1244,10 +1237,10 @@ export function BugReportForm() {
                   htmlFor="textarea-hasil-harapan"
                   style={{ fontWeight: 700, fontSize: "0.92rem", color: "var(--color-jade)" }}
                 >
-                  09. Hasil yang Seharusnya (Expected Behavior)
+                  09. Hasil yang Seharusnya Terjadi
                 </label>
                 <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                  Bagaimana seharusnya sistem merespons jika berjalan normal?
+                  Bagaimana seharusnya website bekerja jika berjalan normal?
                 </span>
                 <textarea
                   id="textarea-hasil-harapan"
@@ -1282,12 +1275,12 @@ export function BugReportForm() {
                   htmlFor="textarea-potongan-kode"
                   style={{ fontWeight: 700, fontSize: "0.92rem" }}
                 >
-                  10. Potongan Kode Latihan / Pesan Error Console (Opsional)
+                  10. Contoh Kode atau Pesan Error (Opsional)
                 </label>
               </div>
               <span style={{ fontSize: "0.78rem", color: "var(--color-text-muted)" }}>
-                Jika bug terjadi saat menulis kode atau muncul teks error merah di Console, tempelkan
-                kodenya di bawah ini supaya developer bisa langsung mengujinya.
+                Jika masalah terjadi saat menulis kode atau muncul tulisan error merah di layar,
+                tempelkan di bawah ini supaya pengembang bisa langsung memeriksanya.
               </span>
               <textarea
                 id="textarea-potongan-kode"
@@ -1431,7 +1424,7 @@ export function BugReportForm() {
                       color: "var(--color-text-secondary)",
                     }}
                   >
-                    UKURAN PAYLOAD DIAGNOSTIK: <strong>{structuredBugReport.length}/3000</strong>{" "}
+                    Panjang Teks Laporan: <strong>{structuredBugReport.length}/3000</strong>{" "}
                     karakter
                   </span>
                 </div>
@@ -1444,8 +1437,8 @@ export function BugReportForm() {
                     style={{ fontSize: "0.74rem" }}
                   >
                     {showPreviewPayload
-                      ? "Sembunyikan Pratinjau Tiket ▲"
-                      : "Lihat Pratinjau Tiket Developer ▼"}
+                      ? "Sembunyikan Pratinjau Laporan ▲"
+                      : "Lihat Pratinjau Laporan ▼"}
                   </button>
                   <button
                     type="button"
@@ -1453,7 +1446,7 @@ export function BugReportForm() {
                     className="btn btn-secondary btn-sm"
                     style={{ fontSize: "0.74rem" }}
                   >
-                    {copiedPayload ? "✓ Tersalin" : "Salin Teks Diagnostik"}
+                    {copiedPayload ? "✓ Tersalin" : "Salin Ringkasan Laporan"}
                   </button>
                 </div>
               </div>
@@ -1492,7 +1485,7 @@ export function BugReportForm() {
             >
               <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
                 Kolom wajib (<span style={{ color: "#f87171" }}>*</span>):{" "}
-                <strong>Judul Bug</strong>, <strong>Langkah Reproduksi</strong>, dan{" "}
+                <strong>Judul Bug</strong>, <strong>Urutan Kejadian</strong>, dan{" "}
                 <strong>Masalah Aktual</strong>.
               </span>
 
@@ -1534,7 +1527,7 @@ export function BugReportForm() {
           >
             <div>
               <span className="studio-eyebrow" style={{ margin: 0 }}>
-                ARSIP LOKAL PERANGKAT // TIKET TERKIRIM
+                RIWAYAT LAPORAN DI PERANGKAT INI
               </span>
               <h3 style={{ fontSize: "1.05rem", margin: "0.2rem 0 0" }}>
                 Riwayat Laporan Bug Anda ({localTickets.length})

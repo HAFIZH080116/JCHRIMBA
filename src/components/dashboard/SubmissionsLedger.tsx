@@ -106,11 +106,11 @@ export function SubmissionsLedger({ submissions }: SubmissionsLedgerProps) {
     return (
       <div className="card" style={{ padding: "2.75rem 1.75rem", textAlign: "center" }}>
         <h2 style={{ fontSize: "1.15rem", marginBottom: "0.4rem" }}>
-          Arsip Submission Masih Kosong
+          Riwayat Jawaban Latihan Masih Kosong
         </h2>
         <p style={{ maxWidth: "480px", margin: "0 auto 1.25rem", fontSize: "0.9rem" }}>
-          Setiap kali kamu memverifikasi kode di Workbench Latihan, hasil pemeriksaan server beserta
-          salinan kodemu akan diarsipkan secara otomatis di halaman ini.
+          Setiap kali Anda memeriksa jawaban di halaman latihan, hasil nilai beserta salinan kode
+          Anda akan otomatis tersimpan di halaman ini.
         </p>
         <Link href="/courses" className="btn btn-primary btn-sm">
           Mulai Tantangan Pertama →
@@ -315,7 +315,7 @@ export function SubmissionsLedger({ submissions }: SubmissionsLedgerProps) {
                       href={`/exercise/${sub.exerciseId}`}
                       className="btn btn-secondary btn-sm"
                     >
-                      Workbench →
+                      Buka Latihan →
                     </Link>
                   </div>
                 </div>

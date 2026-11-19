@@ -69,11 +69,11 @@ const LEVEL_LABELS: Record<string, string> = {
 };
 
 const TECH_FILTERS: { id: TechFilter; label: string }[] = [
-  { id: "ALL", label: "Semua Disiplin" },
-  { id: "html-dasar", label: "HTML5 Semantik" },
-  { id: "css-dasar", label: "CSS3 & Layout" },
-  { id: "javascript-dasar", label: "JavaScript & DOM" },
-  { id: "proyek-akhir-web", label: "Proyek Akhir (Multi-File)" },
+  { id: "ALL", label: "Semua Topik" },
+  { id: "html-dasar", label: "HTML Dasar" },
+  { id: "css-dasar", label: "CSS & Tata Letak" },
+  { id: "javascript-dasar", label: "JavaScript Dasar" },
+  { id: "proyek-akhir-web", label: "Proyek Akhir Web" },
 ];
 
 export function CoursesCatalogExplorer({
@@ -217,7 +217,7 @@ export function CoursesCatalogExplorer({
         >
           <div
             role="group"
-            aria-label="Filter disiplin teknologi"
+            aria-label="Filter topik materi"
             style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap" }}
           >
             {TECH_FILTERS.map((tf) => (
@@ -297,7 +297,7 @@ export function CoursesCatalogExplorer({
               >
                 <div className="course-card-head">
                   <span className="track-index">
-                    {`JALUR 0${course.order} // ${course.slug.toUpperCase()}`}
+                    {`JALUR 0${course.order} · ${course.title.toUpperCase()}`}
                   </span>
                   <div className="course-card-glyph">
                     <CourseTechGlyph slug={course.slug} size={20} />

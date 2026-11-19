@@ -65,7 +65,7 @@ export function SavedNotesPanel() {
         }}
       >
         <div>
-          <span className="studio-eyebrow">ARSIP STUDI PRIBADI // BROWSER</span>
+          <span className="studio-eyebrow">CATATAN BELAJAR PRIBADI</span>
           <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
             Bookmark &amp; Catatan Pelajaran ({entries.length})
           </h2>

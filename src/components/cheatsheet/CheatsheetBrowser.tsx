@@ -17,10 +17,10 @@ import {
 } from "@/components/ui/Icons";
 
 const CATEGORY_TABS: Array<{ key: "ALL" | CheatsheetCategory; label: string }> = [
-  { key: "ALL", label: "Semua Disiplin" },
-  { key: "HTML", label: "HTML5 Semantik" },
-  { key: "CSS", label: "CSS3 & Layout" },
-  { key: "JS", label: "JavaScript & DOM" },
+  { key: "ALL", label: "Semua Bahasa" },
+  { key: "HTML", label: "HTML" },
+  { key: "CSS", label: "CSS" },
+  { key: "JS", label: "JavaScript" },
 ];
 
 export function CheatsheetBrowser() {

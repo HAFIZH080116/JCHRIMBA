@@ -4,25 +4,25 @@ import { BugReportForm } from "@/components/feedback/BugReportForm";
 import { IconShieldLock, IconTerminal, IconCheckCircle } from "@/components/ui/Icons";
 
 export const metadata: Metadata = {
-  title: "Pusat Diagnostik & Lapor Bug — JCHRIMBA",
+  title: "Lapor Bug & Kendala Teknis — JCHRIMBA",
   description:
-    "Saluran khusus pelaporan kendala teknis, error latihan, dan diagnostik bug lengkap agar Developer JCHRIMBA dapat melacak dan memperbaiki masalah dengan cepat.",
+    "Halaman pelaporan kendala teknis, error latihan, dan bug agar Pengembang JCHRIMBA dapat melacak serta memperbaiki masalah dengan cepat.",
 };
 
 export default function LaporBugPage() {
   return (
     <div className="catalog blueprint-surface" style={{ paddingBottom: "5rem" }}>
       <div className="container" style={{ maxWidth: "1040px" }}>
-        {/* ── HEADER PUSAT DIAGNOSTIK & LAPOR BUG ─────────────────── */}
+        {/* ── HEADER HALAMAN LAPOR BUG ────────────────────────────── */}
         <div className="catalog-header" style={{ marginBottom: "2rem" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.4rem" }}>
             <span className="studio-eyebrow" style={{ margin: 0 }}>
-              PUSAT DIAGNOSTIK TEKNIS // TIKET BUG KE DEVELOPER
+              LAPORAN KENDALA &amp; BUG
             </span>
-            <span className="badge badge-accent">PRIORITAS TEKNIS</span>
+            <span className="badge badge-accent">LANGSUNG KE PENGEMBANG</span>
           </div>
           <h1 style={{ fontSize: "2.25rem", margin: "0.4rem 0 0.85rem" }}>
-            Laporan Bug &amp; <span className="editorial-serif">Diagnostik Masalah</span>
+            Laporan Bug &amp; <span className="editorial-serif">Kendala Teknis</span>
           </h1>
           <p
             style={{
@@ -33,14 +33,14 @@ export default function LaporBugPage() {
               margin: 0,
             }}
           >
-            Menemukan tombol latihan yang macet, kode sudah benar tetapi dinilai salah oleh grader,
-            layar preview putih, atau tampilan rusak? Laporkan secara rinci di sini agar{" "}
-            <strong>Developer JCHRIMBA</strong> menerima telemetri teknis, langkah reproduksi, dan
-            potongan kode untuk segera melakukan perbaikan (*hotfix*).
+            Menemukan tombol latihan yang macet, kode sudah benar tetapi dinilai salah, layar
+            pratinjau putih, atau tampilan rusak? Ceritakan secara rinci di sini agar{" "}
+            <strong>Pengembang JCHRIMBA</strong> mengetahui detail perangkat, urutan kejadian, dan
+            pesan error untuk segera melakukan perbaikan.
           </p>
         </div>
 
-        {/* ── ALUR PENANGANAN TIKET BUG DEVELOPER (3 TAHAP) ────────── */}
+        {/* ── ALUR PENANGANAN LAPORAN BUG (3 TAHAP) ────────────────── */}
         <div
           style={{
             display: "grid",
@@ -72,14 +72,14 @@ export default function LaporBugPage() {
                   fontWeight: 700,
                 }}
               >
-                TAHAP 01 // KLASIFIKASI &amp; TELEMETRI
+                TAHAP 01 · INFO PERANGKAT &amp; DAMPAK
               </div>
               <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
-                Deteksi Perangkat &amp; Tingkat Keparahan
+                Info Perangkat &amp; Tingkat Dampak
               </div>
               <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-                Sistem mendeteksi OS, browser, dan resolusi layar secara otomatis serta menandai
-                prioritas <strong>P0 (Kritis)</strong> hingga <strong>P3 (Ringan)</strong>.
+                Sistem mendeteksi perangkat, browser, dan ukuran layar secara otomatis serta menandai
+                prioritas dari <strong>Ringan</strong> hingga <strong>Sangat Mendesak</strong>.
               </div>
             </div>
           </div>
@@ -107,14 +107,14 @@ export default function LaporBugPage() {
                   fontWeight: 700,
                 }}
               >
-                TAHAP 02 // REPRODUKSI &amp; LOG KODE
+                TAHAP 02 · URUTAN &amp; KODE
               </div>
               <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
-                Urutan Kejadian &amp; Cuplikan Error
+                Urutan Kejadian &amp; Contoh Kode
               </div>
               <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-                Sertakan langkah memunculkan bug dan potongan kode HTML/CSS/JS atau log error agar
-                developer dapat menguji ulang kasusnya.
+                Sertakan langkah memunculkan masalah serta contoh kode HTML/CSS/JS atau teks error
+                agar pengembang dapat mencoba ulang kasusnya.
               </div>
             </div>
           </div>
@@ -142,14 +142,14 @@ export default function LaporBugPage() {
                   fontWeight: 700,
                 }}
               >
-                TAHAP 03 // TINDAK LANJUT DEVELOPER
+                TAHAP 03 · TINDAK LANJUT
               </div>
               <div style={{ fontSize: "0.9rem", fontWeight: 700, margin: "0.15rem 0" }}>
-                Masuk ke Antrean Perbaikan Admin
+                Ditangani Langsung oleh Pengembang
               </div>
               <div style={{ fontSize: "0.78rem", color: "var(--color-text-muted)", lineHeight: 1.5 }}>
-                Tiket langsung diterima di Konsol Developer (<code>/admin#laporan-bug</code>) dengan
-                nomor tiket unik untuk dipantau hingga selesai diperbaiki.
+                Laporan langsung masuk ke kotak masuk Admin dengan nomor tiket unik untuk dipantau
+                hingga selesai diperbaiki.
               </div>
             </div>
           </div>

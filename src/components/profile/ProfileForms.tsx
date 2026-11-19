@@ -118,7 +118,7 @@ export function ProfileForms({ initialName, email }: ProfileFormsProps) {
       {/* ── IDENTITY & CERTIFICATE NAME CARD ─────────────────────── */}
       <form onSubmit={handleProfileSubmit} className="card profile-form-card">
         <div>
-          <span className="studio-eyebrow">IDENTITAS // 01</span>
+          <span className="studio-eyebrow">BAGIAN 1 · IDENTITAS</span>
           <h2 style={{ fontSize: "1.15rem", marginTop: "0.35rem" }}>
             Nama Tampilan &amp; Sertifikat
           </h2>
@@ -181,12 +181,12 @@ export function ProfileForms({ initialName, email }: ProfileFormsProps) {
       {/* ── PASSWORD ROTATION CARD ───────────────────────────────── */}
       <form onSubmit={handlePasswordSubmit} className="card profile-form-card">
         <div>
-          <span className="studio-eyebrow">KEAMANAN // 02</span>
+          <span className="studio-eyebrow">BAGIAN 2 · KEAMANAN</span>
           <h2 style={{ fontSize: "1.15rem", marginTop: "0.35rem" }}>
-            Rotasi Password Akun
+            Ubah Kata Sandi
           </h2>
           <p style={{ fontSize: "0.86rem", marginTop: "0.25rem" }}>
-            Disimpan menggunakan bcrypt (cost factor 12). Gunakan minimal 8 karakter unik.
+            Kata sandi Anda disimpan dengan enkripsi aman. Gunakan minimal 8 karakter.
           </p>
         </div>
 

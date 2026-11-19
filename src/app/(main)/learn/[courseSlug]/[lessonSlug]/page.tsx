@@ -384,7 +384,7 @@ export default async function LessonPage({ params }: Props) {
               marginBottom: "0.25rem",
             }}
           >
-            SASARAN KOMPETENSI
+            TUJUAN BELAJAR
           </span>
           {lesson.objective}
         </div>
@@ -426,8 +426,8 @@ export default async function LessonPage({ params }: Props) {
 
         {/* Official MDN / W3C References */}
         {safeReferences.length > 0 && (
-          <section className="lesson-references" aria-label="Referensi dokumentasi resmi">
-            <span className="studio-eyebrow">DOKUMENTASI STANDAR // REFERENSI EKSTERNAL</span>
+          <section className="lesson-references" aria-label="Bahan bacaan tambahan">
+            <span className="studio-eyebrow">BAHAN BACAAN TAMBAHAN</span>
             <ul className="lesson-references-list">
               {safeReferences.map((ref) => (
                 <li key={ref.url}>
@@ -470,7 +470,7 @@ export default async function LessonPage({ params }: Props) {
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.55rem", flexWrap: "wrap" }}>
                 <span className="studio-eyebrow">
-                  TANTANGAN PRAKTIK // MODE {primaryExercise.type}
+                  TANTANGAN LATIHAN PRAKTIK
                 </span>
                 {isExercisePassed && (
                   <span
@@ -485,7 +485,7 @@ export default async function LessonPage({ params }: Props) {
                     }}
                   >
                     <IconCheckCircle size={12} />
-                    <span>TERVERIFIKASI LULUS</span>
+                    <span>SUDAH LULUS</span>
                   </span>
                 )}
               </div>
@@ -494,15 +494,15 @@ export default async function LessonPage({ params }: Props) {
               </h3>
               <p style={{ margin: 0, fontSize: "0.875rem" }}>
                 {isExercisePassed
-                  ? "Kamu sudah lulus verifikasi server pada tantangan ini. Buka kembali untuk meninjau atau menyempurnakan kodemu."
-                  : "Uji pemahamanmu di workbench dengan penilaian server otomatis."}
+                  ? "Kamu sudah lulus tantangan ini. Buka kembali untuk meninjau atau menyempurnakan kodemu."
+                  : "Uji pemahaman Anda di editor latihan dengan pemeriksaan jawaban otomatis."}
               </p>
             </div>
             <Link
               href={`/exercise/${primaryExercise.id}`}
               className="btn btn-primary btn-md"
             >
-              {isExercisePassed ? "Inspeksi Jawaban →" : "Buka Tantangan →"}
+              {isExercisePassed ? "Lihat Jawaban →" : "Buka Tantangan →"}
             </Link>
           </div>
         )}

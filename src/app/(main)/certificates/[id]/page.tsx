@@ -152,7 +152,7 @@ export default async function CertificatePage({ params }: CertificatePageProps) 
                   <div>
                     <div className="cert-brand-name">JCHRIMBA STUDIO</div>
                     <div className="cert-brand-sub">
-                      ATELIER REKAYASA WEB INTERAKTIF // INDONESIA
+                      PLATFORM BELAJAR PEMROGRAMAN WEB · INDONESIA
                     </div>
                   </div>
                 </div>
@@ -210,10 +210,10 @@ export default async function CertificatePage({ params }: CertificatePageProps) 
                   </strong>
                 </div>
 
-                <div className="cert-seal" aria-label="Stempel Verifikasi Otentik JCHRIMBA">
+                <div className="cert-seal" aria-label="Stempel Verifikasi Asli JCHRIMBA">
                   <IconShieldLock size={20} />
                   <div>
-                    <strong>OTENTIK // SERVER-GRADED</strong>
+                    <strong>ASLI &amp; TERVERIFIKASI</strong>
                     <span>JCHRIMBA VERIFIED</span>
                   </div>
                 </div>

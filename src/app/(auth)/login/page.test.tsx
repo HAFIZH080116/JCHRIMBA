@@ -30,10 +30,10 @@ describe("LoginPage (Clean Standalone Studio Card)", () => {
 
     render(<LoginPage />);
 
-    expect(screen.getByRole("heading", { name: /Masuk ke Studio/i })).toBeDefined();
+    expect(screen.getByRole("heading", { name: /Masuk ke JCHRIMBA/i })).toBeDefined();
     expect(screen.getByLabelText(/Alamat Email/i)).toBeDefined();
     expect(screen.getByLabelText(/Kata Sandi/i)).toBeDefined();
-    expect(screen.getByRole("button", { name: /Buka Sesi Studio/i })).toBeDefined();
+    expect(screen.getByRole("button", { name: /Masuk Sekarang/i })).toBeDefined();
     expect(screen.getByRole("link", { name: /Daftar di sini/i })).toBeDefined();
 
     expect(consoleErrorSpy).not.toHaveBeenCalled();

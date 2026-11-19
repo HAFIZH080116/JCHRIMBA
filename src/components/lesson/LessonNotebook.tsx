@@ -111,7 +111,7 @@ export function LessonNotebook({
             <IconBookBlueprint size={16} />
           </span>
           <div>
-            <span className="studio-eyebrow">BUKU CATATAN STUDI // LOKAL</span>
+            <span className="studio-eyebrow">CATATAN BELAJAR PRIBADI</span>
             <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "var(--color-text-primary)" }}>
               Bookmark &amp; Ringkasan Pribadi
             </div>

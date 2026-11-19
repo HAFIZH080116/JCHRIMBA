@@ -127,7 +127,7 @@ export default async function SubmissionsArchivePage() {
               DASHBOARD
             </Link>
             {" / "}
-            <span style={{ color: "var(--color-accent)" }}>ARSIP SUBMISSION</span>
+            <span style={{ color: "var(--color-accent)" }}>RIWAYAT JAWABAN</span>
           </nav>
 
           <div
@@ -143,13 +143,13 @@ export default async function SubmissionsArchivePage() {
             }}
           >
             <div>
-              <span className="studio-eyebrow">BUKU BESAR EVALUASI // MILIK PRIBADI</span>
+              <span className="studio-eyebrow">RIWAYAT PRIBADI</span>
               <h1 style={{ marginTop: "0.35rem", marginBottom: "0.25rem" }}>
-                Arsip Riwayat <span className="editorial-serif">Submission Kode</span>
+                Riwayat <span className="editorial-serif">Jawaban Latihan</span>
               </h1>
               <p style={{ fontSize: "0.95rem" }}>
-                Tinjau skor pengujian, filter berdasarkan jalur kurikulum, dan buka kembali cuplikan
-                kode yang pernah kamu kirimkan.
+                Tinjau nilai latihan, saring berdasarkan jalur belajar, dan lihat kembali kode
+                yang pernah Anda kirimkan.
               </p>
             </div>
 
@@ -161,25 +161,25 @@ export default async function SubmissionsArchivePage() {
           <div className="dashboard-stats-grid">
             {[
               {
-                code: "ARSIP // 01",
+                code: "RINGKASAN 01",
                 label: "Total Kiriman",
                 value: String(totalCount).padStart(2, "0"),
                 icon: <IconTerminal size={16} />,
               },
               {
-                code: "ARSIP // 02",
+                code: "RINGKASAN 02",
                 label: "Kiriman Lulus",
                 value: String(passedCount).padStart(2, "0"),
                 icon: <IconCheckCircle size={16} />,
               },
               {
-                code: "ARSIP // 03",
+                code: "RINGKASAN 03",
                 label: "Rata-Rata Skor",
                 value: `${avgScore}%`,
                 icon: <IconCompass size={16} />,
               },
               {
-                code: "ARSIP // 04",
+                code: "RINGKASAN 04",
                 label: "Rasio Kelulusan",
                 value: `${passRate}%`,
                 icon: <IconBookBlueprint size={16} />,
