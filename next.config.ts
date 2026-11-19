@@ -69,6 +69,10 @@ const nextConfig: NextConfig = {
 
   // Strict mode for React
   reactStrictMode: true,
+
+  experimental: {
+    agentUpgrade: "security",
+  },
 };
 
 export default nextConfig;
