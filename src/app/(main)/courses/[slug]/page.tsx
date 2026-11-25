@@ -147,7 +147,7 @@ export default async function CourseDetailPage({ params }: Props) {
               }}
             >
               <div className="course-card-glyph">
-                <CourseTechGlyph slug={course.slug} size={22} />
+                <CourseTechGlyph slug={course.slug} size={22} colored />
               </div>
               <span className="studio-eyebrow">SILABUS &amp; MODUL PRAKTIK</span>
             </div>
@@ -313,7 +313,8 @@ export default async function CourseDetailPage({ params }: Props) {
                   gap: "1rem",
                 }}
               >
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                  <CourseTechGlyph slug={course.slug} size={16} colored />
                   <span
                     style={{
                       fontFamily: "var(--font-mono)",
@@ -450,8 +451,17 @@ export default async function CourseDetailPage({ params }: Props) {
                             {isDone ? "✓" : `0${idx + 1}`}
                           </span>
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 600, color: "var(--color-text-primary)" }}>
-                              {lesson.title}
+                            <div
+                              style={{
+                                fontWeight: 600,
+                                color: "var(--color-text-primary)",
+                                display: "flex",
+                                alignItems: "center",
+                                gap: "0.45rem",
+                              }}
+                            >
+                              <CourseTechGlyph slug={course.slug} size={14} colored />
+                              <span>{lesson.title}</span>
                             </div>
                             {lesson.objective && (
                               <div

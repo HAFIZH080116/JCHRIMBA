@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
+import { useState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { SandboxEditor, type SandboxMode } from "@/components/editor/SandboxEditor";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { showToast } from "@/components/ui/Toast";
 import {
   IconCheckCircle,
   IconBookBlueprint,
@@ -200,11 +201,20 @@ function ExercisePlayerWorkbench({
   // Draft lokal & Reset
   const [editorKey, setEditorKey] = useState(0);
   const [isDraftRestored, setIsDraftRestored] = useState(initialDraft.restored);
+  const [confirmingReset, setConfirmingReset] = useState(false);
+  const hasNotifiedDraftSave = useRef(false);
 
   // Petunjuk bertingkat, Pembahasan, & Riwayat Submission
   const [revealedHints, setRevealedHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+
+  // Auto-tutup konfirmasi reset setelah 5 detik jika tidak jadi diklik
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const t = window.setTimeout(() => setConfirmingReset(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [confirmingReset]);
 
   // ── Draft auto-save on code change (debounced 1000ms) ─────
   useEffect(() => {
@@ -229,6 +239,11 @@ function ExercisePlayerWorkbench({
             savedAt: new Date().toISOString(),
           })
         );
+        setIsDraftRestored(true);
+        if (!hasNotifiedDraftSave.current) {
+          hasNotifiedDraftSave.current = true;
+          showToast("Draf kode tersimpan otomatis.", "info");
+        }
       } catch {
         // Quota exceeded
       }
@@ -247,12 +262,15 @@ function ExercisePlayerWorkbench({
     setHasChecked(false);
     setSubmitMsg(null);
     setIsDraftRestored(false);
+    setConfirmingReset(false);
+    hasNotifiedDraftSave.current = false;
     try {
       localStorage.removeItem(`${DRAFT_STORAGE_PREFIX}${exerciseId}`);
     } catch {
       // Ignore
     }
     setEditorKey((k) => k + 1);
+    showToast("Kode dikembalikan ke kode awal.", "info");
   }, [starterCode, effectiveMode, exerciseId]);
 
   const handleRestoreAttempt = useCallback((attempt: PreviousAttemptSummary) => {
@@ -263,6 +281,7 @@ function ExercisePlayerWorkbench({
     setScore(null);
     setHasChecked(false);
     setEditorKey((k) => k + 1);
+    showToast("Kode dari riwayat jawaban berhasil dimuat.", "info");
   }, []);
 
   const handleCodeChange = useCallback(
@@ -301,18 +320,27 @@ function ExercisePlayerWorkbench({
         const data = await res.json().catch(() => ({}));
 
         if (res.ok) {
+          const nextScore = typeof data.score === "number" ? data.score : 0;
           setResults(data.testResults ?? []);
-          setScore(typeof data.score === "number" ? data.score : 0);
+          setScore(nextScore);
           setSubmitMsg(data.message ?? "Latihan berhasil dinilai.");
           if (data.lessonCompleted) setLessonCompleted(true);
           setHasChecked(true);
           setIsChecking(false);
+          showToast(
+            nextScore === 100
+              ? "Jawaban benar! Progres latihan tersimpan."
+              : "Pemeriksaan selesai — cek rincian syarat di panel kiri.",
+            nextScore === 100 ? "success" : "info"
+          );
           return;
         }
 
         setSubmitMsg(data.message ?? "Gagal menilai kode di server.");
+        showToast(data.message ?? "Gagal menilai kode di server.", "error");
       } catch {
         setSubmitMsg("Tidak dapat terhubung ke server penilaian.");
+        showToast("Tidak dapat terhubung ke server penilaian.", "error");
       }
     }
 
@@ -595,15 +623,42 @@ function ExercisePlayerWorkbench({
             {isChecking ? "Sedang Memeriksa..." : "Periksa Jawaban"}
           </Button>
 
-          <Button
-            id="reset-code-btn"
-            onClick={handleReset}
-            variant="ghost"
-            size="md"
-          >
-            <IconReset size={14} />
-            <span>Reset Kode Awal</span>
-          </Button>
+          {confirmingReset ? (
+            <div
+              role="group"
+              aria-label="Konfirmasi reset kode"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", flexWrap: "wrap" }}
+            >
+              <span style={{ fontSize: "0.8rem", color: "var(--color-text-secondary)", fontWeight: 600 }}>
+                Hapus perubahan kode?
+              </span>
+              <Button
+                id="confirm-reset-code-btn"
+                onClick={handleReset}
+                variant="danger"
+                size="sm"
+              >
+                Ya, Reset
+              </Button>
+              <Button
+                onClick={() => setConfirmingReset(false)}
+                variant="ghost"
+                size="sm"
+              >
+                Batal
+              </Button>
+            </div>
+          ) : (
+            <Button
+              id="reset-code-btn"
+              onClick={() => setConfirmingReset(true)}
+              variant="ghost"
+              size="md"
+            >
+              <IconReset size={14} />
+              <span>Reset Kode Awal</span>
+            </Button>
+          )}
 
           {isDraftRestored && (
             <span

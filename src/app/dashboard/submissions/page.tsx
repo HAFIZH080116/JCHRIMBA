@@ -9,6 +9,7 @@ import {
   SubmissionsLedger,
   type SubmissionArchiveItem,
 } from "@/components/dashboard/SubmissionsLedger";
+import { DashboardSideNav } from "@/components/dashboard/DashboardSideNav";
 import {
   IconBookBlueprint,
   IconCheckCircle,
@@ -113,9 +114,13 @@ export default async function SubmissionsArchivePage() {
   return (
     <>
       <Navbar />
-      <main style={{ padding: "3rem 0 5rem" }} className="blueprint-surface">
+      <main style={{ padding: "2rem 0 5rem" }} className="blueprint-surface">
         <div className="container">
-          <nav
+          <div className="with-side-nav">
+            <DashboardSideNav />
+
+            <div style={{ minWidth: 0 }}>
+              <nav
             style={{
               marginBottom: "1.25rem",
               fontFamily: "var(--font-mono)",
@@ -199,6 +204,8 @@ export default async function SubmissionsArchivePage() {
           </div>
 
           <SubmissionsLedger submissions={archiveItems} />
+            </div>
+          </div>
         </div>
       </main>
       <Footer />

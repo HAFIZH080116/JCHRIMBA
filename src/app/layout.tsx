@@ -1,5 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Script from "next/script";
+import { RouteProgressBar } from "@/components/ui/RouteProgressBar";
+import { ToastViewport } from "@/components/ui/Toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -40,7 +43,11 @@ export default function RootLayout({
             __html: `try{var t=localStorage.getItem("jchrimba:theme:v1");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}`,
           }}
         />
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         {children}
+        <ToastViewport />
       </body>
     </html>
   );

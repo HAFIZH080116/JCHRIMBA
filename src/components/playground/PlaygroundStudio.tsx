@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
 import { SandboxEditor } from "@/components/editor/SandboxEditor";
+import { showToast } from "@/components/ui/Toast";
 import {
   IconReset,
   IconShareLink,
@@ -340,6 +341,13 @@ function PlaygroundStudioWorkbench({
     initialSharedSnippet ? false : initial.restored
   );
   const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "too-large">("idle");
+  const [confirmingReset, setConfirmingReset] = useState(false);
+
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const t = window.setTimeout(() => setConfirmingReset(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [confirmingReset]);
 
   // Do not overwrite user's personal localStorage draft while viewing an external shared link
   useEffect(() => {
@@ -380,6 +388,7 @@ function PlaygroundStudioWorkbench({
           JSON.stringify({ presetId: activePresetId, html, css, js })
         );
         setSavedNotice(true);
+        showToast("Kode disimpan ke draf browser Anda.", "success");
       } catch {
         // Ignore
       }
@@ -388,6 +397,7 @@ function PlaygroundStudioWorkbench({
 
   const handleResetActivePreset = useCallback(() => {
     setSharedTitle(null);
+    setConfirmingReset(false);
     if (typeof window !== "undefined" && window.location.search.includes("s=")) {
       window.history.replaceState(null, "", "/playground");
     }
@@ -402,6 +412,7 @@ function PlaygroundStudioWorkbench({
     }
     setSavedNotice(false);
     setEditorKey((k) => k + 1);
+    showToast("Kode dikembalikan ke contoh awal.", "info");
   }, [activePresetId]);
 
   const handleCodeChange = useCallback((nextHtml: string, nextCss: string, nextJs: string) => {
@@ -422,6 +433,7 @@ function PlaygroundStudioWorkbench({
     });
     if (!token) {
       setShareStatus("too-large");
+      showToast("Ukuran kode melebihi batas tautan 24KB.", "error");
       setTimeout(() => setShareStatus("idle"), 2800);
       return;
     }
@@ -434,6 +446,7 @@ function PlaygroundStudioWorkbench({
       // Fallback ignored if clipboard blocked
     }
     setShareStatus("copied");
+    showToast("Tautan kode berhasil disalin!", "success");
     setTimeout(() => setShareStatus("idle"), 2400);
   }, [currentProjectTitle, html, css, js]);
 
@@ -526,14 +539,37 @@ function PlaygroundStudioWorkbench({
               </span>
             </button>
 
-            <button
-              type="button"
-              className="sandbox-action-btn"
-              onClick={handleResetActivePreset}
-            >
-              <IconReset size={13} />
-              <span>Reset ke Contoh Awal</span>
-            </button>
+            {confirmingReset ? (
+              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <span style={{ fontSize: "0.75rem", color: "var(--color-text-secondary)" }}>
+                  Reset kode?
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-danger btn-sm"
+                  style={{ padding: "0.24rem 0.6rem", fontSize: "0.73rem" }}
+                  onClick={handleResetActivePreset}
+                >
+                  Ya, Reset
+                </button>
+                <button
+                  type="button"
+                  className="sandbox-action-btn"
+                  onClick={() => setConfirmingReset(false)}
+                >
+                  Batal
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="sandbox-action-btn"
+                onClick={() => setConfirmingReset(true)}
+              >
+                <IconReset size={13} />
+                <span>Reset ke Contoh Awal</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

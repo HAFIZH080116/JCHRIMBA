@@ -229,7 +229,8 @@ export function CoursesCatalogExplorer({
                 className={`sandbox-action-btn${techFilter === tf.id ? " active" : ""}`}
                 style={{ padding: "0.35rem 0.7rem", fontSize: "0.74rem" }}
               >
-                {tf.label}
+                {tf.id !== "ALL" && <CourseTechGlyph slug={tf.id} size={13} colored />}
+                <span>{tf.label}</span>
               </button>
             ))}
           </div>
@@ -300,7 +301,7 @@ export function CoursesCatalogExplorer({
                     {`JALUR 0${course.order} · ${course.title.toUpperCase()}`}
                   </span>
                   <div className="course-card-glyph">
-                    <CourseTechGlyph slug={course.slug} size={20} />
+                    <CourseTechGlyph slug={course.slug} size={20} colored />
                   </div>
                 </div>
 
@@ -524,18 +525,25 @@ export function CoursesCatalogExplorer({
                             fontSize: "0.8rem",
                           }}
                         >
-                          <span style={{ color: "var(--color-text-secondary)" }}>
+                          <span
+                            style={{
+                              color: "var(--color-text-secondary)",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "0.4rem",
+                            }}
+                          >
+                            <CourseTechGlyph slug={course.slug} size={13} colored />
                             <strong
                               style={{
                                 fontFamily: "var(--font-mono)",
                                 fontSize: "0.7rem",
                                 color: "var(--color-accent)",
-                                marginRight: "0.45rem",
                               }}
                             >
                               BAB 0{mIdx + 1}
                             </strong>
-                            {mod.title}
+                            <span>{mod.title}</span>
                           </span>
                           <span
                             style={{

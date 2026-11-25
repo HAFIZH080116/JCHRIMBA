@@ -11,6 +11,7 @@ import {
   AdminFeedbackInbox,
   type FeedbackReportItem,
 } from "@/components/admin/AdminFeedbackInbox";
+import { AdminSideNav } from "@/components/admin/AdminSideNav";
 import {
   IconAward,
   IconBookBlueprint,
@@ -232,11 +233,19 @@ export default async function AdminInspectionPage() {
   const isAllSynced = syncRows.every((r) => r.fs === r.db);
 
   return (
-    <div className="blueprint-surface" style={{ padding: "3rem 0 5rem" }}>
+    <div className="blueprint-surface" style={{ padding: "2rem 0 5rem" }}>
       <div className="container">
-        {/* ── ADMIN HEADER ─────────────────────────────────────────── */}
-        <div
-          style={{
+        <div className="with-side-nav">
+          <AdminSideNav
+            unresolvedFeedbackCount={unresolvedFeedbackCount}
+            totalStudents={totalStudents}
+          />
+
+          <div style={{ minWidth: 0 }}>
+            {/* ── ADMIN HEADER ─────────────────────────────────────────── */}
+            <div
+              id="ringkasan"
+              style={{
             display: "flex",
             alignItems: "flex-end",
             justifyContent: "space-between",
@@ -584,6 +593,8 @@ export default async function AdminInspectionPage() {
 
         {/* ── INTERACTIVE CONTENT AUTHORING & VALIDATOR STUDIO ─────── */}
         <AdminContentDraftBuilder />
+          </div>
+        </div>
       </div>
     </div>
   );

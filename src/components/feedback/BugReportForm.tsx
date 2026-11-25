@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { IconCheckCircle, IconTerminal, IconShieldLock } from "@/components/ui/Icons";
+import { showToast } from "@/components/ui/Toast";
 
 const LOKASI_FITUR_OPTIONS = [
   "Materi Pembelajaran (/learn)",
@@ -398,11 +399,12 @@ export function BugReportForm() {
 
       const result = await response.json();
       if (!response.ok || !result.ok) {
-        setErrorMessage(
+        const msg =
           result?.error?.message ??
-            result?.message ??
-            "Gagal mengirim laporan bug ke server developer."
-        );
+          result?.message ??
+          "Gagal mengirim laporan bug ke server developer.";
+        setErrorMessage(msg);
+        showToast(msg, "error");
         setIsSubmitting(false);
         return;
       }
@@ -410,6 +412,7 @@ export function BugReportForm() {
       const newId: string = result.data?.id ?? `tkt_${Date.now()}`;
       setTicketId(newId);
       setIsSubmitted(true);
+      showToast("Laporan bug berhasil dikirim ke developer!", "success");
 
       const newTicketRecord: LocalBugTicket = {
         id: newId,
@@ -1492,12 +1495,16 @@ export function BugReportForm() {
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
                 <button
                   type="submit"
-                  className="btn btn-primary btn-lg"
+                  className={`btn btn-primary btn-lg${isSubmitting ? " btn-loading" : ""}`}
                   disabled={!canSubmit || isSubmitting}
+                  aria-busy={isSubmitting}
                 >
-                  {isSubmitting
-                    ? "Mengirim Tiket ke Developer..."
-                    : "Kirim Laporan Bug ke Developer ↵"}
+                  {isSubmitting && <span className="btn-spinner" aria-hidden="true" />}
+                  <span>
+                    {isSubmitting
+                      ? "Mengirim Tiket ke Developer..."
+                      : "Kirim Laporan Bug ke Developer ↵"}
+                  </span>
                 </button>
               </div>
             </div>

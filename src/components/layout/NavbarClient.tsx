@@ -2,6 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { IconMenu, IconClose } from "@/components/ui/Icons";
 import { CommandPalette } from "./CommandPalette";
@@ -12,13 +13,85 @@ interface NavbarClientProps {
   isAdmin?: boolean;
 }
 
+interface NavLinkItem {
+  href: string;
+  label: string;
+  exactOnly?: boolean;
+  hashOnly?: boolean;
+  matchPrefixes?: readonly string[];
+}
+
+const LEARNER_NAV_LINKS: readonly NavLinkItem[] = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/courses", label: "Materi Pembelajaran", matchPrefixes: ["/courses", "/learn", "/exercise"] },
+  { href: "/playground", label: "Lab Playground" },
+  { href: "/cheatsheet", label: "Kamus Kode" },
+  { href: "/panduan", label: "Panduan" },
+  { href: "/ruang-dengar", label: "Ruang Dengar" },
+  { href: "/lapor-bug", label: "Lapor Bug" },
+];
+
+const ADMIN_NAV_LINKS: readonly NavLinkItem[] = [
+  { href: "/admin", label: "Pusat Pantau", exactOnly: true },
+  { href: "/admin#laporan-bug", label: "Kotak Masuk Bug & Saran", hashOnly: true },
+  { href: "/admin#pantau-pelajar", label: "Pemantauan Pelajar", hashOnly: true },
+  { href: "/admin#diagnostik", label: "Diagnostik & Perbaikan", hashOnly: true },
+];
+
+function isRouteActive(pathname: string, item: NavLinkItem): boolean {
+  const { href, exactOnly, hashOnly, matchPrefixes } = item;
+  if (!pathname || hashOnly || href.includes("#")) {
+    return false;
+  }
+  if (exactOnly) {
+    return pathname === href;
+  }
+  if (matchPrefixes) {
+    return matchPrefixes.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+  }
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
+
 export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
+  const pathname = usePathname() ?? "";
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const initial = userName ? userName.charAt(0).toUpperCase() : "";
 
   return (
     <>
+      <nav className="navbar-links" aria-label="Navigasi utama">
+        {isAdmin
+          ? ADMIN_NAV_LINKS.map((item) => {
+              const active = isRouteActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`navbar-link${active ? " active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })
+          : LEARNER_NAV_LINKS.map((item) => {
+              const active = isRouteActive(pathname, item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`navbar-link${active ? " active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+      </nav>
+
       <div className="navbar-auth">
         <CommandPalette />
         <ThemeToggle />
@@ -268,7 +341,8 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
             <>
               <Link
                 href="/admin"
-                className="navbar-link"
+                aria-current={pathname === "/admin" ? "page" : undefined}
+                className={`navbar-link${pathname === "/admin" ? " active" : ""}`}
                 onClick={() => setIsMobileOpen(false)}
               >
                 Pusat Pantau Admin
@@ -296,7 +370,8 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
               </Link>
               <Link
                 href="/dashboard/profile"
-                className="navbar-link"
+                aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
+                className={`navbar-link${pathname === "/dashboard/profile" ? " active" : ""}`}
                 onClick={() => setIsMobileOpen(false)}
               >
                 Pengaturan Akun Admin
@@ -317,58 +392,24 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
             </>
           ) : (
             <>
-              <Link
-                href="/dashboard"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Dashboard
-              </Link>
-              <Link
-                href="/courses"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Materi Pembelajaran
-              </Link>
-              <Link
-                href="/playground"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Lab Playground
-              </Link>
-              <Link
-                href="/cheatsheet"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Kamus Kode
-              </Link>
-              <Link
-                href="/panduan"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Panduan
-              </Link>
-              <Link
-                href="/ruang-dengar"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Ruang Dengar
-              </Link>
-              <Link
-                href="/lapor-bug"
-                className="navbar-link"
-                onClick={() => setIsMobileOpen(false)}
-              >
-                Lapor Bug
-              </Link>
+              {LEARNER_NAV_LINKS.map((item) => {
+                const active = isRouteActive(pathname, item);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`navbar-link${active ? " active" : ""}`}
+                    onClick={() => setIsMobileOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
               <Link
                 href="/verify"
-                className="navbar-link"
+                aria-current={pathname === "/verify" ? "page" : undefined}
+                className={`navbar-link${pathname === "/verify" ? " active" : ""}`}
                 onClick={() => setIsMobileOpen(false)}
               >
                 Verifikasi Sertifikat
@@ -377,14 +418,16 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                 <>
                   <Link
                     href="/dashboard/submissions"
-                    className="navbar-link"
+                    aria-current={pathname === "/dashboard/submissions" ? "page" : undefined}
+                    className={`navbar-link${pathname === "/dashboard/submissions" ? " active" : ""}`}
                     onClick={() => setIsMobileOpen(false)}
                   >
                     Riwayat Jawaban Latihan
                   </Link>
                   <Link
                     href="/dashboard/profile"
-                    className="navbar-link"
+                    aria-current={pathname === "/dashboard/profile" ? "page" : undefined}
+                    className={`navbar-link${pathname === "/dashboard/profile" ? " active" : ""}`}
                     onClick={() => setIsMobileOpen(false)}
                   >
                     Profil &amp; Sertifikat

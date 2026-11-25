@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ProfileForms } from "@/components/profile/ProfileForms";
+import { DashboardSideNav } from "@/components/dashboard/DashboardSideNav";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import { calculateGamificationSummary } from "@/lib/gamification";
 import { CourseTechGlyph, IconAward, IconDownload } from "@/components/ui/Icons";
@@ -95,9 +96,13 @@ export default async function ProfileSettingsPage() {
   return (
     <>
       <Navbar />
-      <main style={{ padding: "3rem 0 5rem" }} className="blueprint-surface">
+      <main style={{ padding: "2rem 0 5rem" }} className="blueprint-surface">
         <div className="container">
-          {/* ── HEADER ─────────────────────────────────────────────── */}
+          <div className="with-side-nav">
+            <DashboardSideNav />
+
+            <div style={{ minWidth: 0 }}>
+              {/* ── HEADER ─────────────────────────────────────────────── */}
           <div
             style={{
               display: "flex",
@@ -236,7 +241,7 @@ export default async function ProfileSettingsPage() {
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
                       <div className="course-card-glyph" style={{ width: "40px", height: "40px" }}>
-                        <CourseTechGlyph slug={cert.course.slug} size={20} />
+                        <CourseTechGlyph slug={cert.course.slug} size={20} colored />
                       </div>
                       <div>
                         <div style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
@@ -269,6 +274,8 @@ export default async function ProfileSettingsPage() {
               </div>
             )}
           </section>
+            </div>
+          </div>
         </div>
       </main>
       <Footer />

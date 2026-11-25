@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useSyncExternalStore } from "react";
 import { IconBookmark, IconBookBlueprint, IconCheckCircle } from "@/components/ui/Icons";
+import { showToast } from "@/components/ui/Toast";
 import {
   MAX_STUDY_NOTE_CHARS,
   STUDY_NOTES_STORAGE_KEY,
@@ -65,14 +66,19 @@ export function LessonNotebook({
   const effectiveOpen = isOpen || savedNote.trim().length > 0;
 
   function handleToggleBookmark() {
+    const nextState = !isBookmarked;
     upsertLessonStudyNote({
       lessonSlug,
       courseSlug,
       lessonTitle,
       courseTitle,
-      bookmarked: !isBookmarked,
+      bookmarked: nextState,
       note: currentNote,
     });
+    showToast(
+      nextState ? "Materi disimpan ke bookmark." : "Bookmark materi dihapus.",
+      "info"
+    );
   }
 
   function handleSaveNote() {
@@ -86,6 +92,7 @@ export function LessonNotebook({
     });
     setDraftOverride(null);
     setJustSaved(true);
+    showToast("Catatan belajar berhasil disimpan.", "success");
     setTimeout(() => setJustSaved(false), 1800);
   }
 
@@ -101,6 +108,7 @@ export function LessonNotebook({
     });
     setDraftOverride(null);
     setIsOpen(false);
+    showToast("Catatan belajar dibersihkan.", "info");
   }
 
   return (

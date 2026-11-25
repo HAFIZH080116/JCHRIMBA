@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { IconCheckCircle, IconShieldLock } from "@/components/ui/Icons";
+import { showToast } from "@/components/ui/Toast";
 
 interface ProfileFormsProps {
   initialName: string;
@@ -43,16 +44,14 @@ export function ProfileForms({ initialName, email }: ProfileFormsProps) {
       });
       const data = (await res.json()) as { message?: string; name?: string };
       if (!res.ok) {
-        setProfileNotice({
-          type: "err",
-          text: data.message ?? "Gagal memperbarui profil.",
-        });
+        const errText = data.message ?? "Gagal memperbarui profil.";
+        setProfileNotice({ type: "err", text: errText });
+        showToast(errText, "error");
       } else {
         if (data.name) setName(data.name);
-        setProfileNotice({
-          type: "ok",
-          text: data.message ?? "Nama tampilan diperbarui.",
-        });
+        const okText = data.message ?? "Nama tampilan diperbarui.";
+        setProfileNotice({ type: "ok", text: okText });
+        showToast(okText, "success");
         router.refresh();
       }
     } catch {
@@ -60,6 +59,7 @@ export function ProfileForms({ initialName, email }: ProfileFormsProps) {
         type: "err",
         text: "Koneksi terputus. Coba lagi.",
       });
+      showToast("Koneksi terputus. Coba lagi.", "error");
     } finally {
       setIsSavingProfile(false);
     }
@@ -90,24 +90,23 @@ export function ProfileForms({ initialName, email }: ProfileFormsProps) {
       });
       const data = (await res.json()) as { message?: string };
       if (!res.ok) {
-        setPasswordNotice({
-          type: "err",
-          text: data.message ?? "Gagal memperbarui password.",
-        });
+        const errText = data.message ?? "Gagal memperbarui password.";
+        setPasswordNotice({ type: "err", text: errText });
+        showToast(errText, "error");
       } else {
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
-        setPasswordNotice({
-          type: "ok",
-          text: data.message ?? "Password berhasil diperbarui.",
-        });
+        const okText = data.message ?? "Password berhasil diperbarui.";
+        setPasswordNotice({ type: "ok", text: okText });
+        showToast(okText, "success");
       }
     } catch {
       setPasswordNotice({
         type: "err",
         text: "Koneksi terputus. Coba lagi.",
       });
+      showToast("Koneksi terputus. Coba lagi.", "error");
     } finally {
       setIsSavingPassword(false);
     }

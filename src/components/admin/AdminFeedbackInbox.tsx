@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { showToast } from "@/components/ui/Toast";
 
 export interface FeedbackReportItem {
   id: string;
@@ -104,6 +105,9 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
               : item
           )
         );
+        showToast("Status laporan diperbarui.", "success");
+      } else {
+        showToast("Gagal memperbarui status laporan.", "error");
       }
     } finally {
       setBusyId(null);
@@ -120,6 +124,9 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
       });
       if (res.ok) {
         setReports((prev) => prev.filter((item) => item.id !== id));
+        showToast("Laporan dihapus dari kotak masuk.", "info");
+      } else {
+        showToast("Gagal menghapus laporan.", "error");
       }
     } finally {
       setBusyId(null);
@@ -402,38 +409,46 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
                       <button
                         type="button"
                         disabled={busyId === item.id}
+                        aria-busy={busyId === item.id}
                         onClick={() => handleUpdateStatus(item.id, "IN_PROGRESS")}
-                        className="btn btn-secondary btn-sm"
+                        className={`btn btn-secondary btn-sm${busyId === item.id ? " btn-loading" : ""}`}
                       >
-                        Sedang Diperbaiki
+                        {busyId === item.id && <span className="btn-spinner" aria-hidden="true" />}
+                        <span>{busyId === item.id ? "Memproses..." : "Sedang Diperbaiki"}</span>
                       </button>
                     )}
                     {item.status !== "RESOLVED" ? (
                       <button
                         type="button"
                         disabled={busyId === item.id}
+                        aria-busy={busyId === item.id}
                         onClick={() => handleUpdateStatus(item.id, "RESOLVED")}
-                        className="btn btn-primary btn-sm"
+                        className={`btn btn-primary btn-sm${busyId === item.id ? " btn-loading" : ""}`}
                       >
-                        ✓ Tandai Selesai Diperbaiki
+                        {busyId === item.id && <span className="btn-spinner" aria-hidden="true" />}
+                        <span>{busyId === item.id ? "Menyimpan..." : "✓ Tandai Selesai Diperbaiki"}</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         disabled={busyId === item.id}
+                        aria-busy={busyId === item.id}
                         onClick={() => handleUpdateStatus(item.id, "OPEN")}
-                        className="btn btn-secondary btn-sm"
+                        className={`btn btn-secondary btn-sm${busyId === item.id ? " btn-loading" : ""}`}
                       >
-                        Buka Kembali
+                        {busyId === item.id && <span className="btn-spinner" aria-hidden="true" />}
+                        <span>{busyId === item.id ? "Memproses..." : "Buka Kembali"}</span>
                       </button>
                     )}
                     <button
                       type="button"
                       disabled={busyId === item.id}
+                      aria-busy={busyId === item.id}
                       onClick={() => handleDelete(item.id)}
-                      className="btn btn-danger btn-sm"
+                      className={`btn btn-danger btn-sm${busyId === item.id ? " btn-loading" : ""}`}
                     >
-                      Hapus
+                      {busyId === item.id && <span className="btn-spinner" aria-hidden="true" />}
+                      <span>{busyId === item.id ? "Menghapus..." : "Hapus"}</span>
                     </button>
                   </div>
                 </div>

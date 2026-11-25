@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { SavedNotesPanel } from "@/components/dashboard/SavedNotesPanel";
+import { DashboardSideNav } from "@/components/dashboard/DashboardSideNav";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import { computeCourseLockStatus } from "@/lib/course-prerequisites";
 import { calculateGamificationSummary } from "@/lib/gamification";
@@ -13,6 +14,7 @@ import {
   CourseTechGlyph,
   IconAward,
   IconBookBlueprint,
+  IconBrandMark,
   IconCheckCircle,
   IconCompass,
   IconPlay,
@@ -271,93 +273,131 @@ export default async function DashboardPage() {
   return (
     <>
       <Navbar />
-      <main style={{ padding: "3rem 0 5rem" }} className="blueprint-surface">
+      <main style={{ padding: "2rem 0 5rem" }} className="blueprint-surface">
         <div className="container">
-          {/* ── STUDIO HEADER ──────────────────────────────────────── */}
-          <div
-            style={{
-              display: "flex",
-              alignItems: "flex-end",
-              justifyContent: "space-between",
-              gap: "1.5rem",
-              flexWrap: "wrap",
-              marginBottom: "2rem",
-              paddingBottom: "1.5rem",
-              borderBottom: "1px solid var(--color-surface-800)",
-            }}
-          >
-            <div>
-              <span className="studio-eyebrow">RINGKASAN BELAJAR</span>
-              <h1 style={{ marginTop: "0.4rem", marginBottom: "0.25rem" }}>
-                Selamat datang, <span className="editorial-serif">{displayName}</span>
-              </h1>
-              <p style={{ fontSize: "0.95rem" }}>
-                Ringkasan perkembangan materi, daftar sertifikat resmi, dan riwayat jawaban
-                latihan Anda.
-              </p>
-            </div>
+          <div className="with-side-nav">
+            <DashboardSideNav />
 
-            <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
-              <Link href="/dashboard/profile" className="btn btn-secondary btn-md">
-                <IconSettings size={15} />
-                <span>Profil &amp; Sertifikat</span>
-              </Link>
-              <Link href="/courses" className="btn btn-primary btn-md">
-                Katalog Kurikulum →
-              </Link>
-            </div>
-          </div>
+            <div style={{ minWidth: 0 }}>
+              {/* ── KETERANGAN RINGKAS FUNGSI JCHRIMBA ─────────────────── */}
+              <div className="dashboard-intro-banner" role="region" aria-label="Tentang JCHRIMBA">
+                <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", flex: "1 1 320px" }}>
+                  <span style={{ color: "var(--color-accent)", display: "inline-flex", flexShrink: 0 }}>
+                    <IconBrandMark size={20} />
+                  </span>
+                  <span>
+                    <strong style={{ color: "var(--color-text-primary)" }}>JCHRIMBA</strong> adalah
+                    platform belajar <strong>HTML, CSS, dan JavaScript</strong> interaktif dari nol
+                    dengan editor kode, pratinjau langsung, dan pemeriksaan latihan otomatis.
+                  </span>
+                </div>
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "var(--color-text-muted)" }}>
+                  <CourseTechGlyph slug="html-dasar" size={15} colored />
+                  <span>HTML</span>
+                  <span>·</span>
+                  <CourseTechGlyph slug="css-dasar" size={15} colored />
+                  <span>CSS</span>
+                  <span>·</span>
+                  <CourseTechGlyph slug="javascript-dasar" size={15} colored />
+                  <span>JS</span>
+                </div>
+              </div>
 
-          {/* ── SMART RESUME SPOTLIGHT & 7-DAY CADENCE STRIP ───────── */}
-          <div className="dashboard-spotlight-grid">
-            {resumeEnrollment && resumeEnrollment.nextLesson ? (
-              <div className="card dashboard-resume-card">
+              {/* ── STUDIO HEADER ──────────────────────────────────────── */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "flex-end",
+                  justifyContent: "space-between",
+                  gap: "1.25rem",
+                  flexWrap: "wrap",
+                  marginBottom: "1.25rem",
+                  paddingBottom: "1.1rem",
+                  borderBottom: "1px solid var(--color-surface-800)",
+                }}
+              >
                 <div>
-                  <span className="studio-eyebrow">LANJUTKAN STUDI TERAKHIR</span>
-                  <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
-                    {resumeEnrollment.nextLesson.title}
-                  </h2>
-                  <p style={{ fontSize: "0.86rem" }}>
-                    {resumeEnrollment.enrollment.course.title} · Progres saat ini{" "}
-                    <strong>
-                      {resumeEnrollment.doneCount}/{resumeEnrollment.totalLessons} materi (
-                      {resumeEnrollment.pct}%)
-                    </strong>
+                  <span className="studio-eyebrow">RINGKASAN BELAJAR</span>
+                  <h1 style={{ fontSize: "clamp(1.65rem, 3vw, 2.25rem)", marginTop: "0.3rem", marginBottom: "0.2rem" }}>
+                    Selamat datang, <span className="editorial-serif">{displayName}</span>
+                  </h1>
+                  <p style={{ fontSize: "0.9rem" }}>
+                    Pantau progres materi, sertifikat kelulusan, dan riwayat jawaban latihanmu di satu tempat.
                   </p>
                 </div>
 
-                <Link
-                  href={`/learn/${resumeEnrollment.enrollment.course.slug}/${resumeEnrollment.nextLesson.slug}`}
-                  className="btn btn-primary btn-md"
-                >
-                  <IconPlay size={13} />
-                  <span>Lanjutkan Materi →</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="card dashboard-resume-card">
-                <div>
-                  <span className="studio-eyebrow">SIAP MEMULAI EKSPERIMEN</span>
-                  <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
-                    {earnedCertificatesCount > 0
-                      ? "Seluruh Jalur Aktif Telah Diselesaikan!"
-                      : "Pilih Jalur Kurikulum Pertamamu"}
-                  </h2>
-                  <p style={{ fontSize: "0.86rem" }}>
-                    {earnedCertificatesCount > 0
-                      ? "Buka arsip sertifikatmu atau bereksperimen bebas di Lab Playground HTML/CSS/JS."
-                      : "Mulai dari HTML Dasar untuk membangun fondasi web semantik langkah demi langkah."}
-                  </p>
+                <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                  <Link href="/dashboard/profile" className="btn btn-secondary btn-sm">
+                    <IconSettings size={15} />
+                    <span>Profil &amp; Sertifikat</span>
+                  </Link>
+                  <Link href="/courses" className="btn btn-primary btn-sm">
+                    Katalog Materi →
+                  </Link>
                 </div>
-
-                <Link
-                  href={earnedCertificatesCount > 0 ? "/playground" : "/courses/html-dasar"}
-                  className="btn btn-primary btn-md"
-                >
-                  {earnedCertificatesCount > 0 ? "Buka Lab Playground →" : "Mulai HTML Dasar →"}
-                </Link>
               </div>
-            )}
+
+              {/* ── SMART RESUME SPOTLIGHT & 7-DAY CADENCE STRIP ───────── */}
+              <div className="dashboard-spotlight-grid">
+                {resumeEnrollment && resumeEnrollment.nextLesson ? (
+                  <div className="card dashboard-resume-card">
+                    <div>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                        <CourseTechGlyph slug={resumeEnrollment.enrollment.course.slug} size={16} colored />
+                        <span className="studio-eyebrow">LANJUTKAN BELAJAR</span>
+                      </div>
+                      <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
+                        {resumeEnrollment.nextLesson.title}
+                      </h2>
+                      <p style={{ fontSize: "0.86rem" }}>
+                        {resumeEnrollment.enrollment.course.title} · Progres saat ini{" "}
+                        <strong>
+                          {resumeEnrollment.doneCount}/{resumeEnrollment.totalLessons} materi (
+                          {resumeEnrollment.pct}%)
+                        </strong>
+                      </p>
+                    </div>
+
+                    <Link
+                      href={`/learn/${resumeEnrollment.enrollment.course.slug}/${resumeEnrollment.nextLesson.slug}`}
+                      className="btn btn-primary btn-md"
+                    >
+                      <IconPlay size={13} />
+                      <span>Lanjutkan Belajar →</span>
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="card dashboard-resume-card">
+                    <div>
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                        <CourseTechGlyph slug="html-dasar" size={16} colored />
+                        <span className="studio-eyebrow">
+                          {earnedCertificatesCount > 0 ? "SEMUA JALUR AKTIF TUNTAS" : "MULAI DARI NOL"}
+                        </span>
+                      </div>
+                      <h2 style={{ fontSize: "1.2rem", marginTop: "0.35rem", marginBottom: "0.25rem" }}>
+                        {earnedCertificatesCount > 0
+                          ? "Seluruh Jalur Aktif Telah Diselesaikan!"
+                          : "Belum Ada Progres — Yuk Mulai Belajar HTML!"}
+                      </h2>
+                      <p style={{ fontSize: "0.86rem" }}>
+                        {earnedCertificatesCount > 0
+                          ? "Buka daftar sertifikatmu atau bereksperimen bebas di Lab Playground HTML/CSS/JS."
+                          : "Mulai dari pelajaran pertama HTML Dasar untuk menyusun halaman web pertamamu langkah demi langkah."}
+                      </p>
+                    </div>
+
+                    <Link
+                      href={earnedCertificatesCount > 0 ? "/playground" : "/courses/html-dasar"}
+                      className="btn btn-primary btn-md"
+                    >
+                      <IconPlay size={13} />
+                      <span>
+                        {earnedCertificatesCount > 0 ? "Buka Lab Playground →" : "Mulai Belajar HTML →"}
+                      </span>
+                    </Link>
+                  </div>
+                )}
 
             {/* 7-Day Activity Matrix */}
             <div className="card dashboard-cadence-card">
@@ -605,7 +645,7 @@ export default async function DashboardPage() {
                             className="course-card-glyph"
                             style={{ width: "36px", height: "36px" }}
                           >
-                            <CourseTechGlyph slug={enrollment.course.slug} size={18} />
+                            <CourseTechGlyph slug={enrollment.course.slug} size={18} colored />
                           </div>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
@@ -730,7 +770,7 @@ export default async function DashboardPage() {
                     }}
                   >
                     <div className="course-card-glyph" style={{ width: "36px", height: "36px" }}>
-                      <CourseTechGlyph slug={course.slug} size={18} />
+                      <CourseTechGlyph slug={course.slug} size={18} colored />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 700, color: "var(--color-text-primary)" }}>
@@ -898,6 +938,8 @@ export default async function DashboardPage() {
                 })}
               </div>
             )}
+          </div>
+            </div>
           </div>
         </div>
       </main>

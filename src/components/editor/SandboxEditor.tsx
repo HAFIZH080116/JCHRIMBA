@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { PreviewPane, type PreviewViewport } from "./PreviewPane";
 import { ConsolePanel, type ConsoleMessage } from "./ConsolePanel";
 import { buildStandaloneHtmlExport } from "@/lib/html-exporter";
+import { showToast } from "@/components/ui/Toast";
 import {
   IconPlay,
   IconCopy,
@@ -107,6 +108,7 @@ export function SandboxEditor({
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const [autoRun, setAutoRun] = useState(true);
   const [runNonce, setRunNonce] = useState(0);
+  const [isRunning, setIsRunning] = useState(false);
   const [copied, setCopied] = useState(false);
   const [fontSize, setFontSize] = useState<number>(14);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -147,11 +149,13 @@ export function SandboxEditor({
   }, [html, cssCode, jsCode, autoRun, onChange]);
 
   const handleRunNow = useCallback(() => {
+    setIsRunning(true);
     setPreviewHtml(html);
     setPreviewCss(cssCode);
     setPreviewJs(jsCode);
     setRunNonce((n) => n + 1);
     onChange?.(html, cssCode, jsCode);
+    window.setTimeout(() => setIsRunning(false), 240);
   }, [html, cssCode, jsCode, onChange]);
 
   const handleCodeChange = useCallback(
@@ -170,6 +174,7 @@ export function SandboxEditor({
     try {
       await navigator.clipboard.writeText(currentCode);
       setCopied(true);
+      showToast("Kode disalin ke clipboard.", "info");
       setTimeout(() => setCopied(false), 1800);
     } catch {
       // Clipboard API unavailable in non-secure context
@@ -196,6 +201,7 @@ export function SandboxEditor({
     anchor.click();
     anchor.remove();
     URL.revokeObjectURL(url);
+    showToast("Berkas .html berhasil diunduh.", "success");
   }, [projectTitle, html, cssCode, jsCode]);
 
   const cycleFontSize = useCallback(() => {
@@ -269,11 +275,13 @@ export function SandboxEditor({
             id="sandbox-run-btn"
             className="sandbox-action-btn sandbox-run-btn"
             onClick={handleRunNow}
+            disabled={isRunning}
+            aria-busy={isRunning}
             title="Jalankan kode sekarang (Ctrl+Enter)"
           >
-            <IconPlay size={12} />
-            <span>Jalankan</span>
-            <kbd className="sandbox-kbd">Ctrl+↵</kbd>
+            {isRunning ? <span className="btn-spinner" aria-hidden="true" /> : <IconPlay size={12} />}
+            <span>{isRunning ? "Menjalankan..." : "Jalankan"}</span>
+            {!isRunning && <kbd className="sandbox-kbd">Ctrl+↵</kbd>}
           </button>
 
           <button

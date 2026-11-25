@@ -423,11 +423,27 @@ export function IconCapstoneApp({ size = 20, ...props }: IconProps) {
   );
 }
 
-export function CourseTechGlyph({ slug, size = 22 }: { slug: string; size?: number }) {
-  if (slug === "html-dasar") return <IconHtmlStruct size={size} />;
-  if (slug === "css-dasar") return <IconCssLayers size={size} />;
-  if (slug === "javascript-dasar") return <IconJsLogic size={size} />;
-  if (slug === "proyek-akhir-web") return <IconCapstoneApp size={size} />;
+export function CourseTechGlyph({
+  slug,
+  size = 22,
+  colored = false,
+}: {
+  slug: string;
+  size?: number;
+  colored?: boolean;
+}) {
+  if (slug === "html-dasar") {
+    return <IconHtmlStruct size={size} style={colored ? { color: "#f97316" } : undefined} />;
+  }
+  if (slug === "css-dasar") {
+    return <IconCssLayers size={size} style={colored ? { color: "#38bdf8" } : undefined} />;
+  }
+  if (slug === "javascript-dasar") {
+    return <IconJsLogic size={size} style={colored ? { color: "#f59e0b" } : undefined} />;
+  }
+  if (slug === "proyek-akhir-web") {
+    return <IconCapstoneApp size={size} style={colored ? { color: "#10b981" } : undefined} />;
+  }
   return <IconBookBlueprint size={size} />;
 }
 

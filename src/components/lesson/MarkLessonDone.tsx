@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { IconCheckCircle } from "@/components/ui/Icons";
+import { showToast } from "@/components/ui/Toast";
 
 interface MarkLessonDoneProps {
   lessonId: string;
@@ -49,10 +50,15 @@ export function MarkLessonDone({
         setCompleted(true);
         if (data.courseCompleted && data.certificateId) {
           setCertificateId(data.certificateId);
+          showToast("Selamat! Seluruh kursus selesai & sertifikat terbit!", "success");
+        } else {
+          showToast("Progres materi berhasil disimpan!", "success");
         }
+      } else {
+        showToast("Gagal menyimpan progres. Pastikan Anda sudah masuk.", "error");
       }
     } catch {
-      // Silently fail
+      showToast("Tidak dapat terhubung ke server.", "error");
     } finally {
       setIsPending(false);
     }

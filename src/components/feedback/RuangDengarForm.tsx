@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconCheckCircle } from "@/components/ui/Icons";
+import { showToast } from "@/components/ui/Toast";
 
 export function RuangDengarForm() {
   const [kritik, setKritik] = useState("");
@@ -38,12 +39,14 @@ export function RuangDengarForm() {
       setSubmitted(true);
       setKritik("");
       setSaran("");
+      showToast("Kritik & saran berhasil dikirim!", "success");
     } catch (err) {
-      setErrorMsg(
+      const msg =
         err instanceof Error
           ? err.message
-          : "Terjadi kesalahan saat mengirim masukan. Silakan coba kembali."
-      );
+          : "Terjadi kesalahan saat mengirim masukan. Silakan coba kembali.";
+      setErrorMsg(msg);
+      showToast(msg, "error");
     } finally {
       setIsSubmitting(false);
     }
@@ -230,10 +233,12 @@ export function RuangDengarForm() {
               <button
                 type="submit"
                 disabled={isSubmitting || !hasContent}
-                className="btn btn-primary btn-lg"
+                aria-busy={isSubmitting}
+                className={`btn btn-primary btn-lg${isSubmitting ? " btn-loading" : ""}`}
                 style={{ minWidth: "160px" }}
               >
-                {isSubmitting ? "Mengirim..." : "Kirim Kritik & Saran"}
+                {isSubmitting && <span className="btn-spinner" aria-hidden="true" />}
+                <span>{isSubmitting ? "Mengirim..." : "Kirim Kritik & Saran"}</span>
               </button>
               <span style={{ fontSize: "0.8rem", color: "var(--color-text-muted)" }}>
                 {hasContent

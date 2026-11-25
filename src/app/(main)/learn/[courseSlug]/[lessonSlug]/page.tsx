@@ -9,7 +9,7 @@ import { LessonNotebook } from "@/components/lesson/LessonNotebook";
 import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { IconCheckCircle, IconExternal } from "@/components/ui/Icons";
+import { CourseTechGlyph, IconCheckCircle, IconExternal } from "@/components/ui/Icons";
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
 import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
@@ -249,9 +249,18 @@ export default async function LessonPage({ params }: Props) {
           <Link
             href={`/courses/${courseSlug}`}
             className="lesson-sidebar-title"
-            style={{ display: "block", textDecoration: "none", padding: 0, marginBottom: "0.45rem" }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              textDecoration: "none",
+              padding: 0,
+              marginBottom: "0.45rem",
+              borderBottom: "none",
+            }}
           >
-            {mod.course.title}
+            <CourseTechGlyph slug={courseSlug} size={15} colored />
+            <span>{mod.course.title}</span>
           </Link>
           <div
             style={{
@@ -272,7 +281,13 @@ export default async function LessonPage({ params }: Props) {
         </div>
         {allModules.map((m) => (
           <div key={m.id}>
-            <div className="lesson-module-heading">{m.title}</div>
+            <div
+              className="lesson-module-heading"
+              style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
+            >
+              <CourseTechGlyph slug={courseSlug} size={12} colored />
+              <span>{m.title}</span>
+            </div>
             {m.lessons.map((l) => {
               const isDone = completedLessonIds.has(l.id);
               const isActive = l.slug === lessonSlug;
@@ -280,6 +295,7 @@ export default async function LessonPage({ params }: Props) {
                 <Link
                   key={l.slug}
                   href={`/learn/${courseSlug}/${l.slug}`}
+                  aria-current={isActive ? "page" : undefined}
                   className={`lesson-nav-item${isActive ? " active" : ""}${isDone ? " done" : ""}`}
                 >
                   <span
@@ -306,7 +322,7 @@ export default async function LessonPage({ params }: Props) {
                     }}
                     aria-label={isDone ? "Selesai" : isActive ? "Sedang dibaca" : ""}
                   >
-                    {isDone ? "✓" : isActive ? "•" : ""}
+                    {isDone ? "✓" : isActive ? "•" : <CourseTechGlyph slug={courseSlug} size={11} colored />}
                   </span>
                   <span style={{ flex: 1 }}>{l.title}</span>
                 </Link>
