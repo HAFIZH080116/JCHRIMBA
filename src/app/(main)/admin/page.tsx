@@ -105,8 +105,12 @@ export default async function AdminInspectionPage() {
     dbTestsCount,
     totalSubmissions,
     passedSubmissions,
-    exercisesWithStats,
+    exercisesList,
+    submissionTotalsByExercise,
+    submissionPassedByExercise,
     feedbackRows,
+    totalFeedbackCount,
+    unresolvedFeedbackCount,
     studentsList,
     latestSubmissions,
   ] = await Promise.all([
@@ -131,7 +135,7 @@ export default async function AdminInspectionPage() {
         slug: true,
         title: true,
         type: true,
-        _count: { select: { tests: true, submissions: true } },
+        _count: { select: { tests: true } },
         lesson: {
           select: {
             title: true,
@@ -143,21 +147,29 @@ export default async function AdminInspectionPage() {
             },
           },
         },
-        submissions: {
-          select: {
-            passed: true,
-            score: true,
-            hintsUsed: true,
-          },
-        },
       },
+    }),
+    db.exerciseSubmission.groupBy({
+      by: ["exerciseId"],
+      _count: { _all: true },
+      _avg: { hintsUsed: true },
+    }),
+    db.exerciseSubmission.groupBy({
+      by: ["exerciseId"],
+      where: { passed: true },
+      _count: { _all: true },
     }),
     db.feedbackReport
       .findMany({
         orderBy: { createdAt: "desc" },
         take: 50,
       })
-      .catch(() => []),
+      .catch((err) => {
+        console.error("[admin:feedbackReport.findMany] Error:", err);
+        return [];
+      }),
+    db.feedbackReport.count().catch(() => 0),
+    db.feedbackReport.count({ where: { status: { not: "RESOLVED" } } }).catch(() => 0),
     db.user.findMany({
       where: { role: "USER" },
       orderBy: { createdAt: "desc" },
@@ -206,6 +218,16 @@ export default async function AdminInspectionPage() {
     }),
   ]);
 
+  const totalsMap = new Map(
+    submissionTotalsByExercise.map((g) => [
+      g.exerciseId,
+      { attempts: g._count._all, avgHints: g._avg.hintsUsed },
+    ])
+  );
+  const passedMap = new Map(
+    submissionPassedByExercise.map((g) => [g.exerciseId, g._count._all])
+  );
+
   const initialReports: FeedbackReportItem[] = feedbackRows.map((row) => ({
     id: row.id,
     senderName: row.senderName,
@@ -217,8 +239,6 @@ export default async function AdminInspectionPage() {
     adminNote: row.adminNote,
     createdAtIso: row.createdAt.toISOString(),
   }));
-
-  const unresolvedFeedbackCount = initialReports.filter((r) => r.status !== "RESOLVED").length;
 
   const globalPassRate =
     totalSubmissions > 0 ? Math.round((passedSubmissions / totalSubmissions) * 100) : 0;
@@ -296,7 +316,7 @@ export default async function AdminInspectionPage() {
             {
               code: "DATA 02",
               label: `Laporan Bug & Saran (${unresolvedFeedbackCount} Baru)`,
-              value: String(initialReports.length).padStart(2, "0"),
+              value: String(totalFeedbackCount).padStart(2, "0"),
               icon: <IconTerminal size={16} />,
             },
             {
@@ -513,7 +533,7 @@ export default async function AdminInspectionPage() {
           <div style={{ marginBottom: "1.1rem" }}>
             <span className="studio-eyebrow">RINGKASAN HASIL LATIHAN</span>
             <h2 style={{ fontSize: "1.25rem", marginTop: "0.3rem" }}>
-              Kinerja &amp; Tingkat Kelulusan per Latihan ({exercisesWithStats.length})
+              Kinerja &amp; Tingkat Kelulusan per Latihan ({exercisesList.length})
             </h2>
           </div>
 
@@ -531,15 +551,14 @@ export default async function AdminInspectionPage() {
                 </tr>
               </thead>
               <tbody>
-                {exercisesWithStats.map((ex) => {
-                  const attempts = ex.submissions.length;
-                  const passedCount = ex.submissions.filter((s) => s.passed).length;
+                {exercisesList.map((ex) => {
+                  const agg = totalsMap.get(ex.id);
+                  const attempts = agg?.attempts ?? 0;
+                  const passedCount = passedMap.get(ex.id) ?? 0;
                   const passPct = attempts > 0 ? Math.round((passedCount / attempts) * 100) : null;
                   const avgHints =
-                    attempts > 0
-                      ? (
-                          ex.submissions.reduce((acc, s) => acc + s.hintsUsed, 0) / attempts
-                        ).toFixed(1)
+                    attempts > 0 && typeof agg?.avgHints === "number"
+                      ? agg.avgHints.toFixed(1)
                       : "—";
 
                   return (

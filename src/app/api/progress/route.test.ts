@@ -4,6 +4,8 @@ import { GET, POST } from "./route";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { syncCourseCompletion } from "@/lib/course-completion";
+import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
+import { progressLimiter } from "@/lib/rate-limit";
 
 vi.mock("@/lib/auth", () => ({
   auth: vi.fn(),
@@ -29,16 +31,27 @@ vi.mock("@/lib/course-completion", () => ({
   syncCourseCompletion: vi.fn(),
 }));
 
+vi.mock("@/lib/course-prerequisites", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    checkCoursePrerequisites: vi.fn(),
+  };
+});
+
 const mockAuth = auth as unknown as ReturnType<typeof vi.fn>;
 const mockFindLesson = db.lesson.findUnique as unknown as ReturnType<typeof vi.fn>;
 const mockUpsertEnrollment = db.enrollment.upsert as unknown as ReturnType<typeof vi.fn>;
 const mockUpsertProgress = db.lessonProgress.upsert as unknown as ReturnType<typeof vi.fn>;
+const mockFindUniqueProgress = db.lessonProgress.findUnique as unknown as ReturnType<typeof vi.fn>;
 const mockFindProgressMany = db.lessonProgress.findMany as unknown as ReturnType<typeof vi.fn>;
 const mockSyncCompletion = syncCourseCompletion as unknown as ReturnType<typeof vi.fn>;
+const mockCheckPrereqs = checkCoursePrerequisites as unknown as ReturnType<typeof vi.fn>;
 
-describe("/api/progress (OWASP A01 Ownership & Progress Tracking)", () => {
+describe("/api/progress (OWASP A01 Ownership, Rate Limit & Prerequisite Gate)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    progressLimiter.clear();
   });
 
   it("POST mengembalikan 401 jika belum login", async () => {
@@ -53,13 +66,37 @@ describe("/api/progress (OWASP A01 Ownership & Progress Tracking)", () => {
     expect(res.status).toBe(401);
   });
 
+  it("POST menolak penyimpanan progres kursus terkunci (proyek-akhir-web) dengan HTTP 403", async () => {
+    mockAuth.mockResolvedValueOnce({ user: { id: "usr_bypass" } });
+    mockFindLesson.mockResolvedValueOnce({
+      id: "cm00000000000000000000099",
+      published: true,
+      module: {
+        courseId: "crs_proyek",
+        course: { slug: "proyek-akhir-web", published: true },
+      },
+    });
+    mockCheckPrereqs.mockResolvedValueOnce({ isLocked: true });
+
+    const req = new NextRequest("http://localhost:3000/api/progress", {
+      method: "POST",
+      body: JSON.stringify({ lessonId: "cm00000000000000000000099", completed: true }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(403);
+    expect(mockUpsertProgress).not.toHaveBeenCalled();
+  });
+
   it("POST menyimpan progres hanya untuk session.user.id dan menyinkronkan kelulusan kursus", async () => {
     mockAuth.mockResolvedValueOnce({ user: { id: "usr_owner" } });
     mockFindLesson.mockResolvedValueOnce({
       id: "cm00000000000000000000001",
-      module: { courseId: "crs_html" },
+      published: true,
+      module: { courseId: "crs_html", course: { slug: "html-dasar", published: true } },
     });
     mockUpsertEnrollment.mockResolvedValueOnce({});
+    mockFindUniqueProgress.mockResolvedValueOnce(null);
     mockUpsertProgress.mockResolvedValueOnce({
       userId: "usr_owner",
       lessonId: "cm00000000000000000000001",
@@ -68,7 +105,7 @@ describe("/api/progress (OWASP A01 Ownership & Progress Tracking)", () => {
     mockSyncCompletion.mockResolvedValueOnce({
       courseCompleted: false,
       enrollmentId: "enr_1",
-      totalPublishedLessons: 6,
+      totalLessons: 6,
       completedLessons: 2,
     });
 
@@ -119,4 +156,3 @@ describe("/api/progress (OWASP A01 Ownership & Progress Tracking)", () => {
     );
   });
 });
-

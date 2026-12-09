@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { searchLimiter, getClientIp } from "@/lib/rate-limit";
+import { checkCoursePrerequisites, getCoursePrerequisites } from "@/lib/course-prerequisites";
 
 const slugSchema = z
   .string()
@@ -91,6 +93,19 @@ export async function GET(
       );
     }
 
+    // Enforce server-side prerequisite lock on advanced tracks (e.g. proyek-akhir-web)
+    const courseSlug = lesson.module.course.slug;
+    if (getCoursePrerequisites(courseSlug).length > 0) {
+      const session = await auth().catch(() => null);
+      const lockStatus = await checkCoursePrerequisites(session?.user?.id ?? null, courseSlug);
+      if (lockStatus.isLocked) {
+        return NextResponse.json(
+          { message: "Materi ini terkunci. Selesaikan kursus prasyarat terlebih dahulu." },
+          { status: 403 }
+        );
+      }
+    }
+
     return NextResponse.json({ lesson });
   } catch (err) {
     console.error("[lessons:slug:GET] Error:", err);
@@ -100,4 +115,3 @@ export async function GET(
     );
   }
 }
-

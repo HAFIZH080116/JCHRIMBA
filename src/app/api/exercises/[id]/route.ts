@@ -3,6 +3,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { searchLimiter, getClientIp } from "@/lib/rate-limit";
+import { checkCoursePrerequisites, getCoursePrerequisites } from "@/lib/course-prerequisites";
 
 const idSchema = z
   .string()
@@ -104,6 +105,17 @@ export async function GET(
       );
     }
 
+    const courseSlug = exercise.lesson.module.course.slug;
+    if (getCoursePrerequisites(courseSlug).length > 0) {
+      const lockStatus = await checkCoursePrerequisites(session.user.id, courseSlug);
+      if (lockStatus.isLocked) {
+        return NextResponse.json(
+          { message: "Latihan ini terkunci. Selesaikan kursus prasyarat terlebih dahulu." },
+          { status: 403 }
+        );
+      }
+    }
+
     return NextResponse.json({ exercise });
   } catch (err) {
     console.error("[exercises:id:GET] Error:", err);
@@ -113,4 +125,3 @@ export async function GET(
     );
   }
 }
-

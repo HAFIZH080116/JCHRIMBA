@@ -81,7 +81,14 @@ export async function syncCourseCompletion(
   userId: string,
   courseId: string
 ): Promise<CourseCompletionStatus> {
-  const [totalLessons, completedLessons, existingEnrollment] = await Promise.all([
+  const exerciseCountPromise =
+    typeof db.exercise?.count === "function"
+      ? db.exercise.count({
+          where: { lesson: { published: true, module: { courseId } } },
+        })
+      : Promise.resolve(0);
+
+  const [totalLessons, completedLessons, totalExercises, existingEnrollment] = await Promise.all([
     db.lesson.count({
       where: { published: true, module: { courseId } },
     }),
@@ -92,13 +99,29 @@ export async function syncCourseCompletion(
         lesson: { published: true, module: { courseId } },
       },
     }),
+    exerciseCountPromise,
     db.enrollment.findUnique({
       where: { userId_courseId: { userId, courseId } },
       select: { id: true, completedAt: true },
     }),
   ]);
 
-  const courseCompleted = totalLessons > 0 && completedLessons >= totalLessons;
+  let allExercisesPassed = true;
+  if (totalExercises > 0 && typeof db.exerciseSubmission?.findMany === "function") {
+    const passedRows = await db.exerciseSubmission.findMany({
+      where: {
+        userId,
+        passed: true,
+        exercise: { lesson: { published: true, module: { courseId } } },
+      },
+      distinct: ["exerciseId"],
+      select: { exerciseId: true },
+    });
+    allExercisesPassed = passedRows.length >= totalExercises;
+  }
+
+  const courseCompleted =
+    totalLessons > 0 && completedLessons >= totalLessons && allExercisesPassed;
 
   if (!existingEnrollment) {
     if (!courseCompleted) {
@@ -112,10 +135,18 @@ export async function syncCourseCompletion(
     }
 
     const now = new Date();
-    const created = await db.enrollment.create({
-      data: { userId, courseId, completedAt: now },
-      select: { id: true, completedAt: true },
-    });
+    const created =
+      typeof db.enrollment.upsert === "function"
+        ? await db.enrollment.upsert({
+            where: { userId_courseId: { userId, courseId } },
+            update: {},
+            create: { userId, courseId, completedAt: now },
+            select: { id: true, completedAt: true },
+          })
+        : await db.enrollment.create({
+            data: { userId, courseId, completedAt: now },
+            select: { id: true, completedAt: true },
+          });
 
     return {
       courseCompleted: true,
@@ -192,27 +223,40 @@ export async function verifyCertificateByCodeOrId(
     const slugPrefix =
       parsed.trackTag === "JS" ? "javascript" : parsed.trackTag.toLowerCase();
 
-    const candidates = await db.enrollment.findMany({
-      where: {
-        completedAt: { not: null },
-        course: { slug: { startsWith: slugPrefix } },
-      },
-      orderBy: { completedAt: "desc" },
-      take: 500,
-      select: {
-        id: true,
-        userId: true,
-        courseId: true,
-        completedAt: true,
-        user: { select: { name: true } },
-        course: { select: { slug: true, title: true, level: true } },
-      },
-    });
+    const batchSize = 500;
+    let cursorId: string | undefined;
 
-    matchedEnrollment =
-      candidates.find(
-        (c) => buildCertificateCode(c.id, c.course.slug) === parsed.value
-      ) ?? null;
+    while (!matchedEnrollment) {
+      const candidates = await db.enrollment.findMany({
+        where: {
+          completedAt: { not: null },
+          course: { slug: { startsWith: slugPrefix } },
+        },
+        orderBy: { id: "asc" },
+        take: batchSize,
+        ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        select: {
+          id: true,
+          userId: true,
+          courseId: true,
+          completedAt: true,
+          user: { select: { name: true } },
+          course: { select: { slug: true, title: true, level: true } },
+        },
+      });
+
+      if (candidates.length === 0) break;
+
+      matchedEnrollment =
+        candidates.find(
+          (c) => buildCertificateCode(c.id, c.course.slug) === parsed.value
+        ) ?? null;
+
+      if (matchedEnrollment || candidates.length < batchSize) {
+        break;
+      }
+      cursorId = candidates[candidates.length - 1]?.id;
+    }
   }
 
   if (!matchedEnrollment) return null;

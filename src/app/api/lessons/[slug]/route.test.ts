@@ -1,8 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
 import { GET } from "./route";
+import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { searchLimiter } from "@/lib/rate-limit";
+import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
+
+vi.mock("@/lib/auth", () => ({
+  auth: vi.fn(),
+}));
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -12,9 +18,19 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
-const mockFindFirst = db.lesson.findFirst as unknown as ReturnType<typeof vi.fn>;
+vi.mock("@/lib/course-prerequisites", async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>;
+  return {
+    ...actual,
+    checkCoursePrerequisites: vi.fn(),
+  };
+});
 
-describe("GET /api/lessons/[slug] (SEC-08 Safe Public Lesson API)", () => {
+const mockFindFirst = db.lesson.findFirst as unknown as ReturnType<typeof vi.fn>;
+const mockAuth = auth as unknown as ReturnType<typeof vi.fn>;
+const mockCheckPrereqs = checkCoursePrerequisites as unknown as ReturnType<typeof vi.fn>;
+
+describe("GET /api/lessons/[slug] (SEC-08 Safe Public & Prerequisite-Gated Lesson API)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     searchLimiter.clear();
@@ -33,7 +49,7 @@ describe("GET /api/lessons/[slug] (SEC-08 Safe Public Lesson API)", () => {
     expect(res.status).toBe(404);
   });
 
-  it("mengembalikan detail pelajaran beserta metadata latihan tanpa ExerciseTest", async () => {
+  it("mengembalikan detail pelajaran fondasi beserta metadata latihan tanpa ExerciseTest", async () => {
     mockFindFirst.mockResolvedValueOnce({
       id: "les_1",
       slug: "apa-itu-html",
@@ -76,5 +92,35 @@ describe("GET /api/lessons/[slug] (SEC-08 Safe Public Lesson API)", () => {
     expect(json.lesson.slug).toBe("apa-itu-html");
     expect(json.lesson.exercises[0].tests).toBeUndefined();
   });
-});
 
+  it("memblokir akses materi proyek-akhir-web dengan HTTP 403 bila prasyarat belum terpenuhi", async () => {
+    mockFindFirst.mockResolvedValueOnce({
+      id: "les_cap_1",
+      slug: "proyek-kerangka-aplikasi",
+      title: "Kerangka Aplikasi",
+      objective: "Merakit proyek",
+      content: "# Rahasia Proyek",
+      module: {
+        id: "mod_cap",
+        slug: "bab-1",
+        title: "Bab 1",
+        order: 1,
+        course: {
+          id: "crs_4",
+          slug: "proyek-akhir-web",
+          title: "Proyek Akhir",
+          level: "INTERMEDIATE",
+        },
+      },
+      exercises: [],
+    });
+    mockAuth.mockResolvedValueOnce(null);
+    mockCheckPrereqs.mockResolvedValueOnce({ isLocked: true });
+
+    const req = new NextRequest("http://localhost:3000/api/lessons/proyek-kerangka-aplikasi");
+    const res = await GET(req, {
+      params: Promise.resolve({ slug: "proyek-kerangka-aplikasi" }),
+    });
+    expect(res.status).toBe(403);
+  });
+});

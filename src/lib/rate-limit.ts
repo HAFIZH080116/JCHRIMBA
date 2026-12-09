@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 interface RateLimitOptions {
   intervalMs?: number; // Duration of window in milliseconds (default: 60_000 / 1 minute)
   max?: number;        // Maximum number of requests allowed within window (default: 5)
+  maxEntries?: number; // Hard cap on active keys to prevent memory/CPU DoS (default: 10_000)
 }
 
 export interface RateLimitResult {
@@ -18,17 +19,19 @@ interface WindowRecord {
 
 /**
  * In-memory sliding-window rate limiter for serverless & edge environments.
- * Cleans up expired entries periodically to prevent memory leaks.
+ * Cleans up expired entries periodically and enforces a hard entry cap to prevent memory/CPU DoS.
  */
 export class RateLimiter {
   private records = new Map<string, WindowRecord>();
   private intervalMs: number;
   private max: number;
+  private maxEntries: number;
   private lastCleanup: number = Date.now();
 
   constructor(options: RateLimitOptions = {}) {
     this.intervalMs = options.intervalMs ?? 60_000;
     this.max = options.max ?? 5;
+    this.maxEntries = options.maxEntries ?? 10_000;
   }
 
   /**
@@ -37,9 +40,18 @@ export class RateLimiter {
   check(identifier: string): RateLimitResult {
     const now = Date.now();
 
-    // Periodic cleanup every 2 minutes or when map exceeds 10,000 entries
-    if (now - this.lastCleanup > 120_000 || this.records.size > 10_000) {
+    // Periodic cleanup every 2 minutes, or evict oldest entries when hard cap is reached
+    if (now - this.lastCleanup > 120_000) {
       this.cleanup(now);
+    } else if (this.records.size >= this.maxEntries && !this.records.has(identifier)) {
+      this.cleanup(now);
+      if (this.records.size >= this.maxEntries) {
+        const targetSize = Math.floor(this.maxEntries * 0.8);
+        for (const oldestKey of this.records.keys()) {
+          this.records.delete(oldestKey);
+          if (this.records.size <= targetSize) break;
+        }
+      }
     }
 
     const windowStart = now - this.intervalMs;
@@ -116,21 +128,31 @@ export const registerLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
 export const loginLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
 export const accountLimiter = new RateLimiter({ intervalMs: 60_000, max: 10 });
 export const submissionLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
+export const progressLimiter = new RateLimiter({ intervalMs: 60_000, max: 30 });
+export const feedbackLimiter = new RateLimiter({ intervalMs: 60_000, max: 5 });
 export const searchLimiter = new RateLimiter({ intervalMs: 60_000, max: 60 });
 
 /**
  * Extracts client IP safely from any Headers-like object (NextRequest.headers or next/headers).
+ * Prioritizes platform-verified headers (`x-vercel-forwarded-for`, `x-real-ip`) before `x-forwarded-for`,
+ * and bounds length to prevent oversized key allocation.
  */
 export function getClientIpFromHeaders(hdrs: { get(name: string): string | null }): string {
-  const forwarded = hdrs.get("x-forwarded-for");
-  if (forwarded) {
-    const firstIp = forwarded.split(",")[0]?.trim();
-    if (firstIp) return firstIp;
+  const vercelForwarded = hdrs.get("x-vercel-forwarded-for");
+  if (vercelForwarded) {
+    const ip = vercelForwarded.split(",")[0]?.trim();
+    if (ip) return ip.slice(0, 64);
   }
 
   const realIp = hdrs.get("x-real-ip");
   if (realIp?.trim()) {
-    return realIp.trim();
+    return realIp.trim().slice(0, 64);
+  }
+
+  const forwarded = hdrs.get("x-forwarded-for");
+  if (forwarded) {
+    const firstIp = forwarded.split(",")[0]?.trim();
+    if (firstIp) return firstIp.slice(0, 64);
   }
 
   return "127.0.0.1";

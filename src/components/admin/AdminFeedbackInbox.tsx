@@ -109,6 +109,8 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
       } else {
         showToast("Gagal memperbarui status laporan.", "error");
       }
+    } catch {
+      showToast("Koneksi terputus saat memperbarui status laporan.", "error");
     } finally {
       setBusyId(null);
     }
@@ -128,6 +130,8 @@ export function AdminFeedbackInbox({ initialReports }: AdminFeedbackInboxProps) 
       } else {
         showToast("Gagal menghapus laporan.", "error");
       }
+    } catch {
+      showToast("Koneksi terputus saat menghapus laporan.", "error");
     } finally {
       setBusyId(null);
     }

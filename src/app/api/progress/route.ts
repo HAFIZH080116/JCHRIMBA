@@ -3,6 +3,9 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { syncCourseCompletion } from "@/lib/course-completion";
+import { checkCoursePrerequisites, getCoursePrerequisites } from "@/lib/course-prerequisites";
+import { progressLimiter, getClientIp } from "@/lib/rate-limit";
+import { isCrossSiteRequest } from "@/lib/csrf";
 
 const progressSchema = z.object({
   lessonId: z.cuid(),
@@ -10,11 +13,24 @@ const progressSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ message: "Permintaan lintas-asal ditolak." }, { status: 403 });
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
   }
   const userId = session.user.id;
+
+  const ip = getClientIp(req);
+  const rl = progressLimiter.check(`progress:${userId}:${ip}`);
+  if (!rl.success) {
+    return NextResponse.json(
+      { message: "Terlalu banyak pembaruan progres. Tunggu beberapa saat." },
+      { status: 429 }
+    );
+  }
 
   let body: unknown;
   try {
@@ -31,14 +47,36 @@ export async function POST(req: NextRequest) {
   const { lessonId, completed } = parsed.data;
 
   try {
-    // Verify lesson exists and get courseId for auto-enrollment
+    // Verify lesson exists, is published, and get course info for auto-enrollment & prerequisite check
     const lesson = await db.lesson.findUnique({
       where: { id: lessonId },
-      include: { module: { select: { courseId: true } } },
+      include: {
+        module: {
+          select: {
+            courseId: true,
+            course: { select: { slug: true, published: true } },
+          },
+        },
+      },
     });
 
-    if (!lesson) {
+    if (
+      !lesson ||
+      lesson.published === false ||
+      lesson.module.course?.published === false
+    ) {
       return NextResponse.json({ message: "Pelajaran tidak ditemukan." }, { status: 404 });
+    }
+
+    const courseSlug = lesson.module.course?.slug ?? "";
+    if (courseSlug && getCoursePrerequisites(courseSlug).length > 0) {
+      const lockStatus = await checkCoursePrerequisites(userId, courseSlug);
+      if (lockStatus.isLocked) {
+        return NextResponse.json(
+          { message: "Selesaikan kursus prasyarat terlebih dahulu." },
+          { status: 403 }
+        );
+      }
     }
 
     const courseId = lesson.module.courseId;
@@ -50,18 +88,27 @@ export async function POST(req: NextRequest) {
       create: { userId, courseId },
     });
 
-    // Upsert lesson progress (always refresh lastViewedAt; preserve completed=true once earned)
+    const existingProgress =
+      completed && typeof db.lessonProgress.findUnique === "function"
+        ? await db.lessonProgress.findUnique({
+            where: { userId_lessonId: { userId, lessonId } },
+            select: { completedAt: true },
+          })
+        : null;
+    const stampedCompletedAt = existingProgress?.completedAt ?? new Date();
+
+    // Upsert lesson progress (always refresh lastViewedAt; preserve earliest completedAt once earned)
     const progress = await db.lessonProgress.upsert({
       where: { userId_lessonId: { userId, lessonId } },
       update: {
         lastViewedAt: new Date(),
-        ...(completed ? { completed: true, completedAt: new Date() } : {}),
+        ...(completed ? { completed: true, completedAt: stampedCompletedAt } : {}),
       },
       create: {
         userId,
         lessonId,
         completed,
-        completedAt: completed ? new Date() : null,
+        completedAt: completed ? stampedCompletedAt : null,
       },
     });
 

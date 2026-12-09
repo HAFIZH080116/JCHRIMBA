@@ -41,18 +41,23 @@ export interface TestResult {
   message?: string;
 }
 
-/**
- * Parse HTML string into a Document using DOMParser.
- * Safe: does not execute scripts, images, or resources.
- */
 function parseHtml(htmlCode: string): Document {
   const parser = new DOMParser();
   return parser.parseFromString(htmlCode, "text/html");
 }
 
-/**
- * Run a single test case against user code.
- */
+function stripJsCommentsAndStrings(source: string): string {
+  return source.replace(
+    /\/\*[\s\S]*?\*\/|\/\/.*$|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/gm,
+    (token) => {
+      if (token.startsWith("/*") || token.startsWith("//")) {
+        return " ";
+      }
+      return '""';
+    }
+  );
+}
+
 function runTest(
   test: ExerciseTest,
   htmlCode: string,
@@ -125,7 +130,7 @@ function runTest(
 
       case "CSS_PROPERTY": {
         const selector = config.selector ?? "";
-        const property = (config.property ?? config.attribute ?? "").toLowerCase();
+        const property = (config.property ?? config.attribute ?? "").toLowerCase().trim();
         const expectedValue = config.value ? String(config.value).toLowerCase().trim() : null;
 
         if (!selector || !property) {
@@ -146,6 +151,7 @@ function runTest(
 
         const cleanCss = combinedCss.replace(/\/\*[\s\S]*?\*\//g, "");
         const ruleRegex = /([^{}]+)\{([^{}]+)\}/g;
+        const escapedProperty = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
         let match;
         let propFound = false;
@@ -166,23 +172,26 @@ function runTest(
 
           if (!isSelectorMatch) continue;
 
-          const propRegex = new RegExp(`\\b${property}\\s*:\\s*([^;!]+)`, "i");
-          const propMatch = declarations.match(propRegex);
-          if (propMatch && propMatch[1]) {
-            propFound = true;
-            actualVal = propMatch[1].trim();
-            if (expectedValue) {
-              const normActual = actualVal.toLowerCase().replace(/['"]/g, "").trim();
-              const normExpected = expectedValue.replace(/['"]/g, "").trim();
-              if (normActual === normExpected || normActual.includes(normExpected)) {
+          const propRegex = new RegExp(`(?:^|[;\\s])${escapedProperty}\\s*:\\s*([^;!]+)`, "gi");
+          let propMatch: RegExpExecArray | null;
+          while ((propMatch = propRegex.exec(declarations)) !== null) {
+            if (propMatch[1]) {
+              propFound = true;
+              actualVal = propMatch[1].trim();
+              if (expectedValue) {
+                const normActual = actualVal.toLowerCase().replace(/['"]/g, "").trim();
+                const normExpected = expectedValue.replace(/['"]/g, "").trim();
+                if (normActual === normExpected || normActual.includes(normExpected)) {
+                  valMatched = true;
+                  break;
+                }
+              } else {
                 valMatched = true;
                 break;
               }
-            } else {
-              valMatched = true;
-              break;
             }
           }
+          if (valMatched) break;
         }
 
         if (!propFound) {
@@ -211,9 +220,7 @@ function runTest(
             combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
           });
         }
-        const cleanJs = combinedJs
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .replace(/\/\/.*$/gm, "");
+        const cleanJs = stripJsCommentsAndStrings(combinedJs);
         const escapedName = varName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const pattern = new RegExp(`\\b(const|let|var)\\s+${escapedName}\\b`);
         const passed = Boolean(varName) && pattern.test(cleanJs);
@@ -233,9 +240,7 @@ function runTest(
             combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
           });
         }
-        const cleanJs = combinedJs
-          .replace(/\/\*[\s\S]*?\*\//g, "")
-          .replace(/\/\/.*$/gm, "");
+        const cleanJs = stripJsCommentsAndStrings(combinedJs);
         const escapedName = fnName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
         const patterns = [
           new RegExp(`\\b(?:async\\s+)?function\\s+${escapedName}\\s*\\(`),
@@ -263,23 +268,17 @@ function runTest(
   }
 }
 
-/**
- * Run all tests and return results.
- */
 export function runAllTests(
   tests: ExerciseTest[],
   htmlCode: string,
   cssCode: string,
   jsCode: string
 ): TestResult[] {
-  return tests
+  return [...tests]
     .sort((a, b) => a.order - b.order)
     .map((test) => runTest(test, htmlCode, cssCode, jsCode));
 }
 
-/**
- * Calculate score as a percentage (0–100).
- */
 export function calculateScore(results: TestResult[]): number {
   if (results.length === 0) return 0;
   const passed = results.filter((r) => r.passed).length;

@@ -20,12 +20,13 @@ export async function generateMetadata({
   const enrollment = await db.enrollment.findUnique({
     where: { id },
     select: {
+      completedAt: true,
       user: { select: { name: true } },
       course: { select: { title: true } },
     },
   });
 
-  if (!enrollment) {
+  if (!enrollment || !enrollment.completedAt) {
     return { title: "Sertifikat Tidak Ditemukan" };
   }
 

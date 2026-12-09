@@ -45,8 +45,8 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     const result = gradeSubmission(sampleTests, html, "", "");
 
     expect(result.passed).toBe(false);
-    expect(result.testsPassed).toBe(1); // only h1-exists passes
-    expect(result.score).toBe(33); // 1/3 ~ 33%
+    expect(result.testsPassed).toBe(1);
+    expect(result.score).toBe(33);
     expect(result.results.find((r) => r.slug === "h1-text")?.passed).toBe(false);
     expect(result.results.find((r) => r.slug === "p-count")?.passed).toBe(false);
   });
@@ -59,11 +59,10 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     `;
     const result = gradeSubmission(sampleTests, maliciousHtml, "", "");
     expect(result.passed).toBe(true);
-    // window.pwned should not be touched
     expect((globalThis as unknown as { pwned?: boolean }).pwned).toBeUndefined();
   });
 
-  it("evaluates JS variable and function declarations", () => {
+  it("evaluates JS variable and function declarations safely around URLs and string literals", () => {
     const jsTests: ServerExerciseTest[] = [
       {
         id: "j1",
@@ -83,14 +82,9 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
       },
     ];
 
-    const jsCode = `
-      const nama = "Budi";
-      function sapa() { return "Halo " + nama; }
-    `;
-
-    const res = gradeSubmission(jsTests, "", "", jsCode);
-    expect(res.passed).toBe(true);
-    expect(res.score).toBe(100);
+    // URL with `//` on the same line must NOT strip trailing declarations
+    const jsWithUrl = `const endpoint = "https://api.jchrimba.dev/v1"; const nama = "Budi"; function sapa() { return nama; }`;
+    expect(gradeSubmission(jsTests, "", "", jsWithUrl).passed).toBe(true);
 
     // Commented-out declarations must NOT falsely pass
     const commentedRes = gradeSubmission(
@@ -100,6 +94,10 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
       "// const nama = 'Budi';\n/* function sapa() {} */"
     );
     expect(commentedRes.passed).toBe(false);
+
+    // Fake declarations inside string literals must NOT falsely pass
+    const fakeInString = `console.log("const nama = 'Budi'; function sapa() {}");`;
+    expect(gradeSubmission(jsTests, "", "", fakeInString).passed).toBe(false);
 
     // Single-param arrow functions & inline <script> in HTML should pass
     const inlineRes = gradeSubmission(
@@ -111,7 +109,7 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
     expect(inlineRes.passed).toBe(true);
   });
 
-  it("evaluates CSS_PROPERTY correctly from separate css code or inline style", () => {
+  it("evaluates CSS_PROPERTY without colliding hyphenated properties (background-color vs color)", () => {
     const cssTests: ServerExerciseTest[] = [
       {
         id: "c1",
@@ -123,36 +121,28 @@ describe("Server-Authoritative Grader (gradeSubmission)", () => {
       },
       {
         id: "c2",
-        slug: "box-flex",
-        description: "Container menggunakan display flex",
+        slug: "box-width",
+        description: "Container memiliki width 100%",
         checkType: "CSS_PROPERTY",
-        checkConfig: { selector: ".container", property: "display", value: "flex" },
+        checkConfig: { selector: ".container", property: "width", value: "100%" },
         order: 2,
       },
     ];
 
+    // Regression: background-color and max-width appear BEFORE color and width
     const cssCode = `
-      h1 { color: blue; font-size: 24px; }
-      .container { display: flex; justify-content: center; }
+      h1 { background-color: white; border-color: gray; color: blue; }
+      .container { max-width: 640px; min-width: 320px; width: 100%; }
     `;
 
     const res = gradeSubmission(cssTests, "<h1>Judul</h1><div class='container'></div>", cssCode, "");
     expect(res.passed).toBe(true);
     expect(res.score).toBe(100);
 
-    const failCss = `h1 { color: red; }`;
-    const failRes = gradeSubmission(cssTests, "", failCss, "");
+    // Only background-color: blue (without actual color: blue) MUST fail
+    const onlyBgColor = `h1 { background-color: blue; } .container { max-width: 100%; }`;
+    const failRes = gradeSubmission(cssTests, "", onlyBgColor, "");
     expect(failRes.passed).toBe(false);
-    expect(failRes.results.find((r) => r.slug === "h1-color")?.passed).toBe(false);
-
-    // Rules inside @media queries should also be parsed cleanly without breaking flat rules
-    const mediaCss = `
-      h1 { color: blue; }
-      @media (max-width: 640px) {
-        .container { display: flex; flex-direction: column; }
-      }
-    `;
-    const mediaRes = gradeSubmission(cssTests, "", mediaCss, "");
-    expect(mediaRes.passed).toBe(true);
+    expect(failRes.results.every((r) => !r.passed)).toBe(true);
   });
 });

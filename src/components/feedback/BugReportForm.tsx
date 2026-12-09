@@ -45,9 +45,10 @@ const KATEGORI_BUG_OPTIONS = [
 
 const SESI_KURIKULUM_OPTIONS = [
   "Umum / Tidak Terkait Sesi Tertentu",
-  "Materi HTML Dasar — Sesi 1 s.d. Sesi 7",
-  "Materi CSS Dasar — Sesi 8 s.d. Sesi 15",
-  "Materi JavaScript Dasar — Sesi 16 s.d. Sesi 23",
+  "Materi HTML Dasar (9 Pelajaran)",
+  "Materi CSS Dasar (5 Pelajaran)",
+  "Materi JavaScript Dasar (6 Pelajaran)",
+  "Proyek Akhir: Aplikasi Web Interaktif (3 Pelajaran)",
   "Halaman Latihan Praktik (/exercise)",
 ] as const;
 
@@ -397,8 +398,9 @@ export function BugReportForm() {
         }),
       });
 
-      const result = await response.json();
-      if (!response.ok || !result.ok) {
+      const result = await response.json().catch(() => ({}));
+      const isAccepted = response.ok && (result?.ok === true || result?.success === true);
+      if (!isAccepted) {
         const msg =
           result?.error?.message ??
           result?.message ??

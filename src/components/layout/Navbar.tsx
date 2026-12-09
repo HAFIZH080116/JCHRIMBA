@@ -17,8 +17,10 @@ export async function Navbar() {
         where: { id: sessionUser.id },
         select: { name: true, email: true, role: true },
       });
-      userName = dbUser?.name ?? sessionUser.name ?? dbUser?.email ?? sessionUser.email ?? "Pelajar";
-      isAdmin = dbUser?.role === "ADMIN";
+      if (dbUser) {
+        userName = dbUser.name ?? sessionUser.name ?? dbUser.email ?? sessionUser.email ?? "Pelajar";
+        isAdmin = dbUser.role === "ADMIN";
+      }
     } catch (err) {
       console.warn(
         "[Navbar] Database tidak dapat dijangkau sementara (misal: cold-start Neon), fallback ke data sesi JWT:",

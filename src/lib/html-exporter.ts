@@ -8,7 +8,8 @@ export interface HtmlExportInput {
 /**
  * Bundles user HTML, CSS, and JS into a clean, standalone HTML5 file
  * ready to be downloaded and opened locally in any browser.
- * Safely escapes closing </style> and </script> tags inside CSS/JS blocks.
+ * Safely escapes closing </style...> and </script...> tags and avoids
+ * String.prototype.replace `$` token corruption on student code.
  */
 export function buildStandaloneHtmlExport({
   title = "Proyek Studio JCHRIMBA",
@@ -21,8 +22,8 @@ export function buildStandaloneHtmlExport({
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-  const safeCss = css.replace(/<\/style>/gi, "<\\/style>").trim();
-  const safeJs = js.replace(/<\/script>/gi, "<\\/script>").trim();
+  const safeCss = css.replace(/<\/(style)/gi, "<\\/$1").trim();
+  const safeJs = js.replace(/<\/(script)/gi, "<\\/$1").trim();
 
   const hasFullDocument = /<!doctype\s+html/i.test(html) || /<html[\s>]/i.test(html);
 
@@ -31,7 +32,7 @@ export function buildStandaloneHtmlExport({
     if (safeCss) {
       const styleBlock = `\n<style>\n${safeCss}\n</style>\n`;
       if (/<\/head>/i.test(output)) {
-        output = output.replace(/<\/head>/i, `${styleBlock}</head>`);
+        output = output.replace(/<\/head>/i, () => `${styleBlock}</head>`);
       } else {
         output = `${styleBlock}${output}`;
       }
@@ -39,7 +40,7 @@ export function buildStandaloneHtmlExport({
     if (safeJs) {
       const scriptBlock = `\n<script>\n${safeJs}\n</script>\n`;
       if (/<\/body>/i.test(output)) {
-        output = output.replace(/<\/body>/i, `${scriptBlock}</body>`);
+        output = output.replace(/<\/body>/i, () => `${scriptBlock}</body>`);
       } else {
         output = `${output}${scriptBlock}`;
       }

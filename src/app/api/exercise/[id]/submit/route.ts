@@ -6,6 +6,9 @@ import { gradeSubmission } from "@/lib/server-grader";
 import { submissionLimiter, getClientIp } from "@/lib/rate-limit";
 import { logSecurityEvent } from "@/lib/logger";
 import { syncCourseCompletion } from "@/lib/course-completion";
+import { checkCoursePrerequisites, getCoursePrerequisites } from "@/lib/course-prerequisites";
+import { getExerciseContentBySlug } from "@/lib/content-loader";
+import { isCrossSiteRequest } from "@/lib/csrf";
 
 const submitSchema = z.object({
   exerciseId: z.string().optional(),
@@ -19,6 +22,10 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ message: "Permintaan lintas-asal ditolak." }, { status: 403 });
+  }
+
   // 1. Auth check
   const session = await auth();
   if (!session?.user?.id) {
@@ -79,8 +86,23 @@ export async function POST(
       },
     });
 
-    if (!exercise) {
+    if (
+      !exercise ||
+      exercise.lesson.published === false ||
+      exercise.lesson.module.course?.published === false
+    ) {
       return NextResponse.json({ message: "Exercise tidak ditemukan." }, { status: 404 });
+    }
+
+    const courseSlug = exercise.lesson.module.course?.slug ?? "";
+    if (courseSlug && getCoursePrerequisites(courseSlug).length > 0) {
+      const lockStatus = await checkCoursePrerequisites(userId, courseSlug);
+      if (lockStatus.isLocked) {
+        return NextResponse.json(
+          { message: "Selesaikan kursus prasyarat terlebih dahulu sebelum mengirim latihan ini." },
+          { status: 403 }
+        );
+      }
     }
 
     // 5. Verify code payload size against exercise limits
@@ -141,16 +163,30 @@ export async function POST(
     let certificateId: string | null = null;
 
     if (lessonCompleted) {
+      const existingProgress =
+        typeof db.lessonProgress.findUnique === "function"
+          ? await db.lessonProgress.findUnique({
+              where: { userId_lessonId: { userId, lessonId } },
+              select: { completedAt: true },
+            })
+          : null;
+      const stampedAt = existingProgress?.completedAt ?? new Date();
+
       await db.lessonProgress.upsert({
         where: { userId_lessonId: { userId, lessonId } },
-        update: { completed: true, completedAt: new Date() },
-        create: { userId, lessonId, completed: true, completedAt: new Date() },
+        update: { completed: true, completedAt: stampedAt },
+        create: { userId, lessonId, completed: true, completedAt: stampedAt },
       });
 
       const completion = await syncCourseCompletion(userId, courseId);
       courseCompleted = completion.courseCompleted;
       certificateId = completion.courseCompleted ? completion.enrollmentId : null;
     }
+
+    const unlockedSolution =
+      passed && "slug" in exercise && typeof exercise.slug === "string"
+        ? (getExerciseContentBySlug(exercise.slug)?.solution ?? null)
+        : null;
 
     return NextResponse.json({
       message: passed
@@ -165,6 +201,7 @@ export async function POST(
       courseCompleted,
       certificateId,
       submissionId: submission.id,
+      ...(passed ? { solution: unlockedSolution } : {}),
     });
   } catch (err) {
     console.error("[exercise:submit] Error:", err);
