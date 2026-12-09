@@ -64,7 +64,7 @@
     "eslint-config-next": "^16.4.6",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.1"
   },
   "overrides": {
     "effect": "^3.22.5"
