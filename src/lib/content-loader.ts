@@ -71,6 +71,7 @@ export interface CourseContent {
 }
 
 const DEFAULT_COURSES_DIR = path.join(process.cwd(), "content", "courses");
+let cachedDefaultCourses: CourseContent[] | null = null;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function safeReadJson<T = any>(filePath: string): T {
@@ -80,9 +81,13 @@ function safeReadJson<T = any>(filePath: string): T {
 
 /**
  * Load all courses, modules, lessons, and exercises from the filesystem content directory.
- * @param contentBaseDir Optional custom path to content directory (defaults to <cwd>/content/courses)
+ * Memoizes the default workspace content directory outside development to avoid repeated blocking I/O.
  */
 export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
+  if (!contentBaseDir && cachedDefaultCourses && process.env.NODE_ENV !== "development") {
+    return cachedDefaultCourses;
+  }
+
   const coursesDir = contentBaseDir ?? DEFAULT_COURSES_DIR;
 
   if (!fs.existsSync(/* turbopackIgnore: true */ coursesDir)) {
@@ -243,6 +248,9 @@ export function loadContentFromFs(contentBaseDir?: string): CourseContent[] {
   }
 
   courses.sort((a, b) => a.order - b.order);
+  if (!contentBaseDir && process.env.NODE_ENV !== "development") {
+    cachedDefaultCourses = courses;
+  }
   return courses;
 }
 

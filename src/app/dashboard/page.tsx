@@ -44,10 +44,19 @@ function formatSubmissionDate(date: Date): string {
 }
 
 function toLocalDateKey(d: Date): string {
-  const yr = d.getFullYear();
-  const mo = String(d.getMonth() + 1).padStart(2, "0");
-  const da = String(d.getDate()).padStart(2, "0");
-  return `${yr}-${mo}-${da}`;
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(d);
+  } catch {
+    const yr = d.getFullYear();
+    const mo = String(d.getMonth() + 1).padStart(2, "0");
+    const da = String(d.getDate()).padStart(2, "0");
+    return `${yr}-${mo}-${da}`;
+  }
 }
 
 export default async function DashboardPage() {
@@ -117,6 +126,7 @@ export default async function DashboardPage() {
     }),
     db.exerciseSubmission.findMany({
       where: { userId, passed: true },
+      orderBy: [{ exerciseId: "asc" }, { hintsUsed: "asc" }],
       distinct: ["exerciseId"],
       select: { exerciseId: true, hintsUsed: true },
     }),

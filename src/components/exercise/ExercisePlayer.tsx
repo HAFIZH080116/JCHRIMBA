@@ -207,6 +207,8 @@ function ExercisePlayerWorkbench({
   // Petunjuk bertingkat, Pembahasan, & Riwayat Submission
   const [revealedHints, setRevealedHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [unlockedSolution, setUnlockedSolution] = useState<string | null>(solution);
+  const [attemptsHistory, setAttemptsHistory] = useState<PreviousAttemptSummary[]>(previousAttempts);
   const [showHistory, setShowHistory] = useState(false);
 
   // Auto-tutup konfirmasi reset setelah 5 detik jika tidak jadi diklik
@@ -325,6 +327,23 @@ function ExercisePlayerWorkbench({
           setScore(nextScore);
           setSubmitMsg(data.message ?? "Latihan berhasil dinilai.");
           if (data.lessonCompleted) setLessonCompleted(true);
+          if (data.passed && typeof data.solution === "string") {
+            setUnlockedSolution(data.solution);
+          }
+          setAttemptsHistory((prev) =>
+            [
+              {
+                id: typeof data.submissionId === "string" ? data.submissionId : `sub_${Date.now()}`,
+                score: nextScore,
+                passed: Boolean(data.passed),
+                submittedAt: new Date().toISOString(),
+                codeHtml: htmlCode,
+                codeCss: cssCode,
+                codeJs: jsCode,
+              },
+              ...prev,
+            ].slice(0, 10)
+          );
           setHasChecked(true);
           setIsChecking(false);
           showToast(
@@ -426,7 +445,7 @@ function ExercisePlayerWorkbench({
         )}
 
         {/* ── PEMBAHASAN SETELAH LULUS ───────────────────────── */}
-        {hasChecked && (score === 100 || allPassed) && solution && (
+        {hasChecked && (score === 100 || allPassed) && unlockedSolution && (
           <div className="exercise-solution-panel">
             <div className="exercise-solution-header">
               <span className="exercise-solution-title">
@@ -445,7 +464,7 @@ function ExercisePlayerWorkbench({
             {showSolution && (
               <div
                 className="exercise-solution-body"
-                dangerouslySetInnerHTML={{ __html: renderMarkdown(solution) }}
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(unlockedSolution) }}
               />
             )}
           </div>
@@ -538,7 +557,7 @@ function ExercisePlayerWorkbench({
         )}
 
         {/* ── RIWAYAT JAWABAN PELAJAR ──────────────────────────── */}
-        {previousAttempts.length > 0 && (
+        {attemptsHistory.length > 0 && (
           <div className="exercise-history-box">
             <div
               style={{
@@ -548,7 +567,7 @@ function ExercisePlayerWorkbench({
               }}
             >
               <span className="exercise-tests-title">
-                RIWAYAT JAWABAN ({previousAttempts.length})
+                RIWAYAT JAWABAN ({attemptsHistory.length})
               </span>
               <button
                 type="button"
@@ -561,7 +580,7 @@ function ExercisePlayerWorkbench({
 
             {showHistory && (
               <div className="exercise-history-list">
-                {previousAttempts.map((att) => (
+                {attemptsHistory.map((att) => (
                   <div key={att.id} className="exercise-history-row">
                     <div>
                       <strong

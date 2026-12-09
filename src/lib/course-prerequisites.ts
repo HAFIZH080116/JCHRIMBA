@@ -87,7 +87,7 @@ export function computeCourseLockStatus(
 }
 
 /**
- * Asynchronously checks database lesson completions for all prerequisites of a course.
+ * Asynchronously checks database lesson completions AND exercise completions for all prerequisites of a course.
  *
  * If `userId` is null (visitor/unauthenticated), any course with prerequisites is locked by default.
  */
@@ -109,7 +109,6 @@ export async function checkCoursePrerequisites(
     };
   }
 
-  // If user is not logged in, course is locked by default with all prerequisites unfulfilled
   if (!userId) {
     const unauthPrereqs: PrerequisiteStatus[] = reqSlugs.map((slug) => ({
       slug,
@@ -131,7 +130,6 @@ export async function checkCoursePrerequisites(
   }
 
   try {
-    // Fetch all prerequisite courses with their published lesson counts
     const courses = await db.course.findMany({
       where: { slug: { in: reqSlugs }, published: true },
       select: {
@@ -142,21 +140,28 @@ export async function checkCoursePrerequisites(
           select: {
             lessons: {
               where: { published: true },
-              select: { id: true },
+              select: {
+                id: true,
+                exercises: { select: { id: true } },
+              },
             },
           },
         },
       },
     });
 
-    // Fetch user lesson progress for all prerequisite courses
     const allLessonIds = courses.flatMap((c) =>
       c.modules.flatMap((m) => m.lessons.map((l) => l.id))
     );
+    const allExerciseIds = courses.flatMap((c) =>
+      c.modules.flatMap((m) =>
+        m.lessons.flatMap((l) => (l.exercises ?? []).map((ex) => ex.id))
+      )
+    );
 
-    const progressRows =
+    const [progressRows, passedSubRows] = await Promise.all([
       allLessonIds.length > 0
-        ? await db.lessonProgress.findMany({
+        ? db.lessonProgress.findMany({
             where: {
               userId,
               completed: true,
@@ -164,19 +169,37 @@ export async function checkCoursePrerequisites(
             },
             select: { lessonId: true },
           })
-        : [];
+        : Promise.resolve([]),
+      allExerciseIds.length > 0 && typeof db.exerciseSubmission?.findMany === "function"
+        ? db.exerciseSubmission.findMany({
+            where: {
+              userId,
+              passed: true,
+              exerciseId: { in: allExerciseIds },
+            },
+            distinct: ["exerciseId"],
+            select: { exerciseId: true },
+          })
+        : Promise.resolve([]),
+    ]);
 
     const completedLessonIdSet = new Set(progressRows.map((r) => r.lessonId));
-
+    const passedExerciseIdSet = new Set(passedSubRows.map((r) => r.exerciseId));
     const courseBySlug = new Map(courses.map((c) => [c.slug, c]));
 
     const prerequisites: PrerequisiteStatus[] = reqSlugs.map((slug) => {
       const c = courseBySlug.get(slug);
       const title = c?.title ?? PREREQUISITE_TITLES[slug] ?? slug;
-      const lessonIds = c ? c.modules.flatMap((m) => m.lessons.map((l) => l.id)) : [];
+      const lessons = c ? c.modules.flatMap((m) => m.lessons) : [];
+      const lessonIds = lessons.map((l) => l.id);
+      const exerciseIds = lessons.flatMap((l) => (l.exercises ?? []).map((ex) => ex.id));
       const totalLessons = lessonIds.length;
       const completedLessons = lessonIds.filter((id) => completedLessonIdSet.has(id)).length;
-      const completed = totalLessons > 0 && completedLessons >= totalLessons;
+      const exercisesDone =
+        exerciseIds.length === 0 ||
+        exerciseIds.every((exId) => passedExerciseIdSet.has(exId));
+      const completed =
+        totalLessons > 0 && completedLessons >= totalLessons && exercisesDone;
 
       return {
         slug,
@@ -201,7 +224,6 @@ export async function checkCoursePrerequisites(
     };
   } catch (error) {
     console.error("[checkCoursePrerequisites] Database error:", error);
-    // On DB error, fail-safe lock for safety
     return {
       courseSlug,
       isLocked: true,

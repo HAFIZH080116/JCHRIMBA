@@ -11,12 +11,14 @@ vi.mock("@/lib/db", () => ({
   db: {
     lesson: { count: vi.fn() },
     lessonProgress: { count: vi.fn() },
+    exercise: { count: vi.fn() },
     exerciseSubmission: { findMany: vi.fn() },
     enrollment: {
       findUnique: vi.fn(),
       findMany: vi.fn(),
       update: vi.fn(),
       create: vi.fn(),
+      upsert: vi.fn(),
     },
   },
 }));
@@ -24,6 +26,7 @@ vi.mock("@/lib/db", () => ({
 describe("course-completion", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(db.exercise.count).mockResolvedValue(0);
   });
 
   it("generates deterministic JCH-<TRACK>-<8HEX> certificate codes", () => {
@@ -36,14 +39,41 @@ describe("course-completion", () => {
     expect(buildCertificateCode("cm9xyz999", "html-dasar")).not.toBe(codeHtml);
   });
 
-  it("stamps Enrollment.completedAt when all published lessons are completed", async () => {
+  it("stamps Enrollment.completedAt only when BOTH published lessons and coding exercises are completed", async () => {
     const stampedDate = new Date("2026-10-30T12:00:00.000Z");
+
+    // Case 1: All 5 lessons read, but only 2/5 exercises passed -> NOT completed!
     vi.mocked(db.lesson.count).mockResolvedValueOnce(5);
     vi.mocked(db.lessonProgress.count).mockResolvedValueOnce(5);
+    vi.mocked(db.exercise.count).mockResolvedValueOnce(5);
     vi.mocked(db.enrollment.findUnique).mockResolvedValueOnce({
       id: "enr_1",
       completedAt: null,
     } as never);
+    vi.mocked(db.exerciseSubmission.findMany).mockResolvedValueOnce([
+      { exerciseId: "ex_1" },
+      { exerciseId: "ex_2" },
+    ] as never);
+
+    const blocked = await syncCourseCompletion("usr_1", "crs_1");
+    expect(blocked.courseCompleted).toBe(false);
+    expect(db.enrollment.update).not.toHaveBeenCalled();
+
+    // Case 2: All 5 lessons read AND 5/5 exercises passed -> completed!
+    vi.mocked(db.lesson.count).mockResolvedValueOnce(5);
+    vi.mocked(db.lessonProgress.count).mockResolvedValueOnce(5);
+    vi.mocked(db.exercise.count).mockResolvedValueOnce(5);
+    vi.mocked(db.enrollment.findUnique).mockResolvedValueOnce({
+      id: "enr_1",
+      completedAt: null,
+    } as never);
+    vi.mocked(db.exerciseSubmission.findMany).mockResolvedValueOnce([
+      { exerciseId: "ex_1" },
+      { exerciseId: "ex_2" },
+      { exerciseId: "ex_3" },
+      { exerciseId: "ex_4" },
+      { exerciseId: "ex_5" },
+    ] as never);
     vi.mocked(db.enrollment.update).mockResolvedValueOnce({
       id: "enr_1",
       completedAt: stampedDate,
@@ -86,32 +116,50 @@ describe("course-completion", () => {
     expect(parseCertificateQueryInput("JCH-HTML-ZZZZZZZZ")).toBeNull();
   });
 
-  it("verifies an authentic certificate by its deterministic serial code", async () => {
+  it("verifies an authentic certificate by its deterministic serial code across paginated batches", async () => {
     const expectedCode = buildCertificateCode("enr_proyek_1", "proyek-akhir-web");
     const completedDate = new Date("2026-10-31T01:00:00.000Z");
 
-    vi.mocked(db.enrollment.findMany).mockResolvedValueOnce([
-      {
-        id: "enr_proyek_1",
-        userId: "usr_9",
-        courseId: "crs_4",
-        completedAt: completedDate,
-        user: { name: "Rimba Pratama" },
-        course: {
-          slug: "proyek-akhir-web",
-          title: "Proyek Akhir: Aplikasi Web Interaktif",
-          level: "INTERMEDIATE",
-        },
+    // First batch of 500 non-matching rows, then second batch containing the target graduate
+    const firstBatch = Array.from({ length: 500 }, (_, i) => ({
+      id: `enr_other_${i}`,
+      userId: `u_${i}`,
+      courseId: "crs_4",
+      completedAt: completedDate,
+      user: { name: "Siswa Lain" },
+      course: {
+        slug: "proyek-akhir-web",
+        title: "Proyek Akhir",
+        level: "INTERMEDIATE",
       },
-    ] as never);
+    }));
+
+    vi.mocked(db.enrollment.findMany)
+      .mockResolvedValueOnce(firstBatch as never)
+      .mockResolvedValueOnce([
+        {
+          id: "enr_proyek_1",
+          userId: "usr_9",
+          courseId: "crs_4",
+          completedAt: completedDate,
+          user: { name: "Rimba Pratama" },
+          course: {
+            slug: "proyek-akhir-web",
+            title: "Proyek Akhir: Aplikasi Web Interaktif",
+            level: "INTERMEDIATE",
+          },
+        },
+      ] as never);
 
     vi.mocked(db.lesson.count).mockResolvedValueOnce(3);
     vi.mocked(db.lessonProgress.count).mockResolvedValueOnce(3);
+    vi.mocked(db.exercise.count).mockResolvedValueOnce(3);
     vi.mocked(db.enrollment.findUnique).mockResolvedValueOnce({
       id: "enr_proyek_1",
       completedAt: completedDate,
     } as never);
-    vi.mocked(db.exerciseSubmission.findMany).mockResolvedValueOnce([
+    // Called once inside syncCourseCompletion and once inside verifyCertificateByCodeOrId
+    vi.mocked(db.exerciseSubmission.findMany).mockResolvedValue([
       { exerciseId: "ex_1" },
       { exerciseId: "ex_2" },
       { exerciseId: "ex_3" },
@@ -122,5 +170,6 @@ describe("course-completion", () => {
     expect(verified?.certificateCode).toBe(expectedCode);
     expect(verified?.recipientName).toBe("Rimba Pratama");
     expect(verified?.passedExercisesCount).toBe(3);
+    expect(db.enrollment.findMany).toHaveBeenCalledTimes(2);
   });
 });

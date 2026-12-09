@@ -7,10 +7,11 @@ import GitHub from "next-auth/providers/github";
 import bcrypt from "bcryptjs";
 import type { Role } from "@prisma/client";
 import { db } from "@/lib/db";
+import { DUMMY_BCRYPT_HASH } from "@/lib/auth-constants";
 import { z } from "zod";
 
 const credentialsSchema = z.object({
-  email: z.email(),
+  email: z.email().trim().toLowerCase(),
   password: z.string().min(8).max(72),
 });
 
@@ -40,8 +41,8 @@ const configuredProviders: Provider[] = [
 
       // Use same timing to prevent timing attacks
       if (!user?.passwordHash) {
-        // Still run bcrypt to keep constant time
-        await bcrypt.compare(password, "$2b$12$invalidhashfortimingprotection");
+        // Still run full 60-char bcrypt hash compare to keep constant time
+        await bcrypt.compare(password, DUMMY_BCRYPT_HASH);
         return null;
       }
 

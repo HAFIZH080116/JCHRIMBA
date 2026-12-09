@@ -2,8 +2,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { DUMMY_BCRYPT_HASH } from "@/lib/auth-constants";
 import { db } from "@/lib/db";
 import { accountLimiter, getClientIp } from "@/lib/rate-limit";
+import { isCrossSiteRequest } from "@/lib/csrf";
 import { logSecurityEvent } from "@/lib/logger";
 
 const accountUpdateSchema = z.discriminatedUnion("action", [
@@ -30,6 +32,10 @@ const accountUpdateSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function PATCH(req: NextRequest) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ message: "Permintaan lintas-asal ditolak." }, { status: 403 });
+  }
+
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
@@ -96,7 +102,7 @@ export async function PATCH(req: NextRequest) {
     });
 
     if (!user?.passwordHash) {
-      await bcrypt.compare(currentPassword, "$2b$12$invalidhashfortimingprotection");
+      await bcrypt.compare(currentPassword, DUMMY_BCRYPT_HASH);
       return NextResponse.json(
         { message: "Akun ini tidak menggunakan autentikasi password." },
         { status: 400 }
@@ -125,6 +131,105 @@ export async function PATCH(req: NextRequest) {
     console.error("[account:PATCH] Error:", err);
     return NextResponse.json(
       { message: "Terjadi kesalahan server. Silakan coba lagi." },
+      { status: 500 }
+    );
+  }
+}
+
+const accountDeleteSchema = z.object({
+  currentPassword: z.string().min(1, "Password konfirmasi wajib diisi.").max(72).optional(),
+  confirmText: z.literal("HAPUS AKUN"),
+});
+
+export async function DELETE(req: NextRequest) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ message: "Permintaan lintas-asal ditolak." }, { status: 403 });
+  }
+
+  const session = await auth();
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: "Harus login dulu." }, { status: 401 });
+  }
+  const userId = session.user.id;
+
+  const clientIp = getClientIp(req);
+  const rate = accountLimiter.check(`delete:${userId}:${clientIp}`);
+  if (!rate.success) {
+    logSecurityEvent("warn", "ACCOUNT_DELETE_RATE_LIMIT", { userId, ip: clientIp });
+    return NextResponse.json(
+      { message: "Terlalu banyak permintaan. Silakan coba lagi sebentar." },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ message: "Format JSON tidak valid." }, { status: 400 });
+  }
+
+  const parsed = accountDeleteSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { message: "Ketik tepat 'HAPUS AKUN' untuk mengonfirmasi penghapusan permanen." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true, passwordHash: true },
+    });
+
+    if (!user) {
+      return NextResponse.json({ message: "Akun tidak ditemukan." }, { status: 404 });
+    }
+
+    if (user.role === "ADMIN") {
+      return NextResponse.json(
+        { message: "Akun ADMIN sistem tidak dapat dihapus melalui formulir mandiri." },
+        { status: 403 }
+      );
+    }
+
+    if (user.passwordHash) {
+      if (!parsed.data.currentPassword) {
+        return NextResponse.json(
+          { message: "Masukkan password saat ini untuk mengonfirmasi penghapusan akun." },
+          { status: 400 }
+        );
+      }
+      const valid = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+      if (!valid) {
+        logSecurityEvent("warn", "ACCOUNT_DELETE_PASSWORD_MISMATCH", { userId, ip: clientIp });
+        return NextResponse.json(
+          { message: "Password konfirmasi tidak sesuai." },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Anonymize personal identifiers on feedback reports before cascading user deletion (UU PDP)
+    await db.feedbackReport
+      .updateMany({
+        where: { userId },
+        data: { userId: null, senderName: null, senderEmail: null },
+      })
+      .catch(() => undefined);
+
+    await db.user.delete({ where: { id: userId } });
+
+    logSecurityEvent("info", "ACCOUNT_DELETED", { userId, ip: clientIp });
+    return NextResponse.json({
+      success: true,
+      message: "Akun dan seluruh data progres Anda telah dihapus permanen.",
+    });
+  } catch (err) {
+    console.error("[account:DELETE] Error:", err);
+    return NextResponse.json(
+      { message: "Gagal menghapus akun. Silakan coba lagi." },
       { status: 500 }
     );
   }

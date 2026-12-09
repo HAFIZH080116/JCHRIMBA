@@ -34,7 +34,12 @@ function createPrismaClient(): PrismaClient {
   }
 
   const connectionString = normalizePostgresConnectionString(rawConnectionString);
-  const adapter = new PrismaPg({ connectionString });
+  const adapter = new PrismaPg({
+    connectionString,
+    max: 5,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 10_000,
+  });
 
   return new PrismaClient({
     adapter,
@@ -46,7 +51,4 @@ function createPrismaClient(): PrismaClient {
 }
 
 export const db = globalForPrisma.prisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-}
+globalForPrisma.prisma = db;

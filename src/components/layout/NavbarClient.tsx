@@ -54,6 +54,27 @@ function isRouteActive(pathname: string, item: NavLinkItem): boolean {
   return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }
 
+function clearSharedBrowserSessionData() {
+  if (typeof window === "undefined") return;
+  try {
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i);
+      if (
+        key &&
+        (key.startsWith("jchrimba:") || key === "jchrimba_bug_tickets_v1")
+      ) {
+        keysToRemove.push(key);
+      }
+    }
+    for (const key of keysToRemove) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors in restricted modes
+  }
+}
+
 export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
   const pathname = usePathname() ?? "";
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -288,6 +309,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     role="menuitem"
                     onClick={() => {
                       setIsUserMenuOpen(false);
+                      clearSharedBrowserSessionData();
                       signOut({ callbackUrl: "/" });
                     }}
                     style={{
@@ -383,6 +405,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                   style={{ marginTop: "0.35rem" }}
                   onClick={() => {
                     setIsMobileOpen(false);
+                    clearSharedBrowserSessionData();
                     signOut({ callbackUrl: "/" });
                   }}
                 >
@@ -438,6 +461,7 @@ export function NavbarClient({ userName, isAdmin = false }: NavbarClientProps) {
                     style={{ marginTop: "0.35rem" }}
                     onClick={() => {
                       setIsMobileOpen(false);
+                      clearSharedBrowserSessionData();
                       signOut({ callbackUrl: "/" });
                     }}
                   >

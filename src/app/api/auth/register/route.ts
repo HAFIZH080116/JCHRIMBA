@@ -3,6 +3,7 @@ import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { registerLimiter, getClientIp } from "@/lib/rate-limit";
+import { isCrossSiteRequest } from "@/lib/csrf";
 import { logSecurityEvent } from "@/lib/logger";
 
 const registerSchema = z.object({
@@ -12,6 +13,10 @@ const registerSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (isCrossSiteRequest(req)) {
+    return NextResponse.json({ message: "Permintaan lintas-asal ditolak." }, { status: 403 });
+  }
+
   // 1. Enforce Rate Limiting (5 requests/min per IP) — SEC-03
   const clientIp = getClientIp(req);
   const rateLimit = registerLimiter.check(clientIp);

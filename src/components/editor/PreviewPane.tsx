@@ -22,12 +22,13 @@ interface PreviewPaneProps {
  * - sandbox="allow-scripts": executes JS inside iframe only
  * - NO allow-same-origin: iframe has opaque ("null") origin (cannot access parent cookies, storage, or DOM)
  * - Strict CSP blocks network (connect-src 'none'), forms (form-action 'none'), frames, and base-uri hijacking
- * - Escapes </style> and </script> breakouts
- * - Unmounts iframe immediately upon infinite-loop detection to stop 100% CPU spin
+ * - Escapes </style...> and </script...> breakouts
+ * - Installs console/error/heartbeat bridge in a dedicated <head> <script> so SyntaxErrors in user JS
+ *   and inline <script> blocks in HTML are reliably captured in ConsolePanel
  */
 export function buildSrcDoc(htmlCode: string, cssCode: string, jsCode: string): string {
-  const safeCss = cssCode.replace(/<\/style>/gi, "<\\/style>");
-  const safeJs = jsCode.replace(/<\/script>/gi, "<\\/script>");
+  const safeCss = cssCode.replace(/<\/(style)/gi, "<\\/$1");
+  const safeJs = jsCode.replace(/<\/(script)/gi, "<\\/$1");
 
   return `<!DOCTYPE html>
 <html lang="id">
@@ -40,9 +41,6 @@ export function buildSrcDoc(htmlCode: string, cssCode: string, jsCode: string): 
   body { margin: 0; padding: 16px; font-family: system-ui, -apple-system, sans-serif; background: #ffffff; color: #111111; }
 ${safeCss}
 </style>
-</head>
-<body>
-${htmlCode}
 <script>
 (function() {
   var MAX_ARG_LEN = 4096;
@@ -114,12 +112,12 @@ ${htmlCode}
     } catch (_) {}
   }, 500);
 })();
-
-try {
+</script>
+</head>
+<body>
+${htmlCode}
+<script>
 ${safeJs}
-} catch (e) {
-  console.error(e instanceof Error ? e.message : String(e));
-}
 </script>
 </body>
 </html>`;

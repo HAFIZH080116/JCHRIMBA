@@ -32,7 +32,7 @@ export async function GET(req: NextRequest) {
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
     // OWASP A01 & A02: Explicitly select only safe user fields — never expose passwordHash
-    const [user, enrollments, lessonProgress, submissions] = await Promise.all([
+    const [user, enrollments, lessonProgress, submissions, feedbackReports] = await Promise.all([
       db.user.findUnique({
         where: { id: userId },
         select: {
@@ -85,7 +85,7 @@ export async function GET(req: NextRequest) {
       db.exerciseSubmission.findMany({
         where: { userId },
         orderBy: { submittedAt: "desc" },
-        take: 200,
+        take: 500,
         select: {
           id: true,
           exerciseId: true,
@@ -118,6 +118,22 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
+      typeof db.feedbackReport?.findMany === "function"
+        ? db.feedbackReport
+            .findMany({
+              where: { userId },
+              orderBy: { createdAt: "desc" },
+              select: {
+                id: true,
+                kritik: true,
+                saran: true,
+                laporanBug: true,
+                status: true,
+                createdAt: true,
+              },
+            })
+            .catch(() => [])
+        : Promise.resolve([]),
     ]);
 
     if (!user) {
@@ -130,8 +146,11 @@ export async function GET(req: NextRequest) {
     const completedLessonsCount = lessonProgress.filter((p) => p.completed).length;
     const distinctPassed = new Map<string, number>();
     for (const s of submissions) {
-      if (s.passed && !distinctPassed.has(s.exerciseId)) {
-        distinctPassed.set(s.exerciseId, s.hintsUsed);
+      if (s.passed) {
+        const prev = distinctPassed.get(s.exerciseId);
+        if (prev === undefined || s.hintsUsed < prev) {
+          distinctPassed.set(s.exerciseId, s.hintsUsed);
+        }
       }
     }
     const passedExercisesCount = distinctPassed.size;
@@ -186,6 +205,7 @@ export async function GET(req: NextRequest) {
       enrollments,
       lessonProgress,
       submissions,
+      feedbackReports,
     };
 
     return new NextResponse(JSON.stringify(payload, null, 2), {
@@ -204,4 +224,3 @@ export async function GET(req: NextRequest) {
     );
   }
 }
-
