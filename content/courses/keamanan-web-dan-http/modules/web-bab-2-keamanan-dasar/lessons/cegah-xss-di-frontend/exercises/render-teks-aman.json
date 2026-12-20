@@ -1,0 +1,34 @@
+{
+  "slug": "render-teks-aman",
+  "title": "Buat Fungsi Render Teks Anti-XSS",
+  "instructions": "Buat konstanta `BATAS_TEKS` dan fungsi `tampilkanPesanAman(el, teks)` yang merender teks pengguna dengan `el.textContent` serta membatasi panjang teks.\n\nPastikan:\n- Variabel `BATAS_TEKS` dideklarasikan\n- Fungsi `tampilkanPesanAman` dideklarasikan",
+  "starterCode": "<p id=\"pesan\"></p>\n<script>\n// Deklarasikan BATAS_TEKS dan fungsi tampilkanPesanAman(el, teks)\n</script>",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh konstanta: `const BATAS_TEKS = 120;`.",
+    "Di dalam `tampilkanPesanAman`, gunakan `el.textContent = String(teks).slice(0, BATAS_TEKS);`."
+  ],
+  "solution": "```js\nconst BATAS_TEKS = 120;\n\nfunction tampilkanPesanAman(el, teks) {\n  if (!el) return;\n  el.textContent = String(teks).slice(0, BATAS_TEKS);\n}\n\ntampilkanPesanAman(document.querySelector(\"#pesan\"), \"<img src=x onerror=alert(1)> Aman!\");\n```\n\n**Penjelasan:** Penggunaan `textContent` mencegah browser mengeksekusi tag HTML berbahaya, sementara `BATAS_TEKS` menjaga tampilan tetap rapi.",
+  "tests": [
+    {
+      "slug": "var-batas-teks",
+      "description": "Variabel `BATAS_TEKS` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "BATAS_TEKS"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-tampilkan-pesan-aman",
+      "description": "Fungsi `tampilkanPesanAman` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "tampilkanPesanAman"
+      },
+      "order": 2
+    }
+  ]
+}

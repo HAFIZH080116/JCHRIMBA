@@ -12,6 +12,7 @@ import {
   IconCssLayers,
   IconJsLogic,
   IconCapstoneApp,
+  IconGitBranch,
   IconShieldLock,
   IconTerminal,
   IconCheckCircle,
@@ -149,10 +150,10 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
         <div className="container">
           <div className="section-split-header">
             <div>
-              <span className="studio-eyebrow">JALUR BELAJAR · 4 TAHAP</span>
+              <span className="studio-eyebrow">JALUR BELAJAR · {courses.length} KURSUS</span>
               <h2>
-                Dari tiga fondasi ke{" "}
-                <span className="editorial-serif">proyek aplikasi utuh.</span>
+                Dari fondasi web ke{" "}
+                <span className="editorial-serif">proyek &amp; kolaborasi nyata.</span>
               </h2>
             </div>
             <p>
@@ -173,17 +174,17 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
               },
               {
                 step: "TAHAP 02 · TAMPILAN & TATA LETAK",
-                title: "CSS Dasar",
-                desc: "Mengatur warna, ukuran kotak (Box Model), serta menyusun tata letak halaman responsif dengan Flexbox.",
-                topics: ["Selektor CSS", "Box Model", "Flexbox", "Layar Responsif"],
+                title: "CSS Dasar & Layout Modern",
+                desc: "Mengatur warna, Box Model, Flexbox, CSS Grid responsif, variabel warna, dan transisi hover halus.",
+                topics: ["Box Model", "Flexbox", "CSS Grid", "Transisi & Variabel"],
                 glyph: <IconCssLayers size={20} />,
                 href: "/courses/css-dasar",
               },
               {
                 step: "TAHAP 03 · LOGIKA & INTERAKSI",
-                title: "JavaScript Dasar",
-                desc: "Membuat variabel modern, tipe data, fungsi, alur logika, dan interaksi langsung dengan elemen halaman (DOM).",
-                topics: ["Variabel (const / let)", "Fungsi", "Interaksi DOM", "Cek Kode Otomatis"],
+                title: "JavaScript Dasar & Modern",
+                desc: "Variabel, fungsi, manipulasi DOM, destructuring ES6, JSON, serta penyimpanan ringan di browser.",
+                topics: ["Fungsi & Array", "DOM & Event", "ES6 & JSON", "localStorage"],
                 glyph: <IconJsLogic size={20} />,
                 href: "/courses/javascript-dasar",
               },
@@ -194,6 +195,22 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
                 topics: ["HTML + CSS + JS", "Daftar Data", "DOM Aman", "🔒 Prasyarat: HTML, CSS, JS"],
                 glyph: <IconCapstoneApp size={20} />,
                 href: "/courses/proyek-akhir-web",
+              },
+              {
+                step: "JALUR PENDUKUNG · KOLABORASI",
+                title: "Git & GitHub Dasar",
+                desc: "Kelola riwayat kode, buat branch aman, lindungi file rahasia dengan .gitignore, dan kirim Pull Request di GitHub.",
+                topics: ["init & status", "Commit Rapi", "Branch & PR", ".gitignore"],
+                glyph: <IconGitBranch size={20} />,
+                href: "/courses/git-dan-github-dasar",
+              },
+              {
+                step: "JALUR PENDUKUNG · JARINGAN & AMAN",
+                title: "HTTP, HTTPS & Keamanan Web",
+                desc: "Pahami perjalanan request DNS/HTTP, enkripsi HTTPS/TLS, pencegahan XSS, dan dasar keamanan akun web.",
+                topics: ["DNS & HTTP", "HTTPS / HSTS", "Anti-XSS", "Cookie HttpOnly"],
+                glyph: <IconShieldLock size={20} />,
+                href: "/courses/keamanan-web-dan-http",
               },
             ].map((track) => (
               <Link key={track.step} href={track.href} className="track-card">

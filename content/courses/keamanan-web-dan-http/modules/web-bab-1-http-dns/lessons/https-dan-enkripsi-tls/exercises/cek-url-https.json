@@ -1,0 +1,34 @@
+{
+  "slug": "cek-url-https",
+  "title": "Buat Fungsi Pengecek URL HTTPS",
+  "instructions": "Buat konstanta `PROTOKOL_AMAN` bernilai `\"https:\"` dan fungsi `isSecureUrl(url)` yang memvalidasi apakah sebuah URL memakai HTTPS secara aman menggunakan `new URL(url)`.\n\nPastikan:\n- Variabel `PROTOKOL_AMAN` dideklarasikan\n- Fungsi `isSecureUrl` dideklarasikan",
+  "starterCode": "// Deklarasikan PROTOKOL_AMAN dan fungsi isSecureUrl(url)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan `const PROTOKOL_AMAN = \"https:\";`.",
+    "Bungkus `new URL(url)` di dalam `try/catch` agar input URL tidak valid mengembalikan `false`."
+  ],
+  "solution": "```js\nconst PROTOKOL_AMAN = \"https:\";\n\nfunction isSecureUrl(url) {\n  try {\n    return new URL(url).protocol === PROTOKOL_AMAN;\n  } catch {\n    return false;\n  }\n}\n\nconsole.log(isSecureUrl(\"https://jchrimba.vercel.app\"));\nconsole.log(isSecureUrl(\"http://tidak-aman.example\"));\n```\n\n**Penjelasan:** Memvalidasi protokol URL dengan `new URL()` jauh lebih akurat dan aman dibanding hanya memakai `.includes(\"https\")`.",
+  "tests": [
+    {
+      "slug": "var-protokol-aman",
+      "description": "Variabel `PROTOKOL_AMAN` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "PROTOKOL_AMAN"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-is-secure-url",
+      "description": "Fungsi `isSecureUrl` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "isSecureUrl"
+      },
+      "order": 2
+    }
+  ]
+}

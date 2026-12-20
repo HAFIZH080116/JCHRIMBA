@@ -1,0 +1,6 @@
+{
+  "slug": "web-bab-1-http-dns",
+  "title": "Bab 1: Cara Kerja Web, DNS & HTTP",
+  "description": "Pelajari perjalanan sebuah alamat website dari pencarian DNS hingga respons status HTTP dan enkripsi HTTPS.",
+  "order": 1
+}

@@ -472,6 +472,9 @@ export function CourseTechGlyph({
   if (slug === "git-dan-github-dasar") {
     return <IconGitBranch size={size} style={colored ? { color: "#a78bfa" } : undefined} />;
   }
+  if (slug === "keamanan-web-dan-http") {
+    return <IconShieldLock size={size} style={colored ? { color: "#2dd4bf" } : undefined} />;
+  }
   return <IconBookBlueprint size={size} />;
 }
 

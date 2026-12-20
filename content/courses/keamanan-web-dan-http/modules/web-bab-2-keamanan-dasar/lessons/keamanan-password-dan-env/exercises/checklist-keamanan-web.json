@@ -1,0 +1,34 @@
+{
+  "slug": "checklist-keamanan-web",
+  "title": "Susun Checklist Keamanan Akun & Server",
+  "instructions": "Buat daftar HTML `<ul id=\"checklist-aman\">` yang berisi **3 item `<li>`** merangkum prinsip keamanan akun (hash password, cookie aman, dan perlindungan `.env`).\n\nPastikan:\n- Ada elemen `<ul id=\"checklist-aman\">`\n- Ada `3` item `<li>` di dalamnya",
+  "starterCode": "<ul id=\"checklist-aman\">\n  <li>Password disimpan sebagai hash bcrypt</li>\n  <!-- Tambahkan 2 item checklist lainnya -->\n</ul>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan dua elemen `<li>` lagi di dalam `<ul id=\"checklist-aman\">` untuk cookie `HttpOnly`/`Secure` dan penyimpanan `.env`."
+  ],
+  "solution": "```html\n<ul id=\"checklist-aman\">\n  <li>Password disimpan sebagai hash bcrypt, bukan teks polos</li>\n  <li>Cookie sesi memakai HttpOnly, Secure, dan SameSite=Lax</li>\n  <li>Secret disimpan di .env server dan dicantumkan di .gitignore</li>\n</ul>\n```\n\n**Penjelasan:** Ketiga prinsip ini merupakan fondasi minimum wajib untuk aplikasi web modern yang memiliki fitur autentikasi.",
+  "tests": [
+    {
+      "slug": "checklist-ul-exists",
+      "description": "Ada elemen `ul#checklist-aman`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul#checklist-aman"
+      },
+      "order": 1
+    },
+    {
+      "slug": "checklist-li-count",
+      "description": "Terdapat 3 item `<li>` di dalam `ul#checklist-aman`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "ul#checklist-aman li",
+        "count": 3
+      },
+      "order": 2
+    }
+  ]
+}

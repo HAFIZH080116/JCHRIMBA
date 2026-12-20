@@ -1,0 +1,41 @@
+{
+  "slug": "https-dan-enkripsi-tls",
+  "title": "Mengapa HTTPS & Enkripsi TLS Wajib?",
+  "objective": "Membedakan HTTP biasa yang rentan penyadapan dengan HTTPS terenkripsi TLS serta memahami peran header HSTS.",
+  "content": "**HTTP** biasa mengirim data sebagai teks terbuka yang dapat dibaca atau diubah di tengah jaringan (misalnya Wi-Fi publik). **HTTPS** membungkus HTTP dengan enkripsi **TLS**.\n\n## Manfaat Utama HTTPS\n\n- **Kerahasiaan:** Kata sandi dan cookie sesi dienkripsi selama perjalanan.\n- **Integritas:** Data tidak mudah disisipi atau diubah pihak ketiga.\n- **Keaslian:** Sertifikat TLS membuktikan browser benar-benar terhubung ke server yang sah.\n\n## Validasi URL Aman di JavaScript\n\n```js\nconst PROTOKOL_AMAN = \"https:\";\nfunction isSecureUrl(url) {\n  try {\n    return new URL(url).protocol === PROTOKOL_AMAN;\n  } catch {\n    return false;\n  }\n}\n```\n\n## Peran Header HSTS\n\n`Strict-Transport-Security` (HSTS) memberi tahu browser untuk selalu menghubungi website lewat `https://` pada kunjungan berikutnya.\n\nReferensi resmi: [MDN HTTP Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview).",
+  "codeExample": "const PROTOKOL_AMAN = \"https:\";\nfunction isSecureUrl(url) {\n  try {\n    return new URL(url).protocol === PROTOKOL_AMAN;\n  } catch {\n    return false;\n  }\n}\nconsole.log(\"HTTPS:\", isSecureUrl(\"https://jchrimba.vercel.app\"));\nconsole.log(\"HTTP:\", isSecureUrl(\"http://example.com\"));",
+  "starterCode": "<p>Uji fungsi <code>isSecureUrl()</code> di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Overview of HTTP — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "web-2-q1",
+      "question": "Mengapa halaman login tidak boleh menggunakan protokol HTTP biasa (tanpa S)?",
+      "options": [
+        "Karena data seperti kata sandi dikirim tanpa enkripsi sehingga mudah disadap di jaringan",
+        "Karena tag HTML <form> tidak berjalan di HTTP",
+        "Karena CSS Flexbox memerlukan HTTPS"
+      ],
+      "answerIndex": 0,
+      "explanation": "HTTPS mengenkripsi lalu lintas antara browser dan server sehingga kredensial tidak terlihat sebagai teks polos di jaringan."
+    },
+    {
+      "id": "web-2-q2",
+      "question": "Apa tujuan header Strict-Transport-Security (HSTS)?",
+      "options": [
+        "Memaksa browser selalu menggunakan HTTPS saat mengakses domain tersebut",
+        "Memperbesar ukuran font di layar ponsel",
+        "Menonaktifkan JavaScript sepenuhnya"
+      ],
+      "answerIndex": 0,
+      "explanation": "HSTS membantu mencegah serangan downgrade dari HTTPS kembali ke HTTP."
+    }
+  ]
+}

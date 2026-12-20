@@ -1,0 +1,41 @@
+{
+  "slug": "cegah-xss-di-frontend",
+  "title": "Mencegah Serangan XSS pada Halaman Web",
+  "objective": "Memahami bahaya Cross-Site Scripting (XSS) akibat innerHTML pada data tak tepercaya serta menerapkan textContent dan Content-Security-Policy.",
+  "content": "**XSS (Cross-Site Scripting)** terjadi ketika penyerang berhasil menyisipkan kode JavaScript berbahaya ke halaman web yang kemudian dijalankan oleh browser pengguna lain.\n\n## `innerHTML` vs `textContent`\n\n```js\nconst wadah = document.querySelector(\"#pesan\");\nconst inputUser = \"<img src=x onerror=alert('XSS')>\";\n\n// BERBAHAYA — tag HTML dieksekusi!\n// wadah.innerHTML = inputUser;\n\n// AMAN — ditampilkan murni sebagai teks\nwadah.textContent = inputUser;\n```\n\n## Lapisan Pertahanan Tambahan (Defense in Depth)\n\n- **Content-Security-Policy (CSP):** Membatasi skrip mana yang boleh dieksekusi browser (misalnya dengan `nonce` acak per request).\n- **Sandbox Iframe:** Menjalankan kode pratinjau di origin terpisah (`sandbox=\"allow-scripts\"` tanpa `allow-same-origin`).\n- **Validasi Server:** Jangan pernah mengandalkan pengecekan input di browser saja.\n\nReferensi resmi: [MDN Cross-Site Scripting (XSS)](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS).",
+  "codeExample": "const BATAS_TEKS = 120;\nfunction tampilkanPesanAman(el, teks) {\n  el.textContent = String(teks).slice(0, BATAS_TEKS);\n}\nconsole.log(\"Gunakan textContent untuk teks dari pengguna!\");",
+  "starterCode": "<p id=\"pesan\"></p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Cross-site scripting (XSS) — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "web-3-q1",
+      "question": "Properti DOM manakah yang paling aman untuk menampilkan teks masukan pengguna agar tidak dieksekusi sebagai HTML/skrip?",
+      "options": [
+        "innerHTML",
+        "textContent",
+        "outerHTML"
+      ],
+      "answerIndex": 1,
+      "explanation": "textContent selalu memperlakukan string sebagai teks biasa sehingga tag HTML maupun atribut event tidak dieksekusi."
+    },
+    {
+      "id": "web-3-q2",
+      "question": "Apa tujuan utama header Content-Security-Policy (CSP)?",
+      "options": [
+        "Mengatur sumber skrip, gaya, dan media mana saja yang diizinkan dijalankan browser",
+        "Menyimpan gambar profil pengguna",
+        "Mengganti nama file CSS"
+      ],
+      "answerIndex": 0,
+      "explanation": "CSP menambahkan lapisan perlindungan di browser untuk menekan dampak serangan XSS dan injeksi skrip."
+    }
+  ]
+}
