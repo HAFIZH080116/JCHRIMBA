@@ -1,0 +1,34 @@
+{
+  "slug": "logika-counter-react",
+  "title": "Buat Fungsi Pembaruan Skor Immutable",
+  "instructions": "Buat konstanta `NILAI_AWAL` (bernilai `0`) dan fungsi murni `tambahSkor(sebelumnya, poin)` yang mengembalikan nilai skor baru tanpa mengubah nilai asal.\n\nPastikan:\n- Variabel `NILAI_AWAL` dideklarasikan\n- Fungsi `tambahSkor` dideklarasikan",
+  "starterCode": "// Deklarasikan NILAI_AWAL dan fungsi tambahSkor(sebelumnya, poin)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh: `const NILAI_AWAL = 0;`.",
+    "Contoh: `const tambahSkor = (sebelumnya, poin = 10) => sebelumnya + poin;`."
+  ],
+  "solution": "```js\nconst NILAI_AWAL = 0;\n\nfunction tambahSkor(sebelumnya, poin = 10) {\n  return sebelumnya + poin;\n}\n\nconsole.log(\"Skor awal:\", NILAI_AWAL);\nconsole.log(\"Skor baru:\", tambahSkor(NILAI_AWAL, 25));\n```\n\n**Penjelasan:** Fungsi murni (*pure function*) yang mengembalikan nilai baru tanpa efek samping adalah inti dari pola updater `setState((prev) => ...)` di React.",
+  "tests": [
+    {
+      "slug": "var-nilai-awal",
+      "description": "Variabel `NILAI_AWAL` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "NILAI_AWAL"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-tambah-skor",
+      "description": "Fungsi `tambahSkor` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "tambahSkor"
+      },
+      "order": 2
+    }
+  ]
+}

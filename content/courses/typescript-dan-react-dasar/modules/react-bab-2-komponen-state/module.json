@@ -1,0 +1,6 @@
+{
+  "slug": "react-bab-2-komponen-state",
+  "title": "Bab 2: Komponen, Props & State React",
+  "description": "Pahami cara menyusun antarmuka modern dengan komponen reusable, mengirim data lewat props, dan memperbarui tampilan secara reaktif memakai state.",
+  "order": 2
+}

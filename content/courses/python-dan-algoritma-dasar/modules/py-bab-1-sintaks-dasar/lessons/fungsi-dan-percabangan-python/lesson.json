@@ -1,0 +1,41 @@
+{
+  "slug": "fungsi-dan-percabangan-python",
+  "title": "Percabangan (if/elif/else) & Fungsi (def)",
+  "objective": "Membandingkan penulisan logika percabangan dan fungsi antara Python (def, elif) dan JavaScript (function, else if).",
+  "content": "Logika pemrograman bersifat universal—yang berubah antar-bahasa hanyalah sintaks penulisannya.\n\n## Perbandingan Python vs JavaScript\n\n```python\nBATAS_LULUS = 75\n\ndef cek_kelulusan(nilai):\n    if nilai >= BATAS_LULUS:\n        return \"Lulus\"\n    else:\n        return \"Ulangi\"\n```\n\nDi **JavaScript**, logika yang persis sama ditulis:\n\n```js\nconst BATAS_LULUS = 75;\nfunction cekKelulusan(nilai) {\n  return nilai >= BATAS_LULUS ? \"Lulus\" : \"Ulangi\";\n}\n```\n\nReferensi resmi: [Python Docs — More Control Flow Tools](https://docs.python.org/3/tutorial/controlflow.html).",
+  "codeExample": "const BATAS_LULUS = 75;\nfunction cekKelulusan(nilai) {\n  return nilai >= BATAS_LULUS ? \"Lulus\" : \"Ulangi\";\n}\nconsole.log(\"Nilai 80:\", cekKelulusan(80));\nconsole.log(\"Nilai 60:\", cekKelulusan(60));",
+  "starterCode": "<p>Uji perbandingan logika Python → JavaScript di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "More Control Flow Tools — Python Docs",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "py-2-q1",
+      "question": "Kata kunci manakah yang dipakai Python untuk mendefinisikan fungsi?",
+      "options": [
+        "def",
+        "function",
+        "func"
+      ],
+      "answerIndex": 0,
+      "explanation": "Python menggunakan kata kunci def diikuti nama fungsi dan tanda titik dua (:)."
+    },
+    {
+      "id": "py-2-q2",
+      "question": "Padanan else if di JavaScript pada bahasa Python adalah...",
+      "options": [
+        "elseif",
+        "elif",
+        "if else"
+      ],
+      "answerIndex": 1,
+      "explanation": "Python menyingkat else if menjadi elif."
+    }
+  ]
+}

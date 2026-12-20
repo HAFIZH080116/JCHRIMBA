@@ -1,0 +1,41 @@
+{
+  "slug": "langkah-berpikir-algoritma",
+  "title": "Dasar Berpikir Algoritmik (Input → Proses → Output)",
+  "objective": "Menyusun langkah logis pencarian nilai maksimum di dalam array/list serta memahami kompleksitas linear O(n) secara sederhana.",
+  "content": "**Algoritma** adalah urutan langkah jelas dan terbatas untuk menyelesaikan suatu masalah.\n\n## Contoh Algoritma: Mencari Nilai Tertinggi\n\n1. Anggap elemen pertama sebagai nilai tertinggi sementara (`maks`).\n2. Periksa setiap elemen berikutnya satu per satu (*loop*).\n3. Jika ada elemen lebih besar, perbarui `maks`.\n4. Kembalikan `maks` setelah seluruh elemen selesai diperiksa.\n\n```python\ndef cari_tertinggi(data):\n    maks = data[0]\n    for n in data:\n        if n > maks:\n            maks = n\n    return maks\n```\n\nKarena setiap elemen diperiksa sekali dari awal hingga akhir, waktu prosesnya bertambah sebanding dengan jumlah data—dalam notasi efisiensi disebut **`O(n)`** (*linear*).\n\nReferensi resmi: [Python Docs — Built-in Functions (max)](https://docs.python.org/3/library/functions.html#max).",
+  "codeExample": "const DATA_NILAI = [72, 85, 91, 68, 88];\nfunction cariNilaiTertinggi(daftar) {\n  if (daftar.length === 0) return null;\n  let maks = daftar[0];\n  for (const n of daftar) {\n    if (n > maks) maks = n;\n  }\n  return maks;\n}\nconsole.log(\"Nilai tertinggi:\", cariNilaiTertinggi(DATA_NILAI));",
+  "starterCode": "<p>Lihat hasil algoritma pencarian nilai tertinggi di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Built-in Functions — Python Docs",
+      "url": "https://docs.python.org/3/library/functions.html#max"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "py-4-q1",
+      "question": "Apa yang dimaksud dengan algoritma dalam pemrograman?",
+      "options": [
+        "Urutan langkah logis dan terbatas untuk memecahkan suatu masalah",
+        "Nama merek laptop programmer",
+        "Tipe file gambar di website"
+      ],
+      "answerIndex": 0,
+      "explanation": "Algoritma adalah rancangan langkah sistematis (Input -> Proses -> Output) sebelum ditulis menjadi kode."
+    },
+    {
+      "id": "py-4-q2",
+      "question": "Jika algoritma memeriksa setiap elemen list satu kali dari awal sampai akhir, kompleksitas waktunya adalah...",
+      "options": [
+        "O(1)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Satu kali lintasan penuh melalui n elemen memiliki kompleksitas linear O(n)."
+    }
+  ]
+}

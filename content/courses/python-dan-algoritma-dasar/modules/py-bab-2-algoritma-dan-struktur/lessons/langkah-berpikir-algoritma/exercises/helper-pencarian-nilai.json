@@ -1,0 +1,34 @@
+{
+  "slug": "helper-pencarian-nilai",
+  "title": "Implementasi Algoritma Nilai Tertinggi",
+  "instructions": "Buat array `DATA_NILAI` berisi minimal beberapa angka nilai ujian dan fungsi `cariNilaiTertinggi(daftar)` menggunakan loop untuk menemukan nilai maksimum.\n\nPastikan:\n- Variabel `DATA_NILAI` dideklarasikan\n- Fungsi `cariNilaiTertinggi` dideklarasikan",
+  "starterCode": "// Deklarasikan DATA_NILAI dan fungsi cariNilaiTertinggi(daftar)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh: `const DATA_NILAI = [72, 85, 91, 68, 88];`.",
+    "Simpan `let maks = daftar[0];` lalu periksa tiap elemen menggunakan `for (const n of daftar)`."
+  ],
+  "solution": "```js\nconst DATA_NILAI = [72, 85, 91, 68, 88];\n\nfunction cariNilaiTertinggi(daftar) {\n  if (!Array.isArray(daftar) || daftar.length === 0) return null;\n  let maks = daftar[0];\n  for (const n of daftar) {\n    if (n > maks) maks = n;\n  }\n  return maks;\n}\n\nconsole.log(\"Nilai tertinggi:\", cariNilaiTertinggi(DATA_NILAI));\n```\n\n**Penjelasan:** Mengecek `daftar.length === 0` mencegah error pada array kosong sebelum memulai perbandingan linear `O(n)`.",
+  "tests": [
+    {
+      "slug": "var-data-nilai",
+      "description": "Variabel `DATA_NILAI` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "DATA_NILAI"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-cari-nilai-tertinggi",
+      "description": "Fungsi `cariNilaiTertinggi` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "cariNilaiTertinggi"
+      },
+      "order": 2
+    }
+  ]
+}

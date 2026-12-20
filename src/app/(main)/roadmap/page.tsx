@@ -52,20 +52,27 @@ const ACTIVE_STAGES: RoadmapStage[] = [
       "Jalur pendukung tanpa prasyarat terkunci yang dapat dipelajari kapan saja untuk persiapan proyek tim dan deployment.",
     slugs: ["git-dan-github-dasar", "keamanan-web-dan-http", "sql-dan-postgresql-dasar"],
   },
+  {
+    stageLabel: "TAHAP 04 · EKOSISTEM LANJUTAN",
+    title: "Framework Modern & Bahasa Serbaguna",
+    subtitle:
+      "Perluas kemampuan ke TypeScript & React untuk frontend modern serta Python & dasar algoritma untuk logika umum dan otomasi.",
+    slugs: ["typescript-dan-react-dasar", "python-dan-algoritma-dasar"],
+  },
 ];
 
 const PLANNED_TOPICS = [
-  {
-    title: "TypeScript & React",
-    desc: "Penulisan tipe statis yang aman serta arsitektur komponen modern untuk aplikasi web berskala besar.",
-  },
   {
     title: "Next.js & REST API",
     desc: "Routing full-stack, validasi server, autentikasi sesi aman, serta deployment produksi.",
   },
   {
-    title: "Python & Dasar Algoritma",
-    desc: "Pemrograman serbaguna untuk otomasi, logika pemecahan masalah, dan pengolahan data pemula.",
+    title: "Testing & CI/CD",
+    desc: "Unit testing otomatis, lint, pemeriksaan tipe, dan alur rilis aman lewat GitHub Actions.",
+  },
+  {
+    title: "Bahasa Inggris (i18n)",
+    desc: "Persiapan dokumentasi dwibahasa Indonesia & Inggris untuk menjangkau pelajar global.",
   },
 ];
 

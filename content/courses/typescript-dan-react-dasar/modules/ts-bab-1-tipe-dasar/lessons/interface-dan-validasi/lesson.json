@@ -1,0 +1,41 @@
+{
+  "slug": "interface-dan-validasi",
+  "title": "Interface, Union Type & Validasi Input Runtime",
+  "objective": "Memahami perbedaan pemeriksaan tipe TypeScript saat build dengan validasi runtime (seperti Zod) ketika menerima data dari API atau formulir pengguna.",
+  "content": "**`interface`** mendefinisikan bentuk objek yang diharapkan, sedangkan **union type** membatasi nilai ke pilihan spesifik:\n\n```ts\ntype UserRole = \"USER\" | \"ADMIN\";\n\ninterface UserProfile {\n  id: string;\n  name: string;\n  role: UserRole;\n}\n```\n\n## Ingat: Tipe TypeScript Hilang Saat Runtime!\n\nTypeScript hanya memeriksa kode saat **development & build**. Data yang masuk dari internet atau pengguna tetap wajib divalidasi di runtime (misalnya dengan pengecekan manual atau **Zod**):\n\n```js\nconst BATAS_NAMA = 60;\nfunction isValidName(raw) {\n  return typeof raw === \"string\" && raw.trim().length >= 2 && raw.trim().length <= BATAS_NAMA;\n}\n```\n\nReferensi resmi: [TypeScript Handbook — Narrowing](https://www.typescriptlang.org/docs/handbook/2/narrowing.html).",
+  "codeExample": "const BATAS_NAMA = 60;\nfunction isValidName(raw) {\n  return typeof raw === \"string\" && raw.trim().length >= 2 && raw.trim().length <= BATAS_NAMA;\n}\nconsole.log(\"Alya valid?\", isValidName(\"Alya\"));\nconsole.log(\"Kosong valid?\", isValidName(\" \"));",
+  "starterCode": "<p>Uji validasi runtime di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "TypeScript Handbook — Narrowing",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ts-2-q1",
+      "question": "Mengapa backend tetap wajib memvalidasi request dengan Zod meski sudah memakai TypeScript?",
+      "options": [
+        "Karena tipe TypeScript dihapus saat dikompilasi ke JavaScript sehingga tidak melindungi data runtime",
+        "Karena Zod mempercepat kecepatan Wi-Fi pengguna",
+        "Karena TypeScript tidak mendukung string"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pemeriksaan tipe TypeScript bersifat compile-time; validasi runtime wajib untuk mencegah input berbahaya dari luar."
+    },
+    {
+      "id": "ts-2-q2",
+      "question": "Bentuk penulisan type Status = \"OPEN\" | \"RESOLVED\"; disebut...",
+      "options": [
+        "Union type (literal)",
+        "CSS selector",
+        "Foreign key"
+      ],
+      "answerIndex": 0,
+      "explanation": "Union type membatasi variabel agar hanya menerima salah satu nilai atau tipe yang terdaftar."
+    }
+  ]
+}

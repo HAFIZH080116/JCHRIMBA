@@ -1,0 +1,34 @@
+{
+  "slug": "konsep-list-dict",
+  "title": "Bandingkan Struktur Data list dan dict",
+  "instructions": "Buat daftar HTML `<ul id=\"struktur-python\">` berisi **2 item `<li>`** yang menjelaskan `list` dan `dict`.\n\nPastikan:\n- Ada elemen `<ul id=\"struktur-python\">`\n- Ada `2` item `<li>` di dalamnya",
+  "starterCode": "<ul id=\"struktur-python\">\n  <li><strong>list</strong> — Daftar berurutan berindeks</li>\n  <!-- Tambahkan dict di sini -->\n</ul>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan satu `<li>` lagi untuk **dict** (pasangan key-value)."
+  ],
+  "solution": "```html\n<ul id=\"struktur-python\">\n  <li><strong>list</strong> — Daftar berurutan berindeks (padanan Array JS)</li>\n  <li><strong>dict</strong> — Pasangan key-value (padanan Object JS)</li>\n</ul>\n```\n\n**Penjelasan:** Memetakan `list` ↔ `Array` dan `dict` ↔ `Object` mempercepat pemahaman saat berpindah bahasa pemrograman.",
+  "tests": [
+    {
+      "slug": "struktur-ul-exists",
+      "description": "Ada elemen `ul#struktur-python`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul#struktur-python"
+      },
+      "order": 1
+    },
+    {
+      "slug": "struktur-li-count",
+      "description": "Terdapat 2 item `<li>` di dalam `ul#struktur-python`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "ul#struktur-python li",
+        "count": 2
+      },
+      "order": 2
+    }
+  ]
+}

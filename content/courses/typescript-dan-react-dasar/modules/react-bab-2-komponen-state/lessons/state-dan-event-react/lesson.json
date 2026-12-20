@@ -1,0 +1,41 @@
+{
+  "slug": "state-dan-event-react",
+  "title": "State Reaktif & Event Handler (useState)",
+  "objective": "Memahami fungsi state sebagai memori lokal komponen React serta prinsip pembaruan nilai secara immutable (tidak memutasi langsung).",
+  "content": "Jika `props` adalah data yang dikirim dari luar, maka **`state`** adalah **memori internal komponen** yang dapat berubah akibat interaksi pengguna (misalnya klik tombol, mengetik di formulir, atau membuka modal).\n\n## Pola Pembaruan State yang Benar\n\n```tsx\nconst [skor, setSkor] = useState(0);\n\nfunction tambahSkor() {\n  setSkor((prev) => prev + 10);\n}\n```\n\n- Jangan pernah mengubah variabel state secara langsung (`skor = skor + 10`)—selalu panggil fungsi setter (`setSkor`) agar React tahu kapan harus memperbarui tampilan.\n- Gunakan callback `(prev) => ...` ketika nilai baru bergantung pada nilai sebelumnya.\n\nReferensi resmi: [React Docs — State: A Component's Memory](https://react.dev/learn/state-a-components-memory).",
+  "codeExample": "const NILAI_AWAL = 0;\nfunction tambahSkor(sebelumnya, poin) {\n  return sebelumnya + poin;\n}\nconsole.log(\"Skor baru:\", tambahSkor(NILAI_AWAL, 10));",
+  "starterCode": "<p>Uji fungsi pembaruan state murni di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "State: A Component's Memory — React Docs",
+      "url": "https://react.dev/learn/state-a-components-memory"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "react-2-q1",
+      "question": "Mengapa kita wajib memanggil fungsi setter (setSkor) alih-alih mengubah variabel state secara langsung?",
+      "options": [
+        "Agar React mendeteksi perubahan dan merender ulang tampilan komponen",
+        "Supaya browser tidak memerlukan internet",
+        "Karena variabel const bisa di-reassign"
+      ],
+      "answerIndex": 0,
+      "explanation": "React hanya memicu re-render UI ketika state diperbarui melalui fungsi setter dari useState."
+    },
+    {
+      "id": "react-2-q2",
+      "question": "Kapan sebaiknya memakai updater callback setCount((prev) => prev + 1)?",
+      "options": [
+        "Ketika nilai state baru bergantung pada nilai state sebelumnya",
+        "Hanya saat menghapus file",
+        "Ketika komponen tidak memiliki state"
+      ],
+      "answerIndex": 0,
+      "explanation": "Updater callback memastikan perhitungan selalu memakai nilai state terbaru saat ada beberapa pembaruan beruntun."
+    }
+  ]
+}

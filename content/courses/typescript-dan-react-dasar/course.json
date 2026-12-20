@@ -1,0 +1,8 @@
+{
+  "slug": "typescript-dan-react-dasar",
+  "title": "TypeScript & React Dasar",
+  "description": "Tingkatkan kualitas kode web dengan tipe statis TypeScript (type, interface, validasi) serta arsitektur komponen, props, dan state di React modern.",
+  "thumbnail": null,
+  "level": "INTERMEDIATE",
+  "order": 8
+}

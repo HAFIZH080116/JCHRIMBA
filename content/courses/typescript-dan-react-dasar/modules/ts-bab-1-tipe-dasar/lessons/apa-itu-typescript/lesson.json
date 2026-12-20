@@ -1,0 +1,41 @@
+{
+  "slug": "apa-itu-typescript",
+  "title": "Apa Itu TypeScript & Tipe Primitif?",
+  "objective": "Memahami alasan penggunaan TypeScript di atas JavaScript serta menuliskan anotasi tipe dasar seperti string, number, boolean, dan return type fungsi.",
+  "content": "**TypeScript** adalah *superset* dari JavaScript yang menambahkan **sistem tipe statis**. Semua kode JavaScript valid juga merupakan TypeScript, tetapi TypeScript memeriksa kesalahan tipe *sebelum* aplikasi dijalankan.\n\n## Contoh Anotasi Tipe Dasar\n\n```ts\nconst STATUS_BELAJAR: string = \"AKTIF\";\nlet skor: number = 100;\n\nfunction sapaPengguna(nama: string): string {\n  return `Halo, ${nama}! Status: ${STATUS_BELAJAR}`;\n}\n```\n\n## Mengapa Tim Profesional Memilih TypeScript?\n\n- **Deteksi bug lebih awal:** Salah kirim angka ke fungsi yang mengharapkan teks langsung tertangkap di editor.\n- **Autocomplete akurat:** IDE langsung tahu properti apa saja yang tersedia pada objek.\n- **Aman saat refactoring:** Mengubah nama field langsung memberi peringatan di seluruh proyek.\n\nReferensi resmi: [TypeScript Handbook — Everyday Types](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html).",
+  "codeExample": "const STATUS_BELAJAR = \"AKTIF\";\nfunction sapaPengguna(nama) {\n  return `Halo, ${nama}! Status: ${STATUS_BELAJAR}`;\n}\nconsole.log(sapaPengguna(\"Alya\"));",
+  "starterCode": "<p>Lihat hasil <code>sapaPengguna()</code> di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "TypeScript Handbook — Everyday Types",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ts-1-q1",
+      "question": "Keuntungan utama menambahkan anotasi tipe statis di TypeScript adalah...",
+      "options": [
+        "Menangkap potensi bug tipe data sejak di editor sebelum aplikasi dijalankan",
+        "Menghapus seluruh file CSS secara otomatis",
+        "Membuat browser tidak memerlukan HTML"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pemeriksaan tipe saat kompilasi/pengembangan mencegah banyak bug runtime seperti undefined atau salah tipe parameter."
+    },
+    {
+      "id": "ts-1-q2",
+      "question": "Anotasi tipe parameter fungsi function tambah(a: number, b: number): number menjamin...",
+      "options": [
+        "a, b, dan nilai balik fungsi bertipe angka (number)",
+        "Fungsi hanya boleh dipanggil sekali",
+        "Fungsi otomatis berjalan di database"
+      ],
+      "answerIndex": 0,
+      "explanation": "TypeScript memeriksa agar argumen dan return value sesuai dengan kontrak tipe number."
+    }
+  ]
+}
