@@ -26,6 +26,12 @@ export const metadata: Metadata = {
       "Platform belajar pemrograman interaktif untuk pemula. HTML, CSS, JavaScript.",
     siteName: "JCHRIMBA",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "JCHRIMBA — Belajar kode, langsung terasa.",
+    description:
+      "Platform belajar pemrograman interaktif untuk pemula. HTML, CSS, JavaScript.",
+  },
 };
 
 export default async function RootLayout({
