@@ -1,0 +1,41 @@
+{
+  "slug": "commit-pertama-git",
+  "title": "Siklus Add, Commit & Pesan Commit Rapi",
+  "objective": "Memahami tiga area kerja Git (Working Directory, Staging Area, Repository) serta menulis pesan commit yang jelas dengan konvensi Conventional Commits.",
+  "content": "Menyimpan riwayat di Git dilakukan lewat dua langkah sengaja agar hanya perubahan yang sudah siap yang tercatat:\n\n```bash\n# 1. Pindahkan file ke Staging Area\ngit add index.html style.css\n\n# 2. Simpan snapshot ke riwayat Repository\ngit commit -m \"feat: tambah halaman beranda\"\n```\n\n## Format Pesan Commit yang Disukai Tim\n\nGunakan awalan (*Conventional Commits*) agar riwayat mudah dibaca saat meninjau perubahan:\n\n- `feat:` — menambahkan fitur baru\n- `fix:` — memperbaiki bug\n- `docs:` — memperbarui dokumentasi\n- `refactor:` — merapikan kode tanpa mengubah perilaku\n\n## Kesalahan Umum Pemula\n\n- Menulis pesan tidak jelas seperti `update`, `revisi`, atau `asdf`.\n- Asal menjalankan `git add .` tanpa memeriksa `git status` terlebih dahulu sehingga file rahasia ikut masuk staging.\n\nReferensi lengkap: [Conventional Commits Specification](https://www.conventionalcommits.org/en/v1.0.0/).",
+  "codeExample": "const COMMIT_PESAN = \"feat: tambah tombol salin kode\";\nfunction formatCommit(tipe, pesan) {\n  return `${tipe}: ${pesan}`;\n}\nconsole.log(COMMIT_PESAN);\nconsole.log(formatCommit(\"fix\", \"perbaiki tampilan mobile\"));",
+  "starterCode": "<p>Buka tab <strong>Konsol</strong> untuk melihat contoh format pesan commit.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Conventional Commits Specification",
+      "url": "https://www.conventionalcommits.org/en/v1.0.0/"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "git-2-q1",
+      "question": "Apa tujuan perintah git add sebelum git commit?",
+      "options": [
+        "Menghapus seluruh file proyek",
+        "Memilih perubahan yang siap dimasukkan ke snapshot commit berikutnya (Staging Area)",
+        "Mengunggah kode langsung ke server produksi"
+      ],
+      "answerIndex": 1,
+      "explanation": "Staging Area memberi Anda kendali penuh untuk memilih hanya file yang relevan ke dalam satu commit atomik."
+    },
+    {
+      "id": "git-2-q2",
+      "question": "Awalan Conventional Commits manakah yang paling tepat untuk perbaikan bug?",
+      "options": [
+        "feat:",
+        "fix:",
+        "style:"
+      ],
+      "answerIndex": 1,
+      "explanation": "Awalan fix: menandakan perbaikan bug pada aplikasi."
+    }
+  ]
+}

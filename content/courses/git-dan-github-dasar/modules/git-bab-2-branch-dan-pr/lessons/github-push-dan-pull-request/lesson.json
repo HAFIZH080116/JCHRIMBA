@@ -1,0 +1,45 @@
+{
+  "slug": "github-push-dan-pull-request",
+  "title": "Push ke GitHub, Pull Request & .gitignore",
+  "objective": "Mengirim branch lokal ke GitHub, memahami alur Pull Request (PR), dan mencegah file rahasia (.env) maupun node_modules ikut terunggah dengan .gitignore.",
+  "content": "Setelah perubahan teruji di branch fitur lokal, langkah berikutnya adalah mengirimkannya ke **GitHub** dan meninjaunya lewat **Pull Request (PR)**.\n\n## Alur Push & Pull Request\n\n```bash\n# Kirim branch lokal ke GitHub (origin)\ngit push -u origin feat/halaman-kontak\n```\n\nLalu di halaman GitHub:\n1. Klik **Compare & pull request**.\n2. Tulis ringkasan perubahan dan pastikan pengujian otomatis (CI) hijau.\n3. Klik **Merge pull request** untuk menggabungkan ke `main`.\n\n## File yang Wajib Ada di `.gitignore`\n\n```text\n.env\n.env.local\nnode_modules/\n.next/\n```\n\n- **Jangan pernah meng-commit `.env`**, API key, token, atau kata sandi ke GitHub—meskipun repositorinya bersifat privat!\n- Jika `node_modules/` ikut terunggah, ukuran repositori akan membengkak menjadi ratusan megabyte.\n\nPelajari praktik terbaik di [GitHub Docs — About Pull Requests](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) dan [Ignoring Files](https://docs.github.com/en/get-started/git-basics/ignoring-files).",
+  "codeExample": "const IGNORED_FILES = [\".env\", \".env.local\", \"node_modules\", \".next\"];\nfunction isIgnored(namaFile) {\n  return IGNORED_FILES.includes(namaFile);\n}\nconsole.log(\".env diabaikan?\", isIgnored(\".env\"));\nconsole.log(\"index.html diabaikan?\", isIgnored(\"index.html\"));",
+  "starterCode": "<p>Cek hasil fungsi <code>isIgnored()</code> di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "About Pull Requests — GitHub Docs",
+      "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests"
+    },
+    {
+      "title": "Ignoring Files — GitHub Docs",
+      "url": "https://docs.github.com/en/get-started/git-basics/ignoring-files"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "git-4-q1",
+      "question": "File manakah yang WAJIB dicantumkan di dalam .gitignore demi keamanan proyek?",
+      "options": [
+        "README.md",
+        ".env dan .env.local",
+        "index.html"
+      ],
+      "answerIndex": 1,
+      "explanation": ".env dan .env.local menyimpan kredensial rahasia yang tidak boleh masuk ke riwayat GitHub."
+    },
+    {
+      "id": "git-4-q2",
+      "question": "Apa fungsi utama Pull Request (PR) di GitHub?",
+      "options": [
+        "Meninjau dan menguji perubahan dari branch fitur sebelum digabung ke branch utama (main)",
+        "Menghapus akun GitHub kolaborator",
+        "Mengubah bahasa pemrograman JavaScript menjadi HTML"
+      ],
+      "answerIndex": 0,
+      "explanation": "Pull Request menjadi pintu review kode dan verifikasi CI sebelum perubahan masuk ke produksi."
+    }
+  ]
+}

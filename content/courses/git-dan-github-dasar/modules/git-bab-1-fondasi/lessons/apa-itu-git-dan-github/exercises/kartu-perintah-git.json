@@ -1,0 +1,35 @@
+{
+  "slug": "kartu-perintah-git",
+  "title": "Buat Kartu Ringkas Perintah Git Awal",
+  "instructions": "Buat sebuah kartu referensi HTML sederhana di dalam `<section>` yang memuat judul `<h2>` dan minimal **2 elemen `<code>`** berisi perintah dasar (`git init` dan `git status`).\n\nPastikan:\n- Terdapat tag `<section>`\n- Terdapat minimal `2` tag `<code>` di dalamnya",
+  "starterCode": "<section class=\"git-card\">\n  <h2>Catatan Git</h2>\n  <!-- Tambahkan perintah git init dan git status dalam tag <code> -->\n</section>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan elemen `<code>git init</code>` dan `<code>git status</code>` di dalam `<section>`.",
+    "Bisa dibungkus dengan `<p>` atau `<ul><li>...</li></ul>` agar tampil rapi."
+  ],
+  "solution": "```html\n<section class=\"git-card\">\n  <h2>Perintah Git Awal</h2>\n  <ul>\n    <li><code>git init</code> — Mulai repositori lokal</li>\n    <li><code>git status</code> — Periksa perubahan file</li>\n  </ul>\n</section>\n```\n\n**Penjelasan:** Menggunakan tag semantik `<section>` dan `<code>` memudahkan pembaca membedakan perintah terminal dari teks penjelasan biasa.",
+  "tests": [
+    {
+      "slug": "section-exists",
+      "description": "Ada elemen `<section>` sebagai wadah kartu",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "section"
+      },
+      "order": 1
+    },
+    {
+      "slug": "code-count",
+      "description": "Terdapat minimal 2 elemen `<code>` untuk perintah Git",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "section code",
+        "count": 2
+      },
+      "order": 2
+    }
+  ]
+}

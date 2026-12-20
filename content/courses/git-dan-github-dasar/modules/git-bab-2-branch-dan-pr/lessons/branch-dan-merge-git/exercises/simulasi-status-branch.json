@@ -1,0 +1,34 @@
+{
+  "slug": "simulasi-status-branch",
+  "title": "Tampilkan Daftar Branch Aktif dalam HTML",
+  "instructions": "Buat daftar HTML `<ul id=\"daftar-branch\">` yang memuat **2 elemen `<li>`** untuk merepresentasikan branch `main` dan satu branch fitur (`feat/...`).\n\nPastikan:\n- Terdapat elemen `<ul id=\"daftar-branch\">`\n- Terdapat `2` elemen `<li>` di dalamnya",
+  "starterCode": "<ul id=\"daftar-branch\">\n  <li>main — Stabil</li>\n  <!-- Tambahkan 1 branch fitur di sini -->\n</ul>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan satu `<li>` lagi di dalam `<ul id=\"daftar-branch\">`, misalnya `<li>feat/halaman-kontak — Proses</li>`."
+  ],
+  "solution": "```html\n<ul id=\"daftar-branch\">\n  <li>main — Stabil &amp; siap rilis</li>\n  <li>feat/halaman-kontak — Sedang dikerjakan</li>\n</ul>\n```\n\n**Penjelasan:** Penggunaan `id=\"daftar-branch\"` dan elemen `<li>` semantik mempermudah CSS styling maupun pemeriksaan otomatis daftar branch.",
+  "tests": [
+    {
+      "slug": "branch-ul-exists",
+      "description": "Ada elemen `ul#daftar-branch`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul#daftar-branch"
+      },
+      "order": 1
+    },
+    {
+      "slug": "branch-li-count",
+      "description": "Terdapat 2 item `<li>` di dalam `ul#daftar-branch`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "ul#daftar-branch li",
+        "count": 2
+      },
+      "order": 2
+    }
+  ]
+}

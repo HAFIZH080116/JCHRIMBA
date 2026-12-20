@@ -1,0 +1,41 @@
+{
+  "slug": "branch-dan-merge-git",
+  "title": "Bekerja Aman dengan Branch & Merge",
+  "objective": "Membuat branch fitur terpisah agar branch utama (main) selalu stabil serta memahami cara menggabungkan perubahan kembali dengan merge.",
+  "content": "Bayangkan branch **`main`** sebagai versi aplikasi yang sedang dipakai pengguna. Setiap kali mengerjakan fitur atau perbaikan baru, buat jalur kerja terpisah (*branch*).\n\n## Perintah Branch Sehari-Hari\n\n```bash\n# Membuat sekaligus pindah ke branch fitur baru\ngit checkout -b feat/halaman-kontak\n\n# Melihat daftar branch yang tersedia\ngit branch\n\n# Kembali ke main lalu gabungkan perubahan fitur\ngit checkout main\ngit merge feat/halaman-kontak\n```\n\n## Pola Penamaan Branch yang Rapi\n\n- `feat/nama-fitur` — fitur baru\n- `fix/nama-bug` — perbaikan bug\n- `docs/topik` — pembaruan dokumentasi\n\n## Kesalahan Umum Pemula\n\n- Mengerjakan semua eksperimen langsung di branch `main`.\n- Panik saat terjadi *merge conflict*: konflik hanya berarti dua orang mengubah baris yang sama—baca kedua versi, pilih hasil yang benar, lalu commit kembali.\n\nBaca panduan resmi di [Git Branching — Basic Branching and Merging](https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging).",
+  "codeExample": "<ul id=\"daftar-branch\">\n  <li><strong>main</strong> — Stabil &amp; siap rilis</li>\n  <li><strong>feat/halaman-kontak</strong> — Sedang dikerjakan</li>\n</ul>",
+  "starterCode": "<ul id=\"daftar-branch\">\n  <li>main</li>\n</ul>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Git Book — Basic Branching and Merging",
+      "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "git-3-q1",
+      "question": "Mengapa kita disarankan membuat branch fitur terpisah sebelum mengubah kode?",
+      "options": [
+        "Agar branch main tetap stabil saat eksperimen masih dikerjakan atau diuji",
+        "Supaya ukuran file gambar menjadi lebih kecil",
+        "Karena Git tidak mengizinkan commit di branch main"
+      ],
+      "answerIndex": 0,
+      "explanation": "Branch terpisah mengisolasi perubahan baru sehingga branch main selalu berada dalam kondisi siap rilis."
+    },
+    {
+      "id": "git-3-q2",
+      "question": "Perintah manakah yang langsung membuat branch baru sekaligus berpindah ke sana?",
+      "options": [
+        "git status -b feat/baru",
+        "git checkout -b feat/baru",
+        "git init feat/baru"
+      ],
+      "answerIndex": 1,
+      "explanation": "git checkout -b <nama-branch> membuat branch baru lalu langsung mengaktifkannya."
+    }
+  ]
+}

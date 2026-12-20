@@ -423,6 +423,31 @@ export function IconCapstoneApp({ size = 20, ...props }: IconProps) {
   );
 }
 
+export function IconGitBranch({ size = 20, className, style }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      <circle cx="6" cy="5.5" r="2.25" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="6" cy="18.5" r="2.25" stroke="currentColor" strokeWidth="1.75" />
+      <circle cx="18" cy="7.5" r="2.25" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M6 7.75V16.25M18 9.75C18 13.5 14 14.5 6 14.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function CourseTechGlyph({
   slug,
   size = 22,
@@ -443,6 +468,9 @@ export function CourseTechGlyph({
   }
   if (slug === "proyek-akhir-web") {
     return <IconCapstoneApp size={size} style={colored ? { color: "#10b981" } : undefined} />;
+  }
+  if (slug === "git-dan-github-dasar") {
+    return <IconGitBranch size={size} style={colored ? { color: "#a78bfa" } : undefined} />;
   }
   return <IconBookBlueprint size={size} />;
 }

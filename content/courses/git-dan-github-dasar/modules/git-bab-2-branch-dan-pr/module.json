@@ -1,0 +1,6 @@
+{
+  "slug": "git-bab-2-branch-dan-pr",
+  "title": "Bab 2: Branch, Push & Pull Request",
+  "description": "Bekerja aman tanpa merusak branch utama, lindungi file rahasia dengan .gitignore, dan kirim perubahan lewat Pull Request di GitHub.",
+  "order": 2
+}

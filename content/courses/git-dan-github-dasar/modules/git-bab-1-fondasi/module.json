@@ -1,0 +1,6 @@
+{
+  "slug": "git-bab-1-fondasi",
+  "title": "Bab 1: Mengenal Git & Alur Kerja Lokal",
+  "description": "Pahami fungsi Git sebagai pencatat riwayat perubahan proyek serta praktik siklus kerja init, status, add, dan commit.",
+  "order": 1
+}

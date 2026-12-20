@@ -1,0 +1,34 @@
+{
+  "slug": "tulis-riwayat-commit",
+  "title": "Buat Helper Format Pesan Commit",
+  "instructions": "Buat konstanta `COMMIT_PESAN` berisi contoh pesan Conventional Commits dan fungsi `formatCommit(tipe, pesan)` yang menggabungkan keduanya.\n\nPastikan:\n- Variabel `COMMIT_PESAN` dideklarasikan\n- Fungsi `formatCommit` dideklarasikan",
+  "starterCode": "// Deklarasikan COMMIT_PESAN dan fungsi formatCommit(tipe, pesan)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh konstanta: `const COMMIT_PESAN = \"feat: tambah navigasi\";`.",
+    "Contoh fungsi: `function formatCommit(tipe, pesan) { return `${tipe}: ${pesan}`; }`."
+  ],
+  "solution": "```js\nconst COMMIT_PESAN = \"feat: tambah navigasi\";\n\nfunction formatCommit(tipe, pesan) {\n  return `${tipe}: ${pesan}`;\n}\n\nconsole.log(COMMIT_PESAN);\nconsole.log(formatCommit(\"fix\", \"perbaiki typo judul\"));\n```\n\n**Penjelasan:** Memisahkan tipe (`feat`, `fix`, `docs`) dan deskripsi membantu Anda menjaga konsistensi riwayat commit pada proyek nyata.",
+  "tests": [
+    {
+      "slug": "var-commit-pesan",
+      "description": "Variabel `COMMIT_PESAN` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "COMMIT_PESAN"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-format-commit",
+      "description": "Fungsi `formatCommit` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "formatCommit"
+      },
+      "order": 2
+    }
+  ]
+}
