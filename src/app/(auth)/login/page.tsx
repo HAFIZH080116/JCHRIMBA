@@ -102,7 +102,7 @@ export default function LoginPage() {
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
                 className="form-input"
-                placeholder="nama@domain.com"
+                placeholder="Masukkan email akun Anda"
                 disabled={isPending}
               />
             </div>

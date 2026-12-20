@@ -67,11 +67,14 @@ describe("Next.js 16 Route Protection Proxy (src/proxy.ts)", () => {
     expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard");
   });
 
-  it("mengizinkan akses langsung ke rute publik tanpa login", async () => {
-    for (const publicPath of ["/", "/panduan", "/ruang-dengar", "/verify"]) {
+  it("mengizinkan akses langsung ke rute publik tanpa login dan menyematkan CSP nonce", async () => {
+    for (const publicPath of ["/", "/panduan", "/ruang-dengar", "/verify", "/.well-known/security.txt"]) {
       const req = new NextRequest(`http://localhost:3000${publicPath}`);
       const res = await proxy(req);
       expect(res.status).toBe(200);
+      const csp = res.headers.get("content-security-policy") ?? "";
+      expect(csp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+'/);
+      expect(csp).not.toContain("script-src 'self' 'unsafe-inline'");
     }
   });
 });

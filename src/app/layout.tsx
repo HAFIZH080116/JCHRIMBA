@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
 import { RouteProgressBar } from "@/components/ui/RouteProgressBar";
 import { ToastViewport } from "@/components/ui/Toast";
@@ -27,11 +28,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="id" suppressHydrationWarning>
       <head />
@@ -39,6 +42,7 @@ export default function RootLayout({
         <Script
           id="theme-initializer"
           strategy="beforeInteractive"
+          nonce={nonce}
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem("jchrimba:theme:v1");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}`,
           }}

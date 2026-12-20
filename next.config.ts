@@ -11,37 +11,36 @@ const securityHeaders = [
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=()",
   },
+];
+
+// Auth endpoints are excluded from src/proxy.ts matcher, so apply a strict standalone CSP here
+const authApiCspHeaders = [
   {
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      // Next.js App Router requires 'unsafe-inline' for RSC flight/hydration bootstrap scripts
-      // on static/hybrid routes without dynamic per-request nonces; 'unsafe-eval' is dev-only
-      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-      // Next.js & CodeMirror 6 (style-mod) require 'unsafe-inline' for runtime styles
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' data: https://fonts.gstatic.com",
-      "img-src 'self' data: blob: https:",
-      "media-src 'self' blob: data:",
-      // Only allow embedding from YouTube and our own origin (preview uses sandbox="allow-scripts" + inner CSP)
-      "frame-src 'self' https://www.youtube-nocookie.com",
-      `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
-      "worker-src 'none'",
+      `script-src 'self'${isDev ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
       "object-src 'none'",
+      "worker-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
-      "frame-ancestors 'self'",
+      "frame-ancestors 'none'",
     ].join("; "),
   },
 ];
 
 const nextConfig: NextConfig = {
-  // Security headers on all routes
+  // Security headers on all routes (Content-Security-Policy with per-request nonce is emitted by src/proxy.ts)
   async headers() {
     return [
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/api/auth/:path*",
+        headers: authApiCspHeaders,
       },
     ];
   },

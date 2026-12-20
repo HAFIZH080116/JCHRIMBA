@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decode } from "next-auth/jwt";
+import { buildContentSecurityPolicy, generateCspNonce } from "@/lib/csp";
 
 // Routes yang butuh login (termasuk Materi Pembelajaran, Lab Playground, dan Kamus Kode)
 const PROTECTED_PREFIXES = [
@@ -17,6 +18,12 @@ const GUEST_ONLY = ["/login", "/register"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const nonce = generateCspNonce();
+  const cspHeader = buildContentSecurityPolicy({ nonce, pathname });
+
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", cspHeader);
 
   // Decode JWT token from cookie — works in Edge without Node.js modules
   const secret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
@@ -43,17 +50,27 @@ export async function proxy(req: NextRequest) {
 
   // Redirect logged-in users away from guest-only pages
   if (isLoggedIn && GUEST_ONLY.some((p) => pathname.startsWith(p))) {
-    return NextResponse.redirect(new URL("/dashboard", req.url));
+    const redirectRes = NextResponse.redirect(new URL("/dashboard", req.url));
+    redirectRes.headers.set("Content-Security-Policy", cspHeader);
+    return redirectRes;
   }
 
   // Redirect guests away from protected pages
   if (!isLoggedIn && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set("Content-Security-Policy", cspHeader);
+    return redirectRes;
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+  response.headers.set("Content-Security-Policy", cspHeader);
+  return response;
 }
 
 export const config = {
