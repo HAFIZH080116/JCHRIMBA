@@ -34,6 +34,9 @@ export function Footer() {
             <Link href="/courses" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Materi Pembelajaran
             </Link>
+            <Link href="/roadmap" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
+              Peta Belajar
+            </Link>
             <Link href="/playground" className="navbar-link" style={{ fontSize: "0.8125rem" }}>
               Lab Playground
             </Link>
