@@ -1,0 +1,43 @@
+{
+  "slug": "olah-objek-destructuring",
+  "title": "Ekstrak Profil Pelajar dengan Destructuring",
+  "instructions": "Gunakan **destructuring objek** untuk mengambil properti `nama` dan `level` dari objek `pelajar`, lalu buat fungsi `formatProfil` yang mengembalikan kalimat ringkas.\n\nPastikan:\n- Variabel `nama` dideklarasikan (boleh lewat destructuring `const { nama, level } = pelajar;`)\n- Variabel `level` dideklarasikan\n- Fungsi `formatProfil` dideklarasikan",
+  "starterCode": "const pelajar = { nama: \"Alya\", level: 2 };\n\n// 1. Ekstrak nama dan level menggunakan destructuring\n\n// 2. Buat fungsi formatProfil(data)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tulis `const { nama, level } = pelajar;` untuk mengekstrak kedua properti sekaligus.",
+    "Contoh fungsi: `function formatProfil(data) { return `${data.nama} — Level ${data.level}`; }`."
+  ],
+  "solution": "```js\nconst pelajar = { nama: \"Alya\", level: 2 };\nconst { nama, level } = pelajar;\n\nfunction formatProfil(data) {\n  return `${data.nama} — Level ${data.level}`;\n}\n\nconsole.log(formatProfil({ nama, level }));\n```\n\n**Penjelasan:** Pemeriksa AST mengenali variabel `nama` dan `level` walaupun dideklarasikan melalui destructuring objek, serta memverifikasi deklarasi fungsi `formatProfil`.",
+  "tests": [
+    {
+      "slug": "var-nama-declared",
+      "description": "Variabel `nama` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "nama"
+      },
+      "order": 1
+    },
+    {
+      "slug": "var-level-declared",
+      "description": "Variabel `level` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "level"
+      },
+      "order": 2
+    },
+    {
+      "slug": "fn-format-profil",
+      "description": "Fungsi `formatProfil` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "formatProfil"
+      },
+      "order": 3
+    }
+  ]
+}

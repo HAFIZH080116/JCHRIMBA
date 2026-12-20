@@ -1,0 +1,41 @@
+{
+  "slug": "js-localstorage-dasar",
+  "title": "Menyimpan Data di Browser dengan localStorage",
+  "objective": "Menyimpan, membaca, dan melindungi data catatan atau preferensi pengguna di sisi browser menggunakan localStorage serta try/catch.",
+  "content": "Pernah bertanya bagaimana web bisa **mengingat tema gelap atau draf catatan** meski halaman di-refresh? Salah satu caranya adalah **`localStorage`**.\n\n## Operasi Dasar `localStorage`\n\n```js\nconst KUNCI = \"catatan_saya\";\n\n// Menyimpan string (atau JSON.stringify untuk objek/array)\nlocalStorage.setItem(KUNCI, JSON.stringify([\"Belajar Grid\", \"Uji DOM\"]));\n\n// Membaca kembali dengan perlindungan try/catch\nfunction bacaCatatan() {\n  try {\n    const raw = localStorage.getItem(KUNCI);\n    return raw ? JSON.parse(raw) : [];\n  } catch {\n    return [];\n  }\n}\n```\n\n## Peringatan Keamanan Penting\n\n- **Jangan pernah menyimpan kata sandi, token rahasia, atau data sensitif** di `localStorage`, karena dapat dibaca oleh JavaScript di domain yang sama.\n- Gunakan `localStorage` hanya untuk preferensi ringan (tema, draf kode sementara, pengaturan tampilan).\n- Selalu bungkus dengan `try/catch` agar aplikasi tidak error saat mode privat browser membatasi penyimpanan.\n\nLihat dokumentasi resmi di [MDN Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage).",
+  "codeExample": "const KUNCI_DEMO = \"jchrimba_demo_catatan\";\nfunction simpanCatatan(isi) {\n  try {\n    localStorage.setItem(KUNCI_DEMO, JSON.stringify(isi));\n  } catch {}\n}\nfunction ambilCatatan() {\n  try {\n    return JSON.parse(localStorage.getItem(KUNCI_DEMO) || \"[]\");\n  } catch {\n    return [];\n  }\n}\nsimpanCatatan([\"HTML\", \"CSS\", \"JS\"]);\nconsole.log(ambilCatatan());",
+  "starterCode": "<p>Uji simpan dan baca <code>localStorage</code> lewat tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Window: localStorage property — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-storage-q1",
+      "question": "Data manakah yang TIDAK BOLEH disimpan di dalam localStorage?",
+      "options": [
+        "Pilihan tema terang atau gelap",
+        "Kata sandi atau token rahasia pengguna",
+        "Draf catatan belajar sementara"
+      ],
+      "answerIndex": 1,
+      "explanation": "Data rahasia seperti kata sandi dan token autentikasi harus dikelola aman oleh server (mis. cookie HttpOnly), bukan di localStorage."
+    },
+    {
+      "id": "js-storage-q2",
+      "question": "Tipe data apakah yang dapat disimpan langsung oleh localStorage.setItem()?",
+      "options": [
+        "String (sehingga objek/array perlu diubah dengan JSON.stringify)",
+        "Fungsi JavaScript aktif",
+        "Elemen DOM HTML langsung"
+      ],
+      "answerIndex": 0,
+      "explanation": "localStorage hanya menerima pasangan key-value bertipe string, sehingga objek dan array perlu diserialisasi terlebih dahulu."
+    }
+  ]
+}

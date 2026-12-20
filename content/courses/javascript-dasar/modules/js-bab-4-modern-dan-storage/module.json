@@ -1,0 +1,6 @@
+{
+  "slug": "js-bab-4-modern-dan-storage",
+  "title": "Bab 4: JavaScript Modern & Penyimpanan Lokal",
+  "description": "Gunakan sintaks ES6 modern (destructuring, template literal, JSON) serta simpan data ringan pengguna langsung di browser menggunakan localStorage.",
+  "order": 4
+}

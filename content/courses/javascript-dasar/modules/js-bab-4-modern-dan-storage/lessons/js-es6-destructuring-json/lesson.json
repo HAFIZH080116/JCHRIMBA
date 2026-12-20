@@ -1,0 +1,45 @@
+{
+  "slug": "js-es6-destructuring-json",
+  "title": "Destructuring, Template Literal & JSON",
+  "objective": "Mengekstrak data objek secara ringkas dengan destructuring ES6, menyusun teks dinamis menggunakan template literal, serta mengonversi objek ke/dari string JSON.",
+  "content": "Dalam aplikasi web nyata, data dari server maupun penyimpanan lokal hampir selalu berbentuk **objek JavaScript** atau teks **JSON**.\n\n## Mengambil Properti dengan Destructuring\n\nAlih-alih menulis `pelajar.nama` dan `pelajar.level` berulang-ulang, gunakan destructuring:\n\n```js\nconst pelajar = { nama: \"Alya\", level: 2 };\nconst { nama, level } = pelajar;\n\nconst pesan = `${nama} berada di Level ${level}`;\nconsole.log(pesan);\n```\n\n## Mengubah Objek ke JSON dan Sebaliknya\n\n- `JSON.stringify(objek)`: mengubah objek menjadi teks string (misalnya untuk disimpan atau dikirim ke API).\n- `JSON.parse(teksJson)`: mengubah kembali teks JSON menjadi objek JavaScript yang siap diolah.\n\n```js\nconst teksJson = JSON.stringify(pelajar);\nconst dataBalik = JSON.parse(teksJson);\nconsole.log(dataBalik.nama);\n```\n\n## Kesalahan Umum Pemula\n\n- Memanggil `JSON.parse()` tanpa `try { ... } catch` pada teks dari pengguna atau penyimpanan yang mungkin rusak.\n- Menggunakan tanda kutip biasa `'...'` alih-alih backtick `` `...` `` sehingga `${variabel}` tampil apa adanya.\n\nPelajari lebih dalam di [MDN Destructuring assignment](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment) dan [MDN JSON](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON).",
+  "codeExample": "const pelajar = { nama: \"Rimba\", level: 3 };\nconst { nama, level } = pelajar;\nconst teks = JSON.stringify(pelajar);\n\nconsole.log(`${nama} (Level ${level})`);\nconsole.log(\"JSON:\", teks);",
+  "starterCode": "<p>Buka tab <strong>Konsol</strong> untuk melihat hasil kode.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Destructuring assignment — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment"
+    },
+    {
+      "title": "JSON — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-es6-q1",
+      "question": "Fungsi bawaan manakah yang mengubah objek JavaScript menjadi string berformat JSON?",
+      "options": [
+        "JSON.parse()",
+        "JSON.stringify()",
+        "Object.toJson()"
+      ],
+      "answerIndex": 1,
+      "explanation": "JSON.stringify() menyerialisasi objek atau array JavaScript menjadi teks string JSON."
+    },
+    {
+      "id": "js-es6-q2",
+      "question": "Tanda baca apakah yang wajib dipakai agar ekspresi ${variabel} berfungsi di template literal?",
+      "options": [
+        "Tanda kutip tunggal ('...')",
+        "Tanda kutip ganda (\"...\")",
+        "Tanda backtick (`...`)"
+      ],
+      "answerIndex": 2,
+      "explanation": "Template literal menggunakan backtick (`) untuk menyisipkan nilai variabel secara langsung."
+    }
+  ]
+}

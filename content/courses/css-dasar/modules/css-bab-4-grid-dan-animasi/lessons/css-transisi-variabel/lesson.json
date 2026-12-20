@@ -1,0 +1,45 @@
+{
+  "slug": "css-transisi-variabel",
+  "title": "CSS Variables & Transisi Halus",
+  "objective": "Menggunakan variabel CSS (:root dan var()) untuk menjaga konsistensi warna serta membuat efek hover halus dengan transition.",
+  "content": "Saat halaman web mulai membesar, mengetik ulang kode warna yang sama di puluhan aturan CSS rawan salah ketik. **CSS Custom Properties** (variabel CSS) dan **`transition`** membuat kode lebih rapi dan responsif.\n\n## Mendefinisikan Variabel di `:root`\n\n```css\n:root {\n  --warna-aksen: #f25c2a;\n  --radius: 8px;\n}\n\n.tombol {\n  background: var(--warna-aksen);\n  border-radius: var(--radius);\n  transition: transform 0.2s ease, opacity 0.2s ease;\n}\n\n.tombol:hover {\n  transform: translateY(-2px);\n  opacity: 0.92;\n}\n```\n\n## Praktik Terbaik Transisi\n\n- Utamakan menganimasikan **`transform`** dan **`opacity`** karena ringan di layar HP maupun laptop standar.\n- Durasi ideal untuk antarmuka mikro (tombol/kartu) berada di rentang `0.15s` hingga `0.3s`.\n- Letakkan properti `transition` pada **keadaan normal** (`.tombol`), bukan hanya di `:hover`, agar animasi kembali juga halus.\n\n## Kesalahan Umum Pemula\n\n- Menulis `transition: all 2s;` sehingga perubahan warna dan ukuran terasa lambat dan berat.\n- Lupa dua tanda hubung `--` saat membuat variabel CSS.\n\nLihat penjelasan resmi di [MDN CSS Custom Properties](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascading_variables/Using_CSS_custom_properties) dan [MDN CSS Transitions](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions).",
+  "codeExample": ":root {\n  --aksen: #f25c2a;\n}\n.tombol {\n  background: var(--aksen);\n  color: #ffffff;\n  border: 0;\n  padding: 10px 18px;\n  border-radius: 8px;\n  transition: transform 0.2s ease;\n  cursor: pointer;\n}\n.tombol:hover {\n  transform: translateY(-2px);\n}",
+  "starterCode": "<button class=\"tombol\">Arahkan Kursor</button>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Using CSS Custom Properties — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascading_variables/Using_CSS_custom_properties"
+    },
+    {
+      "title": "Using CSS Transitions — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_transitions/Using_CSS_transitions"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "css-transisi-q1",
+      "question": "Di manakah properti transition sebaiknya ditulis agar efek hover mulus saat masuk maupun keluar?",
+      "options": [
+        "Pada aturan elemen normal (misal .tombol)",
+        "Hanya pada pseudo-class .tombol:hover",
+        "Di dalam tag <title>"
+      ],
+      "answerIndex": 0,
+      "explanation": "Menulis transition di keadaan dasar membuat animasi berjalan halus baik saat kursor masuk maupun keluar dari elemen."
+    },
+    {
+      "id": "css-transisi-q2",
+      "question": "Sintaks yang benar untuk memanggil variabel CSS bernama --warna-utama adalah...",
+      "options": [
+        "value(--warna-utama)",
+        "var(--warna-utama)",
+        "css(warna-utama)"
+      ],
+      "answerIndex": 1,
+      "explanation": "Variabel CSS dipanggil menggunakan fungsi var(--nama-variabel)."
+    }
+  ]
+}

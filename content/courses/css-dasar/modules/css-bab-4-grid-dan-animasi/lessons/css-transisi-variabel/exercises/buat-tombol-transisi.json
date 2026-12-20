@@ -1,0 +1,37 @@
+{
+  "slug": "buat-tombol-transisi",
+  "title": "Buat Tombol Modern dengan Transisi Halus",
+  "instructions": "Lengkapi gaya selektor `.tombol` agar memiliki sudut membulat dan animasi transisi yang terasa ringan.\n\nPastikan pada selektor `.tombol`:\n- Memiliki properti `border-radius: 8px`\n- Memiliki properti `transition` (contoh: `transition: transform 0.2s ease;`)",
+  "starterCode": "<button class=\"tombol\">Mulai Belajar</button>\n<style>\n:root {\n  --warna-utama: #f25c2a;\n}\n.tombol {\n  background: var(--warna-utama);\n  color: #ffffff;\n  border: 0;\n  padding: 10px 18px;\n  cursor: pointer;\n  /* Tambahkan border-radius dan transition di sini */\n}\n.tombol:hover {\n  transform: translateY(-2px);\n}\n</style>",
+  "type": "CSS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan `border-radius: 8px;` di dalam aturan `.tombol`.",
+    "Tambahkan `transition: transform 0.2s ease;` di dalam `.tombol` (bukan di `.tombol:hover`)."
+  ],
+  "solution": "```css\n:root {\n  --warna-utama: #f25c2a;\n}\n.tombol {\n  background: var(--warna-utama);\n  color: #ffffff;\n  border: 0;\n  padding: 10px 18px;\n  cursor: pointer;\n  border-radius: 8px;\n  transition: transform 0.2s ease;\n}\n.tombol:hover {\n  transform: translateY(-2px);\n}\n```\n\n**Penjelasan:** `border-radius: 8px` membulatkan sudut tombol, sementara `transition` membuat perpindahan posisi `translateY(-2px)` saat hover berjalan mulus.",
+  "tests": [
+    {
+      "slug": "tombol-border-radius",
+      "description": "Selektor `.tombol` memiliki `border-radius: 8px`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".tombol",
+        "property": "border-radius",
+        "value": "8px"
+      },
+      "order": 1
+    },
+    {
+      "slug": "tombol-transition",
+      "description": "Selektor `.tombol` memiliki properti `transition`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".tombol",
+        "property": "transition"
+      },
+      "order": 2
+    }
+  ]
+}

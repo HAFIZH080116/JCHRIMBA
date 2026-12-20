@@ -1,0 +1,43 @@
+{
+  "slug": "simpan-catatan-localstorage",
+  "title": "Bangun Helper Simpan & Ambil Catatan",
+  "instructions": "Buat konstanta kunci dan sepasang fungsi helper yang aman untuk menyimpan dan membaca daftar catatan di `localStorage`.\n\nPastikan:\n- Variabel `SIMPAN_KEY` dideklarasikan\n- Fungsi `simpanCatatan` dideklarasikan\n- Fungsi `ambilCatatan` dideklarasikan",
+  "starterCode": "// Deklarasikan SIMPAN_KEY, simpanCatatan(daftar), dan ambilCatatan()\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Buat konstanta kunci: `const SIMPAN_KEY = \"jchrimba_catatan\";`.",
+    "Bungkus akses `localStorage` dan `JSON.parse` dengan `try { ... } catch { return []; }`."
+  ],
+  "solution": "```js\nconst SIMPAN_KEY = \"jchrimba_catatan\";\n\nfunction simpanCatatan(daftar) {\n  try {\n    localStorage.setItem(SIMPAN_KEY, JSON.stringify(daftar));\n  } catch {\n    // Abaikan jika penyimpanan diblokir browser\n  }\n}\n\nfunction ambilCatatan() {\n  try {\n    const raw = localStorage.getItem(SIMPAN_KEY);\n    return raw ? JSON.parse(raw) : [];\n  } catch {\n    return [];\n  }\n}\n```\n\n**Penjelasan:** Penggunaan `try/catch` melindungi aplikasi dari error kuota penyimpanan maupun JSON rusak, sambil menjaga agar objek/array tersimpan rapi sebagai string.",
+  "tests": [
+    {
+      "slug": "var-simpan-key",
+      "description": "Variabel `SIMPAN_KEY` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "SIMPAN_KEY"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-simpan-catatan",
+      "description": "Fungsi `simpanCatatan` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "simpanCatatan"
+      },
+      "order": 2
+    },
+    {
+      "slug": "fn-ambil-catatan",
+      "description": "Fungsi `ambilCatatan` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "ambilCatatan"
+      },
+      "order": 3
+    }
+  ]
+}
