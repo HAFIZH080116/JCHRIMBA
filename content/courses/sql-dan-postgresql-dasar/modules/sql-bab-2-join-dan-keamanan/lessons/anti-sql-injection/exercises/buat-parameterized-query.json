@@ -1,0 +1,34 @@
+{
+  "slug": "buat-parameterized-query",
+  "title": "Bangun Helper Query Berparameter ($1)",
+  "instructions": "Buat konstanta `QUERY_AMAN` memakai placeholder `$1` dan fungsi `buatQueryAman(email)` yang mengembalikan objek `{ sql, values }` terpisah.\n\nPastikan:\n- Variabel `QUERY_AMAN` dideklarasikan\n- Fungsi `buatQueryAman` dideklarasikan",
+  "starterCode": "// Deklarasikan QUERY_AMAN dan fungsi buatQueryAman(email)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh: `const QUERY_AMAN = \"SELECT id, name FROM users WHERE email = $1\";`.",
+    "Kembalikan `{ sql: QUERY_AMAN, values: [String(email).trim()] }`."
+  ],
+  "solution": "```js\nconst QUERY_AMAN = \"SELECT id, name FROM users WHERE email = $1\";\n\nfunction buatQueryAman(email) {\n  return {\n    sql: QUERY_AMAN,\n    values: [String(email).trim()],\n  };\n}\n\nconsole.log(buatQueryAman(\"uji-input-user\"));\n```\n\n**Penjelasan:** Memisahkan template perintah SQL (`sql`) dan array nilai (`values`) merupakan standar utama pencegahan SQL Injection.",
+  "tests": [
+    {
+      "slug": "var-query-aman",
+      "description": "Variabel `QUERY_AMAN` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "QUERY_AMAN"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-buat-query-aman",
+      "description": "Fungsi `buatQueryAman` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "buatQueryAman"
+      },
+      "order": 2
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "slug": "sql-dan-postgresql-dasar",
+  "title": "SQL & PostgreSQL Dasar",
+  "description": "Pahami konsep basis data relasional, perancangan tabel (Primary Key & Foreign Key), query SELECT/WHERE/JOIN, hingga pencegahan SQL Injection dengan query berparameter.",
+  "thumbnail": null,
+  "level": "BEGINNER",
+  "order": 7
+}

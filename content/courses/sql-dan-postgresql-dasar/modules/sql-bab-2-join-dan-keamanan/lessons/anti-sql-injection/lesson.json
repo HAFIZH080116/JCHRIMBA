@@ -1,0 +1,41 @@
+{
+  "slug": "anti-sql-injection",
+  "title": "Mencegah SQL Injection dengan Parameterized Query",
+  "objective": "Memahami bahaya menggabungkan input pengguna langsung ke string SQL serta menerapkan placeholder berparameter ($1) atau query builder/ORM seperti Prisma.",
+  "content": "**SQL Injection** terjadi ketika masukan pengguna digabungkan mentah ke dalam perintah SQL sehingga penyerang dapat mengubah logika query.\n\n## Cara Berbahaya vs Cara Aman\n\n```js\n// BERBAHAYA — JANGAN PERNAH DILAKUKAN!\nconst queryBuruk = \"SELECT id FROM users WHERE email = '\" + email + \"'\";\n\n// AMAN — Parameterized Query (placeholder $1)\nconst QUERY_AMAN = \"SELECT id, name FROM users WHERE email = $1\";\nconst params = [email];\n```\n\nDengan **parameterized query** (atau ORM seperti **Prisma** yang otomatis memakai parameter terikat), PostgreSQL memperlakukan input pengguna murni sebagai **data**, bukan perintah SQL.\n\n## Aturan Emas Backend\n\n- Jangan pernah merakit string SQL dari input pengguna menggunakan `+` atau template literal `${input}`.\n- Gunakan validasi skema (seperti Zod) + hak akses database minimal (*least privilege*).\n\nReferensi resmi: [OWASP SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html).",
+  "codeExample": "const QUERY_AMAN = \"SELECT id, name FROM users WHERE email = $1\";\nfunction buatQueryAman(email) {\n  return { sql: QUERY_AMAN, values: [String(email).trim()] };\n}\nconsole.log(buatQueryAman(\"akun-uji-pengguna\"));",
+  "starterCode": "<p>Uji objek query berparameter di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "SQL Injection Prevention — OWASP Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sql-4-q1",
+      "question": "Cara paling efektif untuk mencegah serangan SQL Injection pada query database adalah...",
+      "options": [
+        "Menggunakan parameterized query ($1) atau ORM yang memisahkan perintah SQL dari nilai input",
+        "Menggabungkan input pengguna langsung dengan tanda +",
+        "Menyembunyikan formulir dengan display: none"
+      ],
+      "answerIndex": 0,
+      "explanation": "Parameterized query memastikan nilai input selalu diperlakukan sebagai data literal dan tidak pernah mengubah struktur perintah SQL."
+    },
+    {
+      "id": "sql-4-q2",
+      "question": "Apa peran ORM seperti Prisma dalam mencegah SQL Injection?",
+      "options": [
+        "Otomatis mengikat argumen filter menjadi query berparameter ke PostgreSQL",
+        "Menghapus semua indeks database",
+        "Menjalankan SQL langsung di browser pengguna"
+      ],
+      "answerIndex": 0,
+      "explanation": "Metode standar Prisma seperti findUnique/findMany mengirim nilai filter secara terparameterisasi ke driver database."
+    }
+  ]
+}

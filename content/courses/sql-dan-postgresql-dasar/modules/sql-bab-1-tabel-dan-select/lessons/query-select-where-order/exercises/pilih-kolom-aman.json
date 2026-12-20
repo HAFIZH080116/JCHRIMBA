@@ -1,0 +1,34 @@
+{
+  "slug": "pilih-kolom-aman",
+  "title": "Tentukan Daftar Kolom Aman Tanpa Password Hash",
+  "instructions": "Buat array `KOLOM_AMAN` berisi kolom publik non-sensitif (`id`, `name`, `role`) dan fungsi `bangunRingkasan(user)` untuk menampilkan ringkasan pengguna tanpa menyertakan email/hash.\n\nPastikan:\n- Variabel `KOLOM_AMAN` dideklarasikan\n- Fungsi `bangunRingkasan` dideklarasikan",
+  "starterCode": "// Deklarasikan KOLOM_AMAN dan fungsi bangunRingkasan(user)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh array: `const KOLOM_AMAN = [\"id\", \"name\", \"role\"];`.",
+    "Contoh fungsi: `function bangunRingkasan(user) { return `${user.name} (${user.role})`; }`."
+  ],
+  "solution": "```js\nconst KOLOM_AMAN = [\"id\", \"name\", \"role\"];\n\nfunction bangunRingkasan(user) {\n  return `${user.name} (${user.role})`;\n}\n\nconsole.log(KOLOM_AMAN);\nconsole.log(bangunRingkasan({ id: \"u1\", name: \"Rimba\", role: \"USER\" }));\n```\n\n**Penjelasan:** Memilih kolom secara eksplisit (sama seperti `select: { ... }` di Prisma) mencegah kebocoran kolom sensitif seperti `passwordHash`.",
+  "tests": [
+    {
+      "slug": "var-kolom-aman",
+      "description": "Variabel `KOLOM_AMAN` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "KOLOM_AMAN"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-bangun-ringkasan",
+      "description": "Fungsi `bangunRingkasan` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "bangunRingkasan"
+      },
+      "order": 2
+    }
+  ]
+}

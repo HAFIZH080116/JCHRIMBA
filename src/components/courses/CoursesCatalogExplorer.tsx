@@ -60,7 +60,7 @@ interface CoursesCatalogExplorerProps {
 }
 
 type LevelFilter = "ALL" | "BEGINNER" | "INTERMEDIATE";
-type TechFilter = "ALL" | "html-dasar" | "css-dasar" | "javascript-dasar" | "git-dan-github-dasar" | "keamanan-web-dan-http" | "proyek-akhir-web";
+type TechFilter = "ALL" | "html-dasar" | "css-dasar" | "javascript-dasar" | "git-dan-github-dasar" | "keamanan-web-dan-http" | "sql-dan-postgresql-dasar" | "proyek-akhir-web";
 
 const LEVEL_LABELS: Record<string, string> = {
   BEGINNER: "Pemula",
@@ -75,6 +75,7 @@ const TECH_FILTERS: { id: TechFilter; label: string }[] = [
   { id: "javascript-dasar", label: "JavaScript Dasar" },
   { id: "git-dan-github-dasar", label: "Git & GitHub" },
   { id: "keamanan-web-dan-http", label: "HTTP & Keamanan Web" },
+  { id: "sql-dan-postgresql-dasar", label: "SQL & PostgreSQL" },
   { id: "proyek-akhir-web", label: "Proyek Akhir Web" },
 ];
 

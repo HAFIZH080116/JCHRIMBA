@@ -1,0 +1,34 @@
+{
+  "slug": "kartu-jenis-join",
+  "title": "Bandingkan INNER JOIN dan LEFT JOIN",
+  "instructions": "Buat daftar HTML `<ul id=\"daftar-join\">` dengan **2 elemen `<li>`** yang menjelaskan perbedaan `INNER JOIN` dan `LEFT JOIN`.\n\nPastikan:\n- Terdapat `<ul id=\"daftar-join\">`\n- Terdapat `2` elemen `<li>` di dalamnya",
+  "starterCode": "<ul id=\"daftar-join\">\n  <li><strong>INNER JOIN</strong> — Hanya baris yang cocok di kedua tabel</li>\n  <!-- Tambahkan LEFT JOIN di sini -->\n</ul>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan `<li><strong>LEFT JOIN</strong> — Semua baris tabel kiri ikut tampil</li>` di dalam `<ul>`."
+  ],
+  "solution": "```html\n<ul id=\"daftar-join\">\n  <li><strong>INNER JOIN</strong> — Hanya baris yang cocok di kedua tabel</li>\n  <li><strong>LEFT JOIN</strong> — Semua baris tabel kiri tetap tampil</li>\n</ul>\n```\n\n**Penjelasan:** Gunakan `LEFT JOIN` saat ingin menampilkan daftar kursus termasuk yang belum punya peserta, dan `INNER JOIN` untuk daftar yang wajib berpasangan.",
+  "tests": [
+    {
+      "slug": "join-ul-exists",
+      "description": "Ada elemen `ul#daftar-join`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "ul#daftar-join"
+      },
+      "order": 1
+    },
+    {
+      "slug": "join-li-count",
+      "description": "Terdapat 2 item `<li>` di dalam `ul#daftar-join`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "ul#daftar-join li",
+        "count": 2
+      },
+      "order": 2
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "slug": "sql-bab-2-join-dan-keamanan",
+  "title": "Bab 2: Relasi JOIN & Pencegahan SQL Injection",
+  "description": "Gabungkan data dari beberapa tabel menggunakan JOIN serta lindungi basis data dari serangan SQL Injection melalui query berparameter.",
+  "order": 2
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "query-select-where-order",
+  "title": "Mengambil & Menyaring Data (SELECT, WHERE, ORDER BY)",
+  "objective": "Menulis query SQL dasar untuk memilih kolom tertentu, menyaring baris dengan WHERE, mengurutkan hasil dengan ORDER BY, dan membatasi jumlah baris dengan LIMIT.",
+  "content": "Perintah **`SELECT`** adalah query paling sering digunakan di SQL untuk membaca data dari tabel.\n\n```sql\nSELECT slug, title, level\nFROM courses\nWHERE published = true\nORDER BY \"order\" ASC\nLIMIT 10;\n```\n\n## Prinsip Penting Saat Membaca Data\n\n- **Pilih kolom seperlunya** (hindari `SELECT *` pada tabel sensitif agar kolom rahasia seperti `passwordHash` tidak ikut terkirim).\n- Gunakan **`LIMIT`** agar query tidak menarik jutaan baris sekaligus ke memori aplikasi.\n- Urutkan data dengan **`ORDER BY ... ASC / DESC`**.\n\n## Kesalahan Umum Pemula\n\n- Memakai `SELECT * FROM users` di API publik sehingga data pribadi ikut bocor.\n- Lupa klausa `WHERE` saat menjalankan perintah `UPDATE` atau `DELETE` (sangat berbahaya!).\n\nReferensi resmi: [PostgreSQL Docs — SELECT Queries](https://www.postgresql.org/docs/current/tutorial-select.html).",
+  "codeExample": "const KOLOM_AMAN = [\"id\", \"name\", \"role\"];\nfunction bangunRingkasan(user) {\n  return `${user.name} (${user.role})`;\n}\nconsole.log(\"Kolom aman:\", KOLOM_AMAN);\nconsole.log(bangunRingkasan({ name: \"Alya\", role: \"USER\" }));",
+  "starterCode": "<p>Cek hasil fungsi di tab <strong>Konsol</strong>.</p>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "PostgreSQL Docs — Querying a Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-select.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sql-2-q1",
+      "question": "Mengapa sebaiknya menyebut nama kolom spesifik alih-alih selalu memakai SELECT *?",
+      "options": [
+        "Agar kolom sensitif tidak ikut terbaca tanpa sengaja dan transfer data lebih hemat",
+        "Karena SQL tidak mendukung tanda bintang (*)",
+        "Supaya data otomatis terhapus"
+      ],
+      "answerIndex": 0,
+      "explanation": "Prinsip minimisasi data menjaga keamanan (mencegah kebocoran hash password/email) serta meningkatkan performa query."
+    },
+    {
+      "id": "sql-2-q2",
+      "question": "Klausa SQL manakah yang membatasi jumlah maksimal baris hasil query?",
+      "options": [
+        "LIMIT",
+        "GROUP",
+        "CREATE"
+      ],
+      "answerIndex": 0,
+      "explanation": "LIMIT membatasi jumlah baris yang dikembalikan oleh PostgreSQL."
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "relasi-join-antar-tabel",
+  "title": "Menggabungkan Data dengan INNER JOIN & LEFT JOIN",
+  "objective": "Memahami cara menghubungkan dua tabel berdasarkan Primary Key dan Foreign Key menggunakan INNER JOIN dan LEFT JOIN.",
+  "content": "Karena data dinormalisasi ke beberapa tabel (misalnya `users`, `enrollments`, dan `courses`), kita menggunakan **`JOIN`** untuk menggabungkannya saat dibaca.\n\n```sql\nSELECT u.name, c.title, e.completed_at\nFROM enrollments e\nINNER JOIN users u ON u.id = e.user_id\nINNER JOIN courses c ON c.id = e.course_id;\n```\n\n## Perbedaan Singkat\n\n- **`INNER JOIN`:** Hanya menampilkan baris yang memiliki pasangan cocok di kedua tabel.\n- **`LEFT JOIN`:** Menampilkan semua baris dari tabel kiri, meskipun belum ada pasangan di tabel kanan (bernilai `NULL`).\n\n## Kesalahan Umum Pemula\n\n- Lupa klausa `ON` sehingga menghasilkan jutaan kombinasi acak (*Cartesian product*).\n- Menjalankan query `SELECT` di dalam loop `for` untuk tiap baris (*masalah N+1 query*).\n\nReferensi resmi: [PostgreSQL Tutorial — Joins Between Tables](https://www.postgresql.org/docs/current/tutorial-join.html).",
+  "codeExample": "<ul id=\"daftar-join\">\n  <li><strong>INNER JOIN</strong> — Hanya baris yang cocok di kedua tabel</li>\n  <li><strong>LEFT JOIN</strong> — Semua baris tabel kiri + pasangan kanan jika ada</li>\n</ul>",
+  "starterCode": "<ul id=\"daftar-join\">\n  <li>INNER JOIN</li>\n</ul>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "PostgreSQL Docs — Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/current/tutorial-join.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sql-3-q1",
+      "question": "JOIN manakah yang tetap menampilkan seluruh baris dari tabel kiri walau belum ada data pasangan di tabel kanan?",
+      "options": [
+        "INNER JOIN",
+        "LEFT JOIN",
+        "DROP JOIN"
+      ],
+      "answerIndex": 1,
+      "explanation": "LEFT JOIN mempertahankan semua baris tabel kiri dan mengisi kolom tabel kanan dengan NULL bila tidak ada kecocokan."
+    },
+    {
+      "id": "sql-3-q2",
+      "question": "Istilah untuk kesalahan performa akibat menjalankan satu query database di dalam setiap iterasi loop adalah...",
+      "options": [
+        "N+1 query problem",
+        "Flexbox wrap",
+        "CSS specificity"
+      ],
+      "answerIndex": 0,
+      "explanation": "Masalah N+1 memicu ratusan query kecil yang seharusnya dapat digabung memakai JOIN atau IN clause."
+    }
+  ]
+}
