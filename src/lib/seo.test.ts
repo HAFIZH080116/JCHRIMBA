@@ -4,9 +4,11 @@ import {
   buildCanonicalUrl,
   buildCourseJsonLd,
   buildLessonJsonLd,
+  buildWebSiteJsonLd,
   serializeJsonLd,
 } from "./seo";
 import robots from "@/app/robots";
+import manifest from "@/app/manifest";
 
 describe("SEO Helpers & Robots (src/lib/seo.ts, src/app/robots.ts)", () => {
   it("normalizes canonical URLs without trailing slash on subpaths", () => {
@@ -59,5 +61,17 @@ describe("SEO Helpers & Robots (src/lib/seo.ts, src/app/robots.ts)", () => {
     expect(disallow).toContain("/dashboard");
     expect(disallow).toContain("/api/");
     expect(disallow).toContain("/exercise/");
+  });
+
+  it("builds WebSite JSON-LD and valid web app manifest metadata", () => {
+    const ws = buildWebSiteJsonLd();
+    expect(ws["@type"]).toBe("WebSite");
+    expect(ws.name).toBe("JCHRIMBA");
+    expect(ws.inLanguage).toBe("id");
+
+    const mf = manifest();
+    expect(mf.name).toContain("JCHRIMBA");
+    expect(mf.start_url).toBe("/");
+    expect(mf.lang).toBe("id");
   });
 });

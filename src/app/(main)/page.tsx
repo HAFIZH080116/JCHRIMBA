@@ -1,6 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { buildCanonicalUrl } from "@/lib/seo";
+import { loadContentFromFs } from "@/lib/content-loader";
+import { CHEATSHEET_ENTRIES } from "@/lib/cheatsheet-data";
+import {
+  buildCanonicalUrl,
+  buildWebSiteJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import {
   IconHtmlStruct,
   IconCssLayers,
@@ -26,8 +32,20 @@ export const metadata: Metadata = {
 };
 
 export default function LandingPage() {
+  const courses = loadContentFromFs();
+  const totalLessons = courses.reduce(
+    (sum, c) => sum + c.modules.reduce((ms, m) => ms + m.lessons.length, 0),
+    0
+  );
+  const cheatsheetCount = CHEATSHEET_ENTRIES.length;
+  const webSiteJsonLd = buildWebSiteJsonLd();
+
   return (
     <div className="landing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(webSiteJsonLd) }}
+      />
       {/* ── TECHNICAL STATUS TICKER ──────────────────────────────── */}
       <div className="studio-ticker">
         <div className="container studio-ticker-inner">
@@ -68,16 +86,16 @@ export default function LandingPage() {
 
             <div className="hero-metrics" aria-label="Ringkasan platform">
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">23</span>
+                <span className="hero-metric-val">{totalLessons}</span>
                 <span className="hero-metric-lbl">Materi, Kuis &amp; Latihan</span>
               </div>
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">Otomatis</span>
-                <span className="hero-metric-lbl">Cek Jawaban Kode Instan</span>
+                <span className="hero-metric-val">{cheatsheetCount}</span>
+                <span className="hero-metric-lbl">Referensi Kamus Kode</span>
               </div>
               <div className="hero-metric-cell">
-                <span className="hero-metric-val">Ctrl+K</span>
-                <span className="hero-metric-lbl">Pencarian Cepat Materi</span>
+                <span className="hero-metric-val">Gratis</span>
+                <span className="hero-metric-lbl">Baca &amp; Praktik Tanpa Login</span>
               </div>
             </div>
           </div>
