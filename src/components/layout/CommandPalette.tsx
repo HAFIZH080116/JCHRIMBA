@@ -26,9 +26,17 @@ const QUICK_ACTIONS: SearchCatalogItem[] = [
     id: "action:courses",
     kind: "course",
     title: "Materi Pembelajaran & Kursus",
-    subtitle: "Jelajahi seluruh modul HTML, CSS, JS, dan Proyek Akhir",
+    subtitle: "Jelajahi seluruh modul HTML, CSS, JS, Git, Keamanan Web & Proyek Akhir",
     href: "/courses",
     badge: "MATERI",
+  },
+  {
+    id: "action:roadmap",
+    kind: "course",
+    title: "Peta Belajar & Roadmap Web",
+    subtitle: "Urutan belajar dari nol hingga proyek aplikasi dan kolaborasi GitHub",
+    href: "/roadmap",
+    badge: "ROADMAP",
   },
   {
     id: "action:ruang-dengar",

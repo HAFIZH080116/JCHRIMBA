@@ -83,6 +83,9 @@ export default function LandingPage() {
               <Link href="/playground" className="btn btn-secondary btn-lg">
                 Buka Lab Playground
               </Link>
+              <Link href="/roadmap" className="btn btn-ghost btn-lg">
+                Peta Belajar
+              </Link>
             </div>
 
             <div className="hero-metrics" aria-label="Ringkasan platform">
