@@ -1,10 +1,18 @@
 import type { Metadata } from "next";
 import { CheatsheetBrowser } from "@/components/cheatsheet/CheatsheetBrowser";
+import { buildCanonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Kamus Kode & Blueprint Cheat Sheet",
   description:
     "Referensi kilat sintaks HTML5 semantik, tata letak CSS3 Flexbox, dan manipulasi DOM JavaScript aman di Studio JCHRIMBA.",
+  alternates: { canonical: buildCanonicalUrl("/cheatsheet") },
+  openGraph: {
+    url: buildCanonicalUrl("/cheatsheet"),
+    title: "Kamus Kode & Blueprint Cheat Sheet | JCHRIMBA",
+    description:
+      "Referensi kilat sintaks HTML5 semantik, tata letak CSS3 Flexbox, dan manipulasi DOM JavaScript aman di Studio JCHRIMBA.",
+  },
 };
 
 export default function CheatsheetPage() {

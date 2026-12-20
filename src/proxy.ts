@@ -3,15 +3,12 @@ import type { NextRequest } from "next/server";
 import { decode } from "next-auth/jwt";
 import { buildContentSecurityPolicy, generateCspNonce } from "@/lib/csp";
 
-// Routes yang butuh login (termasuk Materi Pembelajaran, Lab Playground, dan Kamus Kode)
+// Routes yang butuh login (hanya akun, progres pribadi, submit evaluasi, dan panel admin).
+// Halaman baca materi (/courses, /learn), /cheatsheet, dan /playground terbuka untuk Guest & SEO.
 const PROTECTED_PREFIXES = [
   "/dashboard",
   "/exercise",
   "/admin",
-  "/courses",
-  "/learn",
-  "/playground",
-  "/cheatsheet",
 ];
 // Routes yang hanya untuk guest (sudah login = redirect ke dashboard)
 const GUEST_ONLY = ["/login", "/register"];

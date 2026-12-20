@@ -1086,6 +1086,77 @@ a:hover {
   font-size: 0.86rem;
   line-height: 1.7;
 }
+.lesson-code-block {
+  margin: 1.25rem 0;
+  border: 1px solid var(--color-surface-700);
+  border-radius: var(--radius-md);
+  background: #0d0f13;
+  overflow: hidden;
+}
+.lesson-code-block pre {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  padding: 1rem 1.25rem;
+}
+.lesson-code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex-wrap: wrap;
+}
+.lesson-code-lang {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+.lesson-code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.lesson-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e6e2d8;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.lesson-code-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.lesson-code-btn:active {
+  transform: scale(0.97);
+}
+.lesson-code-btn-accent {
+  border-color: rgba(242, 92, 42, 0.45);
+  background: rgba(242, 92, 42, 0.12);
+  color: #ffb499;
+}
+.lesson-code-btn-accent:hover {
+  background: rgba(242, 92, 42, 0.24);
+}
+.lesson-content a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* Interactive Lesson Playground */
 .lesson-playground {

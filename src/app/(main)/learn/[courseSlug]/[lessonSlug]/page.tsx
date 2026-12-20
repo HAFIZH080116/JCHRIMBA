@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -6,6 +7,7 @@ import { MarkLessonDone } from "@/components/lesson/MarkLessonDone";
 import { LessonPlayground } from "@/components/lesson/LessonPlayground";
 import { LessonAiVideoPlayer } from "@/components/lesson/LessonAiVideoPlayer";
 import { LessonNotebook } from "@/components/lesson/LessonNotebook";
+import { LessonMarkdownContent } from "@/components/lesson/LessonMarkdownContent";
 import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -13,26 +15,20 @@ import { CourseTechGlyph, IconCheckCircle, IconExternal } from "@/components/ui/
 import { getLessonContentBySlug } from "@/lib/content-loader";
 import { renderMarkdown } from "@/lib/markdown";
 import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
+import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildLessonJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ courseSlug: string; lessonSlug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { lessonSlug } = await params;
-  const lesson = await db.lesson.findUnique({
-    where: { slug: lessonSlug },
-    select: { title: true, objective: true },
-  });
-  if (!lesson) return { title: "Pelajaran Tidak Ditemukan" };
-  return { title: lesson.title, description: lesson.objective };
-}
-
-export default async function LessonPage({ params }: Props) {
-  const { courseSlug, lessonSlug } = await params;
-
-  const lesson = await db.lesson.findUnique({
+const getPublishedLessonBySlug = cache(async (lessonSlug: string) => {
+  return db.lesson.findUnique({
     where: { slug: lessonSlug, published: true },
     include: {
       module: {
@@ -52,6 +48,32 @@ export default async function LessonPage({ params }: Props) {
       },
     },
   });
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { courseSlug, lessonSlug } = await params;
+  const lesson = await getPublishedLessonBySlug(lessonSlug);
+  if (!lesson || lesson.module.course.slug !== courseSlug) {
+    return { title: "Pelajaran Tidak Ditemukan" };
+  }
+  const canonical = buildCanonicalUrl(`/learn/${courseSlug}/${lessonSlug}`);
+  return {
+    title: lesson.title,
+    description: lesson.objective,
+    alternates: { canonical },
+    openGraph: {
+      url: canonical,
+      title: `${lesson.title} | JCHRIMBA`,
+      description: lesson.objective,
+      type: "article",
+    },
+  };
+}
+
+export default async function LessonPage({ params }: Props) {
+  const { courseSlug, lessonSlug } = await params;
+
+  const lesson = await getPublishedLessonBySlug(lessonSlug);
 
   if (!lesson || lesson.module.course.slug !== courseSlug) notFound();
 
@@ -241,8 +263,31 @@ export default async function LessonPage({ params }: Props) {
   const wordCount = lesson.content.trim().split(/\s+/).length;
   const estimatedMinutes = Math.max(5, Math.ceil(wordCount / 90) + 4);
 
+  const lessonJsonLd = buildLessonJsonLd({
+    courseSlug,
+    courseTitle: mod.course.title,
+    slug: lesson.slug,
+    title: lesson.title,
+    objective: lesson.objective,
+    estimatedMinutes,
+  });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Beranda", path: "/" },
+    { name: "Kurikulum", path: "/courses" },
+    { name: mod.course.title, path: `/courses/${courseSlug}` },
+    { name: lesson.title, path: `/learn/${courseSlug}/${lesson.slug}` },
+  ]);
+
   return (
     <div className="lesson-layout">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(lessonJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       {/* ── SIDEBAR SILABUS ─────────────────────────────────────── */}
       <aside className="lesson-sidebar" aria-label="Navigasi pelajaran">
         <div style={{ padding: "0 0.75rem 0.9rem", borderBottom: "1px solid var(--color-surface-800)", marginBottom: "0.65rem" }}>
@@ -424,11 +469,8 @@ export default async function LessonPage({ params }: Props) {
           exerciseHref={primaryExercise ? `/exercise/${primaryExercise.id}` : null}
         />
 
-        {/* Trusted Markdown Lesson Content */}
-        <div
-          className="lesson-content"
-          dangerouslySetInnerHTML={{ __html: renderedContent }}
-        />
+        {/* Trusted Markdown Lesson Content with Copy Code & Try in Playground */}
+        <LessonMarkdownContent html={renderedContent} lessonTitle={lesson.title} />
 
         {/* Interactive Code Playground */}
         {effectiveCodeExample && (
@@ -529,6 +571,8 @@ export default async function LessonPage({ params }: Props) {
             lessonId={lesson.id}
             initialCompleted={isLessonCompleted}
             trackView={Boolean(session?.user?.id)}
+            isAuthenticated={Boolean(session?.user?.id)}
+            loginRedirectPath={`/learn/${courseSlug}/${lesson.slug}`}
           />
         </div>
 

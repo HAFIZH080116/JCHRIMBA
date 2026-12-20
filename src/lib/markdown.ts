@@ -14,18 +14,47 @@ function escapeHtml(str: string): string {
     .replace(/'/g, "&#039;");
 }
 
+function isSafeMarkdownHref(rawHref: string): boolean {
+  const trimmed = rawHref.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("#")) return true;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
+  return /^https?:\/\/[^\s"'<>]+$/i.test(trimmed);
+}
+
 function parseInline(text: string): string {
   // First escape raw HTML
   let out = escapeHtml(text);
 
-  // Inline code: `code`
-  out = out.replace(/`([^`]+)`/g, "<code>$1</code>");
+  // Protect inline code spans before processing links/bold/italic so `[a](b)` inside backticks stays literal
+  const inlineCodes: string[] = [];
+  out = out.replace(/`([^`]+)`/g, (_, code: string) => {
+    const idx = inlineCodes.length;
+    inlineCodes.push(`<code>${code}</code>`);
+    return `__INLINE_CODE_${idx}__`;
+  });
+
+  // Safe links: [label](url) — allow only https://, http://, relative /path (not //), or #anchor
+  // Supports one level of balanced parentheses in URLs (e.g. wikipedia links or rejecting javascript:alert(1) cleanly)
+  out = out.replace(/\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)/g, (_, label: string, rawUrl: string) => {
+    if (!isSafeMarkdownHref(rawUrl)) {
+      return label;
+    }
+    const isExternal = /^https?:\/\//i.test(rawUrl);
+    const attrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return `<a href="${rawUrl}"${attrs}>${label}</a>`;
+  });
 
   // Bold: **text**
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 
   // Italic: *text* (single asterisk)
   out = out.replace(/(^|[^*])\*([^*]+)\*([^*]|$)/g, "$1<em>$2</em>$3");
+
+  // Restore inline code spans
+  inlineCodes.forEach((snippet, idx) => {
+    out = out.replace(`__INLINE_CODE_${idx}__`, () => snippet);
+  });
 
   return out;
 }
