@@ -17,10 +17,13 @@ import {
 } from "@/components/ui/Icons";
 
 const CATEGORY_TABS: Array<{ key: "ALL" | CheatsheetCategory; label: string }> = [
-  { key: "ALL", label: "Semua Bahasa" },
+  { key: "ALL", label: "Semua Topik" },
   { key: "HTML", label: "HTML" },
   { key: "CSS", label: "CSS" },
   { key: "JS", label: "JavaScript" },
+  { key: "GIT", label: "Git & GitHub" },
+  { key: "HTTP", label: "HTTP & Aman" },
+  { key: "SQL", label: "SQL" },
 ];
 
 export function CheatsheetBrowser() {

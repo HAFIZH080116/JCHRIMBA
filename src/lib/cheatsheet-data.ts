@@ -1,4 +1,4 @@
-export type CheatsheetCategory = "HTML" | "CSS" | "JS";
+export type CheatsheetCategory = "HTML" | "CSS" | "JS" | "GIT" | "HTTP" | "SQL";
 
 export interface CheatsheetEntry {
   id: string;
@@ -557,6 +557,248 @@ const kembaliObjek = JSON.parse(teksJson);`,
       html: `<p style="font-family: system-ui, sans-serif;">Buka tab <strong>Konsol</strong> untuk melihat hasil JSON.stringify &amp; JSON.parse.</p>`,
       css: "",
       js: `const pelajar = { nama: "Rimba", level: 2, aktif: true };\nconst { nama, level } = pelajar;\nconst json = JSON.stringify(pelajar);\nconsole.log(nama, "Level", level);\nconsole.log("String JSON:", json);\nconsole.log("Parsed kembali:", JSON.parse(json));`,
+    },
+  },
+
+  // ── GIT & GITHUB (4 entri) ───────────────────────────────────
+  {
+    id: "git-init-status",
+    category: "GIT",
+    topic: "MULAI REPOSITORI",
+    title: "Inisialisasi Repo & Cek Status (git init, git status)",
+    summary:
+      "Aktifkan pencatat riwayat Git di dalam folder proyek (bukan di Desktop), lalu biasakan menjalankan git status sebelum setiap commit.",
+    syntax: `git init
+git status
+git log --oneline -n 5`,
+    lessonHref: "/learn/git-dan-github-dasar/apa-itu-git-dan-github",
+    lessonLabel: "Apa Itu Git & GitHub?",
+    labDemo: {
+      html: `<section class="card"><h3>Perintah Git Awal</h3><ul><li><code>git init</code> — Mulai repo lokal</li><li><code>git status</code> — Cek file berubah</li><li><code>git log --oneline</code> — Riwayat singkat</li></ul></section>`,
+      css: `.card { font-family: system-ui, sans-serif; padding: 14px 18px; border: 1px solid #cbd5e1; border-radius: 8px; } code { background: #e2e8f0; padding: 2px 5px; border-radius: 4px; }`,
+      js: "",
+    },
+  },
+  {
+    id: "git-add-commit",
+    category: "GIT",
+    topic: "SIKLUS COMMIT",
+    title: "Staging & Pesan Commit Rapi (Conventional Commits)",
+    summary:
+      "Pilih hanya file yang relevan ke Staging Area lalu simpan snapshot dengan awalan jelas seperti feat:, fix:, docs:, atau refactor:.",
+    syntax: `git add index.html style.css
+git commit -m "feat: tambah halaman kontak"
+git commit -m "fix: rapikan tampilan mobile"`,
+    lessonHref: "/learn/git-dan-github-dasar/commit-pertama-git",
+    lessonLabel: "Siklus Add & Commit",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Cek hasil format pesan commit di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const formatCommit = (tipe, pesan) => \`\${tipe}: \${pesan}\`;\nconsole.log(formatCommit("feat", "tambah tombol salin kode"));\nconsole.log(formatCommit("fix", "perbaiki tata letak mobile"));`,
+    },
+  },
+  {
+    id: "git-branch-merge",
+    category: "GIT",
+    topic: "BRANCHING",
+    title: "Buat Branch Fitur & Gabungkan Aman (checkout -b, merge)",
+    summary:
+      "Jaga branch main selalu stabil dengan mengerjakan fitur atau perbaikan di branch terpisah, lalu gabungkan kembali setelah lulus uji.",
+    syntax: `git checkout -b feat/halaman-baru
+git branch
+git checkout main
+git merge feat/halaman-baru`,
+    lessonHref: "/learn/git-dan-github-dasar/branch-dan-merge-git",
+    lessonLabel: "Branch & Merge Git",
+    labDemo: {
+      html: `<ul style="font-family: system-ui, sans-serif;"><li><strong>main</strong> — Branch stabil siap rilis</li><li><strong>feat/halaman-baru</strong> — Eksperimen terisolasi</li></ul>`,
+      css: "",
+      js: "",
+    },
+  },
+  {
+    id: "git-gitignore-pr",
+    category: "GIT",
+    topic: "KEAMANAN REPO",
+    title: "Daftar Wajib .gitignore & Alur Push Pull Request",
+    summary:
+      "Cegah kebocoran kredensial rahasia (.env) dan bloat folder dependensi (node_modules/) dengan .gitignore sebelum mengirim branch ke GitHub.",
+    syntax: `# .gitignore
+.env
+.env.local
+node_modules/
+.next/
+
+# Kirim branch fitur ke GitHub
+git push -u origin feat/halaman-baru`,
+    lessonHref: "/learn/git-dan-github-dasar/github-push-dan-pull-request",
+    lessonLabel: "Push, PR & .gitignore",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Cek pengecekan <code>.gitignore</code> di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const IGNORED = [".env", ".env.local", "node_modules", ".next"];\nconst cek = (file) => IGNORED.includes(file);\nconsole.log(".env aman diabaikan?", cek(".env"));\nconsole.log("index.html di-commit?", !cek("index.html"));`,
+    },
+  },
+
+  // ── HTTP & KEAMANAN WEB (4 entri) ────────────────────────────
+  {
+    id: "http-status-codes",
+    category: "HTTP",
+    topic: "STATUS CODE",
+    title: "Kode Status HTTP Utama (200, 307, 401, 404, 500)",
+    summary:
+      "Baca cepat arti respons server: 2xx berhasil, 3xx pengalihan, 4xx kesalahan permintaan/akses dari klien, dan 5xx error internal server.",
+    syntax: `200 OK            -> Berhasil diproses
+307 Redirect      -> Dialihkan sementara
+401 Unauthorized  -> Belum login / sesi kosong
+404 Not Found     -> Halaman/data tidak ada
+500 Server Error  -> Kesalahan internal server`,
+    lessonHref: "/learn/keamanan-web-dan-http/cara-kerja-dns-dan-http",
+    lessonLabel: "Cara Kerja DNS & HTTP",
+    labDemo: {
+      html: `<table class="tbl"><thead><tr><th>Kode</th><th>Arti</th></tr></thead><tbody><tr><td>200</td><td>Berhasil</td></tr><tr><td>401</td><td>Belum Login</td></tr><tr><td>404</td><td>Tidak Ditemukan</td></tr><tr><td>500</td><td>Error Server</td></tr></tbody></table>`,
+      css: `.tbl { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; } th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; } th { background: #f1f5f9; }`,
+      js: "",
+    },
+  },
+  {
+    id: "http-https-hsts",
+    category: "HTTP",
+    topic: "ENKRIPSI TLS",
+    title: "Validasi HTTPS & Header HSTS",
+    summary:
+      "Pastikan pertukaran data selalu terenkripsi TLS melalui https:// serta perkuat perlindungan downgrade dengan header Strict-Transport-Security.",
+    syntax: `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+const isSecureUrl = (url) => {
+  try { return new URL(url).protocol === "https:"; }
+  catch { return false; }
+};`,
+    lessonHref: "/learn/keamanan-web-dan-http/https-dan-enkripsi-tls",
+    lessonLabel: "HTTPS & Enkripsi TLS",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Hasil uji URL aman tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const isSecureUrl = (u) => { try { return new URL(u).protocol === "https:"; } catch { return false; } };\nconsole.log("https://jchrimba.vercel.app ->", isSecureUrl("https://jchrimba.vercel.app"));\nconsole.log("http://example.com ->", isSecureUrl("http://example.com"));`,
+    },
+  },
+  {
+    id: "http-csp-xss",
+    category: "HTTP",
+    topic: "ANTI-XSS",
+    title: "Header Content-Security-Policy (CSP) & Nonce",
+    summary:
+      "Kurangi dampak XSS dengan membatasi sumber skrip yang boleh dijalankan browser memakai CSP berbasis nonce acak per-request.",
+    syntax: `Content-Security-Policy:
+  default-src 'self';
+  script-src 'self' 'nonce-<acak>';
+  object-src 'none';
+  frame-ancestors 'self';`,
+    lessonHref: "/learn/keamanan-web-dan-http/cegah-xss-di-frontend",
+    lessonLabel: "Mencegah Serangan XSS",
+    labDemo: {
+      html: `<p id="pesan" style="font-family: system-ui, sans-serif; font-weight: 600;"></p>`,
+      css: "",
+      js: `const el = document.querySelector("#pesan");\nel.textContent = "<img src=x onerror=alert(1)> — Ditampilkan aman sebagai teks murni!";`,
+    },
+  },
+  {
+    id: "http-secure-cookie",
+    category: "HTTP",
+    topic: "KEAMANAN SESI",
+    title: "Atribut Cookie Aman (HttpOnly, Secure, SameSite)",
+    summary:
+      "Lindungi token sesi login dari pembacaan JavaScript (HttpOnly), jaringan HTTP polos (Secure), dan pengiriman lintas situs (SameSite=Lax).",
+    syntax: `Set-Cookie: session=<token>; Path=/; HttpOnly; Secure; SameSite=Lax`,
+    lessonHref: "/learn/keamanan-web-dan-http/keamanan-password-dan-env",
+    lessonLabel: "Keamanan Akun & Cookie",
+    labDemo: {
+      html: `<ul style="font-family: system-ui, sans-serif;"><li><strong>HttpOnly</strong> — Diblokir dari document.cookie</li><li><strong>Secure</strong> — Khusus koneksi HTTPS</li><li><strong>SameSite=Lax</strong> — Reduksi risiko CSRF</li></ul>`,
+      css: "",
+      js: "",
+    },
+  },
+
+  // ── SQL & POSTGRESQL (4 entri) ───────────────────────────────
+  {
+    id: "sql-create-table-keys",
+    category: "SQL",
+    topic: "SKEMA RELASIONAL",
+    title: "Membuat Tabel dengan Primary Key & Foreign Key",
+    summary:
+      "Tetapkan PRIMARY KEY sebagai identitas unik tiap baris, UNIQUE untuk kolom tidak boleh kembar (seperti email), dan REFERENCES untuk relasi antar-tabel.",
+    syntax: `CREATE TABLE users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL
+);
+
+CREATE TABLE enrollments (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE
+);`,
+    lessonHref: "/learn/sql-dan-postgresql-dasar/mengenal-tabel-dan-relasi",
+    lessonLabel: "Tabel, PK & FK",
+    labDemo: {
+      html: `<section style="font-family: system-ui, sans-serif;"><h3>Relasi 1 : N</h3><p><code>users.id</code> (PK) → <code>enrollments.user_id</code> (FK)</p></section>`,
+      css: `code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }`,
+      js: "",
+    },
+  },
+  {
+    id: "sql-select-where-limit",
+    category: "SQL",
+    topic: "MEMBACA DATA",
+    title: "Query SELECT Spesifik, WHERE, ORDER BY & LIMIT",
+    summary:
+      "Sebutkan kolom yang benar-benar diperlukan (hindari SELECT * pada tabel sensitif) dan batasi jumlah baris hasil memakai LIMIT.",
+    syntax: `SELECT slug, title, level
+FROM courses
+WHERE published = true
+ORDER BY "order" ASC
+LIMIT 10;`,
+    lessonHref: "/learn/sql-dan-postgresql-dasar/query-select-where-order",
+    lessonLabel: "SELECT, WHERE & ORDER BY",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Simulasi filter baris tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const courses = [\n  { slug: "html-dasar", published: true },\n  { slug: "draft-rahasia", published: false },\n  { slug: "sql-dasar", published: true }\n];\nconsole.log(courses.filter((c) => c.published).map((c) => c.slug));`,
+    },
+  },
+  {
+    id: "sql-inner-left-join",
+    category: "SQL",
+    topic: "RELASI JOIN",
+    title: "Menggabungkan Tabel (INNER JOIN vs LEFT JOIN)",
+    summary:
+      "Gunakan INNER JOIN untuk baris yang cocok di kedua tabel dan LEFT JOIN agar semua baris tabel kiri tetap tampil walau pasangan kanan kosong.",
+    syntax: `SELECT c.title, e.completed_at
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id = c.id;`,
+    lessonHref: "/learn/sql-dan-postgresql-dasar/relasi-join-antar-tabel",
+    lessonLabel: "INNER JOIN & LEFT JOIN",
+    labDemo: {
+      html: `<ul style="font-family: system-ui, sans-serif;"><li><strong>INNER JOIN</strong> — Irisan baris yang cocok di kedua tabel</li><li><strong>LEFT JOIN</strong> — Semua baris tabel kiri + pasangan kanan jika ada</li></ul>`,
+      css: "",
+      js: "",
+    },
+  },
+  {
+    id: "sql-parameterized-anti-sqli",
+    category: "SQL",
+    topic: "ANTI-SQL INJECTION",
+    title: "Parameterized Query ($1) & Proteksi ORM",
+    summary:
+      "Pisahkan struktur perintah SQL dari nilai input pengguna menggunakan placeholder $1 atau ORM seperti Prisma agar input tidak dapat mengubah query.",
+    syntax: `// AMAN — nilai input dikirim terpisah sebagai parameter
+const sql = "SELECT id, name FROM users WHERE email = $1";
+const values = [emailInput];`,
+    lessonHref: "/learn/sql-dan-postgresql-dasar/anti-sql-injection",
+    lessonLabel: "Anti-SQL Injection",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Objek query berparameter tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const buatQueryAman = (email) => ({\n  sql: "SELECT id, name FROM users WHERE email = $1",\n  values: [String(email).trim()]\n});\nconsole.log(buatQueryAman("input-pengguna-aman"));`,
     },
   },
 ];

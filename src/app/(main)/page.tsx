@@ -12,6 +12,7 @@ import {
   IconCssLayers,
   IconJsLogic,
   IconCapstoneApp,
+  IconDatabase,
   IconGitBranch,
   IconShieldLock,
   IconTerminal,
@@ -214,6 +215,14 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
                 topics: ["DNS & HTTP", "HTTPS / HSTS", "Anti-XSS", "Cookie HttpOnly"],
                 glyph: <IconShieldLock size={20} />,
                 href: "/courses/keamanan-web-dan-http",
+              },
+              {
+                step: "JALUR PENDUKUNG · BASIS DATA",
+                title: "SQL & PostgreSQL Dasar",
+                desc: "Rancang tabel relasional dengan PK/FK, tulis query SELECT/JOIN yang aman, dan cegah SQL Injection.",
+                topics: ["PK & FK", "SELECT / LIMIT", "INNER & LEFT JOIN", "Parameterized $1"],
+                glyph: <IconDatabase size={20} />,
+                href: "/courses/sql-dan-postgresql-dasar",
               },
             ].map((track) => (
               <Link key={track.step} href={track.href} className="track-card">
