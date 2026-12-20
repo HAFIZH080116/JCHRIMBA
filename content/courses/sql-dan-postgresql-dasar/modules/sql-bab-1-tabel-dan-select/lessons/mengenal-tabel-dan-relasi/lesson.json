@@ -1,0 +1,41 @@
+{
+  "slug": "mengenal-tabel-dan-relasi",
+  "title": "Mengenal Tabel, Primary Key & Foreign Key",
+  "objective": "Memahami struktur tabel relasional (baris, kolom, tipe data), peran Primary Key sebagai identitas unik, dan Foreign Key sebagai penghubung antar-tabel.",
+  "content": "Jika aplikasi web menyimpan akun pengguna, kursus, dan nilai latihan, data tersebut perlu disimpan di **basis data relasional** seperti **PostgreSQL**.\n\n## Struktur Dasar Tabel\n\n- **Baris (*row*):** Satu catatan data (misal: satu pelajar).\n- **Kolom (*column*):** Atribut dari data tersebut (misal: `id`, `nama`, `email`).\n- **Primary Key (`PK`):** Identitas unik untuk setiap baris—tidak boleh kembar atau kosong.\n- **Foreign Key (`FK`):** Kolom yang merujuk ke Primary Key tabel lain untuk membentuk relasi (misal: `enrollments.user_id` → `users.id`).\n\n## Contoh Pembuatan Tabel PostgreSQL\n\n```sql\nCREATE TABLE users (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL\n);\n```\n\n## Kesalahan Umum Pemula\n\n- Menyimpan daftar banyak nilai (misal 10 ID kursus) dalam satu kolom teks koma daripada membuat tabel relasi.\n- Lupa memberi constraint `UNIQUE` pada kolom email.\n\nReferensi resmi: [PostgreSQL Tutorial — Creating a New Table](https://www.postgresql.org/docs/current/tutorial-table.html).",
+  "codeExample": "<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key (unik)</li>\n    <li><strong>name</strong> — Nama tampilan pengguna</li>\n    <li><strong>email</strong> — Unique, tidak boleh kembar</li>\n  </ul>\n</section>",
+  "starterCode": "<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key</li>\n  </ul>\n</section>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "PostgreSQL Docs — Creating a New Table",
+      "url": "https://www.postgresql.org/docs/current/tutorial-table.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "sql-1-q1",
+      "question": "Apa fungsi utama Primary Key pada sebuah tabel basis data relasional?",
+      "options": [
+        "Menjadi identitas unik setiap baris agar tidak tertukar",
+        "Mengubah warna teks di halaman web",
+        "Menghapus tabel otomatis setiap hari"
+      ],
+      "answerIndex": 0,
+      "explanation": "Primary Key menjamin setiap baris dapat diidentifikasi secara unik dan menjadi target relasi Foreign Key."
+    },
+    {
+      "id": "sql-1-q2",
+      "question": "Kolom yang merujuk ke Primary Key tabel lain disebut...",
+      "options": [
+        "Foreign Key",
+        "CSS Key",
+        "Static Key"
+      ],
+      "answerIndex": 0,
+      "explanation": "Foreign Key menghubungkan baris antar-tabel dan menjaga integritas referensial data."
+    }
+  ]
+}

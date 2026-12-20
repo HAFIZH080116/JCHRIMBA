@@ -448,6 +448,32 @@ export function IconGitBranch({ size = 20, className, style }: IconProps) {
   );
 }
 
+export function IconDatabase({ size = 20, className, style }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      <ellipse cx="12" cy="5.5" rx="7.5" ry="3" stroke="currentColor" strokeWidth="1.75" />
+      <path
+        d="M4.5 5.5V12C4.5 13.66 7.86 15 12 15C16.14 15 19.5 13.66 19.5 12V5.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <path
+        d="M4.5 12V18.5C4.5 20.16 7.86 21.5 12 21.5C16.14 21.5 19.5 20.16 19.5 18.5V12"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+    </svg>
+  );
+}
+
 export function CourseTechGlyph({
   slug,
   size = 22,
@@ -474,6 +500,9 @@ export function CourseTechGlyph({
   }
   if (slug === "keamanan-web-dan-http") {
     return <IconShieldLock size={size} style={colored ? { color: "#2dd4bf" } : undefined} />;
+  }
+  if (slug === "sql-dan-postgresql-dasar") {
+    return <IconDatabase size={size} style={colored ? { color: "#60a5fa" } : undefined} />;
   }
   return <IconBookBlueprint size={size} />;
 }

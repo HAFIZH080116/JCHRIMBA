@@ -9,12 +9,12 @@ describe("validateCurriculumContent (src/lib/content-validator.ts)", () => {
 
     expect(report.valid).toBe(true);
     expect(report.errors).toEqual([]);
-    expect(report.courses).toBe(6);
-    expect(report.modules).toBe(17);
-    expect(report.lessons).toBe(35);
-    expect(report.exercises).toBe(35);
-    expect(report.tests).toBe(91);
-    expect(report.quizQuestions).toBe(70);
+    expect(report.courses).toBe(7);
+    expect(report.modules).toBe(19);
+    expect(report.lessons).toBe(39);
+    expect(report.exercises).toBe(39);
+    expect(report.tests).toBe(99);
+    expect(report.quizQuestions).toBe(78);
   });
 
   it("menolak mojibake, referensi HTTP non-HTTPS, answerIndex out-of-range, dan selector kosong", () => {

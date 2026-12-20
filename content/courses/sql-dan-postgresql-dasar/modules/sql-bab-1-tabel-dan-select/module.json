@@ -1,0 +1,6 @@
+{
+  "slug": "sql-bab-1-tabel-dan-select",
+  "title": "Bab 1: Dasar Tabel Relasional & SELECT",
+  "description": "Mengenal konsep tabel, kolom, baris, Primary Key, Foreign Key, serta mengambil data dengan SELECT, WHERE, dan ORDER BY.",
+  "order": 1
+}

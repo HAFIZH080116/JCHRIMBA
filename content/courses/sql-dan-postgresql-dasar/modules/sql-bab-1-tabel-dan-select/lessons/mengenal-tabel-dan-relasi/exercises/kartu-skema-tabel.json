@@ -1,0 +1,34 @@
+{
+  "slug": "kartu-skema-tabel",
+  "title": "Rancang Kartu Skema Tabel users",
+  "instructions": "Lengkapi `<section id=\"skema-tabel\">` berisi daftar `<ul>` dengan **3 elemen `<li>`** yang mendeskripsikan kolom `id`, `name`, dan `email`.\n\nPastikan:\n- Terdapat `<section id=\"skema-tabel\">`\n- Terdapat tepat `3` elemen `<li>` di dalamnya",
+  "starterCode": "<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key</li>\n  </ul>\n</section>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan dua `<li>` lagi di dalam `<ul>` untuk kolom `name` dan `email`."
+  ],
+  "solution": "```html\n<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key unik</li>\n    <li><strong>name</strong> — Nama tampilan pengguna</li>\n    <li><strong>email</strong> — Alamat email (UNIQUE)</li>\n  </ul>\n</section>\n```\n\n**Penjelasan:** Dokumentasi kolom seperti ini membantu tim backend merancang migrasi PostgreSQL yang konsisten.",
+  "tests": [
+    {
+      "slug": "skema-section-exists",
+      "description": "Ada elemen `section#skema-tabel`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "section#skema-tabel"
+      },
+      "order": 1
+    },
+    {
+      "slug": "skema-li-count",
+      "description": "Terdapat 3 kolom (`<li>`) di dalam `section#skema-tabel`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "section#skema-tabel li",
+        "count": 3
+      },
+      "order": 2
+    }
+  ]
+}

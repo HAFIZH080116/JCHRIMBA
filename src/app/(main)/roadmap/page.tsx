@@ -50,7 +50,7 @@ const ACTIVE_STAGES: RoadmapStage[] = [
     title: "Kolaborasi Kode & Keamanan Web Dasar",
     subtitle:
       "Jalur pendukung tanpa prasyarat terkunci yang dapat dipelajari kapan saja untuk persiapan proyek tim dan deployment.",
-    slugs: ["git-dan-github-dasar", "keamanan-web-dan-http"],
+    slugs: ["git-dan-github-dasar", "keamanan-web-dan-http", "sql-dan-postgresql-dasar"],
   },
 ];
 
@@ -58,10 +58,6 @@ const PLANNED_TOPICS = [
   {
     title: "TypeScript & React",
     desc: "Penulisan tipe statis yang aman serta arsitektur komponen modern untuk aplikasi web berskala besar.",
-  },
-  {
-    title: "SQL & PostgreSQL",
-    desc: "Perancangan skema tabel relasional, query SELECT/JOIN, indeks, dan keamanan anti-SQL Injection.",
   },
   {
     title: "Next.js & REST API",
