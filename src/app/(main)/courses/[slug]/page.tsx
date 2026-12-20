@@ -1,3 +1,4 @@
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -7,32 +8,20 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CourseTechGlyph, IconAward } from "@/components/ui/Icons";
 import { buildCertificateCode, syncCourseCompletion } from "@/lib/course-completion";
 import { checkCoursePrerequisites } from "@/lib/course-prerequisites";
+import {
+  buildBreadcrumbJsonLd,
+  buildCanonicalUrl,
+  buildCourseJsonLd,
+  serializeJsonLd,
+} from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const course = await db.course.findUnique({ where: { slug } });
-  if (!course) return { title: "Kursus Tidak Ditemukan" };
-  return {
-    title: course.title,
-    description: course.description,
-  };
-}
-
-const levelLabel: Record<string, string> = {
-  BEGINNER: "Pemula",
-  INTERMEDIATE: "Menengah",
-  ADVANCED: "Lanjut",
-};
-
-export default async function CourseDetailPage({ params }: Props) {
-  const { slug } = await params;
-
-  const course = await db.course.findUnique({
+const getPublishedCourseBySlug = cache(async (slug: string) => {
+  return db.course.findUnique({
     where: { slug, published: true },
     include: {
       modules: {
@@ -57,6 +46,35 @@ export default async function CourseDetailPage({ params }: Props) {
       },
     },
   });
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const course = await getPublishedCourseBySlug(slug);
+  if (!course) return { title: "Kursus Tidak Ditemukan" };
+  const canonical = buildCanonicalUrl(`/courses/${course.slug}`);
+  return {
+    title: course.title,
+    description: course.description,
+    alternates: { canonical },
+    openGraph: {
+      url: canonical,
+      title: `${course.title} | JCHRIMBA`,
+      description: course.description,
+    },
+  };
+}
+
+const levelLabel: Record<string, string> = {
+  BEGINNER: "Pemula",
+  INTERMEDIATE: "Menengah",
+  ADVANCED: "Lanjut",
+};
+
+export default async function CourseDetailPage({ params }: Props) {
+  const { slug } = await params;
+
+  const course = await getPublishedCourseBySlug(slug);
 
   if (!course) notFound();
 
@@ -114,8 +132,28 @@ export default async function CourseDetailPage({ params }: Props) {
   const nextTargetLesson =
     allLessons.find((l) => !completedLessonIds.has(l.id)) ?? allLessons[0];
 
+  const courseJsonLd = buildCourseJsonLd({
+    slug: course.slug,
+    title: course.title,
+    description: course.description,
+    level: course.level,
+  });
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Beranda", path: "/" },
+    { name: "Kurikulum", path: "/courses" },
+    { name: course.title, path: `/courses/${course.slug}` },
+  ]);
+
   return (
     <div className="catalog">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(courseJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
+      />
       <div className="container">
         {/* Breadcrumb */}
         <nav

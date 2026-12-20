@@ -77,4 +77,21 @@ Langkah pengerjaan:
     expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
     expect(html).toContain("<ol><li>Buat elemen <code>&lt;form&gt;</code></li><li>Tambahkan tombol <strong>submit</strong></li></ol>");
   });
+
+  it("renders safe links (https and relative) while neutralizing javascript:/data:/protocol-relative URLs", () => {
+    const raw = [
+      "Baca [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML) atau [Kamus Kode](/cheatsheet).",
+      "Berbahaya: [klik](javascript:alert(1)) dan [evil](//evil.example/x) dan `[a](https://x.com)`.",
+    ].join("\n\n");
+
+    const html = renderMarkdown(raw);
+
+    expect(html).toContain(
+      '<a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener noreferrer">MDN</a>'
+    );
+    expect(html).toContain('<a href="/cheatsheet">Kamus Kode</a>');
+    expect(html).not.toContain("javascript:");
+    expect(html).not.toContain('href="//evil.example/x"');
+    expect(html).toContain("Berbahaya: klik dan evil dan <code>[a](https://x.com)</code>.");
+  });
 });

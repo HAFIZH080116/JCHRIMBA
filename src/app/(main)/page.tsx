@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildCanonicalUrl } from "@/lib/seo";
 import {
   IconHtmlStruct,
   IconCssLayers,
@@ -15,6 +16,13 @@ export const metadata: Metadata = {
   title: "JCHRIMBA — Atelier Pemrograman Web Interaktif",
   description:
     "Studio belajar pemrograman web interaktif untuk pemula. Kuasai HTML, CSS, dan JavaScript di dalam sandbox terisolasi dengan penilaian AST & DOM otomatis.",
+  alternates: { canonical: buildCanonicalUrl("/") },
+  openGraph: {
+    url: buildCanonicalUrl("/"),
+    title: "JCHRIMBA — Atelier Pemrograman Web Interaktif",
+    description:
+      "Studio belajar pemrograman web interaktif untuk pemula. Kuasai HTML, CSS, dan JavaScript di dalam sandbox terisolasi dengan penilaian AST & DOM otomatis.",
+  },
 };
 
 export default function LandingPage() {

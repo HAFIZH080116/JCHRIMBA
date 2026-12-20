@@ -5,12 +5,20 @@ import {
   type CatalogCourseItem,
 } from "@/components/courses/CoursesCatalogExplorer";
 import { computeCourseLockStatus } from "@/lib/course-prerequisites";
+import { buildCanonicalUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Kurikulum & Katalog Kursus",
   description:
     "Jelajahi kurikulum HTML, CSS, JavaScript, dan Proyek Akhir Web terstruktur di Studio JCHRIMBA.",
+  alternates: { canonical: buildCanonicalUrl("/courses") },
+  openGraph: {
+    url: buildCanonicalUrl("/courses"),
+    title: "Kurikulum & Katalog Kursus | JCHRIMBA",
+    description:
+      "Jelajahi kurikulum HTML, CSS, JavaScript, dan Proyek Akhir Web terstruktur di Studio JCHRIMBA.",
+  },
 };
 
 export default async function CoursesPage() {

@@ -2,11 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PlaygroundStudio } from "@/components/playground/PlaygroundStudio";
 import { decodePlaygroundSnippet } from "@/lib/playground-codec";
+import { buildCanonicalUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Lab Playground Interaktif",
   description:
     "Ruang eksperimen bebas HTML, CSS, dan JavaScript di dalam sandbox terisolasi JCHRIMBA dengan tautan berbagi snippet dan ekspor berkas .html mandiri.",
+  alternates: { canonical: buildCanonicalUrl("/playground") },
+  openGraph: {
+    url: buildCanonicalUrl("/playground"),
+    title: "Lab Playground Interaktif | JCHRIMBA",
+    description:
+      "Ruang eksperimen bebas HTML, CSS, dan JavaScript di dalam sandbox terisolasi JCHRIMBA dengan tautan berbagi snippet dan ekspor berkas .html mandiri.",
+  },
 };
 
 interface PlaygroundPageProps {

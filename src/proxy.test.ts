@@ -15,14 +15,9 @@ describe("Next.js 16 Route Protection Proxy (src/proxy.ts)", () => {
     process.env.AUTH_SECRET = "test-secret-for-proxy-verification";
   });
 
-  it("mengarahkan pengunjung tanpa sesi dari rute privat (/dashboard, /courses, /learn, /playground, /cheatsheet, /exercise, /admin) ke /login", async () => {
+  it("mengarahkan pengunjung tanpa sesi dari rute privat (/dashboard, /exercise, /admin) ke /login", async () => {
     for (const protectedPath of [
       "/dashboard",
-      "/courses",
-      "/courses/html-dasar",
-      "/learn/html-dasar/apa-itu-html",
-      "/playground",
-      "/cheatsheet",
       "/exercise/ex_123",
       "/admin",
     ]) {
@@ -33,6 +28,21 @@ describe("Next.js 16 Route Protection Proxy (src/proxy.ts)", () => {
       const location = res.headers.get("location") ?? "";
       expect(location).toContain("/login?callbackUrl=");
       expect(decodeURIComponent(location)).toContain(protectedPath);
+    }
+  });
+
+  it("mengizinkan Guest mengakses materi publik, cheatsheet, dan playground untuk pembelajaran terbuka & SEO", async () => {
+    for (const publicLearningPath of [
+      "/courses",
+      "/courses/html-dasar",
+      "/learn/html-dasar/apa-itu-html",
+      "/playground",
+      "/cheatsheet",
+    ]) {
+      const req = new NextRequest(`http://localhost:3000${publicLearningPath}`);
+      const res = await proxy(req);
+
+      expect(res.status).toBe(200);
     }
   });
 

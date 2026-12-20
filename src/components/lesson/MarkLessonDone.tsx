@@ -10,12 +10,16 @@ interface MarkLessonDoneProps {
   lessonId: string;
   initialCompleted?: boolean;
   trackView?: boolean;
+  isAuthenticated?: boolean;
+  loginRedirectPath?: string;
 }
 
 export function MarkLessonDone({
   lessonId,
   initialCompleted = false,
   trackView = false,
+  isAuthenticated = true,
+  loginRedirectPath,
 }: MarkLessonDoneProps) {
   const [completed, setCompleted] = useState(initialCompleted);
   const [certificateId, setCertificateId] = useState<string | null>(null);
@@ -91,6 +95,22 @@ export function MarkLessonDone({
             Lihat Sertifikat Kelulusan →
           </Link>
         )}
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    const loginHref = loginRedirectPath
+      ? `/login?callbackUrl=${encodeURIComponent(loginRedirectPath)}`
+      : "/login";
+    return (
+      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
+        <span style={{ fontSize: "0.82rem", color: "var(--color-text-muted)" }}>
+          Ingin mencatat progres, XP, dan sertifikat?
+        </span>
+        <Link href={loginHref} className="btn btn-primary btn-sm">
+          Masuk untuk Simpan Progres →
+        </Link>
       </div>
     );
   }

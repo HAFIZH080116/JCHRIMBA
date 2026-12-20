@@ -9,10 +9,19 @@ import {
   IconTerminal,
 } from "@/components/ui/Icons";
 
+import { buildCanonicalUrl } from "@/lib/seo";
+
 export const metadata: Metadata = {
   title: "Panduan Studio, Pintasan & Arsitektur Keamanan",
   description:
     "Panduan lengkap metode belajar interaktif, pintasan keyboard workbench, cara kerja mesin penilai server, dan isolasi keamanan di Studio JCHRIMBA.",
+  alternates: { canonical: buildCanonicalUrl("/panduan") },
+  openGraph: {
+    url: buildCanonicalUrl("/panduan"),
+    title: "Panduan Studio, Pintasan & Arsitektur Keamanan | JCHRIMBA",
+    description:
+      "Panduan lengkap metode belajar interaktif, pintasan keyboard workbench, cara kerja mesin penilai server, dan isolasi keamanan di Studio JCHRIMBA.",
+  },
 };
 
 const KEYBOARD_SHORTCUTS = [
