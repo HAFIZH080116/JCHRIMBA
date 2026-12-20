@@ -1,0 +1,6 @@
+{
+  "slug": "web-bab-2-keamanan-dasar",
+  "title": "Bab 2: Keamanan Web Dasar untuk Pemula",
+  "description": "Kenali pertahanan utama aplikasi web modern: mencegah XSS dengan textContent, CSP, keamanan kata sandi, cookie HttpOnly, dan perlindungan file rahasia.",
+  "order": 2
+}

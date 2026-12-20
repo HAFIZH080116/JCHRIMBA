@@ -1,0 +1,41 @@
+{
+  "slug": "keamanan-password-dan-env",
+  "title": "Dasar Keamanan Akun, Cookie & .env",
+  "objective": "Memahami mengapa kata sandi harus di-hash (bcrypt), peran atribut cookie HttpOnly/SameSite/Secure, dan pemisahan kredensial rahasia di environment server.",
+  "content": "Website yang menerima pendaftaran akun wajib melindungi data pengguna dengan tiga aturan dasar:\n\n## 1. Hashing Kata Sandi (Jangan Disimpan Polos!)\n\nPassword tidak pernah disimpan sebagai teks asli di database. Server mengubahnya menjadi *hash* satu arah menggunakan algoritma khusus password seperti **bcrypt** atau **Argon2**.\n\n## 2. Cookie Sesi Aman\n\n- **`HttpOnly`:** Cookie tidak dapat dibaca oleh JavaScript (`document.cookie`).\n- **`Secure`:** Cookie hanya dikirim lewat koneksi HTTPS.\n- **`SameSite=Lax`:** Membantu mencegah serangan CSRF lintas situs.\n\n## 3. Rahasia Hanya di Server (`.env`)\n\n- Simpan `DATABASE_URL`, `AUTH_SECRET`, dan API key privat di environment server (`.env.local` / dashboard hosting)—jangan pernah menaruhnya di file frontend atau meng-commit ke GitHub.\n\nReferensi resmi: [MDN Using HTTP Cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies).",
+  "codeExample": "<ul id=\"checklist-aman\">\n  <li>Password disimpan sebagai hash bcrypt, bukan teks polos</li>\n  <li>Cookie sesi memakai HttpOnly, Secure, dan SameSite=Lax</li>\n  <li>Secret disimpan di .env server dan masuk .gitignore</li>\n</ul>",
+  "starterCode": "<ul id=\"checklist-aman\">\n  <li>Password disimpan sebagai hash bcrypt</li>\n</ul>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 2,
+  "references": [
+    {
+      "title": "Using HTTP cookies — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "web-4-q1",
+      "question": "Apa fungsi atribut HttpOnly pada cookie sesi login?",
+      "options": [
+        "Mencegah JavaScript di halaman membaca cookie tersebut secara langsung",
+        "Mengubah situs menjadi hanya HTTP tanpa enkripsi",
+        "Menghapus cookie setiap 1 detik"
+      ],
+      "answerIndex": 0,
+      "explanation": "Atribut HttpOnly memblokir akses document.cookie dari JavaScript sehingga mengurangi risiko pencurian sesi bila terjadi XSS."
+    },
+    {
+      "id": "web-4-q2",
+      "question": "Bagaimanakah cara yang benar menyimpan kata sandi pengguna di database?",
+      "options": [
+        "Disimpan persis sebagai teks biasa agar mudah dibaca admin",
+        "Diubah menjadi hash satu arah menggunakan bcrypt atau Argon2",
+        "Disimpan di localStorage browser"
+      ],
+      "answerIndex": 1,
+      "explanation": "Hashing satu arah memastikan password asli tidak dapat dibaca meskipun database bocor."
+    }
+  ]
+}

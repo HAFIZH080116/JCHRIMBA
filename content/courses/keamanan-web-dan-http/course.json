@@ -1,0 +1,8 @@
+{
+  "slug": "keamanan-web-dan-http",
+  "title": "HTTP, HTTPS & Keamanan Web Dasar",
+  "description": "Pahami cara kerja internet (DNS, HTTP, HTTPS, status code) dan prinsip keamanan aplikasi web modern: anti-XSS, proteksi akun, cookie aman, dan manajemen secret.",
+  "thumbnail": null,
+  "level": "BEGINNER",
+  "order": 6
+}

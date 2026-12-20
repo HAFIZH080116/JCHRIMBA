@@ -1,0 +1,41 @@
+{
+  "slug": "cara-kerja-dns-dan-http",
+  "title": "Cara Kerja Browser, DNS & Permintaan HTTP",
+  "objective": "Memahami peran DNS sebagai penerjemah nama domain ke alamat IP serta mengenal kode status respons HTTP paling umum (200, 307, 401, 404, 500).",
+  "content": "Ketika Anda mengetik sebuah alamat website di browser dan menekan Enter, terjadi dua langkah utama:\n\n1. **DNS (Domain Name System):** Bertindak seperti buku kontak internet—menerjemahkan nama domain ramah manusia menjadi alamat IP server.\n2. **HTTP Request & Response:** Browser mengirim permintaan (`GET`, `POST`, `PATCH`, `DELETE`), lalu server membalas dengan data sekaligus **kode status**:\n\n| Kode | Arti Sederhana |\n|------|----------------|\n| `200 OK` | Permintaan berhasil diproses |\n| `307 Redirect` | Dialihkan sementara (mis. belum login) |\n| `401 Unauthorized` | Pengguna belum masuk / tidak punya sesi |\n| `404 Not Found` | Halaman atau data tidak ditemukan |\n| `500 Server Error` | Terjadi kesalahan internal di server |\n\n## Kesalahan Umum Pemula\n\n- Menganggap `404` selalu berarti server mati (padahal server hidup, hanya URL-nya salah/belum ada).\n- Mengabaikan kode status API saat memakai `fetch()` sehingga error server tidak tampil ke pengguna.\n\nReferensi resmi: [MDN HTTP Response Status Codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).",
+  "codeExample": "<section id=\"status-http\">\n  <h2>Kode Status HTTP Utama</h2>\n  <ul>\n    <li><strong>200 OK</strong> — Berhasil</li>\n    <li><strong>404 Not Found</strong> — Tidak ditemukan</li>\n    <li><strong>500 Server Error</strong> — Error server</li>\n  </ul>\n</section>",
+  "starterCode": "<section id=\"status-http\">\n  <h2>Kode Status HTTP</h2>\n  <ul>\n    <li>200 OK</li>\n  </ul>\n</section>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "HTTP response status codes — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "web-1-q1",
+      "question": "Apa fungsi utama DNS saat Anda membuka sebuah website?",
+      "options": [
+        "Mengubah nama domain menjadi alamat IP server tujuan",
+        "Mendesain warna tombol halaman web",
+        "Menyimpan riwayat GitHub"
+      ],
+      "answerIndex": 0,
+      "explanation": "DNS menerjemahkan nama domain yang mudah diingat manusia menjadi alamat IP agar browser dapat menghubungi server yang tepat."
+    },
+    {
+      "id": "web-1-q2",
+      "question": "Kode status HTTP manakah yang menandakan halaman atau sumber daya tidak ditemukan?",
+      "options": [
+        "200",
+        "404",
+        "301"
+      ],
+      "answerIndex": 1,
+      "explanation": "Status 404 Not Found menunjukkan server tidak menemukan halaman atau data pada URL yang diminta."
+    }
+  ]
+}

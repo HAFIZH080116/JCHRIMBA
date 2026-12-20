@@ -1,0 +1,34 @@
+{
+  "slug": "kartu-status-http",
+  "title": "Susun Kartu Kode Status HTTP",
+  "instructions": "Buat `<section id=\"status-http\">` yang berisi daftar `<ul>` dengan **3 item `<li>`** menjelaskan kode status `200`, `404`, dan `500`.\n\nPastikan:\n- Terdapat `<section id=\"status-http\">`\n- Terdapat tepat `3` elemen `<li>` di dalamnya",
+  "starterCode": "<section id=\"status-http\">\n  <h2>Kode Status HTTP</h2>\n  <ul>\n    <li><strong>200 OK</strong> — Permintaan berhasil</li>\n  </ul>\n</section>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan dua `<li>` lagi untuk `404 Not Found` dan `500 Server Error` di dalam `<ul>`."
+  ],
+  "solution": "```html\n<section id=\"status-http\">\n  <h2>Kode Status HTTP Utama</h2>\n  <ul>\n    <li><strong>200 OK</strong> — Permintaan berhasil</li>\n    <li><strong>404 Not Found</strong> — Halaman tidak ditemukan</li>\n    <li><strong>500 Server Error</strong> — Kesalahan internal server</li>\n  </ul>\n</section>\n```\n\n**Penjelasan:** Memahami arti kode status HTTP mempercepat proses debugging saat membangun frontend maupun backend API.",
+  "tests": [
+    {
+      "slug": "section-status-exists",
+      "description": "Ada elemen `section#status-http`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "section#status-http"
+      },
+      "order": 1
+    },
+    {
+      "slug": "status-li-count",
+      "description": "Terdapat 3 elemen `<li>` di dalam `section#status-http`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "section#status-http li",
+        "count": 3
+      },
+      "order": 2
+    }
+  ]
+}
