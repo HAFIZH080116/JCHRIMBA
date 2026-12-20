@@ -141,7 +141,7 @@ export default function RegisterPage() {
                 autoComplete="email"
                 required
                 className="form-input"
-                placeholder="nama@domain.com"
+                placeholder="Masukkan alamat email aktif"
               />
             </div>
 

@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import CodeEditor from "./CodeEditor";
 import { SandboxEditor } from "./SandboxEditor";
 import nextConfig from "../../../next.config";
+import { buildContentSecurityPolicy } from "@/lib/csp";
 
 beforeAll(() => {
   if (typeof Range !== "undefined" && !Range.prototype.getClientRects) {
@@ -70,16 +71,29 @@ describe("CodeEditor, SandboxEditor & Next.js CSP Hydration Guard", () => {
     });
   });
 
-  it("includes explicit script-src in next.config.ts CSP so Next.js client hydration is not blocked", async () => {
+  it("menetapkan header keamanan statis pada next.config.ts dan CSP nonce ketat untuk rute non-sandbox", async () => {
     expect(nextConfig.headers).toBeDefined();
     const headerRules = await nextConfig.headers!();
     const rootHeaders = headerRules[0]?.headers ?? [];
-    const cspHeader = rootHeaders.find((h) => h.key === "Content-Security-Policy");
+    expect(rootHeaders.find((h) => h.key === "X-Frame-Options")?.value).toBe("SAMEORIGIN");
+    expect(rootHeaders.find((h) => h.key === "X-Content-Type-Options")?.value).toBe("nosniff");
 
-    expect(cspHeader).toBeDefined();
-    expect(cspHeader?.value).toContain("script-src 'self' 'unsafe-inline'");
-    expect(cspHeader?.value).toContain("object-src 'none'");
-    expect(cspHeader?.value).toContain("worker-src 'none'");
-    expect(cspHeader?.value).toContain("frame-ancestors 'self'");
+    const publicCsp = buildContentSecurityPolicy({
+      nonce: "sampleNonce==",
+      pathname: "/",
+      isDev: false,
+    });
+    expect(publicCsp).toContain("script-src 'self' 'nonce-sampleNonce=='");
+    expect(publicCsp).not.toContain("script-src 'self' 'unsafe-inline'");
+    expect(publicCsp).toContain("object-src 'none'");
+    expect(publicCsp).toContain("worker-src 'none'");
+    expect(publicCsp).toContain("frame-ancestors 'self'");
+
+    const playgroundCsp = buildContentSecurityPolicy({
+      nonce: "sampleNonce==",
+      pathname: "/playground",
+      isDev: false,
+    });
+    expect(playgroundCsp).toContain("script-src 'self' 'unsafe-inline'");
   });
 });
