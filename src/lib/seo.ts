@@ -58,6 +58,24 @@ export function buildBreadcrumbJsonLd(items: BreadcrumbItem[]) {
   };
 }
 
+export function buildWebSiteJsonLd() {
+  const siteUrl = getSiteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "JCHRIMBA",
+    url: siteUrl,
+    inLanguage: "id",
+    description:
+      "Platform belajar pemrograman web interaktif (HTML, CSS, dan JavaScript) untuk pemula dengan editor kode terisolasi, penilaian otomatis, kamus sintaks, dan sertifikat terverifikasi.",
+    publisher: {
+      "@type": "Organization",
+      name: "JCHRIMBA",
+      url: siteUrl,
+    },
+  };
+}
+
 export function buildCourseJsonLd(course: {
   slug: string;
   title: string;
