@@ -1,5 +1,6 @@
 import { JSDOM } from "jsdom";
 import type { CheckType } from "@prisma/client";
+import { checkJsFunctionDeclared, checkJsVariableDeclared } from "./js-ast-check";
 
 export interface ServerTestConfig {
   selector?: string;
@@ -35,23 +36,6 @@ export interface ServerGradingResult {
   testsTotal: number;
   testsPassed: number;
   results: ServerTestResult[];
-}
-
-/**
- * Strips JS block/line comments AND string literal contents in a single pass so:
- * 1. URLs like "https://example.com" do not get truncated by `//` line-comment stripping.
- * 2. Fake code inside strings (e.g. console.log("const x = 1")) cannot falsely pass AST checks.
- */
-function stripJsCommentsAndStrings(source: string): string {
-  return source.replace(
-    /\/\*[\s\S]*?\*\/|\/\/.*$|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/gm,
-    (token) => {
-      if (token.startsWith("/*") || token.startsWith("//")) {
-        return " ";
-      }
-      return '""';
-    }
-  );
 }
 
 /**
@@ -272,51 +256,14 @@ export function gradeSubmission(
           }
 
           case "AST_VARIABLE_DECLARED": {
-            const varName = config.selector ?? "";
-            let combinedJs = codeJs;
-            const inlineScripts = codeHtml.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
-            if (inlineScripts) {
-              inlineScripts.forEach((s) => {
-                combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
-              });
-            }
-            const cleanJs = stripJsCommentsAndStrings(combinedJs);
-
-            const escapedName = varName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const pattern = new RegExp(`\\b(const|let|var)\\s+${escapedName}\\b`);
-            const passed = Boolean(varName) && pattern.test(cleanJs);
-            results.push({
-              ...base,
-              passed,
-              message: passed ? undefined : `Variabel \`${varName}\` belum dideklarasikan.`,
-            });
+            const check = checkJsVariableDeclared(config.selector ?? "", codeHtml, codeJs);
+            results.push({ ...base, passed: check.passed, message: check.message });
             break;
           }
 
           case "AST_FUNCTION_DECLARED": {
-            const fnName = config.selector ?? "";
-            let combinedJs = codeJs;
-            const inlineScripts = codeHtml.match(/<script[^>]*>([\s\S]*?)<\/script>/gi);
-            if (inlineScripts) {
-              inlineScripts.forEach((s) => {
-                combinedJs += "\n" + s.replace(/<\/?script[^>]*>/gi, "");
-              });
-            }
-            const cleanJs = stripJsCommentsAndStrings(combinedJs);
-
-            const escapedName = fnName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const patterns = [
-              new RegExp(`\\b(?:async\\s+)?function\\s+${escapedName}\\s*\\(`),
-              new RegExp(
-                `\\b(?:const|let|var)\\s+${escapedName}\\s*=\\s*(?:async\\s+)?(?:function\\b|\\([^)]*\\)\\s*=>|[A-Za-z_$][\\w$]*\\s*=>)`
-              ),
-            ];
-            const passed = Boolean(fnName) && patterns.some((p) => p.test(cleanJs));
-            results.push({
-              ...base,
-              passed,
-              message: passed ? undefined : `Fungsi \`${fnName}\` belum dideklarasikan.`,
-            });
+            const check = checkJsFunctionDeclared(config.selector ?? "", codeHtml, codeJs);
+            results.push({ ...base, passed: check.passed, message: check.message });
             break;
           }
 
