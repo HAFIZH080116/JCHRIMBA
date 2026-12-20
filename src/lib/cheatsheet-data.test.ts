@@ -20,7 +20,7 @@ describe("cheatsheet-data", () => {
     }
 
     const ids = new Set<string>();
-    expect(CHEATSHEET_ENTRIES.length).toBeGreaterThanOrEqual(24);
+    expect(CHEATSHEET_ENTRIES.length).toBeGreaterThanOrEqual(36);
     for (const entry of CHEATSHEET_ENTRIES) {
       expect(ids.has(entry.id)).toBe(false);
       ids.add(entry.id);
@@ -37,19 +37,17 @@ describe("cheatsheet-data", () => {
   });
 
   it("filters entries accurately by category and search keyword", () => {
-    const htmlOnly = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "HTML", "");
-    const cssOnly = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "CSS", "");
-    const jsOnly = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "JS", "");
-
-    expect(htmlOnly.length).toBe(8);
-    expect(cssOnly.length).toBe(8);
-    expect(jsOnly.length).toBe(8);
-    expect(cssOnly.every((e) => e.category === "CSS")).toBe(true);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "HTML", "").length).toBe(8);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "CSS", "").length).toBe(8);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "JS", "").length).toBe(8);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "GIT", "").length).toBe(4);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "HTTP", "").length).toBe(4);
+    expect(filterCheatsheetEntries(CHEATSHEET_ENTRIES, "SQL", "").length).toBe(4);
 
     const xssMatches = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "ALL", "textContent");
     expect(xssMatches.some((e) => e.id === "js-safe-dom-render")).toBe(true);
 
-    const gridMatches = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "CSS", "minmax");
-    expect(gridMatches.some((e) => e.id === "css-grid-responsive")).toBe(true);
+    const sqliMatches = filterCheatsheetEntries(CHEATSHEET_ENTRIES, "SQL", "$1");
+    expect(sqliMatches.some((e) => e.id === "sql-parameterized-anti-sqli")).toBe(true);
   });
 });
