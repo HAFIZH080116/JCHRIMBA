@@ -60,7 +60,7 @@ interface CoursesCatalogExplorerProps {
 }
 
 type LevelFilter = "ALL" | "BEGINNER" | "INTERMEDIATE";
-type TechFilter = "ALL" | "html-dasar" | "css-dasar" | "javascript-dasar" | "proyek-akhir-web";
+type TechFilter = "ALL" | "html-dasar" | "css-dasar" | "javascript-dasar" | "git-dan-github-dasar" | "proyek-akhir-web";
 
 const LEVEL_LABELS: Record<string, string> = {
   BEGINNER: "Pemula",
@@ -73,6 +73,7 @@ const TECH_FILTERS: { id: TechFilter; label: string }[] = [
   { id: "html-dasar", label: "HTML Dasar" },
   { id: "css-dasar", label: "CSS & Tata Letak" },
   { id: "javascript-dasar", label: "JavaScript Dasar" },
+  { id: "git-dan-github-dasar", label: "Git & GitHub" },
   { id: "proyek-akhir-web", label: "Proyek Akhir Web" },
 ];
 

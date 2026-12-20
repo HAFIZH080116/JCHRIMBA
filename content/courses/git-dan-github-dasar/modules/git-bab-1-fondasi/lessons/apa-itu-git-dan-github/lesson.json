@@ -1,0 +1,45 @@
+{
+  "slug": "apa-itu-git-dan-github",
+  "title": "Apa Itu Git & GitHub?",
+  "objective": "Membedakan peran Git (alat pencatat riwayat kode di komputer) dengan GitHub (layanan cloud kolaborasi) serta memahami perintah git init dan git status.",
+  "content": "Pernah menyimpan file tugas dengan nama `projek_final.zip`, `projek_final_revisi.zip`, hingga `projek_beneran_final.zip`? **Git** menyelesaikan masalah itu.\n\n## Perbedaan Git vs GitHub\n\n| Aspek | Git | GitHub |\n|-------|-----|--------|\n| Lokasi | Berjalan di komputer lokal | Layanan cloud di internet |\n| Fungsi | Mencatat riwayat perubahan (*commit*) | Menyimpan repo jarak jauh, kolaborasi, & Pull Request |\n| Butuh Internet? | Tidak | Ya |\n\n## Dua Perintah Awal Paling Penting\n\n```bash\n# Mengaktifkan Git pada folder proyek saat ini\ngit init\n\n# Melihat status file (mana yang berubah / siap disimpan)\ngit status\n```\n\n## Kesalahan Umum Pemula\n\n- Mengira Git dan GitHub adalah hal yang sama.\n- Menjalankan `git init` di folder `Desktop` atau `Documents`, bukan di dalam folder khusus proyek.\n\nPelajari dokumentasi resmi di [Git Documentation](https://git-scm.com/doc) dan [GitHub Docs](https://docs.github.com/en/get-started).",
+  "codeExample": "<section class=\"git-card\">\n  <h2>Perintah Git Awal</h2>\n  <ul>\n    <li><code>git init</code> — Mulai repositori lokal</li>\n    <li><code>git status</code> — Cek kondisi file</li>\n  </ul>\n</section>",
+  "starterCode": "<section class=\"git-card\">\n  <h2>Catatan Git</h2>\n</section>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Git Official Documentation",
+      "url": "https://git-scm.com/doc"
+    },
+    {
+      "title": "Get Started with GitHub Docs",
+      "url": "https://docs.github.com/en/get-started"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "git-1-q1",
+      "question": "Apa perbedaan utama antara Git dan GitHub?",
+      "options": [
+        "Git mencatat riwayat kode secara lokal, sedangkan GitHub menyimpan repositori di cloud untuk kolaborasi",
+        "Git hanya untuk HTML, sedangkan GitHub hanya untuk JavaScript",
+        "Git dan GitHub adalah nama berbeda dari software yang sama persis"
+      ],
+      "answerIndex": 0,
+      "explanation": "Git adalah version control system di komputer Anda; GitHub adalah platform hosting repositori Git berbasis web."
+    },
+    {
+      "id": "git-1-q2",
+      "question": "Perintah manakah yang dipakai untuk memeriksa file mana saja yang berubah dan belum di-commit?",
+      "options": [
+        "git init",
+        "git status",
+        "git version"
+      ],
+      "answerIndex": 1,
+      "explanation": "git status menampilkan kondisi working directory, file staged, dan branch aktif."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "slug": "cek-file-gitignore",
+  "title": "Buat Pengecek Daftar File .gitignore",
+  "instructions": "Buat array `IGNORED_FILES` berisi file yang wajib diabaikan Git (`.env`, `.env.local`, `node_modules`, `.next`) dan fungsi `isIgnored(namaFile)` untuk mengeceknya.\n\nPastikan:\n- Variabel `IGNORED_FILES` dideklarasikan\n- Fungsi `isIgnored` dideklarasikan",
+  "starterCode": "// Deklarasikan IGNORED_FILES dan fungsi isIgnored(namaFile)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Contoh array: `const IGNORED_FILES = [\".env\", \".env.local\", \"node_modules\", \".next\"];`.",
+    "Contoh fungsi: `const isIgnored = (namaFile) => IGNORED_FILES.includes(namaFile);`."
+  ],
+  "solution": "```js\nconst IGNORED_FILES = [\".env\", \".env.local\", \"node_modules\", \".next\"];\n\nconst isIgnored = (namaFile) => IGNORED_FILES.includes(namaFile);\n\nconsole.log(\".env diabaikan?\", isIgnored(\".env\"));\nconsole.log(\"README.md diabaikan?\", isIgnored(\"README.md\"));\n```\n\n**Penjelasan:** Menyimpan daftar pola yang diabaikan secara eksplisit dan memeriksanya sebelum commit membantu mencegah kebocoran rahasia ke repositori publik.",
+  "tests": [
+    {
+      "slug": "var-ignored-files",
+      "description": "Variabel `IGNORED_FILES` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "IGNORED_FILES"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-is-ignored",
+      "description": "Fungsi `isIgnored` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "isIgnored"
+      },
+      "order": 2
+    }
+  ]
+}
