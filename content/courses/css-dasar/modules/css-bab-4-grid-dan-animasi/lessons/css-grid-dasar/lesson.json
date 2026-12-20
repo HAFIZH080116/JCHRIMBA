@@ -1,0 +1,41 @@
+{
+  "slug": "css-grid-dasar",
+  "title": "CSS Grid — Tata Letak Dua Dimensi",
+  "objective": "Memahami perbedaan CSS Grid dengan Flexbox serta menyusun galeri kartu responsif memakai display: grid, grid-template-columns, dan gap.",
+  "content": "Jika **Flexbox** unggul untuk mengatur elemen dalam **satu arah** (baris atau kolom), maka **CSS Grid** dirancang khusus untuk **tata letak dua dimensi** (baris sekaligus kolom).\n\n## Kapan Memilih Grid vs Flexbox?\n\n| Kebutuhan | Pilihan Terbaik |\n|-----------|-----------------|\n| Navbar satu baris, deretan tombol | Flexbox (`display: flex`) |\n| Galeri kartu, dashboard, layout halaman | CSS Grid (`display: grid`) |\n\n## Membuat Grid Responsif Tanpa Banyak Media Query\n\n```css\n.galeri {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n  gap: 16px;\n}\n```\n\n- `repeat(auto-fit, ...)`: mengisi baris dengan jumlah kolom sebanyak mungkin.\n- `minmax(180px, 1fr)`: lebar minimum tiap kartu `180px`, sisanya dibagi rata (`1fr`).\n- `gap: 16px`: memberi jarak seragam antarbaris dan antarkolom.\n\n## Kesalahan Umum Pemula\n\n- Menambahkan `margin` pada setiap kartu sehingga tepi kiri-kanan menjadi tidak sejajar; cukup gunakan `gap` pada induk Grid.\n- Memberi lebar tetap (`width: 300px`) pada kartu di dalam kolom `1fr`, menyebabkan kartu meluap di layar HP.\n\nBaca referensi lanjutan di [MDN CSS Grid Layout](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout) atau uji cepat di [Kamus Kode](/cheatsheet).",
+  "codeExample": ".galeri {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\n  gap: 14px;\n}\n.kartu {\n  padding: 18px;\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 10px;\n}",
+  "starterCode": "<div class=\"galeri\">\n  <div class=\"kartu\">HTML</div>\n  <div class=\"kartu\">CSS</div>\n  <div class=\"kartu\">JS</div>\n</div>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "CSS Grid Layout — MDN Web Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "css-grid-q1",
+      "question": "Apa keunggulan utama CSS Grid dibandingkan Flexbox?",
+      "options": [
+        "Mengatur tata letak dua dimensi (baris dan kolom sekaligus)",
+        "Hanya bisa menumpuk teks secara vertikal",
+        "Menggantikan seluruh kebutuhan tag HTML"
+      ],
+      "answerIndex": 0,
+      "explanation": "CSS Grid dibuat khusus untuk tata letak 2D (baris dan kolom), sedangkan Flexbox fokus pada 1D (satu sumbu)."
+    },
+    {
+      "id": "css-grid-q2",
+      "question": "Apa arti satuan 1fr pada grid-template-columns: repeat(3, 1fr)?",
+      "options": [
+        "Tiga kolom masing-masing selebar 1 piksel",
+        "Tiga kolom yang membagi sisa ruang kosong sama rata",
+        "Satu kolom yang diulang tiga kali secara vertikal"
+      ],
+      "answerIndex": 1,
+      "explanation": "Satuan fr (fraction) membagi ruang tersisa di dalam wadah grid secara proporsional."
+    }
+  ]
+}

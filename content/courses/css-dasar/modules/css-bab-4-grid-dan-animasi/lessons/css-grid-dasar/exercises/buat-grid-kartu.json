@@ -1,0 +1,49 @@
+{
+  "slug": "buat-grid-kartu",
+  "title": "Susun Galeri 3 Kolom dengan CSS Grid",
+  "instructions": "Atur kelas `.galeri` agar menampilkan kartu dalam tata letak **CSS Grid** dengan 3 kolom sama lebar dan jarak antar-kartu `16px`.\n\nPastikan pada selektor `.galeri`:\n- `display: grid`\n- `grid-template-columns: repeat(3, 1fr)`\n- `gap: 16px`",
+  "starterCode": "<div class=\"galeri\">\n  <div class=\"kartu\">HTML</div>\n  <div class=\"kartu\">CSS</div>\n  <div class=\"kartu\">JS</div>\n</div>\n<style>\n.galeri {\n  /* Tambahkan properti CSS Grid di sini */\n}\n.kartu {\n  padding: 16px;\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 8px;\n}\n</style>",
+  "type": "CSS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Aktifkan CSS Grid dengan menulis `display: grid;` di dalam blok `.galeri { ... }`.",
+    "Gunakan `grid-template-columns: repeat(3, 1fr);` dan `gap: 16px;` untuk jarak rapi."
+  ],
+  "solution": "```css\n.galeri {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n.kartu {\n  padding: 16px;\n  background: #0f172a;\n  color: #f8fafc;\n  border-radius: 8px;\n}\n```\n\n**Penjelasan:** `display: grid` menjadikan `.galeri` wadah grid, `repeat(3, 1fr)` membentuk tiga kolom sama lebar, dan `gap: 16px` memberi jarak konsisten antar-kartu.",
+  "tests": [
+    {
+      "slug": "galeri-display-grid",
+      "description": "Selektor `.galeri` memakai `display: grid`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".galeri",
+        "property": "display",
+        "value": "grid"
+      },
+      "order": 1
+    },
+    {
+      "slug": "galeri-columns",
+      "description": "Selektor `.galeri` memiliki `grid-template-columns` dengan nilai `repeat(3, 1fr)`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".galeri",
+        "property": "grid-template-columns",
+        "value": "repeat(3, 1fr)"
+      },
+      "order": 2
+    },
+    {
+      "slug": "galeri-gap",
+      "description": "Selektor `.galeri` memiliki `gap: 16px`",
+      "checkType": "CSS_PROPERTY",
+      "checkConfig": {
+        "selector": ".galeri",
+        "property": "gap",
+        "value": "16px"
+      },
+      "order": 3
+    }
+  ]
+}
