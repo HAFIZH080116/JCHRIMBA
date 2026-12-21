@@ -1,0 +1,6 @@
+{
+  "slug": "ts-bab-1-tipe-dasar",
+  "title": "Bab 1: Dasar TypeScript & Type Safety",
+  "description": "Kenali bagaimana anotasi tipe statis dan interface TypeScript membantu menangkap bug lebih awal sebelum kode berjalan di browser.",
+  "order": 1
+}

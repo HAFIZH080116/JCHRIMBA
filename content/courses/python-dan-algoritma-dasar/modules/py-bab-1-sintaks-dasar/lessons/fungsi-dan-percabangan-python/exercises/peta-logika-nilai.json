@@ -1,0 +1,34 @@
+{
+  "slug": "peta-logika-nilai",
+  "title": "Terjemahkan Logika Kelulusan ke JavaScript",
+  "instructions": "Buat konstanta `BATAS_LULUS` (bernilai `75`) dan fungsi `cekKelulusan(nilai)` yang mengembalikan `\"Lulus\"` bila nilai ≥ `BATAS_LULUS` atau `\"Ulangi\"`.\n\n*(Praktik dievaluasi di ruang uji JavaScript browser agar aman tanpa eksekusi kode server bebas).*\n\nPastikan:\n- Variabel `BATAS_LULUS` dideklarasikan\n- Fungsi `cekKelulusan` dideklarasikan",
+  "starterCode": "// Terjemahkan logika Python if/else ke JavaScript:\n// BATAS_LULUS = 75 dan fungsi cekKelulusan(nilai)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan `const BATAS_LULUS = 75;`.",
+    "Contoh: `function cekKelulusan(nilai) { return nilai >= BATAS_LULUS ? \"Lulus\" : \"Ulangi\"; }`."
+  ],
+  "solution": "```js\nconst BATAS_LULUS = 75;\n\nfunction cekKelulusan(nilai) {\n  return nilai >= BATAS_LULUS ? \"Lulus\" : \"Ulangi\";\n}\n\nconsole.log(cekKelulusan(88));\nconsole.log(cekKelulusan(60));\n```\n\n**Penjelasan:** Ketika logika dasar (`if/else`, batas nilai, dan fungsi) sudah dipahami, berpindah antara Python dan JavaScript menjadi jauh lebih mudah.",
+  "tests": [
+    {
+      "slug": "var-batas-lulus",
+      "description": "Variabel `BATAS_LULUS` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "BATAS_LULUS"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-cek-kelulusan",
+      "description": "Fungsi `cekKelulusan` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "cekKelulusan"
+      },
+      "order": 2
+    }
+  ]
+}

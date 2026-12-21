@@ -1,0 +1,34 @@
+{
+  "slug": "kartu-sintaks-python",
+  "title": "Susun Kartu Ciri Sintaks Python",
+  "instructions": "Lengkapi `<section id=\"sintaks-python\">` berisi daftar `<ul>` dengan **3 item `<li>`** merangkum ciri utama sintaks Python.\n\nPastikan:\n- Ada elemen `<section id=\"sintaks-python\">`\n- Ada `3` item `<li>` di dalamnya",
+  "starterCode": "<section id=\"sintaks-python\">\n  <h2>Ciri Utama Python</h2>\n  <ul>\n    <li><strong>Indentasi</strong> — 4 spasi</li>\n  </ul>\n</section>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan dua `<li>` lagi di dalam `<ul>` untuk menjelaskan variabel Python dan f-string."
+  ],
+  "solution": "```html\n<section id=\"sintaks-python\">\n  <h2>Ciri Utama Python</h2>\n  <ul>\n    <li><strong>Indentasi</strong> — 4 spasi sebagai penanda blok</li>\n    <li><strong>Variabel</strong> — Ditulis langsung tanpa kata kunci let/var</li>\n    <li><strong>f-string</strong> — Format teks ringkas dengan f\"...{x}\"</li>\n  </ul>\n</section>\n```\n\n**Penjelasan:** Memahami ciri dasar Python membantu Anda beralih cepat antara JavaScript dan Python.",
+  "tests": [
+    {
+      "slug": "py-section-exists",
+      "description": "Ada elemen `section#sintaks-python`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "section#sintaks-python"
+      },
+      "order": 1
+    },
+    {
+      "slug": "py-li-count",
+      "description": "Terdapat 3 item `<li>` di dalam `section#sintaks-python`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "section#sintaks-python li",
+        "count": 3
+      },
+      "order": 2
+    }
+  ]
+}

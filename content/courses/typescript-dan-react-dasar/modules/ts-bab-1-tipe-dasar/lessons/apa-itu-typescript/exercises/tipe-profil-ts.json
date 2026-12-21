@@ -1,0 +1,34 @@
+{
+  "slug": "tipe-profil-ts",
+  "title": "Buat Helper Sapaan Pengguna Berkontrak Tipe Jelas",
+  "instructions": "Tulis versi JavaScript dari pola TypeScript dengan konstanta `STATUS_BELAJAR` (string) dan fungsi `sapaPengguna(nama)`.\n\nPastikan:\n- Variabel `STATUS_BELAJAR` dideklarasikan\n- Fungsi `sapaPengguna` dideklarasikan",
+  "starterCode": "// Deklarasikan STATUS_BELAJAR dan fungsi sapaPengguna(nama)\n",
+  "type": "JS",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Gunakan `const STATUS_BELAJAR = \"AKTIF\";`.",
+    "Contoh fungsi: `function sapaPengguna(nama) { return `Halo, ${nama}!`; }`."
+  ],
+  "solution": "```js\nconst STATUS_BELAJAR = \"AKTIF\";\n\nfunction sapaPengguna(nama) {\n  return `Halo, ${String(nama).trim()}! Status: ${STATUS_BELAJAR}`;\n}\n\nconsole.log(sapaPengguna(\"Rimba\"));\n```\n\n**Penjelasan:** Walaupun browser mengeksekusi JavaScript, membiasakan kontrak tipe input dan return value memudahkan migrasi mulus ke TypeScript.",
+  "tests": [
+    {
+      "slug": "var-status-belajar",
+      "description": "Variabel `STATUS_BELAJAR` telah dideklarasikan",
+      "checkType": "AST_VARIABLE_DECLARED",
+      "checkConfig": {
+        "selector": "STATUS_BELAJAR"
+      },
+      "order": 1
+    },
+    {
+      "slug": "fn-sapa-pengguna",
+      "description": "Fungsi `sapaPengguna` telah dideklarasikan",
+      "checkType": "AST_FUNCTION_DECLARED",
+      "checkConfig": {
+        "selector": "sapaPengguna"
+      },
+      "order": 2
+    }
+  ]
+}

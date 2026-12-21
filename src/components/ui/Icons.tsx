@@ -504,6 +504,12 @@ export function CourseTechGlyph({
   if (slug === "sql-dan-postgresql-dasar") {
     return <IconDatabase size={size} style={colored ? { color: "#60a5fa" } : undefined} />;
   }
+  if (slug === "typescript-dan-react-dasar") {
+    return <IconJsLogic size={size} style={colored ? { color: "#38bdf8" } : undefined} />;
+  }
+  if (slug === "python-dan-algoritma-dasar") {
+    return <IconTerminal size={size} style={colored ? { color: "#facc15" } : undefined} />;
+  }
   return <IconBookBlueprint size={size} />;
 }
 

@@ -1,0 +1,41 @@
+{
+  "slug": "komponen-dan-props-react",
+  "title": "Komponen Reusable & Pengiriman Data (Props)",
+  "objective": "Memahami pola berpikir berbasis komponen di React, sintaks JSX, serta cara mengirim data satu arah dari komponen induk ke anak melalui props.",
+  "content": "**React** memecah halaman web yang kompleks menjadi potongan kecil bernama **komponen**—misalnya `Navbar`, `CourseCard`, dan `Button`—yang mudah dirawat dan dipakai berulang kali.\n\n## Contoh Komponen React dengan Props\n\n```tsx\nfunction CourseBadge({ label }: { label: string }) {\n  return <span className=\"badge\">{label}</span>;\n}\n```\n\n## Dua Aturan Penting Props\n\n- **Satu arah (*one-way data flow*):** Data mengalir dari induk ke anak melalui `props`.\n- **Read-only:** Komponen anak tidak boleh mengubah objek `props` yang diterimanya.\n\nReferensi resmi: [React Docs — Passing Props to a Component](https://react.dev/learn/passing-props-to-a-component).",
+  "codeExample": "<section id=\"komponen-react\">\n  <h2>Konsep Komponen React</h2>\n  <ul>\n    <li><strong>Komponen</strong> — Potongan UI yang dapat dipakai ulang</li>\n    <li><strong>Props</strong> — Data satu arah dari induk ke anak</li>\n  </ul>\n</section>",
+  "starterCode": "<section id=\"komponen-react\">\n  <h2>Konsep Komponen React</h2>\n  <ul>\n    <li><strong>Komponen</strong> — Potongan UI reusable</li>\n  </ul>\n</section>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Passing Props to a Component — React Docs",
+      "url": "https://react.dev/learn/passing-props-to-a-component"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "react-1-q1",
+      "question": "Arah aliran data props pada komponen React adalah...",
+      "options": [
+        "Dari komponen induk ke komponen anak (read-only)",
+        "Selalu diubah langsung oleh komponen anak",
+        "Hanya lewat file .env"
+      ],
+      "answerIndex": 0,
+      "explanation": "Props bersifat immutable (read-only) dan mengalir dari komponen induk ke komponen anak."
+    },
+    {
+      "id": "react-1-q2",
+      "question": "Mengapa nama fungsi komponen React wajib diawali huruf kapital (mis. CourseCard)?",
+      "options": [
+        "Agar React membedakan komponen kustom dari tag HTML bawaan seperti <div>",
+        "Agar ukuran file CSS mengecil",
+        "Karena huruf kecil dilarang di JavaScript"
+      ],
+      "answerIndex": 0,
+      "explanation": "JSX memperlakukan huruf kecil sebagai tag HTML bawaan dan huruf kapital sebagai komponen React."
+    }
+  ]
+}

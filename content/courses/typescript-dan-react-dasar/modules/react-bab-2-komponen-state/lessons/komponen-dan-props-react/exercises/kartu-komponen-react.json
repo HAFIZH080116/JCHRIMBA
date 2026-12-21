@@ -1,0 +1,34 @@
+{
+  "slug": "kartu-komponen-react",
+  "title": "Susun Ringkasan Komponen & Props React",
+  "instructions": "Lengkapi `<section id=\"komponen-react\">` berisi daftar `<ul>` dengan **2 item `<li>`** yang menjelaskan konsep Komponen dan Props.\n\nPastikan:\n- Ada elemen `<section id=\"komponen-react\">`\n- Ada `2` elemen `<li>` di dalamnya",
+  "starterCode": "<section id=\"komponen-react\">\n  <h2>Konsep Komponen React</h2>\n  <ul>\n    <li><strong>Komponen</strong> — Potongan UI yang dapat dipakai ulang</li>\n  </ul>\n</section>",
+  "type": "HTML",
+  "maxCodeBytes": 10240,
+  "order": 1,
+  "hints": [
+    "Tambahkan satu `<li>` lagi untuk menjelaskan **Props** (data satu arah dari induk ke anak)."
+  ],
+  "solution": "```html\n<section id=\"komponen-react\">\n  <h2>Konsep Komponen React</h2>\n  <ul>\n    <li><strong>Komponen</strong> — Potongan UI yang dapat dipakai ulang</li>\n    <li><strong>Props</strong> — Data satu arah yang bersifat read-only dari induk ke anak</li>\n  </ul>\n</section>\n```\n\n**Penjelasan:** Memisahkan tampilan menjadi komponen kecil dengan `props` yang jelas adalah dasar arsitektur frontend modern.",
+  "tests": [
+    {
+      "slug": "react-section-exists",
+      "description": "Ada elemen `section#komponen-react`",
+      "checkType": "ELEMENT_EXISTS",
+      "checkConfig": {
+        "selector": "section#komponen-react"
+      },
+      "order": 1
+    },
+    {
+      "slug": "react-li-count",
+      "description": "Terdapat 2 item `<li>` di dalam `section#komponen-react`",
+      "checkType": "ELEMENT_COUNT",
+      "checkConfig": {
+        "selector": "section#komponen-react li",
+        "count": 2
+      },
+      "order": 2
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slug": "struktur-data-list-dict",
+  "title": "Struktur Data Utama: List & Dictionary",
+  "objective": "Membedakan list (urutan elemen berindeks) dengan dictionary (pasangan key-value) serta padanannya di JavaScript (Array dan Object).",
+  "content": "Hampir seluruh program pengolahan data bergantung pada dua struktur koleksi ini:\n\n```python\n# List (mirip Array di JS)\nnilai = [80, 92, 75]\n\n# Dictionary (mirip Object di JS)\npelajar = {\"nama\": \"Alya\", \"level\": 2}\n```\n\n| Python | Padanan JavaScript | Kegunaan |\n|--------|--------------------|----------|\n| `list` (`[...]`) | `Array` (`[...]`) | Menyimpan daftar berurutan |\n| `dict` (`{k: v}`) | `Object` (`{k: v}`) | Menyimpan pasangan kunci–nilai |\n\nReferensi resmi: [Python Docs — Data Structures](https://docs.python.org/3/tutorial/datastructures.html).",
+  "codeExample": "<ul id=\"struktur-python\">\n  <li><strong>list</strong> — Daftar berurutan berindeks (padanan Array JS)</li>\n  <li><strong>dict</strong> — Pasangan key-value (padanan Object JS)</li>\n</ul>",
+  "starterCode": "<ul id=\"struktur-python\">\n  <li><strong>list</strong> — Daftar berurutan</li>\n</ul>",
+  "youtubeId": null,
+  "version": "1.0.0",
+  "order": 1,
+  "references": [
+    {
+      "title": "Data Structures — Python Docs",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "py-3-q1",
+      "question": "Struktur data Python manakah yang menyimpan pasangan kunci dan nilai (key-value)?",
+      "options": [
+        "dictionary (dict)",
+        "int",
+        "boolean"
+      ],
+      "answerIndex": 0,
+      "explanation": "Dictionary menyimpan data berdasarkan key unik, serupa dengan objek JavaScript atau JSON."
+    },
+    {
+      "id": "py-3-q2",
+      "question": "Indeks elemen pertama pada list Python (maupun Array JavaScript) dimulai dari angka...",
+      "options": [
+        "1",
+        "0",
+        "-1"
+      ],
+      "answerIndex": 1,
+      "explanation": "List Python dan Array JavaScript sama-sama menggunakan zero-based indexing (dimulai dari 0)."
+    }
+  ]
+}
