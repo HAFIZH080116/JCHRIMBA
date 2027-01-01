@@ -5,7 +5,7 @@
   "content": "Jika aplikasi web menyimpan akun pengguna, kursus, dan nilai latihan, data tersebut perlu disimpan di **basis data relasional** seperti **PostgreSQL**.\n\n## Struktur Dasar Tabel\n\n- **Baris (*row*):** Satu catatan data (misal: satu pelajar).\n- **Kolom (*column*):** Atribut dari data tersebut (misal: `id`, `nama`, `email`).\n- **Primary Key (`PK`):** Identitas unik untuk setiap baris—tidak boleh kembar atau kosong.\n- **Foreign Key (`FK`):** Kolom yang merujuk ke Primary Key tabel lain untuk membentuk relasi (misal: `enrollments.user_id` → `users.id`).\n\n## Contoh Pembuatan Tabel PostgreSQL\n\n```sql\nCREATE TABLE users (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  email TEXT UNIQUE NOT NULL\n);\n```\n\n## Kesalahan Umum Pemula\n\n- Menyimpan daftar banyak nilai (misal 10 ID kursus) dalam satu kolom teks koma daripada membuat tabel relasi.\n- Lupa memberi constraint `UNIQUE` pada kolom email.\n\nReferensi resmi: [PostgreSQL Tutorial — Creating a New Table](https://www.postgresql.org/docs/current/tutorial-table.html).",
   "codeExample": "<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key (unik)</li>\n    <li><strong>name</strong> — Nama tampilan pengguna</li>\n    <li><strong>email</strong> — Unique, tidak boleh kembar</li>\n  </ul>\n</section>",
   "starterCode": "<section id=\"skema-tabel\">\n  <h2>Tabel users</h2>\n  <ul>\n    <li><strong>id</strong> — Primary Key</li>\n  </ul>\n</section>",
-  "youtubeId": null,
+  "youtubeId": "b39Xqf5iyjo",
   "version": "1.0.0",
   "order": 1,
   "references": [
