@@ -53,6 +53,36 @@ function getCoursePalette(courseSlug?: string): CoursePalette {
         surfaceTint: "rgba(16, 185, 129, 0.14)",
         themeBadge: "PROYEK TERPADU WEB",
       };
+    case "git-dan-github-dasar":
+      return {
+        primary: "#f43f5e",
+        surfaceTint: "rgba(244, 63, 94, 0.14)",
+        themeBadge: "GIT & GITHUB",
+      };
+    case "keamanan-web-dan-http":
+      return {
+        primary: "#8b5cf6",
+        surfaceTint: "rgba(139, 92, 246, 0.14)",
+        themeBadge: "HTTP & KEAMANAN WEB",
+      };
+    case "sql-dan-postgresql-dasar":
+      return {
+        primary: "#0ea5e9",
+        surfaceTint: "rgba(14, 165, 233, 0.14)",
+        themeBadge: "SQL & POSTGRESQL",
+      };
+    case "typescript-dan-react-dasar":
+      return {
+        primary: "#38bdf8",
+        surfaceTint: "rgba(56, 189, 248, 0.14)",
+        themeBadge: "TYPESCRIPT & REACT",
+      };
+    case "python-dan-algoritma-dasar":
+      return {
+        primary: "#facc15",
+        surfaceTint: "rgba(250, 204, 21, 0.14)",
+        themeBadge: "PYTHON & ALGORITMA",
+      };
     case "html-dasar":
     default:
       return {
@@ -121,7 +151,9 @@ export function LessonAiVideoPlayer({
               color: "#f4f1ea",
             }}
           >
-            VIDEO YOUTUBE WPU (@sandhikagalihWPU) // EPISODE {episodeNumber}
+            {youtubeId
+              ? `VIDEO YOUTUBE WPU (@sandhikagalihWPU) // EPISODE ${episodeNumber}`
+              : `RINGKASAN MATERI & LAB // EPISODE ${episodeNumber}`}
           </span>
           <span
             style={{
