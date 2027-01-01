@@ -5,13 +5,13 @@ import { buildCanonicalUrl } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "Kamus Kode & Blueprint Cheat Sheet",
   description:
-    "Referensi kilat sintaks HTML5, CSS3 Grid & Flexbox, JavaScript ES6/DOM, Git & GitHub, HTTP/Keamanan Web, serta SQL & PostgreSQL di JCHRIMBA.",
+    "Referensi kilat sintaks HTML5, CSS3 Grid & Flexbox, JavaScript ES6/DOM, TypeScript & React, Python, Git & GitHub, HTTP/Keamanan Web, serta SQL & PostgreSQL di JCHRIMBA.",
   alternates: { canonical: buildCanonicalUrl("/cheatsheet") },
   openGraph: {
     url: buildCanonicalUrl("/cheatsheet"),
     title: "Kamus Kode & Blueprint Cheat Sheet | JCHRIMBA",
     description:
-      "Referensi kilat sintaks HTML5, CSS3 Grid & Flexbox, JavaScript ES6/DOM, Git & GitHub, HTTP/Keamanan Web, serta SQL & PostgreSQL di JCHRIMBA.",
+      "Referensi kilat sintaks HTML5, CSS3 Grid & Flexbox, JavaScript ES6/DOM, TypeScript & React, Python, Git & GitHub, HTTP/Keamanan Web, serta SQL & PostgreSQL di JCHRIMBA.",
   },
 };
 

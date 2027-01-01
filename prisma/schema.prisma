@@ -186,12 +186,16 @@ model Enrollment {
 }
 
 model LessonProgress {
-  id           String    @id @default(cuid())
-  userId       String
-  lessonId     String
-  completed    Boolean   @default(false)
-  completedAt  DateTime?
-  lastViewedAt DateTime  @default(now())
+  id            String    @id @default(cuid())
+  userId        String
+  lessonId      String
+  completed     Boolean   @default(false)
+  completedAt   DateTime?
+  lastViewedAt  DateTime  @default(now())
+  quizScore     Int?
+  quizTotal     Int?
+  quizMastered  Boolean   @default(false)
+  quizUpdatedAt DateTime?
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)

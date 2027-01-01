@@ -224,6 +224,22 @@ console.log(sapaPelajar("Rimba", "Flexbox Architecture"));`}</code>
                 glyph: <IconDatabase size={20} />,
                 href: "/courses/sql-dan-postgresql-dasar",
               },
+              {
+                step: "TAHAP 04 · EKOSISTEM LANJUTAN",
+                title: "TypeScript & React Dasar",
+                desc: "Ketik kode lebih aman dengan tipe data TypeScript, interface, serta bangun komponen React dan state interaktif.",
+                topics: ["Tipe Data TS", "Interface", "Komponen & Props", "State & Event"],
+                glyph: <IconJsLogic size={20} />,
+                href: "/courses/typescript-dan-react-dasar",
+              },
+              {
+                step: "JALUR DASAR · ALGORITMA",
+                title: "Python & Dasar Algoritma",
+                desc: "Pahami sintaks Python yang ringkas, percabangan, struktur data List & Dictionary, serta logika algoritma.",
+                topics: ["Sintaks Python", "Fungsi & Kondisi", "List & Dict", "Algoritma Dasar"],
+                glyph: <IconTerminal size={20} />,
+                href: "/courses/python-dan-algoritma-dasar",
+              },
             ].map((track) => (
               <Link key={track.step} href={track.href} className="track-card">
                 <div className="track-card-top">
