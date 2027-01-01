@@ -230,6 +230,7 @@ export async function askHybridMentor(
     );
 
     if (!res.ok) {
+      console.warn(`[ai-mentor] Gemini HTTP ${res.status}`);
       return { reply: buildLocalMentorReply(input), mode: "local" };
     }
 
