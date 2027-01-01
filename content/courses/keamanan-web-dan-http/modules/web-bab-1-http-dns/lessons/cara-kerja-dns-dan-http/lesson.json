@@ -5,7 +5,7 @@
   "content": "Ketika Anda mengetik sebuah alamat website di browser dan menekan Enter, terjadi dua langkah utama:\n\n1. **DNS (Domain Name System):** Bertindak seperti buku kontak internet—menerjemahkan nama domain ramah manusia menjadi alamat IP server.\n2. **HTTP Request & Response:** Browser mengirim permintaan (`GET`, `POST`, `PATCH`, `DELETE`), lalu server membalas dengan data sekaligus **kode status**:\n\n| Kode | Arti Sederhana |\n|------|----------------|\n| `200 OK` | Permintaan berhasil diproses |\n| `307 Redirect` | Dialihkan sementara (mis. belum login) |\n| `401 Unauthorized` | Pengguna belum masuk / tidak punya sesi |\n| `404 Not Found` | Halaman atau data tidak ditemukan |\n| `500 Server Error` | Terjadi kesalahan internal di server |\n\n## Kesalahan Umum Pemula\n\n- Menganggap `404` selalu berarti server mati (padahal server hidup, hanya URL-nya salah/belum ada).\n- Mengabaikan kode status API saat memakai `fetch()` sehingga error server tidak tampil ke pengguna.\n\nReferensi resmi: [MDN HTTP Response Status Codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status).",
   "codeExample": "<section id=\"status-http\">\n  <h2>Kode Status HTTP Utama</h2>\n  <ul>\n    <li><strong>200 OK</strong> — Berhasil</li>\n    <li><strong>404 Not Found</strong> — Tidak ditemukan</li>\n    <li><strong>500 Server Error</strong> — Error server</li>\n  </ul>\n</section>",
   "starterCode": "<section id=\"status-http\">\n  <h2>Kode Status HTTP</h2>\n  <ul>\n    <li>200 OK</li>\n  </ul>\n</section>",
-  "youtubeId": null,
+  "youtubeId": "b0hl23ksWIQ",
   "version": "1.0.0",
   "order": 1,
   "references": [
