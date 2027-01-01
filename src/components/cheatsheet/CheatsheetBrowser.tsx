@@ -21,6 +21,8 @@ const CATEGORY_TABS: Array<{ key: "ALL" | CheatsheetCategory; label: string }> =
   { key: "HTML", label: "HTML" },
   { key: "CSS", label: "CSS" },
   { key: "JS", label: "JavaScript" },
+  { key: "TS_REACT", label: "TypeScript & React" },
+  { key: "PYTHON", label: "Python & Algoritma" },
   { key: "GIT", label: "Git & GitHub" },
   { key: "HTTP", label: "HTTP & Aman" },
   { key: "SQL", label: "SQL" },

@@ -97,6 +97,17 @@ export function ConceptQuiz({ lessonSlug, questions }: ConceptQuizProps) {
     if (totalRight === questions.length) {
       recordMasteredLesson(lessonSlug);
     }
+    void fetch("/api/progress/quiz", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lessonSlug,
+        correctCount: totalRight,
+        totalQuestions: questions.length,
+      }),
+    }).catch(() => {
+      // Guest or offline: localStorage fallback remains active
+    });
   }
 
   function handleResetQuiz() {

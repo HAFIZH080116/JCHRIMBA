@@ -1,4 +1,4 @@
-export type CheatsheetCategory = "HTML" | "CSS" | "JS" | "GIT" | "HTTP" | "SQL";
+export type CheatsheetCategory = "HTML" | "CSS" | "JS" | "TS_REACT" | "PYTHON" | "GIT" | "HTTP" | "SQL";
 
 export interface CheatsheetEntry {
   id: string;
@@ -799,6 +799,174 @@ const values = [emailInput];`,
       html: `<p style="font-family: system-ui, sans-serif;">Objek query berparameter tampil di tab <strong>Konsol</strong>.</p>`,
       css: "",
       js: `const buatQueryAman = (email) => ({\n  sql: "SELECT id, name FROM users WHERE email = $1",\n  values: [String(email).trim()]\n});\nconsole.log(buatQueryAman("input-pengguna-aman"));`,
+    },
+  },
+
+  // ── TYPESCRIPT & REACT (4 entri) ──────────────────────────────
+  {
+    id: "ts-basic-types-interface",
+    category: "TS_REACT",
+    topic: "TIPE DATA & INTERFACE",
+    title: "Anotasi Tipe Dasar & Interface TypeScript",
+    summary:
+      "Tentukan bentuk objek dan parameter fungsi sejak waktu penulisan kode agar kesalahan tipe tertangkap sebelum dijalankan di browser.",
+    syntax: `interface Siswa {
+  nama: string;
+  skor: number;
+  aktif: boolean;
+}
+
+function sapaSiswa(siswa: Siswa): string {
+  return \`Halo \${siswa.nama}, skor: \${siswa.skor}\`;
+}`,
+    lessonHref: "/learn/typescript-dan-react-dasar/interface-dan-validasi",
+    lessonLabel: "Interface & Validasi TS",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Simulasi fungsi tervalidasi tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `function sapaSiswa(siswa) {\n  return "Halo " + siswa.nama + ", skor: " + siswa.skor;\n}\nconsole.log(sapaSiswa({ nama: "Rina", skor: 95, aktif: true }));`,
+    },
+  },
+  {
+    id: "ts-type-narrowing",
+    category: "TS_REACT",
+    topic: "VALIDASI INPUT",
+    title: "Type Guard & Validasi String (typeof)",
+    summary:
+      "Gunakan pemeriksaan typeof dan panjang string sebelum memproses input pengguna agar nilai null/undefined tidak menyebabkan error runtime.",
+    syntax: `function isValidName(input: unknown): input is string {
+  return typeof input === "string" && input.trim().length >= 3;
+}`,
+    lessonHref: "/learn/typescript-dan-react-dasar/interface-dan-validasi",
+    lessonLabel: "Interface & Validasi TS",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Hasil uji validasi tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `function isValidName(input) {\n  return typeof input === "string" && input.trim().length >= 3;\n}\nconsole.log("Budi:", isValidName("Budi"));\nconsole.log("Angka:", isValidName(123));`,
+    },
+  },
+  {
+    id: "react-component-props",
+    category: "TS_REACT",
+    topic: "KOMPONEN & PROPS",
+    title: "Komponen Fungsi React & Props Terketik",
+    summary:
+      "Pecah antarmuka menjadi komponen fungsi kecil yang menerima props read-only agar mudah dipakai ulang.",
+    syntax: `interface KartuProps {
+  judul: string;
+  level: string;
+}
+
+export function KartuMateri({ judul, level }: KartuProps) {
+  return <article><h3>{judul}</h3><span>{level}</span></article>;
+}`,
+    lessonHref: "/learn/typescript-dan-react-dasar/komponen-dan-props-react",
+    lessonLabel: "Komponen & Props React",
+    labDemo: {
+      html: `<article class="kartu"><h3>TypeScript Dasar</h3><span>Pemula</span></article>`,
+      css: `.kartu { font-family: system-ui, sans-serif; border: 1px solid #cbd5e1; padding: 12px 16px; border-radius: 6px; }\n.kartu span { font-size: 12px; color: #0284c7; font-weight: 600; }`,
+      js: "",
+    },
+  },
+  {
+    id: "react-use-state",
+    category: "TS_REACT",
+    topic: "STATE & EVENT",
+    title: "State Lokal Interaktif dengan useState",
+    summary:
+      "Simpan nilai yang berubah karena interaksi pengguna memakai useState dan perbarui secara immutable menggunakan fungsi setter.",
+    syntax: `const [skor, setSkor] = useState(0);
+
+function tambahSkor() {
+  setSkor((prev) => prev + 10);
+}`,
+    lessonHref: "/learn/typescript-dan-react-dasar/state-dan-event-react",
+    lessonLabel: "State & Event React",
+    labDemo: {
+      html: `<button id="btn" style="padding: 8px 14px; cursor: pointer;">Skor: <span id="val">0</span></button>`,
+      css: "",
+      js: `let skor = 0;\ndocument.getElementById("btn").addEventListener("click", () => {\n  skor += 10;\n  document.getElementById("val").textContent = String(skor);\n});`,
+    },
+  },
+
+  // ── PYTHON & ALGORITMA (4 entri) ──────────────────────────────
+  {
+    id: "python-variables-fstring",
+    category: "PYTHON",
+    topic: "SINTAKS DASAR",
+    title: "Variabel, Tipe Data & f-string Python",
+    summary:
+      "Python tidak membutuhkan titik koma atau deklarasi tipe eksplisit; gunakan indentasi 4 spasi dan f-string untuk menyisipkan variabel.",
+    syntax: `nama = "JCHRIMBA"
+nilai = 90
+print(f"Siswa {nama} meraih nilai {nilai}")`,
+    lessonHref: "/learn/python-dan-algoritma-dasar/apa-itu-python",
+    lessonLabel: "Apa Itu Python?",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Simulasi output format string tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const nama = "JCHRIMBA";\nconst nilai = 90;\nconsole.log(\`Siswa \${nama} meraih nilai \${nilai}\`);`,
+    },
+  },
+  {
+    id: "python-def-if-elif",
+    category: "PYTHON",
+    topic: "FUNGSI & PERCABANGAN",
+    title: "Definisi Fungsi (def) & Kondisi if / elif / else",
+    summary:
+      "Blok kode di Python ditentukan oleh indentasi setelah tanda titik dua (:), bukan kurung kurawal.",
+    syntax: `def cek_kelulusan(nilai):
+    if nilai >= 75:
+        return "Lulus"
+    elif nilai >= 60:
+        return "Remedial"
+    else:
+        return "Belum Lulus"`,
+    lessonHref: "/learn/python-dan-algoritma-dasar/fungsi-dan-percabangan-python",
+    lessonLabel: "Fungsi & Percabangan Python",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Simulasi logika percabangan tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `function cekKelulusan(nilai) {\n  if (nilai >= 75) return "Lulus";\n  if (nilai >= 60) return "Remedial";\n  return "Belum Lulus";\n}\nconsole.log(80, cekKelulusan(80));\nconsole.log(65, cekKelulusan(65));`,
+    },
+  },
+  {
+    id: "python-list-dict",
+    category: "PYTHON",
+    topic: "STRUKTUR DATA",
+    title: "List (Daftar Terurut) & Dictionary (Key-Value)",
+    summary:
+      "Gunakan List [...] untuk menyimpan kumpulan data berurutan dan Dictionary {...} untuk memetakan kunci unik ke nilainya.",
+    syntax: `daftar_bahasa = ["HTML", "CSS", "Python"]
+profil = {"nama": "Akmal", "xp": 150}
+print(daftar_bahasa[2], profil["nama"])`,
+    lessonHref: "/learn/python-dan-algoritma-dasar/struktur-data-list-dict",
+    lessonLabel: "Struktur Data List & Dict",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Akses struktur data tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `const daftarBahasa = ["HTML", "CSS", "Python"];\nconst profil = { nama: "Akmal", xp: 150 };\nconsole.log(daftarBahasa[2], profil.nama);`,
+    },
+  },
+  {
+    id: "python-linear-max",
+    category: "PYTHON",
+    topic: "ALGORITMA DASAR",
+    title: "Pencarian Nilai Maksimum (Linear Scan)",
+    summary:
+      "Telusuri setiap elemen satu per satu sambil menyimpan nilai terbesar sementara untuk menemukan maksimum tanpa mengurutkan ulang data.",
+    syntax: `def cari_tertinggi(angka):
+    tertinggi = angka[0]
+    for item in angka:
+        if item > tertinggi:
+            tertinggi = item
+    return tertinggi`,
+    lessonHref: "/learn/python-dan-algoritma-dasar/langkah-berpikir-algoritma",
+    lessonLabel: "Langkah Berpikir Algoritma",
+    labDemo: {
+      html: `<p style="font-family: system-ui, sans-serif;">Hasil pencarian nilai tertinggi tampil di tab <strong>Konsol</strong>.</p>`,
+      css: "",
+      js: `function cariNilaiTertinggi(angka) {\n  let tertinggi = angka[0];\n  for (const item of angka) {\n    if (item > tertinggi) tertinggi = item;\n  }\n  return tertinggi;\n}\nconsole.log("Tertinggi:", cariNilaiTertinggi([70, 88, 95, 82]));`,
     },
   },
 ];
