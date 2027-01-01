@@ -211,7 +211,7 @@ export async function askHybridMentor(
 
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(
         apiKey
       )}`,
       {
@@ -230,6 +230,7 @@ export async function askHybridMentor(
     );
 
     if (!res.ok) {
+      console.warn(`[ai-mentor] Gemini HTTP ${res.status}`);
       return { reply: buildLocalMentorReply(input), mode: "local" };
     }
 
