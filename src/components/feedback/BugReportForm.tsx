@@ -7,9 +7,11 @@ import { showToast } from "@/components/ui/Toast";
 
 const LOKASI_FITUR_OPTIONS = [
   "Materi Pembelajaran (/learn)",
+  "Diskusi Mentor AI (Di Materi / Praktikum)",
   "Tantangan Latihan & Editor Kode (/exercise)",
   "Lab Playground (/playground)",
   "Kamus Kode (/cheatsheet)",
+  "Peta Belajar (/roadmap)",
   "Dashboard & Progres Belajar (/dashboard)",
   "Verifikasi & Cetak Sertifikat (/verify / /certificates)",
   "Autentikasi — Masuk / Daftar (/login / /register)",
@@ -45,10 +47,15 @@ const KATEGORI_BUG_OPTIONS = [
 
 const SESI_KURIKULUM_OPTIONS = [
   "Umum / Tidak Terkait Sesi Tertentu",
-  "Materi HTML Dasar (9 Pelajaran)",
-  "Materi CSS Dasar (5 Pelajaran)",
-  "Materi JavaScript Dasar (6 Pelajaran)",
+  "HTML Dasar (9 Pelajaran)",
+  "CSS Dasar (7 Pelajaran)",
+  "JavaScript Dasar (8 Pelajaran)",
   "Proyek Akhir: Aplikasi Web Interaktif (3 Pelajaran)",
+  "Git & GitHub Dasar (4 Pelajaran)",
+  "HTTP, HTTPS & Keamanan Web Dasar (4 Pelajaran)",
+  "SQL & PostgreSQL Dasar (4 Pelajaran)",
+  "TypeScript & React Dasar (4 Pelajaran)",
+  "Python & Dasar Algoritma (4 Pelajaran)",
   "Halaman Latihan Praktik (/exercise)",
 ] as const;
 
