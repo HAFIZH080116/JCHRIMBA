@@ -5,7 +5,7 @@
   "content": "**Python** dikenal sebagai bahasa pemrograman paling ramah pemula karena sintaksnya bersih dan menyerupai bahasa manusia.\n\n## Contoh Kode Python Pertama\n\n```python\nnama = \"Alya\"\nskor = 95\nprint(f\"Halo {nama}, skor kamu: {skor}\")\n```\n\n## Ciri Utama Python\n\n- **Indentasi bermakna:** Python memakai spasi (standar **4 spasi**) untuk menandai blok kode, bukan `{ ... }`.\n- **Tanpa titik koma (`;`):** Cukup pisahkan pernyataan dengan baris baru.\n- **Ekosistem luas:** Populer untuk skrip otomasi, Flask/Django/FastAPI, pengolahan data, dan kecerdasan buatan.\n\nReferensi resmi: [The Python Tutorial — Official Docs](https://docs.python.org/3/tutorial/introduction.html).",
   "codeExample": "<section id=\"sintaks-python\">\n  <h2>Ciri Utama Python</h2>\n  <ul>\n    <li><strong>Indentasi</strong> — 4 spasi sebagai penanda blok</li>\n    <li><strong>Variabel</strong> — Ditulis langsung tanpa var/let</li>\n    <li><strong>f-string</strong> — Menyisipkan variabel ke teks</li>\n  </ul>\n</section>",
   "starterCode": "<section id=\"sintaks-python\">\n  <h2>Ciri Utama Python</h2>\n  <ul>\n    <li><strong>Indentasi</strong> — 4 spasi</li>\n  </ul>\n</section>",
-  "youtubeId": null,
+  "youtubeId": "m3WFRMG61Dg",
   "version": "1.0.0",
   "order": 1,
   "references": [
