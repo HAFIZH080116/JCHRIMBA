@@ -246,10 +246,8 @@ export function LessonAiVideoPlayer({
         }}
       >
         <span>
-          Sumber video:{" "}
-          <strong style={{ color: "#f8fafc" }}>
-            Web Programming UNPAS (Sandhika Galih · @sandhikagalihWPU)
-          </strong>
+          {youtubeId ? "Sumber video: " : "Sumber: "}
+          <strong style={{ color: "#f8fafc" }}>{sourceLabel}</strong>
         </span>
 
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
