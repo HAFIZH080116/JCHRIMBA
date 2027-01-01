@@ -104,16 +104,50 @@ export function buildLocalMentorReply(input: MentorContextInput): string {
     parts.push(`**Ringkasan Target Praktikum:** ${shortInstr}${input.exerciseInstructions.length > 260 ? "..." : ""}`);
   }
 
-  // Match relevant cheatsheet entry
-  const words = q
+  const STOPWORDS = new Set([
+    "yang", "dan", "atau", "tidak", "kenapa", "mengapa", "bagaimana", "apa",
+    "ini", "itu", "dulu", "dari", "untuk", "dengan", "pada", "saya", "kamu",
+    "anda", "bisa", "ada", "jika", "kalau", "lebih", "jadi", "agar", "supaya",
+    "adalah", "akan", "sudah", "belum", "tetapi", "tapi", "karena", "atau",
+    "tolong", "jelaskan", "kasih", "tahu", "bagian", "tentang", "dalam", "bahasa",
+    "siapa", "oleh", "kelebihan", "kekurangan", "didirikan", "diciptakan",
+  ]);
+  const SHORT_TECH_TOKENS = new Set([
+    "ul", "li", "ol", "h1", "h2", "h3", "js", "ts", "db", "pk", "fk", "id", "if",
+  ]);
+  const tokens = q
     .replace(/[^a-z0-9\s]/g, " ")
     .split(/\s+/)
-    .filter((w) => w.length >= 3);
+    .filter((w) => (w.length >= 3 || SHORT_TECH_TOKENS.has(w)) && !STOPWORDS.has(w));
 
-  const matchedEntry = CHEATSHEET_ENTRIES.find((entry) => {
-    const haystack = `${entry.title} ${entry.topic} ${entry.summary}`.toLowerCase();
-    return words.some((w) => haystack.includes(w));
-  });
+  const topicLower = topicTitle.toLowerCase();
+  const expectedCat =
+    topicLower.includes("python") || topicLower.includes("algoritma") ? "PYTHON" :
+    topicLower.includes("typescript") || topicLower.includes("react") ? "TS_REACT" :
+    topicLower.includes("sql") || topicLower.includes("postgresql") ? "SQL" :
+    topicLower.includes("git") || topicLower.includes("github") ? "GIT" :
+    topicLower.includes("http") || topicLower.includes("https") || topicLower.includes("keamanan") ? "HTTP" :
+    topicLower.includes("css") || topicLower.includes("flexbox") || topicLower.includes("grid") ? "CSS" :
+    topicLower.includes("javascript") || topicLower.includes("dom") ? "JS" :
+    topicLower.includes("html") || topicLower.includes("daftar") ? "HTML" : null;
+
+  let matchedEntry = null as (typeof CHEATSHEET_ENTRIES)[number] | null;
+  let bestScore = 0;
+  for (const entry of CHEATSHEET_ENTRIES) {
+    if (expectedCat && entry.category !== expectedCat) continue;
+    const titleTopic = `${entry.title} ${entry.topic}`.toLowerCase();
+    const syntax = entry.syntax.toLowerCase();
+    let score = 0;
+    for (const token of tokens) {
+      if (titleTopic.includes(token)) score += 4;
+      if (syntax.includes(token)) score += 3;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      matchedEntry = entry;
+    }
+  }
+  if (bestScore < 4) matchedEntry = null;
 
   if (matchedEntry) {
     parts.push(
