@@ -65,6 +65,75 @@ function summarizeCodeHints(input: MentorContextInput): string[] {
   return hints;
 }
 
+const STOPWORDS = new Set([
+  "yang", "dan", "atau", "tidak", "kenapa", "mengapa", "bagaimana", "apa",
+  "ini", "itu", "dulu", "dari", "untuk", "dengan", "pada", "saya", "kamu",
+  "anda", "bisa", "ada", "jika", "kalau", "lebih", "jadi", "agar", "supaya",
+  "adalah", "akan", "sudah", "belum", "atau", "tetapi", "tapi", "karena",
+  "tolong", "jelaskan", "kasih", "tahu", "bagian", "tentang", "dalam",
+]);
+
+const SHORT_TECH_TOKENS = new Set([
+  "ul", "li", "ol", "h1", "h2", "h3", "js", "ts", "db", "pk", "fk", "id", "if",
+]);
+
+function extractSearchTokens(query: string): string[] {
+  return query
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => (w.length >= 3 || SHORT_TECH_TOKENS.has(w)) && !STOPWORDS.has(w));
+}
+
+function findBestCheatsheetEntry(tokens: string[]) {
+  if (tokens.length === 0) return null;
+  let bestEntry = null;
+  let bestScore = 0;
+
+  for (const entry of CHEATSHEET_ENTRIES) {
+    const titleTopic = `${entry.title} ${entry.topic}`.toLowerCase();
+    const syntax = entry.syntax.toLowerCase();
+    const summary = entry.summary.toLowerCase();
+    let score = 0;
+
+    for (const token of tokens) {
+      if (titleTopic.includes(token)) score += 4;
+      if (syntax.includes(token)) score += 3;
+      if (summary.includes(token)) score += 1;
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestEntry = entry;
+    }
+  }
+
+  return bestScore >= 3 ? bestEntry : null;
+}
+
+function findRelevantLessonParagraph(content: string | undefined, tokens: string[]): string | null {
+  if (!content) return null;
+  const paragraphs = content
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/[#`*]/g, "").replace(/\s+/g, " ").trim())
+    .filter((p) => p.length > 20);
+
+  if (paragraphs.length === 0) return null;
+  if (tokens.length === 0) return paragraphs[0].slice(0, 280);
+
+  let best = paragraphs[0];
+  let bestScore = 0;
+  for (const p of paragraphs) {
+    const lower = p.toLowerCase();
+    const score = tokens.reduce((acc, t) => (lower.includes(t) ? acc + 1 : acc), 0);
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  return best.slice(0, 320);
+}
+
 export function buildLocalMentorReply(input: MentorContextInput): string {
   const q = input.question.trim().toLowerCase();
   const parts: string[] = [];
@@ -104,30 +173,17 @@ export function buildLocalMentorReply(input: MentorContextInput): string {
     parts.push(`**Ringkasan Target Praktikum:** ${shortInstr}${input.exerciseInstructions.length > 260 ? "..." : ""}`);
   }
 
-  // Match relevant cheatsheet entry
-  const words = q
-    .replace(/[^a-z0-9\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length >= 3);
+  const tokens = extractSearchTokens(q);
+  const relevantParagraph = findRelevantLessonParagraph(input.lessonContent, tokens);
+  if (relevantParagraph && !asksCodeCheck) {
+    parts.push(`**Penjelasan Materi Terkait:** ${relevantParagraph}${relevantParagraph.length >= 320 ? "..." : ""}`);
+  }
 
-  const matchedEntry = CHEATSHEET_ENTRIES.find((entry) => {
-    const haystack = `${entry.title} ${entry.topic} ${entry.summary}`.toLowerCase();
-    return words.some((w) => haystack.includes(w));
-  });
-
+  const matchedEntry = findBestCheatsheetEntry(tokens);
   if (matchedEntry) {
     parts.push(
       `**Referensi Terkait (${matchedEntry.title}):**\n${matchedEntry.summary}\n\`\`\`\n${matchedEntry.syntax}\n\`\`\``
     );
-  } else if (!asksCodeCheck && input.lessonContent) {
-    const snippet = input.lessonContent
-      .replace(/[#`*]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .slice(0, 280);
-    if (snippet) {
-      parts.push(`**Inti Materi:** ${snippet}...`);
-    }
   }
 
   parts.push(

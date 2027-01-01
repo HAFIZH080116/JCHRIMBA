@@ -45,4 +45,14 @@ describe("AI Mentor Hybrid & POST /api/mentor/chat", () => {
     expect(data.mode).toBe("local");
     expect(data.reply).toContain("Flexbox CSS");
   });
+
+  it("ignores Indonesian stopwords so 'kenapa ul dulu kenapa tidak li' does not match unrelated JS entries", () => {
+    const reply = buildLocalMentorReply({
+      question: "kenapa ul dulu kenapa tidak li",
+      lessonTitle: "Membuat Daftar Tak Berurutan",
+      lessonContent: "Elemen <ul> membungkus daftar, sedangkan <li> adalah setiap item di dalamnya.",
+    });
+    expect(reply).not.toContain("Variabel Modern");
+    expect(reply).toContain("<ul>");
+  });
 });
