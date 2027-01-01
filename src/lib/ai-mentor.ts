@@ -118,10 +118,11 @@ function findRelevantLessonParagraph(content: string | undefined, tokens: string
     .map((p) => p.replace(/[#`*]/g, "").replace(/\s+/g, " ").trim())
     .filter((p) => p.length > 20);
 
-  if (paragraphs.length === 0) return null;
-  if (tokens.length === 0) return paragraphs[0].slice(0, 280);
+  const firstParagraph = paragraphs[0];
+  if (!firstParagraph) return null;
+  if (tokens.length === 0) return firstParagraph.slice(0, 280);
 
-  let best = paragraphs[0];
+  let best = firstParagraph;
   let bestScore = 0;
   for (const p of paragraphs) {
     const lower = p.toLowerCase();
