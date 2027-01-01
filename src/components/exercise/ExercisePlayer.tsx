@@ -19,6 +19,7 @@ import {
 } from "@/lib/exercise-runner";
 import { renderMarkdown } from "@/lib/markdown";
 import { splitCodeIntoTabs } from "@/lib/playground-codec";
+import { AiMentorChat } from "@/components/lesson/AiMentorChat";
 
 export interface ExerciseTestSummary {
   id: string;
@@ -697,6 +698,15 @@ function ExercisePlayerWorkbench({
             </span>
           )}
         </div>
+
+        <AiMentorChat
+          exerciseTitle={title}
+          exerciseInstructions={instructions}
+          lessonTitle={breadcrumb?.lessonTitle}
+          codeHtml={htmlCode}
+          codeCss={cssCode}
+          codeJs={jsCode}
+        />
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { LessonAiVideoPlayer } from "@/components/lesson/LessonAiVideoPlayer";
 import { LessonNotebook } from "@/components/lesson/LessonNotebook";
 import { LessonMarkdownContent } from "@/components/lesson/LessonMarkdownContent";
 import { ConceptQuiz } from "@/components/lesson/ConceptQuiz";
+import { AiMentorChat } from "@/components/lesson/AiMentorChat";
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CourseTechGlyph, IconCheckCircle, IconExternal } from "@/components/ui/Icons";
@@ -520,6 +521,14 @@ export default async function LessonPage({ params }: Props) {
           courseSlug={courseSlug}
           lessonTitle={lesson.title}
           courseTitle={mod.course.title}
+        />
+
+        {/* Hybrid AI Mentor Discussion */}
+        <AiMentorChat
+          key={`mentor-${lesson.slug}`}
+          lessonTitle={lesson.title}
+          lessonObjective={lesson.objective}
+          lessonContent={lesson.content}
         />
 
         {/* Exercise Challenge Banner */}
