@@ -106,6 +106,13 @@ export function LessonAiVideoPlayer({
 }: LessonAiVideoPlayerProps) {
   const palette = getCoursePalette(courseSlug);
   const episodeNumber = String(lessonIndex + 1).padStart(2, "0");
+  const sourceLabel = !youtubeId
+    ? "Ringkasan Materi & Lab Interaktif JCHRIMBA"
+    : courseSlug === "python-dan-algoritma-dasar"
+      ? "Kelas Terbuka (@KelasTerbuka)"
+      : courseSlug === "sql-dan-postgresql-dasar" || courseSlug === "keamanan-web-dan-http"
+        ? "Programmer Zaman Now (@ProgrammerZamanNow)"
+        : "Web Programming UNPAS (Sandhika Galih · @sandhikagalihWPU)";
 
   return (
     <section
